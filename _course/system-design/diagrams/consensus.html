@@ -1,40 +1,20 @@
-<!-- label: A two-to-one split after the first grant -->
-<svg class="design-figure" viewBox="0 0 420 276" role="img" aria-labelledby="d-title">
-<title id="d-title">A two-to-one split after the first grant</title>
-<text class="d-b" x="15" y="28" text-anchor="start">Three voting nodes</text>
-<path class="d-line" d="M78,108L212,176 344,108"/>
-<g class="step upto-2">
-  <path class="d-line" d="M91,100H324"/>
-</g>
-<circle class="d-box" cx="70" cy="96" r="30"/>
-<circle class="d-box" cx="212" cy="177" r="30"/>
-<circle class="d-box" cx="350" cy="96" r="30"/>
-<text class="d-b" x="70" y="104" text-anchor="middle">A</text>
-<text class="d-b" x="212" y="185" text-anchor="middle">B</text>
-<text class="d-b" x="350" y="104" text-anchor="middle">C</text>
-<g class="step only-1">
-  <text class="d-a" x="70" y="153" text-anchor="middle">Leader</text>
-</g>
-<g class="step s2">
-  <text class="d-mi" x="70" y="58" text-anchor="middle">Grant 17</text>
-  <text class="d-mi" x="212" y="228" text-anchor="middle">Grant 17</text>
-</g>
-<g class="step s3">
-  <path class="d-red" d="M131,53 L131,178"/>
-  <path class="d-red" d="M122,119l18,14m-18,0 18,-14"/>
-</g>
-<g class="step only-3">
-  <text class="d-r" x="78" y="246" text-anchor="middle">A alone: 1 vote</text>
-</g>
-<g class="step s4">
-  <text class="d-a" x="270" y="261" text-anchor="middle">B + C: 2 votes</text>
-  <text class="d-r" x="71" y="246" text-anchor="middle">1 vote</text>
-</g>
-<g transform="translate(69 42)" data-move="1:69,42 2:211,243 3:70,195 4:277,147"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
+<!-- label: One confirmed grant survives a three-member split -->
+<svg class="design-figure" viewBox="0 0 420 300" role="img" aria-labelledby="consensus-title">
+<title id="consensus-title">One confirmed grant survives a three-member network cut</title>
+<text class="d-b" x="18" y="27" text-anchor="start">One shared decision history</text>
+<path class="d-line" d="M88,80H182M238,80H332"/>
+<circle class="d-box" cx="60" cy="80" r="28"/><circle class="d-box" cx="210" cy="80" r="28"/><circle class="d-box" cx="360" cy="80" r="28"/>
+<text class="d-b" x="60" y="87" text-anchor="middle">A</text><text class="d-b" x="210" y="87" text-anchor="middle">B</text><text class="d-b" x="360" y="87" text-anchor="middle">C</text>
+<g class="step s1 hide-2"><text class="d-a" x="60" y="121" text-anchor="middle">coordinates</text><text class="d-mi" x="210" y="171" text-anchor="middle">1 space free</text></g>
+<g class="step s2"><rect class="d-hl" x="15" y="130" width="90" height="34" rx="3"/><rect class="d-hl" x="165" y="130" width="90" height="34" rx="3"/><text class="d-mi" x="60" y="152" text-anchor="middle">#1 Ada ✓</text><text class="d-mi" x="210" y="152" text-anchor="middle">#1 Ada ✓</text></g>
+<g class="step s2 hide-3"><text class="d-a" x="210" y="244" text-anchor="middle">Ada: success</text></g>
+<g class="step s3 hide-4"><path class="d-red" d="M132,45V232"/><path class="d-red" d="M122,115l20,16m-20,0 20,-16"/><rect class="d-bad" x="15" y="178" width="90" height="34" rx="3"/><text class="d-mi" x="60" y="200" text-anchor="middle">#2 Ben?</text><text class="d-r" x="60" y="235" text-anchor="middle">1 of 3 copies</text><text class="d-a" x="285" y="255" text-anchor="middle">B + C can talk</text></g>
+<g class="step s4"><text class="d-a" x="210" y="119" text-anchor="middle">B leads</text><rect class="d-hl" x="15" y="178" width="90" height="34" rx="3"/><rect class="d-hl" x="165" y="178" width="90" height="34" rx="3"/><rect class="d-hl" x="315" y="130" width="90" height="34" rx="3"/><rect class="d-hl" x="315" y="178" width="90" height="34" rx="3"/><text class="d-mi" x="60" y="200" text-anchor="middle">#2 no-op</text><text class="d-mi" x="210" y="200" text-anchor="middle">#2 no-op</text><text class="d-mi" x="360" y="152" text-anchor="middle">#1 Ada</text><text class="d-mi" x="360" y="200" text-anchor="middle">#2 no-op</text><text class="d-r" x="60" y="235" text-anchor="middle">Ben removed</text></g>
+<g transform="translate(60 39)" data-move="1:60,39 2:210,271 3:60,271 4:210,39"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
 </svg>
 <ol class="caps">
-<li><p>A leads a cluster of three voting nodes. For this example, all start with identical committed history.</p></li>
-<li><p>A replicates its current-term entry for grant 17 to B. A and B form a majority, so the leader commits it and replies to Ada.</p></li>
-<li><p>A becomes isolated. It can still receive a client request but cannot replicate a new entry to a majority. Ben cannot get a new confirmation there.</p></li>
-<li><p>B has the newer log and can win an election with C. The pair can commit new current-term entries. A can neither elect itself nor commit alone.</p></li>
+<li><p>A coordinates decisions. A, B and C begin with the same empty history and one free space.</p></li>
+<li><p>A and B durably store decision 1 for Ada. Two of three is enough to confirm it, so Ada receives success.</p></li>
+<li><p>The network isolates A. A can write Ben's request only to itself, so it cannot confirm the request.</p></li>
+<li><p>B leads term 8 and brings C through Ada and the no-op. After reconnection, B replaces A's uncommitted decision 2.</p></li>
 </ol>

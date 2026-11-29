@@ -284,3 +284,7 @@ The cross-course map in `_course/PROFESSIONAL-SKILLS.md` names the taught path, 
 ## Distributed system design · read-path puzzles
 
 The core path now has 19 puzzles. Each diagram asks for a prediction before the decisive step and gives a reason to continue to the next problem. In puzzles 15–17 the learner runs the displayed routing, shared-read and circuit-breaker implementations with controlled inputs. Puzzle 18 changes the lifetime of one waiter on a shared read and reproduces both routing cases over loopback HTTP. The final project asks for a probe policy with a missing reply. The [roadmap](_course/system-design/ROADMAP.md) distinguishes those exercises from production qualification.
+
+## Distributed system design · one confirmed grant through a split
+
+Puzzle 10 now follows Ada's confirmed grant through a three-member network split before naming consensus. Its deterministic fixture refuses Ben on the isolated former leader, injects an unsafe minority acknowledgement, elects the member with the eligible history, backfills the missing prefix and replaces the uncommitted conflict after reconnection. The next production step remains automatic fencing of an old writer during a real promotion; the teaching fixture does not claim that evidence.

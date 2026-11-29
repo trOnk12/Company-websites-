@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Understand majority agreement and the cost of losing contact.">
+  <meta name="description" content="Follow one confirmed reservation after messages stop between three server processes.">
   <meta name="author" content="Mateusz Pachulski">
   <meta property="og:title" content="Who can confirm a write when regions cannot talk? – System design from first principles to design review – Mateusz Pachulski">
-  <meta property="og:description" content="Understand majority agreement and the cost of losing contact.">
+  <meta property="og:description" content="Follow one confirmed reservation after messages stop between three server processes.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/system-design/10-consensus">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -54,7 +54,7 @@
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 10 · 11 of 19</p>
         <h1>Who can confirm a write when regions cannot talk?</h1>
-        <p class="lede">Understand majority agreement and the cost of losing contact.</p>
+        <p class="lede">Follow one confirmed reservation after messages stop between three server processes.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
@@ -63,81 +63,93 @@
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
-        <a href="#first-decide-who-can-get-a-vote">Run SQL</a>
+        <a href="#go-deeper-which-history-may-win-an-election">Run SQL</a>
+        <a href="#go-deeper-which-history-may-win-an-election">Go deeper</a>
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-10">
         <p id="builds-on-10"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="5"><details><summary>Puzzle 5: Where does the next page of history begin?</summary><p>A cursor must contain every field needed to identify one exact place in the sort order.</p><p><a href="05-history.html">Review puzzle 5</a></p></details></li><li data-block="6"><details><summary>Puzzle 6: Why does a confirmed booking still look missing?</summary><p>A successful write and an immediate read need an explicit route when copies can lag.</p><p><a href="06-freshness.html">Review puzzle 6</a></p></details></li><li data-block="9"><details><summary>Puzzle 9: Why can sixteen owners still leave one owner overloaded?</summary><p>A partition key keeps related writes at one owner. Measure the busiest owner, not the average across all owners.</p><p><a href="09-partitioning.html">Review puzzle 9</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 6 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="04-retry-identity.html">4</a> → <a href="05-history.html">5</a> → <a href="06-freshness.html">6</a> → <a href="09-partitioning.html">9</a>. Know them already? Start here.</p>
+        <ul><li data-block="5"><details><summary>Puzzle 5: Where does the next page of history begin?</summary><p>A cursor must contain every field needed to identify one exact place in the sort order.</p><p><a href="05-history.html">Review puzzle 5</a></p></details></li></ul>
+        <p class="small">Starting from zero? The blocks under this puzzle are 3 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="05-history.html">5</a>. Know them already? Start here.</p>
       </aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>Each replica can have a different view while messages are delayed. Three nodes maintain a shared decision history. One is cut off but still receives requests. Can both sides independently grant the same last space?</p>
+<p>Three server processes—A, B and C—store copies of the same numbered list of decisions. A coordinates new decisions. There is one parking space left.</p>
+<p>Ada asks for it. A durably stores Ada's grant as decision 1 and sends the same decision to B. After A and B have durably stored it, A confirms Ada's reservation. Then the network stops messages between A and the pair B–C. Ben reaches A and asks for the same space.</p>
+<p>A still remembers being the coordinator. May it confirm Ben's request?</p>
+<p>The diagram calls a numbered leadership period a term. A no-op is a stored decision that deliberately changes no parking data.</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
-<figure class="stepper" aria-label="A two-to-one split after the first grant"><input type="radio" name="st-consensus" id="st-consensus-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-consensus" id="st-consensus-2" aria-label="Step 2 of 4"><input type="radio" name="st-consensus" id="st-consensus-3" aria-label="Step 3 of 4"><input type="radio" name="st-consensus" id="st-consensus-4" aria-label="Step 4 of 4">
-<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 276" role="img" aria-labelledby="d-title">
-<title id="d-title">A two-to-one split after the first grant</title>
-<text class="d-b" x="15" y="28" text-anchor="start">Three voting nodes</text>
-<path class="d-line" d="M78,108L212,176 344,108"/>
-<g class="step upto-2">
-  <path class="d-line" d="M91,100H324"/>
-</g>
-<circle class="d-box" cx="70" cy="96" r="30"/>
-<circle class="d-box" cx="212" cy="177" r="30"/>
-<circle class="d-box" cx="350" cy="96" r="30"/>
-<text class="d-b" x="70" y="104" text-anchor="middle">A</text>
-<text class="d-b" x="212" y="185" text-anchor="middle">B</text>
-<text class="d-b" x="350" y="104" text-anchor="middle">C</text>
-<g class="step only-1">
-  <text class="d-a" x="70" y="153" text-anchor="middle">Leader</text>
-</g>
-<g class="step s2">
-  <text class="d-mi" x="70" y="58" text-anchor="middle">Grant 17</text>
-  <text class="d-mi" x="212" y="228" text-anchor="middle">Grant 17</text>
-</g>
-<g class="step s3">
-  <path class="d-red" d="M131,53 L131,178"/>
-  <path class="d-red" d="M122,119l18,14m-18,0 18,-14"/>
-</g>
-<g class="step only-3">
-  <text class="d-r" x="78" y="246" text-anchor="middle">A alone: 1 vote</text>
-</g>
-<g class="step s4">
-  <text class="d-a" x="270" y="261" text-anchor="middle">B + C: 2 votes</text>
-  <text class="d-r" x="71" y="246" text-anchor="middle">1 vote</text>
-</g>
-<g transform="translate(69 42)" data-move="1:69,42 2:211,243 3:70,195 4:277,147"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
+<figure class="stepper" aria-label="One confirmed grant survives a three-member split"><input type="radio" name="st-consensus" id="st-consensus-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-consensus" id="st-consensus-2" aria-label="Step 2 of 4"><input type="radio" name="st-consensus" id="st-consensus-3" aria-label="Step 3 of 4"><input type="radio" name="st-consensus" id="st-consensus-4" aria-label="Step 4 of 4">
+<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 300" role="img" aria-labelledby="consensus-title">
+<title id="consensus-title">One confirmed grant survives a three-member network cut</title>
+<text class="d-b" x="18" y="27" text-anchor="start">One shared decision history</text>
+<path class="d-line" d="M88,80H182M238,80H332"/>
+<circle class="d-box" cx="60" cy="80" r="28"/><circle class="d-box" cx="210" cy="80" r="28"/><circle class="d-box" cx="360" cy="80" r="28"/>
+<text class="d-b" x="60" y="87" text-anchor="middle">A</text><text class="d-b" x="210" y="87" text-anchor="middle">B</text><text class="d-b" x="360" y="87" text-anchor="middle">C</text>
+<g class="step s1 hide-2"><text class="d-a" x="60" y="121" text-anchor="middle">coordinates</text><text class="d-mi" x="210" y="171" text-anchor="middle">1 space free</text></g>
+<g class="step s2"><rect class="d-hl" x="15" y="130" width="90" height="34" rx="3"/><rect class="d-hl" x="165" y="130" width="90" height="34" rx="3"/><text class="d-mi" x="60" y="152" text-anchor="middle">#1 Ada ✓</text><text class="d-mi" x="210" y="152" text-anchor="middle">#1 Ada ✓</text></g>
+<g class="step s2 hide-3"><text class="d-a" x="210" y="244" text-anchor="middle">Ada: success</text></g>
+<g class="step s3 hide-4"><path class="d-red" d="M132,45V232"/><path class="d-red" d="M122,115l20,16m-20,0 20,-16"/><rect class="d-bad" x="15" y="178" width="90" height="34" rx="3"/><text class="d-mi" x="60" y="200" text-anchor="middle">#2 Ben?</text><text class="d-r" x="60" y="235" text-anchor="middle">1 of 3 copies</text><text class="d-a" x="285" y="255" text-anchor="middle">B + C can talk</text></g>
+<g class="step s4"><text class="d-a" x="210" y="119" text-anchor="middle">B leads</text><rect class="d-hl" x="15" y="178" width="90" height="34" rx="3"/><rect class="d-hl" x="165" y="178" width="90" height="34" rx="3"/><rect class="d-hl" x="315" y="130" width="90" height="34" rx="3"/><rect class="d-hl" x="315" y="178" width="90" height="34" rx="3"/><text class="d-mi" x="60" y="200" text-anchor="middle">#2 no-op</text><text class="d-mi" x="210" y="200" text-anchor="middle">#2 no-op</text><text class="d-mi" x="360" y="152" text-anchor="middle">#1 Ada</text><text class="d-mi" x="360" y="200" text-anchor="middle">#2 no-op</text><text class="d-r" x="60" y="235" text-anchor="middle">Ben removed</text></g>
+<g transform="translate(60 39)" data-move="1:60,39 2:210,271 3:60,271 4:210,39"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
 </svg></div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
-<li><p>A leads a cluster of three voting nodes. For this example, all start with identical committed history.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-consensus-2">Next →</label></div></li>
-<li><p>A replicates its current-term entry for grant 17 to B. A and B form a majority, so the leader commits it and replies to Ada.</p><fieldset class="diagram-prediction" data-hint="Being the last known leader does not give A another vote." data-reason="A cannot commit a new shared grant alone. The pair may elect an eligible leader.">
+<li><p>A coordinates decisions. A, B and C begin with the same empty history and one free space.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-consensus-2">Next →</label></div></li>
+<li><p>A and B durably store decision 1 for Ada. Two of three is enough to confirm it, so Ada receives success.</p><fieldset class="diagram-prediction" data-hint="Being the last known leader does not give A another vote." data-reason="A cannot commit a new shared grant alone. The pair may elect an eligible leader.">
 <legend>A and B have committed grant 17. Now A is isolated. Can A confirm another shared grant alone?</legend>
 <div class="actions" data-prediction-controls hidden><button type="button" class="button">Yes, as the former leader</button><button type="button" class="button" data-answer>No, it lacks a majority</button></div><p class="small" role="status"></p></fieldset><div class="stepnav"><label for="st-consensus-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-consensus-3">Next →</label></div></li>
-<li><p>A becomes isolated. It can still receive a client request but cannot replicate a new entry to a majority. Ben cannot get a new confirmation there.</p><div class="stepnav"><label for="st-consensus-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-consensus-4">Next →</label></div></li>
-<li><p>B has the newer log and can win an election with C. The pair can commit new current-term entries. A can neither elect itself nor commit alone.</p><div class="stepnav"><label for="st-consensus-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-consensus-1">↺ Again</label></div></li>
+<li><p>The network isolates A. A can write Ben's request only to itself, so it cannot confirm the request.</p><div class="stepnav"><label for="st-consensus-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-consensus-4">Next →</label></div></li>
+<li><p>B leads term 8 and brings C through Ada and the no-op. After reconnection, B replaces A's uncommitted decision 2.</p><div class="stepnav"><label for="st-consensus-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-consensus-1">↺ Again</label></div></li>
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-consensus-1" title="Step 1"></label><label for="st-consensus-2" title="Step 2"></label><label for="st-consensus-3" title="Step 3"></label><label for="st-consensus-4" title="Step 4"></label></div>
-</figure><p class="gif-link"><a href="gifs/consensus.gif" download>Save this diagram as a GIF</a></p>
+</figure>
+<p>Stop at step 2. Ada already received success. Predict what A may tell Ben after the cut.</p>
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>A log is a list of decisions with numbered positions. Replicating it means storing copies on several nodes. A leader proposes the next entry. A term is a numbered election period. An entry keeps the term in which its leader created it, even after a new election starts. A majority of three is two. Any two majorities intersect. Raft combines this property with election rules, numbered leadership terms and rules for committing entries. Counting two arbitrary replies does not implement consensus. A leader also needs evidence that its decisions belong to the correct history.</p>
-<p>In a two-plus-one split, the pair can continue committing under a valid leader. The solitary node cannot independently confirm a new grant in that protocol. It can refuse or serve a read whose contract permits stale data. Continuing one global order costs write availability on the isolated side. An ordinary asynchronous database copy does not become a consensus protocol by adding another replica.</p>
-<p>The CAP theorem describes a choice during a network partition. An isolated node cannot always complete every valid operation successfully while maintaining the behavior of one current copy. Here the desired consistency is linearizability: completed operations fit one order that respects real-time precedence. Choose a contract per operation. Map reads and last-space writes can have different contracts.</p>
-<h3>Reason from the driver's timeline</h3>
-<p>A, B and C are voting nodes. Ada receives a successful grant after the current leader A commits it with B. A becomes isolated. B and C can elect a valid new leader under Raft's election rules. A may still think it leads, but it cannot commit another shared grant on its own. A driver reaching only A might therefore time out even though another driver can use B.</p>
-<p>In a fresh run, isolate C before Ada makes her reservation. Move Ben's read until after Ada receives confirmation from A. If Ben asks C for the latest committed inventory and sees the original free space, that history violates the real-time ordering promise in this one-space example. A map read explicitly allowed to be stale can return the very same value within its age limit. Check the operation's contract before calling either result correct.</p>
+<p>A <b>network split</b> means some members can still run but cannot exchange messages across the cut. Each member stores the numbered decision list and may vote in an election. A <b>majority</b> is more than half of all members: two of three, or three of five. A <b>leader</b> is the member elected to coordinate new entries during one term.</p>
+<p>The numbered list is a <b>replicated log</b>. Each saved decision is one entry in that log. An entry is <b>committed</b> when the protocol has enough evidence that later leaders must preserve it. Here “committed” describes a log entry; it does not mean a Git commit. A client success is therefore stronger than “one member wrote some bytes”: it promises that this operation belongs to the shared history.</p>
+<p>Before the cut, A and B durably store Ada's grant at position 1. Two members form a majority of three, so A can commit it, tell B the new commit position and reply success. After the cut, A has only its own vote. It may append Ben's grant locally, but it cannot commit that entry or reply success. It must return unavailable, time out or redirect if it knows a reachable leader.</p>
+<p>B and C can still exchange messages. B's list contains Ada's committed entry; C's list is behind. C may vote for B because B's list is at least as up to date. Together they elect B for term 8. B appends a term-8 no-op locally. C first rejects position 2 because it lacks position 1. B then uses the matching preceding position to bring C through both Ada at position 1 and the no-op at position 2. Once B and C durably store that complete prefix, B commits the no-op. In this trace Ada was already committed; the no-op demonstrates that the new leader can commit a current-term entry and continue the same history. B sees zero free spaces and rejects Ben.</p>
+<p>When communication returns, A cannot merge its uncommitted Ben entry beside B's decision at the same position. B checks that position 1 and its term match, deletes A's conflicting entries from position 2 onward and sends its own entries from there. Ada remains the only confirmed owner.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Moment</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Client reply</th></tr></thead><tbody><tr><th scope="row">Before cut</th><td>1: Ada, committed</td><td>1: Ada, committed</td><td>empty</td><td>Ada: success</td></tr><tr><th scope="row">During cut</th><td>2: Ben, uncommitted</td><td>1: Ada</td><td>empty</td><td>Ben at A: unavailable</td></tr><tr><th scope="row">New term</th><td>isolated</td><td>1: Ada; 2: no-op, committed</td><td>1: Ada; 2: no-op</td><td>Ben at B: sold out</td></tr><tr><th scope="row">After repair</th><td>1: Ada; 2: no-op</td><td>same</td><td>same</td><td>only Ada has success</td></tr></tbody></table></div>
+<p>This is the behavior that the name <b>consensus</b> summarizes: the members preserve one ordered history despite delays and failures. A majority count is necessary here, but counting arbitrary replies is not the whole protocol. A member must durably remember its term, its vote and its log before replying. The election comparison, the preceding-position check and the commit rule stop an old or incomplete history from becoming the shared one.</p>
+<h3>Why the majority matters</h3>
+<p>Every majority of the same unchanged group of members overlaps every other majority. With A+B before the cut and B+C after it, B is in both groups. Raft adds the log comparison to ensure a candidate cannot win B's vote with an older history.</p>
+<p>The consequence is deliberate unavailability. The isolated minority cannot both accept every write and preserve one shared order. In etcd's documented split behavior, the majority side can continue operations that require agreement; the minority cannot commit writes or safely serve reads that promise the latest committed value.</p>
       </section>
-      <section aria-labelledby="first-decide-who-can-get-a-vote">
-        <h2 id="first-decide-who-can-get-a-vote">First decide who can get a vote</h2>
-<p>A is unreachable. C wants to lead in election term 4 and can vote for itself. It still needs B. B’s last stored entry is from term 3 at position 8. C’s last entry is from term 2 at position 9. C has more entries. Should B vote for C?</p>
-<p>Raft compares the terms of the two last entries first. Only if they match does it compare positions. The election term on the request and the term on the candidate’s last stored entry are two different numbers. Starting election 4 does not turn C’s term-2 entry into a term-4 entry.</p>
-<p>Run B’s decision on three possible histories for C. Each row is an independent case. B has not voted in term 4, the request is for that term, and both nodes are voters. Predict the first row, then ask what changes between the second and third.</p>
+      <section aria-labelledby="run-the-split">
+        <h2 id="run-the-split">Run the split</h2>
+<p>The [complete runnable Python fixture](../../labs/consensus/split.py) models the full safe and unsafe histories. The small function below models only the copy-count condition. It does not elect a leader or verify matching prefixes:</p>
+<pre><code class="language-python">def may_confirm(member_count, matching_copies):
+    required = member_count // 2 + 1
+    return matching_copies &gt;= required
+
+ada = may_confirm(member_count=3, matching_copies=2)  # True: A + B
+ben = may_confirm(member_count=3, matching_copies=1)  # False: A alone</code></pre>
+<p>Run the full history:</p>
+<pre><code class="language-sh">python3 labs/consensus/split.py</code></pre>
+<p>It reports:</p>
+<pre><code class="language-text">before_split committed=1 confirmations=ada
+isolated_a copies_for_ben=1 required=2 ben=unavailable
+majority_side leader=B term=8 committed=2 free=0
+after_heal confirmations=ada history=grant:ada,no-op</code></pre>
+<p>Now inject the failure:</p>
+<pre><code class="language-sh">python3 labs/consensus/split.py --unsafe-minority-ack</code></pre>
+<p>A incorrectly tells Ben that the reservation is confirmed after storing one copy. When the network heals, B's committed entry replaces A's conflict. The final output records success for both names, but the shared history contains only Ada's grant and the no-op. Ben possesses a success reply for a reservation that does not exist. This is why acknowledgement policy is part of correctness, not only availability.</p>
+<p>Test a five-member group separately:</p>
+<pre><code class="language-sh">python3 labs/consensus/split.py --members 5 --matching-copies 2
+python3 labs/consensus/split.py --members 5 --matching-copies 3</code></pre>
+<p>With five configured members, two matching durable copies are insufficient. Three matching copies can let the current-term leader commit the entry; mere reachability is not evidence that any entry was stored. A three-member group needs two copies and can lose one member while retaining a majority. A four-member group needs three copies and can still lose only one member while retaining a majority.</p>
+      </section>
+      <details class="depth-puzzle" id="go-deeper-which-history-may-win-an-election">
+        <summary><span class="depth-label">Go deeper</span>which history may win an election?</summary>
+        <div class="depth-content">
+<p>A candidate does not become safe merely by starting a newer term. Voters compare the last stored entry's term first, then its position. B's last entry has term 3 and position 8. Predict each independent candidate:</p>
 <div class="lesson-sql" data-sql-exercise>
 <pre><code class="language-sql">WITH voter(last_term, last_position) AS (VALUES (3, 8)),
 candidate(example, last_term, last_position) AS (
@@ -158,54 +170,59 @@ ORDER BY example;</code></pre>
 <button type="button" class="button" data-reset hidden>Restore original SQL</button>
 </div>
 <p class="small" role="status"></p><div data-output></div></div>
-<p>B denies the first request because term 2 is older than term 3. In the second row the terms tie but position 7 is behind 8. In the third row both numbers tie, so B can grant its vote. To test which number wins, change only the first candidate’s position from 9 to 90. B still denies it. Now restore 9 and change its last term from 2 to 3. B grants the vote. The order of this comparison is the same pair comparison you used for the history cursor in puzzle 05.</p>
-<p>This code isolates the log comparison in Raft section 5.4.1. In the real protocol a voter also checks the request term and whether it has already voted. A vote helps elect a leader. The next puzzle within this lesson asks what an elected leader may tell a driver about one entry.</p>
-      </section>
-      <section aria-labelledby="then-decide-what-the-leader-can-commit">
-        <h2 id="then-decide-what-the-leader-can-commit">Then decide what the leader can commit</h2>
-<p>A term can end without a leader being elected. Consider an elected leader in term 4 with voters A, B and C. Its log positions 1 through 8 match on A and B. Position 8 was written in term 3. May the new leader mark position 8 committed just by counting those copies?</p>
+<p>The results are deny, deny, grant. Changing the first candidate's position from 9 to 90 still loses because term 2 is older than term 3. Changing only its last-entry term from 2 to 3 makes it eligible for B's vote. This program isolates the log comparison; a real voter also checks the requested term and whether it already voted in that term.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-why-a-current-term-entry-comes-first">
+        <summary><span class="depth-label">Go deeper</span>why a current-term entry comes first</summary>
+        <div class="depth-content">
+<p>An established Raft leader advances its commit position by counting matching copies of an entry from its current term. It does not directly commit an older-term entry merely because that older entry appears on a majority. Once a current-term entry is committed, matching earlier entries become committed with it.</p>
 <pre><code class="language-python">def can_advance(index, entry_term, leader_term, matched_through):
-    majority = len(matched_through) // 2 + 1
+    required = len(matched_through) // 2 + 1
     copies = sum(position &gt;= index for position in matched_through)
-    return entry_term == leader_term and copies &gt;= majority
+    return entry_term == leader_term and copies &gt;= required
 
-print(can_advance(8, 3, 4, [8, 8, 6]))
-print(can_advance(9, 4, 4, [9, 8, 6]))
-print(can_advance(9, 4, 4, [9, 9, 6]))</code></pre>
-<p>Each list entry gives the last log position known to match on one voter. Run with Python 3. The lines read False, False, True. In the last case the current-term entry at 9 can advance the commit position. The preceding entries in the leader's log, including 8, become committed with it. Counting replicas of the older entry directly would discard a condition on which Raft's safety argument depends.</p>
-<p>Change only the final list to five positions: 9, 9, 8, 8, 6. Two copies at 9 no longer suffice. This function isolates one rule for an established leader with a fixed voting group and a candidate position beyond the current commit position. A deployable protocol also needs leader election, durable logs, matching prefixes and recovery. See sections 5.3 and 5.4.2 of the Raft paper.</p>
-      </section>
+print(can_advance(8, 3, 4, [8, 8, 6]))  # False: older-period entry
+print(can_advance(9, 4, 4, [9, 8, 6]))  # False: one copy
+print(can_advance(9, 4, 4, [9, 9, 6]))  # True: current period, two copies</code></pre>
+<p>This deliberately models one unchanged group of members and an already elected leader. It does not implement timeouts, message transport, durable files, changes to the member group or removal of old log entries.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p><a href="/labs/parking-design/#failover">Compare two write acknowledgements across a real PostgreSQL promotion</a></p>
-<p>Trace what a driver sees on each side. Compare refusal with the preallocated local rights from the previous lesson. Repeat with five nodes: three mutually reachable survivors can form a majority. After reconnection, inspect the entire history of confirmations, not only the final counter.</p>
+<ol><li>Run the safe fixture and identify the exact line after which Ada may trust success.</li><li>Run the unsafe acknowledgement mode. Explain why the final counter alone would miss the broken promise to Ben.</li><li>Run the two five-member checks. Predict the answer before each command.</li><li>Follow the repair in the output: identify A's conflicting term-7 entry and B's term-8 replacement at the same position.</li></ol>
+<p>Pass when you can point to one stored entry and separately answer: who has it, whether it is committed, whether a client was told success and what happens to it after reconnection.</p>
+<h3>Production extension: fence the old writer</h3>
+<p>The <a href="/labs/parking-design/#failover">PostgreSQL promotion lab</a> uses promotion rather than implementing Raft. Its missing production step is fencing: making the former writer unable to store or acknowledge another write after a replacement starts. Retain every client acknowledgement and prove the former writer is blocked before the replacement confirms writes.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
-<legend>How many form a majority of five?</legend>
-<input type="radio" name="q-10-consensus-1" id="q-10-consensus-1-1"><label for="q-10-consensus-1-1"><span>Two</span></label>
-<input type="radio" name="q-10-consensus-1" id="q-10-consensus-1-2" data-ok><label for="q-10-consensus-1-2"><span>Three</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> Two groups of two need not intersect. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> Two groups of two need not intersect.</p>
+<legend>Ada received success after A and B stored decision 1. A is then isolated. What may A tell Ben about a new shared grant?</legend>
+<input type="radio" name="q-10-consensus-1" id="q-10-consensus-1-1" data-ok><label for="q-10-consensus-1-1"><span>Unavailable or timeout</span></label>
+<input type="radio" name="q-10-consensus-1" id="q-10-consensus-1-2"><label for="q-10-consensus-1-2"><span>Success because A was the previous leader</span></label>
+<p class="fb ok opt-1"><b>Right.</b> A needs a majority before confirming a new shared decision.</p>
+<p class="fb no opt-2"><b>Not quite.</b> Previous leadership supplies no second vote after the cut. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What can the isolated node safely do here?</legend>
-<input type="radio" name="q-10-consensus-2" id="q-10-consensus-2-1" data-ok><label for="q-10-consensus-2-1"><span>Refuse a new grant</span></label>
-<input type="radio" name="q-10-consensus-2" id="q-10-consensus-2-2"><label for="q-10-consensus-2-2"><span>Confirm a new shared grant alone</span></label>
-<p class="fb ok opt-1"><b>Right.</b> One node does not form a majority of three.</p>
-<p class="fb no opt-2"><b>Not quite.</b> One node does not form a majority of three. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>Five members are configured and only two hold matching durable copies of a new entry. Can the leader confirm it?</legend>
+<input type="radio" name="q-10-consensus-2" id="q-10-consensus-2-1" data-ok><label for="q-10-consensus-2-1"><span>No, it needs three</span></label>
+<input type="radio" name="q-10-consensus-2" id="q-10-consensus-2-2"><label for="q-10-consensus-2-2"><span>Yes, two copies are enough</span></label>
+<p class="fb ok opt-1"><b>Right.</b> A majority of five is three matching copies.</p>
+<p class="fb no opt-2"><b>Not quite.</b> Two is not more than half of five. <a class="show-me" href="#run-the-split">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What else protects the history besides voting counts?</legend>
-<input type="radio" name="q-10-consensus-3" id="q-10-consensus-3-1" data-ok><label for="q-10-consensus-3-1"><span>Election and commit rules</span></label>
-<input type="radio" name="q-10-consensus-3" id="q-10-consensus-3-2"><label for="q-10-consensus-3-2"><span>The fastest phone clock</span></label>
-<p class="fb ok opt-1"><b>Right.</b> Client time does not establish a valid log.</p>
-<p class="fb no opt-2"><b>Not quite.</b> Client time does not establish a valid log. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>What happens to A's conflicting, uncommitted entry after B's history wins and communication returns?</legend>
+<input type="radio" name="q-10-consensus-3" id="q-10-consensus-3-1" data-ok><label for="q-10-consensus-3-1"><span>The new leader replaces the conflicting suffix</span></label>
+<input type="radio" name="q-10-consensus-3" id="q-10-consensus-3-2"><label for="q-10-consensus-3-2"><span>Both entries remain at the same position</span></label>
+<p class="fb ok opt-1"><b>Right.</b> The committed history keeps one entry at each position.</p>
+<p class="fb no opt-2"><b>Not quite.</b> One ordered log cannot contain two decisions at one position. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://raft.github.io/raft.pdf">Ongaro and Ousterhout · Raft</a> — “A candidate must contact a majority of the cluster in order to be elected”</li></ul></details>
-      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>During a split, the minority cannot safely keep accepting globally ordered grants on its own.</p></div></section>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://web.stanford.edu/~ouster/cgi-bin/papers/raft-extended.pdf">Ongaro and Ousterhout · In Search of an Understandable Consensus Algorithm</a>, especially Figure 2 and sections 5.2–5.4 — “A candidate must contact a majority of the cluster in order to be elected.”</li><li><a href="https://etcd.io/docs/v3.6/op-guide/failures/">etcd · Failure modes</a> — “The majority side becomes the available cluster and the minority side is unavailable.”</li><li>Martin Kleppmann and Chris Riccomini, <a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch10.html">Designing Data-Intensive Applications, 2nd edition · Chapter 10</a> — the broader treatment of linearizability, the cost of replication and consensus guided the separation between the client promise and the mechanism.</li></ul></details>
+      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A former leader cannot confirm a new shared decision after it loses contact with a majority. An eligible new leader can use matching majority copies to continue one history and later replace the isolated member's unconfirmed conflict.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">A booking is one decision. What changes when a separate payment provider controls the charge?</p>
       <nav class="pager" aria-label="Previous and next puzzle">
