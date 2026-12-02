@@ -288,3 +288,7 @@ The core path now has 19 puzzles. Each diagram asks for a prediction before the 
 ## Distributed system design · one confirmed grant through a split
 
 Puzzle 10 now follows Ada's confirmed grant through a three-member network split before naming consensus. Its deterministic fixture refuses Ben on the isolated former leader, injects an unsafe minority acknowledgement, elects the member with the eligible history, backfills the missing prefix and replaces the uncommitted conflict after reconnection. The next production step remains automatic fencing of an old writer during a real promotion; the teaching fixture does not claim that evidence.
+
+## Distributed system design · one late charge after expiry
+
+Puzzle 11 now follows one five-minute hold through expiry, a replacement booking, a late provider success, duplicate delivery, a lost refund reply and authoritative reconciliation before introducing saga terminology. The Python/SQLite fixture asserts that Ben remains the seat owner, one charge creates one refund obligation and local completion waits for the provider result. The next production extension is a concurrent expiry/payment run against a sandbox provider with retained request and webhook identities.

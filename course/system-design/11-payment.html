@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Make uncertain outcomes and compensation explicit.">
+  <meta name="description" content="Follow one seat hold, one late charge and one refund whose reply is lost.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="What if the space expires before payment is confirmed? – System design from first principles to design review – Mateusz Pachulski">
-  <meta property="og:description" content="Make uncertain outcomes and compensation explicit.">
+  <meta property="og:title" content="What happens when payment succeeds after the hold expires? – System design from first principles to design review – Mateusz Pachulski">
+  <meta property="og:description" content="Follow one seat hold, one late charge and one refund whose reply is lost.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/system-design/11-payment">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -19,7 +19,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>What if the space expires before payment is confirmed? – System design from first principles to design review – Mateusz Pachulski</title>
+  <title>What happens when payment succeeds after the hold expires? – System design from first principles to design review – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/course/system-design/11-payment">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
@@ -53,17 +53,18 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">System design from first principles to design review</a></p>
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 11 · 12 of 19</p>
-        <h1>What if the space expires before payment is confirmed?</h1>
-        <p class="lede">Make uncertain outcomes and compensation explicit.</p>
+        <h1>What happens when payment succeeds after the hold expires?</h1>
+        <p class="lede">Follow one seat hold, one late charge and one refund whose reply is lost.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
-        <nav aria-label="Puzzles"><ol class="progress"><li><a href="00-promise.html" title="Two drivers tap Reserve. Who gets the last space?">0</a></li><li><a href="01-demand.html" title="How much traffic arrives after a concert?">1</a></li><li><a href="02-write-boundary.html" title="Where is Ada’s booking when her reply is lost?">2</a></li><li><a href="03-conditional-write.html" title="How does the database choose a winner?">3</a></li><li><a href="04-retry-identity.html" title="The booking succeeded, but the reply was lost">4</a></li><li><a href="05-history.html" title="Where does the next page of history begin?">5</a></li><li><a href="06-freshness.html" title="Why does a confirmed booking still look missing?">6</a></li><li><a href="07-outbox.html" title="How do you send an event after a crash?">7</a></li><li><a href="08-overload.html" title="Why can retries prolong an outage?">8</a></li><li><a href="09-partitioning.html" title="Why can sixteen owners still leave one owner overloaded?">9</a></li><li><a href="10-consensus.html" title="Who can confirm a write when regions cannot talk?">10</a></li><li><a href="11-payment.html" aria-current="page" title="What if the space expires before payment is confirmed?">11</a></li><li><a href="12-diagnosis.html" title="Is the database slow, or is the request waiting to reach it?">12</a></li><li><a href="13-recovery.html" title="Can you recover the right history after a bad release?">13</a></li><li><a href="14-design-review.html" title="Does the design survive a changed assumption?">14</a></li><li><a href="15-routing.html" title="Why does an idle worker watch a request wait?">15</a></li><li><a href="16-coalescing.html" title="Can two cache misses share one read?">16</a></li><li><a href="17-circuit-breaker.html" title="When is it worth calling a failing dependency again?">17</a></li><li><a href="18-waiter-deadlines.html" title="If one driver gives up, whose read should stop?">18</a></li></ol></nav>
+        <nav aria-label="Puzzles"><ol class="progress"><li><a href="00-promise.html" title="Two drivers tap Reserve. Who gets the last space?">0</a></li><li><a href="01-demand.html" title="How much traffic arrives after a concert?">1</a></li><li><a href="02-write-boundary.html" title="Where is Ada’s booking when her reply is lost?">2</a></li><li><a href="03-conditional-write.html" title="How does the database choose a winner?">3</a></li><li><a href="04-retry-identity.html" title="The booking succeeded, but the reply was lost">4</a></li><li><a href="05-history.html" title="Where does the next page of history begin?">5</a></li><li><a href="06-freshness.html" title="Why does a confirmed booking still look missing?">6</a></li><li><a href="07-outbox.html" title="How do you send an event after a crash?">7</a></li><li><a href="08-overload.html" title="Why can retries prolong an outage?">8</a></li><li><a href="09-partitioning.html" title="Why can sixteen owners still leave one owner overloaded?">9</a></li><li><a href="10-consensus.html" title="Who can confirm a write when regions cannot talk?">10</a></li><li><a href="11-payment.html" aria-current="page" title="What happens when payment succeeds after the hold expires?">11</a></li><li><a href="12-diagnosis.html" title="Is the database slow, or is the request waiting to reach it?">12</a></li><li><a href="13-recovery.html" title="Can you recover the right history after a bad release?">13</a></li><li><a href="14-design-review.html" title="Does the design survive a changed assumption?">14</a></li><li><a href="15-routing.html" title="Why does an idle worker watch a request wait?">15</a></li><li><a href="16-coalescing.html" title="Can two cache misses share one read?">16</a></li><li><a href="17-circuit-breaker.html" title="When is it worth calling a failing dependency again?">17</a></li><li><a href="18-waiter-deadlines.html" title="If one driver gives up, whose read should stop?">18</a></li></ol></nav>
       </details>
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
-        <a href="#replay-a-late-charge-after-the-seat-changes-hands">Run SQL</a>
+        <a href="#inspect-the-local-transaction">Run SQL</a>
+        <a href="#go-deeper-where-does-saga-fit">Go deeper</a>
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
@@ -71,81 +72,108 @@
         <p id="builds-on-11"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
         <ul><li data-block="0"><details><summary>Puzzle 0: Two drivers tap Reserve. Who gets the last space?</summary><p>Two phones can show the same free space. At most one driver can have it booked for the same time.</p><p><a href="00-promise.html">Review puzzle 0</a></p></details></li></ul>
         <p class="small">Starting from zero? The blocks under this puzzle are 1 puzzle: <a href="00-promise.html">0</a>. Know them already? Start here.</p>
-      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../android/00-a-running-app-is-a-process.html"><b>process</b></a> <span class="small">Android from the foundation, puzzle 0: A running app is a process</span></li></ul></aside>
+      </aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>Payment introduces a second decision beyond the reservation itself. The lot holds a space for five minutes. The payment provider charges the driver, but its reply disappears. What should the phone show?</p>
+<p>At 10:00, Ada starts paying for seat B12. The booking service saves <code>hold-ada</code>: B12 belongs to Ada until 10:05, but it is not a confirmed booking yet. It also saves the payment provider's identity <code>charge-91</code> before asking the provider to charge her.</p>
+<p>The provider does charge Ada. Its reply does not reach the booking service.</p>
+<p>At 10:05 the booking service still has no confirmed payment result, so the hold expires and B12 becomes free. At 10:06 Ben books B12. At 10:07 a verified message from the provider finally says that <code>charge-91</code> succeeded. Assume the service has already checked that the message is authentic; provider-message authentication is outside this lesson.</p>
+<p>Should Ada now take B12 from Ben?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
-<figure class="stepper" aria-label="An expired hold and a separate refund obligation"><input type="radio" name="st-payment" id="st-payment-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-payment" id="st-payment-2" aria-label="Step 2 of 4"><input type="radio" name="st-payment" id="st-payment-3" aria-label="Step 3 of 4"><input type="radio" name="st-payment" id="st-payment-4" aria-label="Step 4 of 4">
-<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 265" role="img" aria-labelledby="d-title">
-<title id="d-title">An expired hold and a separate refund obligation</title><defs><marker id="ah-payment-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-ink" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-payment-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-acc" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-payment-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-red" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-payment-path" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-path" d="M0,0 L10,5 L0,10 Z"/></marker></defs>
-<text class="d-b" x="15" y="28" text-anchor="start">Lot record</text>
-<text class="d-b" x="228" y="28" text-anchor="start">Payment record</text>
-<path class="d-dash" d="M205,44V241"/>
-<g class="step s1">
-  <rect class="d-box" x="16" y="51" width="167" height="40" rx="5"/><text class="d-t" x="99.5" y="77" text-anchor="middle">Hold H</text>
-  <rect class="d-box" x="225" y="51" width="177" height="40" rx="5"/><text class="d-t" x="313.5" y="77" text-anchor="middle">Pending</text>
-</g>
-<g class="step s2">
-  <path class="d-arr-acc" d="M95,94V119" marker-end="url(#ah-payment-acc)"/>
-  <rect class="d-bad" x="16" y="126" width="167" height="40" rx="5"/><text class="d-t" x="99.5" y="152" text-anchor="middle">Seat released</text>
-</g>
-<g class="step s3">
-  <path class="d-arr-acc" d="M313,94V119" marker-end="url(#ah-payment-acc)"/>
-  <rect class="d-hl" x="225" y="126" width="177" height="40" rx="5"/><text class="d-t" x="313.5" y="152" text-anchor="middle">Charge paid</text>
-</g>
-<g class="step s4">
-  <path class="d-arr-acc" d="M313,169V188" marker-end="url(#ah-payment-acc)"/>
-  <rect class="d-bad" x="221" y="195" width="184" height="41" rx="5"/><text class="d-t" x="313" y="221.5" text-anchor="middle">Refund pending</text>
-</g>
-<g transform="translate(100 100)" data-move="1:100,100 2:97,176 3:316,176 4:314,248"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
+<figure class="stepper" aria-label="One late charge becomes one refund obligation"><input type="radio" name="st-payment" id="st-payment-1" checked aria-label="Step 1 of 5"><input type="radio" name="st-payment" id="st-payment-2" aria-label="Step 2 of 5"><input type="radio" name="st-payment" id="st-payment-3" aria-label="Step 3 of 5"><input type="radio" name="st-payment" id="st-payment-4" aria-label="Step 4 of 5"><input type="radio" name="st-payment" id="st-payment-5" aria-label="Step 5 of 5">
+<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 300" role="img" aria-labelledby="payment-title">
+<title id="payment-title">One expired hold, one late charge and one reconciled refund</title>
+<text class="d-b" x="18" y="27" text-anchor="start">B12</text>
+<text class="d-b" x="225" y="27" text-anchor="start">Ada's money</text>
+<path class="d-dash" d="M205,42V275"/>
+<g class="step s1 hide-2"><rect class="d-hl" x="18" y="55" width="168" height="46" rx="5"/><text class="d-t" x="102" y="75" text-anchor="middle">Ada holds B12</text><text class="d-mi" x="102" y="92" text-anchor="middle">until 10:05</text><rect class="d-box" x="224" y="55" width="178" height="46" rx="5"/><text class="d-t" x="313" y="75" text-anchor="middle">charge-91</text><text class="d-mi" x="313" y="92" text-anchor="middle">unknown</text></g>
+<g class="step s2 hide-3"><rect class="d-bad" x="18" y="55" width="168" height="46" rx="5"/><text class="d-t" x="102" y="75" text-anchor="middle">Ada expired</text><text class="d-mi" x="102" y="92" text-anchor="middle">B12 free</text><rect class="d-box" x="224" y="55" width="178" height="46" rx="5"/><text class="d-t" x="313" y="75" text-anchor="middle">charge-91</text><text class="d-mi" x="313" y="92" text-anchor="middle">still unknown</text></g>
+<g class="step s3 hide-4"><rect class="d-hl" x="18" y="55" width="168" height="46" rx="5"/><text class="d-t" x="102" y="75" text-anchor="middle">Ben owns B12</text><text class="d-mi" x="102" y="92" text-anchor="middle">confirmed</text><rect class="d-hl" x="224" y="55" width="178" height="46" rx="5"/><text class="d-t" x="313" y="75" text-anchor="middle">charge-91</text><text class="d-mi" x="313" y="92" text-anchor="middle">Ada paid</text><text class="d-r" x="210" y="145" text-anchor="middle">Do not move B12</text></g>
+<g class="step s4 hide-5"><rect class="d-hl" x="18" y="55" width="168" height="46" rx="5"/><text class="d-t" x="102" y="75" text-anchor="middle">Ben: B12</text><text class="d-mi" x="102" y="92" text-anchor="middle">unchanged</text><rect class="d-hl" x="224" y="55" width="178" height="40" rx="5"/><text class="d-t" x="313" y="72" text-anchor="middle">Provider: succeeded</text><text class="d-mi" x="313" y="88" text-anchor="middle">refund:91</text><path class="d-red" d="M313,99V121"/><text class="d-r" x="350" y="115" text-anchor="middle">reply lost</text><rect class="d-bad" x="224" y="126" width="178" height="40" rx="5"/><text class="d-t" x="313" y="151" text-anchor="middle">Service: pending</text></g>
+<g class="step s5"><rect class="d-hl" x="18" y="55" width="168" height="46" rx="5"/><text class="d-t" x="102" y="75" text-anchor="middle">Ben: B12</text><text class="d-mi" x="102" y="92" text-anchor="middle">unchanged</text><rect class="d-hl" x="224" y="55" width="178" height="40" rx="5"/><text class="d-t" x="313" y="72" text-anchor="middle">Provider: succeeded</text><text class="d-mi" x="313" y="88" text-anchor="middle">refund:91</text><path class="d-line" d="M313,99V121"/><rect class="d-hl" x="224" y="126" width="178" height="40" rx="5"/><text class="d-t" x="313" y="151" text-anchor="middle">Service: complete</text></g>
+<g transform="translate(313 110)" data-move="1:313,110 2:102,110 3:313,110 4:313,177 5:313,177"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
 </svg></div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
-<li><p>Hold H is active. The service has a payment-attempt identity. The provider’s outcome has not yet been confirmed.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-payment-2">Next →</label></div></li>
-<li><p>The hold expires and the lot releases the seat. Another driver can now acquire it. This does not tell us whether the original charge succeeded.</p><div class="stepnav"><label for="st-payment-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-payment-3">Next →</label></div></li>
-<li><p>A delayed provider message confirms the charge. The original hold has already expired, so the old customer cannot be assigned the same seat.</p><fieldset class="diagram-prediction" data-hint="The charge proves that money moved. Does it restore the expired right to the seat?" data-reason="Record refund work against this charge and preserve the current holder's seat.">
-<legend>Ada's hold expired and someone else owns the seat. Which durable record should the late charge create?</legend>
-<div class="actions" data-prediction-controls hidden><button type="button" class="button" data-answer>A refund obligation</button><button type="button" class="button">A new claim on the seat</button></div><p class="small" role="status"></p></fieldset><div class="stepnav"><label for="st-payment-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-payment-4">Next →</label></div></li>
-<li><p>Record a refund obligation for this charge. If the refund reply disappears, it stays pending until an authoritative check or a repeat of the same refund confirms it.</p><div class="stepnav"><label for="st-payment-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-payment-1">↺ Again</label></div></li>
+<li><p>At 10:00 Ada holds B12 until 10:05. The provider result for charge-91 is unknown.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 5</span><label class="next" for="st-payment-2">Next →</label></div></li>
+<li><p>At 10:05 Ada's hold expires. B12 becomes free, but the charge result is still unknown.</p><fieldset class="diagram-prediction" data-hint="The charge proves that money moved. Does it restore the expired right to the seat?" data-reason="Record refund work against this charge and preserve the current holder's seat.">
+<legend>Ada's hold expired. If Ben books B12 and charge-91 then succeeds, what should the service record?</legend>
+<div class="actions" data-prediction-controls hidden><button type="button" class="button" data-answer>A refund obligation</button><button type="button" class="button">A new claim on the seat</button></div><p class="small" role="status"></p></fieldset><div class="stepnav"><label for="st-payment-1">← Back</label><span class="count">Step 2 of 5</span><label class="next" for="st-payment-3">Next →</label></div></li>
+<li><p>Ben acquires B12. Then a verified provider message says Ada paid. Preserve Ben's seat and record work for Ada's money.</p><div class="stepnav"><label for="st-payment-2">← Back</label><span class="count">Step 3 of 5</span><label class="next" for="st-payment-4">Next →</label></div></li>
+<li><p>The provider completes refund:charge-91, but its reply is lost. The local obligation remains pending.</p><div class="stepnav"><label for="st-payment-3">← Back</label><span class="count">Step 4 of 5</span><label class="next" for="st-payment-5">Next →</label></div></li>
+<li><p>A status query confirms the provider's success. Only now does the local refund become complete.</p><div class="stepnav"><label for="st-payment-4">← Back</label><span class="count">Step 5 of 5</span><label for="st-payment-1">↺ Again</label></div></li>
 </ol>
-<div class="dots" aria-hidden="true"><label for="st-payment-1" title="Step 1"></label><label for="st-payment-2" title="Step 2"></label><label for="st-payment-3" title="Step 3"></label><label for="st-payment-4" title="Step 4"></label></div>
+<div class="dots" aria-hidden="true"><label for="st-payment-1" title="Step 1"></label><label for="st-payment-2" title="Step 2"></label><label for="st-payment-3" title="Step 3"></label><label for="st-payment-4" title="Step 4"></label><label for="st-payment-5" title="Step 5"></label></div>
 </figure><p class="gif-link"><a href="gifs/payment.gif" download>Save this diagram as a GIF</a></p>
+<p>Stop after step 2. Ada's hold has expired. Predict the two decisions the service must preserve if Ben books B12 and <code>charge-91</code> then succeeds.</p>
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>Represent the process with explicit states such as pending, confirmed, expired and refund pending. Save a payment-attempt identity before contacting the provider. Silence leaves the result unknown. A later authoritative notification or status query lets the service reconcile both records. A saga coordinates local steps and explicitly defined compensating actions.</p>
-<p>Expiry and payment success can race. Both try to transition from pending. The winner determines which transitions remain valid. If the space has been released, late payment success creates durable refund work. A refund is another operation that can fail or take time. The driver needs to distinguish an outstanding refund from one completed by the provider.</p>
-<h3>Trace one late payment</h3>
-<p>At minute zero, hold H owns seat 12. At minute five, expiry releases it. At minute six a different driver acquires the seat. The provider then reports a successful charge for H. Keep the new owner's seat. Record the old charge reference and a pending refund as a durable decision. A second success notification for the same charge finds that decision and produces no additional refund work.</p>
-<p>Now lose the refund response. A worker needs a provider-supported way to query the refund or safely repeat the same refund identity. Mark it complete only after obtaining a confirmed outcome. If neither operation is available, keep it unresolved for reconciliation. Announcing a completed refund from the local send alone would give the driver a false financial status.</p>
+<p>A <b>hold</b> is a saved, temporary claim on a seat. Its deadline answers one local question: may this service still turn that hold into a booking? It does not answer the provider's separate question: did money move?</p>
+<p>The service therefore keeps the two decisions separate:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Record</th><th scope="col">At 10:07</th><th scope="col">What it proves</th></tr></thead><tbody><tr><th scope="row"><code>hold-ada</code></th><td><em>expired</em></td><td>Ada no longer has a claim on B12.</td></tr><tr><th scope="row"><code>hold-ben</code></th><td><em>confirmed</em></td><td>Ben owns B12.</td></tr><tr><th scope="row"><code>charge-91</code></th><td><em>succeeded</em></td><td>The provider charged Ada.</td></tr><tr><th scope="row"><code>refund:charge-91</code></th><td><em>pending</em></td><td>The service owes work to reverse that charge. It does not yet prove money was returned.</td></tr></tbody></table></div>
+<p>The late message may update <code>charge-91</code>, but it must not change Ben's booking. Instead, the same database transaction inserts one <b>refund obligation</b> keyed by <code>charge-91</code>. An obligation is a durable promise that the service still owes work. A uniqueness rule on the charge identity makes a repeated success message find the same obligation rather than create another one.</p>
+<p>This is a <b>compensating action</b>: later work addresses an earlier effect that no longer has its intended business result. It is not a rewind. Ben may already own the seat, so the repair is to refund Ada, not to restore every record to its 10:00 value.</p>
+<h3>The refund can also have an unknown outcome</h3>
+<p>A worker sends a refund request with the stable identity <code>refund:charge-91</code>. In this lesson's provider contract, repeating that identity has one effect and the provider lets the service query its status.</p>
+<p>The provider completes the refund, but the reply is lost. Locally, the obligation must remain pending. “We sent a request” is not proof that Ada received a refund. The worker queries the same refund identity. Only after the provider reports success may the service mark the obligation complete and tell Ada that the refund completed.</p>
+<p>If the provider offers neither a safe repeat identity nor a status query, the service must keep the outcome unresolved and send it for manual reconciliation. Guessing would risk either losing Ada's refund or issuing it twice.</p>
       </section>
-      <section aria-labelledby="replay-a-late-charge-after-the-seat-changes-hands">
-        <h2 id="replay-a-late-charge-after-the-seat-changes-hands">Replay a late charge after the seat changes hands</h2>
-<p>A hold belongs to one driver. Once it expires, another hold can own the seat. The following database already contains Ada's expired hold and Ben's live hold. A verified provider message says charge 91 succeeded for Ada. Where should that message be allowed to write?</p>
+      <section aria-labelledby="run-the-exact-timeline">
+        <h2 id="run-the-exact-timeline">Run the exact timeline</h2>
+<p>The [complete Python fixture](../../labs/payments/late_charge.py) uses an in-memory SQLite database for the booking service. Its small fake provider implements only the stated repeat-and-query contract.</p>
+<pre><code class="language-sh">python3 labs/payments/late_charge.py</code></pre>
+<p>It prints:</p>
+<pre><code class="language-text">10:00 seat=B12 owner=ada hold=pending charge=unknown
+10:05 seat=B12 owner=none hold=expired charge=unknown
+10:06 seat=B12 owner=ben hold=confirmed
+10:07 charge=charge-91 outcome=succeeded ada=refund_pending refund_jobs=1 seat_owner=ben
+duplicate charge=charge-91 refund_jobs=1 seat_owner=ben
+refund_send id=refund:charge-91 local=pending provider=succeeded reply=lost
+reconcile id=refund:charge-91 local=complete provider_calls=1</code></pre>
+<p>The fourth line is the important split: Ada has no seat, but her successful charge creates refund work while Ben remains the confirmed owner. The duplicate line proves that two deliveries still leave one local obligation and still preserve Ben. The last two lines separate the provider's real result from the booking service's knowledge of it.</p>
+<p>Now stop before reconciliation:</p>
+<pre><code class="language-sh">python3 labs/payments/late_charge.py --skip-reconcile</code></pre>
+<p>The provider has succeeded, yet the final local state remains pending because the reply was lost. This is not a contradiction: the two systems know different facts until the status query completes.</p>
+<p>Finally, deliver success before the deadline:</p>
+<pre><code class="language-sh">python3 labs/payments/late_charge.py --before-expiry</code></pre>
+<p>At 10:04 the conditional change from pending to confirmed succeeds. Ada keeps B12 and the program creates zero refund obligations. The same payment result needs a different local action because the hold is still valid.</p>
+<p>At the exact deadline, the expiry handler and the payment handler must both condition their change on the hold still being pending. The database serializes their conflicting writes, so only one handler changes that row. The loser rereads the resulting confirmed or expired state. Expiry must release the inventory in the same local transaction. The fixture uses fixed times to isolate both possible outcomes; it does not run two concurrent handlers.</p>
+      </section>
+      <section aria-labelledby="inspect-the-local-transaction">
+        <h2 id="inspect-the-local-transaction">Inspect the local transaction</h2>
+<p>This smaller database exercise begins after provider verification, Ada's expiry and Ben's booking. It isolates the local duplicate-obligation rule; it does not reproduce the preceding charge-state transaction. Predict the final rows, then run it.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE hold (id TEXT PRIMARY KEY, seat TEXT, state TEXT);
-CREATE TABLE refund_work (charge INTEGER PRIMARY KEY, hold_id TEXT);
-INSERT INTO hold VALUES
-  ('Ada-1', 'B12', 'expired'), ('Ben-2', 'B12', 'confirmed');
+<pre><code class="language-sql">CREATE TABLE holds (
+  id TEXT PRIMARY KEY,
+  seat TEXT NOT NULL,
+  driver TEXT NOT NULL,
+  state TEXT NOT NULL
+);
+CREATE TABLE refund_work (
+  charge_id TEXT PRIMARY KEY,
+  refund_id TEXT NOT NULL UNIQUE,
+  state TEXT NOT NULL
+);
 
-BEGIN;
-UPDATE hold SET state = 'confirmed'
-WHERE id = 'Ada-1' AND state = 'pending';
-INSERT INTO refund_work
-SELECT 91, id FROM hold WHERE id = 'Ada-1' AND state = 'expired'
-ON CONFLICT (charge) DO NOTHING;
-COMMIT;
+INSERT INTO holds VALUES
+  ('hold-ada', 'B12', 'ada', 'expired'),
+  ('hold-ben', 'B12', 'ben', 'confirmed');
 
--- Another delivery of the same success for the expired hold.
-INSERT INTO refund_work
-SELECT 91, id FROM hold WHERE id = 'Ada-1' AND state = 'expired'
-ON CONFLICT (charge) DO NOTHING;
+-- A verified success for Ada arrives after expiry.
+INSERT INTO refund_work VALUES
+  ('charge-91', 'refund:charge-91', 'pending')
+ON CONFLICT (charge_id) DO NOTHING;
 
-SELECT id, seat, state FROM hold ORDER BY id;
-SELECT charge, hold_id FROM refund_work;</code></pre>
+-- The same provider message arrives again.
+INSERT INTO refund_work VALUES
+  ('charge-91', 'refund:charge-91', 'pending')
+ON CONFLICT (charge_id) DO NOTHING;
+
+SELECT id, driver, state FROM holds ORDER BY id;
+SELECT charge_id, refund_id, state FROM refund_work;</code></pre>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -153,41 +181,49 @@ SELECT charge, hold_id FROM refund_work;</code></pre>
 <button type="button" class="button" data-reset hidden>Restore original SQL</button>
 </div>
 <p class="small" role="status"></p><div data-output></div></div>
-<p>Both hold states stay the same and exactly one refund job names charge 91. A worker must still reconcile that refund with the provider. The database row records an obligation, not money arriving on a card.</p>
-<p>Change the fixture to the earlier instant: replace the entire two-row insert with the statement below.</p>
-<pre><code class="language-sql">INSERT INTO hold VALUES ('Ada-1', 'B12', 'pending');</code></pre>
-<p>The same handler should confirm Ada and create no refund work. In production, the expiry path also releases inventory atomically, and a separate constraint must enforce a single live holder for each seat. This excerpt isolates how the payment handler treats an already-decided hold.</p>
+<p>Neither statement updates the holds table, so Ada stays expired and Ben stays confirmed. The primary key permits only one refund row for <code>charge-91</code>; <code>ON CONFLICT ... DO NOTHING</code> makes the repeated delivery leave that row unchanged. This proves one local obligation. It does not call a payment provider and cannot prove that a refund happened.</p>
       </section>
+      <details class="depth-puzzle" id="go-deeper-where-does-saga-fit">
+        <summary><span class="depth-label">Go deeper</span>where does “saga” fit?</summary>
+        <div class="depth-content">
+<p>The name <b>saga</b> describes a longer business operation split into local transactions in different services, with explicit recovery when a later step fails. Here the booking database cannot atomically commit together with an external payment provider. The hold, charge result and refund progress therefore need saved identities and states that survive a crash.</p>
+<p>Do not begin with “use a saga.” Begin with the promises:</p>
+<ol><li>an expired hold cannot reclaim a seat;</li><li>each successful late charge creates one refund obligation;</li><li>duplicate messages do not create duplicate local obligations;</li><li>a refund is reported complete only from an authoritative provider result;</li><li>unresolved obligations remain visible for retry, query or human review.</li></ol>
+<p>Only then choose orchestration, events, a workflow engine or another implementation. The word does not supply these rules by itself.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>Write the allowed transitions. Trace success before expiry, success after expiry, duplicate success and no notification at all. In the last case, decide when to query the provider and when to escalate unresolved work. What stable identity prevents a repeated refund?</p>
+<ol><li>Run the default fixture. Point to the line that proves Ben's booking is preserved and the separate line that proves Ada's money requires work.</li><li>Run <code>--skip-reconcile</code>. Explain why the correct customer message is “refund pending,” even though the fake provider already succeeded.</li><li>Run <code>--before-expiry</code>. Name the one condition that changed and why it removes the refund obligation.</li><li>In the second SQL insert, change <code>charge-91</code> to <code>charge-92</code> and <code>refund:charge-91</code> to <code>refund:charge-92</code>. Predict two refund rows, run it, then explain why two provider identities represent two operations to this database.</li></ol>
+<p>Pass when you can keep these four facts separate for any trace: who owns the seat, whether the charge succeeded, whether refund work exists and whether the provider confirmed the refund.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
-<legend>What does a missing provider reply mean?</legend>
-<input type="radio" name="q-11-payment-1" id="q-11-payment-1-1"><label for="q-11-payment-1-1"><span>The charge was declined</span></label>
-<input type="radio" name="q-11-payment-1" id="q-11-payment-1-2" data-ok><label for="q-11-payment-1-2"><span>The result is unknown</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> The charge may already have completed. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> The charge may already have completed.</p>
+<legend>Ben owns B12 when Ada's late charge succeeds. What changes?</legend>
+<input type="radio" name="q-11-payment-1" id="q-11-payment-1-1" data-ok><label for="q-11-payment-1-1"><span>Record refund work; keep Ben's seat</span></label>
+<input type="radio" name="q-11-payment-1" id="q-11-payment-1-2"><label for="q-11-payment-1-2"><span>Record refund work; take Ben's seat</span></label>
+<p class="fb ok opt-1"><b>Right.</b> The charge result and the current seat owner are separate decisions.</p>
+<p class="fb no opt-2"><b>Not quite.</b> The expired hold no longer grants a right to the seat. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>A charge succeeds after the space was released. What follows here?</legend>
-<input type="radio" name="q-11-payment-2" id="q-11-payment-2-1" data-ok><label for="q-11-payment-2-1"><span>Create refund work</span></label>
-<input type="radio" name="q-11-payment-2" id="q-11-payment-2-2"><label for="q-11-payment-2-2"><span>Take the space from its new owner</span></label>
-<p class="fb ok opt-1"><b>Right.</b> The original hold no longer owns the space.</p>
-<p class="fb no opt-2"><b>Not quite.</b> The original hold no longer owns the space. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>The worker sent <code>refund:charge-91</code>, but its reply was lost. What may the service claim?</legend>
+<input type="radio" name="q-11-payment-2" id="q-11-payment-2-1" data-ok><label for="q-11-payment-2-1"><span>Refund pending</span></label>
+<input type="radio" name="q-11-payment-2" id="q-11-payment-2-2"><label for="q-11-payment-2-2"><span>Refund complete</span></label>
+<p class="fb ok opt-1"><b>Right.</b> Query or safely repeat the same provider operation before reporting completion.</p>
+<p class="fb no opt-2"><b>Not quite.</b> Sending is not an authoritative outcome. <a class="show-me" href="#run-the-exact-timeline">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>Does sending a refund request complete the refund?</legend>
-<input type="radio" name="q-11-payment-3" id="q-11-payment-3-1" data-ok><label for="q-11-payment-3-1"><span>Confirm the provider's result</span></label>
-<input type="radio" name="q-11-payment-3" id="q-11-payment-3-2"><label for="q-11-payment-3-2"><span>Yes, sending is sufficient</span></label>
-<p class="fb ok opt-1"><b>Right.</b> Compensation can also have an uncertain outcome.</p>
-<p class="fb no opt-2"><b>Not quite.</b> Compensation can also have an uncertain outcome. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>The same verified success message for <code>charge-91</code> arrives twice. What prevents two local refund obligations?</legend>
+<input type="radio" name="q-11-payment-3" id="q-11-payment-3-1"><label for="q-11-payment-3-1"><span>The five-minute hold deadline</span></label>
+<input type="radio" name="q-11-payment-3" id="q-11-payment-3-2" data-ok><label for="q-11-payment-3-2"><span>A uniqueness rule on the charge identity</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> The deadline decides whether the hold is valid, not whether two messages name the same charge. <a class="show-me" href="#inspect-the-local-transaction">Re-read that part ↑</a></p>
+<p class="fb ok opt-2"><b>Right.</b> Both deliveries name the same durable charge identity.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/saga">Azure Architecture Center · Saga</a> — “coordinating a sequence of local transactions across multiple services”</li></ul></details>
-      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A missing payment reply leaves an unknown outcome that needs reconciliation.</p></div></section>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.stripe.com/payments/existing-customers?platform=web&amp;ui=stripe-hosted">Stripe · Payments for existing customers</a> — “Triggering fulfillment only from your Checkout landing page is unreliable.” The example uses a delayed server-side result rather than trusting a phone callback.</li><li><a href="https://docs.stripe.com/payments/alipay">Stripe · Alipay payments</a> — documents asynchronous refunds and final <code>refund.updated</code> or <code>refund.failed</code> notifications. The fixture's provider is a teaching model, not a claim that every provider has the same contract.</li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction">Microsoft Azure Architecture Center · Compensating Transaction</a> — “A compensating transaction doesn't necessarily return the system data to its state at the start.”</li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/saga">Microsoft Azure Architecture Center · Saga</a> — defines a saga as a sequence of local transactions and stresses explicit compensating work when a later step fails.</li><li>Martin Kleppmann and Chris Riccomini, <em>Designing Data-Intensive Applications</em>, 2nd ed., O'Reilly, 2026, chapters 8 and 9 — inspiration for separating an external effect from local knowledge and for retrying with stable operation identities. The timeline, database exercise and code here are original.</li></ul></details>
+      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A late charge must not reclaim a released seat. Save one refund obligation, then keep it pending until the payment provider confirms the refund outcome.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">The charge can be correct and still be late. Where did the request spend its time?</p>
       <nav class="pager" aria-label="Previous and next puzzle">
@@ -195,7 +231,7 @@ SELECT charge, hold_id FROM refund_work;</code></pre>
         <a class="button primary" href="12-diagnosis.html">Puzzle 12: Is the database slow, or is the request waiting to reach it? →</a>
       </nav>
 
-      <p class="small fix-link">Something wrong or unclear on this page? <a href="mailto:m.pachulski94@gmail.com?subject=Course%3A%20What%20if%20the%20space%20expires%20before%20payment%20is%20confirmed%3F&body=Which%20part%2C%20and%20what%20was%20wrong%20or%20unclear%3F%0A%0A">Tell me</a>: a puzzle that didn't click is a bug in the puzzle.</p>
+      <p class="small fix-link">Something wrong or unclear on this page? <a href="mailto:m.pachulski94@gmail.com?subject=Course%3A%20What%20happens%20when%20payment%20succeeds%20after%20the%20hold%20expires%3F&body=Which%20part%2C%20and%20what%20was%20wrong%20or%20unclear%3F%0A%0A">Tell me</a>: a puzzle that didn't click is a bug in the puzzle.</p>
     </article>
   </main>
   <noscript><img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fcourse%2Fsystem-design%2F11-payment" alt="" width="1" height="1"></noscript>
