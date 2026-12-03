@@ -50,6 +50,16 @@ test.describe('Course', () => {
     await expect(page.locator('.course-card a[href="android/"]').first()).toBeVisible();
   });
 
+  test('the catalog demo reads the saved reservation after either arrival order', async ({ page }) => {
+    await page.goto('/course/');
+    const preview = page.getByRole('region', { name: 'Two requests. One space.' });
+    const result = preview.getByRole('status');
+    await preview.getByRole('button', { name: 'Ada first' }).click();
+    await expect(result).toHaveText(/Ada: confirmed\s+Ben: lot full\s+Saved booking: Ada · 0 spaces free/);
+    await preview.getByRole('button', { name: 'Ben first' }).click();
+    await expect(result).toHaveText(/Ben: confirmed\s+Ada: lot full\s+Saved booking: Ben · 0 spaces free/);
+  });
+
   test('overview starts at the first puzzle and lists every puzzle', async ({ page }) => {
     await page.goto('/course/android/');
     await expect(page.locator('h1')).toHaveCount(1);

@@ -537,11 +537,23 @@ function renderIndex(cs) {
     return entries.map(e => `<li data-summary="${L.esc(e.summary)}"><a href="${c.id}/${e.href}">${L.esc(e.title)}</a> · ${L.esc(c.meta.title)}</li>`);
   }).join('');
   const body = `    <section class="catalog-hero" aria-labelledby="courses-heading">
-      <div class="wrap">
-        <p class="eyebrow">Free courses · no sign-up</p>
-        <h1 id="courses-heading">Engineering courses</h1>
-        <p class="lede">New to backend engineering? Begin with one request from a client to a server. Work up to deploying a service and defending a system design.</p>
-        <p class="actions"><a class="button primary" href="backend-ops/${byId['backend-ops'].puzzles[0].slug}.html">Start with your first request</a> <a class="button" href="me.html">Your learning</a></p>
+      <div class="wrap home-hero-grid">
+        <div>
+          <h1 id="courses-heading">Engineering courses</h1>
+          <p class="lede">Start with one request. Work up to shipping a service and testing what it does when something fails.</p>
+          <p class="actions"><a class="button primary" href="#browse-courses">Browse courses</a> <a class="button" href="me.html">Your learning</a></p>
+        </div>
+        <section class="feature-panel reservation-preview" aria-labelledby="reservation-preview-title">
+          <h2 id="reservation-preview-title">Two requests. One space.</h2>
+          <p>Ada and Ben ask for the last parking space. Choose whose request reaches the database first.</p>
+          <form class="reservation-actions" data-reservation-demo hidden>
+            <input type="hidden" name="spaces" value="1">
+            <button type="submit" class="button" value="Ada">Ada first</button>
+            <button type="submit" class="button" value="Ben">Ben first</button>
+          </form>
+          <output class="reservation-result" aria-live="polite" aria-atomic="true" hidden></output>
+          <a class="feature-link" href="../labs/parking-design/#race">Open the reservation lab</a>
+        </section>
       </div>
     </section>
     <div class="wrap catalog-body" id="browse-courses">
@@ -559,7 +571,8 @@ ${soon ? `      <details class="course-extras"><summary>${L.esc(cat.title)}</sum
     title: 'Free courses – Mateusz Pachulski',
     description: 'Learn backend engineering, system design, Android, networking and device integrations through short lessons and practical experiments.',
     canonical: `${L.SITE}/course/`,
-    base: '../', current: 'courses', feed: false, script: ['progress-index.js', 'course.js'],
+    base: '../', current: 'courses', feed: false, styleVersion: 'portal-1',
+    script: ['progress-index.js', 'course.js', '../labs/parking-design/reservations.js', 'reservation-preview.js'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against primary sources. Your progress is saved only in this browser.</p>
       <p class="small"><a href="../learning/">Learning log</a> · <a href="../">pachulski.dev</a></p>`,
     body,
