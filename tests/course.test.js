@@ -24,6 +24,26 @@ test.describe('Course', () => {
     }
   });
 
+  test('home keeps the catalog visible and opens the menu by keyboard', async ({ page }) => {
+    await page.goto('/');
+    const header = page.getByRole('navigation', { name: 'Sections', exact: true });
+    const courses = header.getByRole('link', { name: 'Courses', exact: true });
+    const trigger = header.getByRole('button', { name: 'Menu' });
+    const menu = header.locator('#home-menu');
+    await expect(courses).toBeInViewport();
+    await expect(menu).toBeHidden();
+    await trigger.press('Enter');
+    await expect(menu.getByRole('link', { name: 'Portfolio' })).toBeVisible();
+    await trigger.press('Escape');
+    await expect(menu).toBeHidden();
+
+    const paths = page.getByRole('navigation', { name: 'Course paths' });
+    await expect(paths.getByRole('link')).toHaveCount(4);
+    await paths.getByRole('link', { name: /Backend & system design/ }).click();
+    await expect(page).toHaveURL(/\/course\/#backend$/);
+    await expect(page.getByRole('heading', { name: 'Backend and system design' })).toBeVisible();
+  });
+
   test('the catalog links every live course', async ({ page }) => {
     await page.goto('/course/');
     await expect(page.locator('h1')).toHaveCount(1);

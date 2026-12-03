@@ -17,11 +17,10 @@ test.describe('Music', () => {
     execFileSync('node', ['scripts/build-music.js', '--check'], { cwd: ROOT, stdio: 'pipe' });
   });
 
-  test('home page links to the music section from both navs', async ({ page }) => {
+  test('home page omits the retired studio promotion', async ({ page }) => {
     await page.goto('/');
-    for (const nav of ['nav[aria-label="Sections"]', 'nav[aria-label="Footer"]']) {
-      await expect(page.locator(`${nav} a[href="music/"]`)).toBeAttached();
-    }
+    await expect(page.getByRole('heading', { name: 'In the studio' })).toHaveCount(0);
+    await expect(page.locator('a[href="music/"]')).toHaveCount(0);
   });
 
   test('the index lists every recipe', async ({ page }) => {
