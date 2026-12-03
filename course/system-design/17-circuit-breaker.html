@@ -69,14 +69,11 @@
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-17">
-        <p id="builds-on-17"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="16"><details><summary>Puzzle 16: Can two cache misses share one read?</summary><p>Sharing a pending result by key removes duplicate work while that result is being fetched.</p><p><a href="16-coalescing.html">Review puzzle 16</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 4 puzzles: <a href="00-promise.html">0</a> → <a href="01-demand.html">1</a> → <a href="15-routing.html">15</a> → <a href="16-coalescing.html">16</a>. Know them already? Start here.</p>
-      </aside>
+
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>Request coalescing let two callers share a result, including a failed result. Now suppose storage keeps failing after that shared read. Each new request can occupy a worker until its own deadline. If callers keep arriving, how can the map service give storage a quiet interval and still discover that it has recovered?</p>
+<p>The previous puzzle let callers share one storage lookup. Storage is a dependency, the part the map service relies on to answer. A later caller could start a new lookup after the first failed. Suppose those new attempts keep failing. The first failure arrives at 5 ms, the second at 10 ms, and the next caller arrives at 50 ms.</p>
+<p>Every attempt that reaches failing storage takes up time on a worker. How can the service stop sending new work for a while and then test whether storage can answer again?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -107,17 +104,18 @@
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>A <b>circuit breaker</b> remembers recent call outcomes. Think of a closed electrical switch allowing current to flow. In the closed state this policy allows calls. Two consecutive qualifying failures open it. While open it refuses new attempts immediately. This policy waits 100 milliseconds after opening before permitting a trial call, known as a probe. During that half-open trial, other requests are refused.</p>
-<p>A timeout answers how long one call can wait. A breaker decides whether a new call may start. The probe itself also needs a timeout. A full-lot business refusal can be a healthy response from storage, so define in advance which errors count as dependency failures.</p>
+<p>A <b>circuit breaker</b> uses recent call outcomes to decide which new calls may go through. Think of an electrical switch. When it is closed, calls can pass. In this example two consecutive storage failures open the switch. New attempts receive an immediate refusal for the next 100 ms.</p>
+<p>Once that interval ends, the next caller may send one trial call, known as a probe. The switch is half-open while waiting for that call's result. The probe's success closes it and ordinary calls can pass again. Its failure opens a new quiet interval. Other callers are refused while the one trial is underway.</p>
+<p>A timeout tells one caller when to stop waiting. The breaker decides whether a new call may start. A trial call also needs its own time limit. Define what counts as a failure first. A correct answer of “lot full” shows storage can answer the question.</p>
       </section>
       <section aria-labelledby="try-a-successful-and-a-failed-probe">
         <h2 id="try-a-successful-and-a-failed-probe">Try a successful and a failed probe</h2>
-<p>Each time in the code is milliseconds on one local clock. The fixture delivers failure responses at times 5 and 10, opens the breaker at 10, and sends a request at 50. Predict whether storage receives that request. Then compare the row at 111, when the probe is in flight, with the row at 116, when its response has arrived.</p>
+<p>Each time in the code is milliseconds on one local clock. The model delivers failures at 5 and 10, opens at 10 and sends a request at 50. Predict whether storage receives it. Select “Recovery probe succeeds” and click “Run scenario.” Compare 111, when the trial is still waiting for a reply, with 116. Then select “Recovery probe fails” and run again.</p>
 <div class="read-path-example" data-read-path="breaker">
 <pre><code class="language-javascript">if (state === 'open' &amp;&amp; time &gt;= nextProbe) state = 'ready';
 const allowed = state === 'closed' || state === 'ready';
 if (state === 'ready') state = 'probing';</code></pre>
-<div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Recovery probe succeeds</option><option value="1">Recovery probe fails</option><option value="2">Recovery probe never replies</option></select></label>
+<div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Recovery probe succeeds</option><option value="1">Recovery probe fails</option><option value="2">Recovery probe never replies</option><option value="3">Missing reply with a probe deadline</option></select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
@@ -133,14 +131,14 @@ if (state === 'ready') state = 'probing';</code></pre>
     rows.push({ time, event: name, state, decision: allowed ? 'call' : 'refuse' });
     return allowed;
   }
-  function complete(time, ok) {
+  function complete(time, ok, event = 'reply') {
     failures = ok ? 0 : failures + 1;
     if (ok) state = 'closed';
     else if (state === 'probing' || failures &gt;= 2) {
       state = 'open';
       nextProbe = time + 100;
     }
-    rows.push({ time, event: 'reply', state, decision: ok ? 'success' : 'failure' });
+    rows.push({ time, event, state, decision: ok ? 'success' : 'failure' });
   }
 
   if (attempt(0, 'first')) complete(5, false);
@@ -148,9 +146,17 @@ if (state === 'ready') state = 'probing';</code></pre>
   attempt(50, 'early');
   if (attempt(110, 'probe')) {
     attempt(111, 'during probe');
-    if (probeReply !== 'missing') complete(115, probeReply === 'success');
+    if (probeReply === 'success' || probeReply === 'failure') {
+      complete(115, probeReply === 'success');
+    }
   }
   attempt(116, 'next');
+  if (probeReply === 'timeout') {
+    complete(130, false, 'probe deadline');
+    attempt(229, 'before new trial');
+    if (attempt(230, 'new trial')) complete(235, true);
+    attempt(236, 'after recovery');
+  }
   return rows;
 }</code></pre></details></div>
 <p>The caller at 50 is refused locally. The caller at 110 holds the one probe slot. The caller at 111 cannot start a second trial. A successful reply at 115 closes the breaker, allowing the attempt at 116. A failed reply opens it for another 100 milliseconds, until 215. The rows separate attempts from responses so the interval while the probe is unanswered stays visible.</p>
@@ -158,16 +164,17 @@ if (state === 'ready') state = 'probing';</code></pre>
       <details class="depth-puzzle" id="go-deeper-what-does-the-simple-policy-leave-out">
         <summary><span class="depth-label">Go deeper</span>What does the simple policy leave out?</summary>
         <div class="depth-content">
-<p>The fixture orders the first two calls and their replies. In a busy service dozens of older calls might finish after the breaker opens. Associate probes and results with the generation of the breaker state that admitted them. An old success should not close a newer open generation. Each service instance also makes its own decision unless the design explicitly shares state.</p>
+<p>The model orders the first two calls and their replies. In a busy service older calls might still finish after the breaker opens. For example, a trial that timed out at 130 ms might reply at 131 ms. Check that the reply belongs to a trial still allowed to decide the switch's state before applying it. Each running copy of the map service keeps its own switch unless the design shares that state.</p>
 <details class="recall"><summary>If ten instances each admit one probe, how many probes might the dependency see?</summary><p>Up to ten in that recovery interval. The one-probe rule in this fixture belongs to one instance.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>Select the missing-reply scenario. The probe begins at 110 and never reports success or failure. Predict the state at 116 and whether the next call reaches storage.</p>
+<ol><li>Select “Recovery probe never replies.” The probe begins at 110 ms. Predict the state at 116 ms and whether the next call reaches storage.</li><li>Select “Missing reply with a probe deadline.” The trial now has 20 ms to answer. Predict when the breaker opens again and the earliest time it can try another call. Run it and compare the rows at 130, 229 and 230 ms.</li></ol>
       </section>
-      <details class="course-extras" id="compare-your-result"><summary>Compare your result</summary><p>The fixture stays in the probing state and refuses the next call. The experiment has no probe timeout. Describe the deadline and cleanup your real client needs before applying the policy.</p></details>
+      <details class="course-extras" id="compare-your-result"><summary>Compare your result</summary><p>The first run stays in the probing state. The missing reply leaves the one slot occupied and the caller at 116 ms is refused. In the second run that caller is still refused, and the probe deadline fires at 130 ms. The breaker counts the expiry as a failure. It refuses at 229 ms and admits a new trial at 230 ms. The new trial succeeds at 235 ms, allowing the ordinary call at 236 ms.</p>
+<p>Here the deadline is an event injected by the test. It releases the breaker's trial slot. The storage operation may still be running, so a real implementation tracks which trial was admitted. A late reply from the expired trial must leave the newer interval alone.</p></details>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">

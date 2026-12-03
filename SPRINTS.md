@@ -304,3 +304,7 @@ Puzzle 13 follows receipts 10, 20 and 30 through a saved copy, a mistaken deleti
 ## Distributed system design · one chair, two purchase attempts
 
 Puzzle 14 separates the assigned-seat guarantee from the optional feed deadline exercise. The learner predicts the duplicate, sees the failure in editable SQLite, then checks the event-and-seat rule under cancellation and a different show. A two-connection command-line drill starts both buyers together and compares their recorded outcomes with the committed tickets.
+
+## Distributed system design · follow one read from dispatch to reply
+
+Puzzles 15–18 now build from assignment to shared work, failure admission and caller deadlines. The practice map covers every puzzle in the course with a changed condition and observable result. The revised final project asks for routing, storage-call and deadline evidence alongside the booking outcome.

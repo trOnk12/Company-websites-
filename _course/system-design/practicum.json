@@ -1,25 +1,31 @@
 {
   "title": "Defend the last seat under peak load",
   "brief": "Design the admission and reservation paths for assigned concert seats. The reviewer will interrupt the most awkward transaction and ask which promises still hold.",
-  "prerequisites": "Complete the inventory, retry, overload, payment and recovery lessons. Be able to distinguish a confirmed grant from a map reading.",
+  "prerequisites": "Complete the inventory, retry, overload, payment, recovery and read-path lessons. Be able to distinguish a confirmed grant from a map reading.",
   "setup": "Use a single event with one remaining seat B12. Two customers submit distinct reservation IDs. During the wider peak, 160 attempts arrive per second for 60 seconds. The service can complete 120 per second, queues at most 300 and starts empty.",
   "steps": [
     "Write the confirmation, full-seat and timeout contracts from the customer’s perspective. Identify the event-and-seat key, the owner of the durable decision and the request ID used for a replay.",
     "Trace two contenders. Stop the winning process after its commit and before the reply. Retry the same intention through another process and list every surviving grant.",
     "Calculate queue length and cumulative drops after 60 seconds. Change recovery arrivals to 70 per second and predict the time needed to empty the queue.",
     "Release an expired hold, grant the seat to another customer and then deliver the old payment success twice. Draw the durable transitions through reconciliation.",
-    "Storage returns two qualifying failures at 5 and 10 ms. Your breaker waits 100 ms and allows one probe. Label the caller at 50, the probe at 110 and its competing caller at 111. Contrast a confirmed recovery at 115 with a missing probe reply. Specify the probe deadline and the state change when it expires. If two drivers share a map read, give them different wait budgets and state who can still receive the result after the first timeout."
+    "Route arrivals at 0, 0 and 10 ms to two workers who each handle one read at a time. The first read needs 100 ms and the other two need 10 ms each. Compare the third read's wait when taking turns and when counting unfinished work. Name one recorded workload where you would test your rule.",
+    "Storage returns two qualifying failures at 5 and 10 ms. Your breaker waits 100 ms and allows one probe. Label the caller at 50, the probe at 110 and its competing caller at 111. Contrast a confirmed recovery at 115 with a missing probe reply. Specify the probe deadline and the state change when it expires.",
+    "Two drivers share one pending map read on the same service copy. One can wait 400 ms and the other six seconds. Trace the two user replies when storage answers after one second. Then move the second driver to another copy. Return both drivers to one copy and let both deadlines expire first. State what happens to the outstanding work."
   ],
   "evidence": [
     "Only one customer owns B12. The winner can retrieve the same grant after restart, and the replay consumes no other seat.",
     "The calculation accounts for all 9,600 arrivals as completions, queued work or drops. It states the service-rate assumptions.",
-    "Two notifications for one old charge produce one refund intention. Verify completion with the payment provider before reporting it to the driver."
+    "Two notifications for one old charge produce one refund intention. Verify completion with the payment provider before reporting it to the driver.",
+    "Record the third read's arrival, worker and start time for both routing rules. List which requests reach storage at 50, 110 and 111 ms and show when a new probe becomes eligible after the deadline.",
+    "Record both driver replies and the number of storage reads on one and two service copies. Record whether the operation ends after the last caller's deadline or only when storage finishes."
   ],
   "worked": [
     "A commits the grant and inventory change together. B loses the conditional transition. A’s first response vanishes, but a lookup under A’s request identity finds the surviving grant. Reading the final free count alone cannot distinguish this history from a double sale.",
     "Demand exceeds capacity by 40 each second. With the stated one-second queue model, the service completes 7,200, keeps 300 and drops 2,100 by the minute boundary. During recovery 50 spare completions per second clear 300 waiting requests in six seconds.",
     "After the old hold expires, its later charge cannot confirm the new owner’s seat. Save a refund intention keyed to that charge and track it until the provider confirms its outcome. The database can guarantee one local intention. Repeating an external refund safely depends on the provider’s contract.",
-    "With the example policy the caller at 50 gets a local refusal. At 110 one probe goes through, and the call at 111 is refused. A success at 115 closes the breaker. If a probe instead has a 20 ms deadline from admission, record its timeout at 130, reopen, and wait until 230 for the next probe. A late response from the expired trial must not change that newer state."
+    "Read 3 arrives at 10 ms. Taking turns assigns it to A, which finishes its first job at 100 ms, for a 90 ms wait. Counting unfinished work assigns read 3 to B, which has just finished. Run the same arrivals and durations for both rules and compute arrival-to-start delay.",
+    "With the example policy the caller at 50 gets a local refusal. At 110 one probe goes through, and the call at 111 is refused. A success at 115 closes the breaker. If a probe instead has a 20 ms deadline from admission, record its timeout at 130, reopen, and wait until 230 for the next probe. Associate each reply with its trial so an expired trial cannot close the newer state.",
+    "The first driver gets a timeout. The second still gets the map at one second. One service copy starts one read, while two independent copies each start one. If both deadlines expire before storage answers, both drivers receive timeouts. In this model storage still finishes its read, then the service removes it from the table of pending lookups."
   ],
   "variation": "The venue now sells unassigned admission and reserves five independent rights at each of two gates. Seven customers reach gate A and one reaches B while the gates cannot communicate.",
   "solution": "A admits five and refuses or defers two; B admits one. Four rights remain at B. A transfer must remove spendable rights at the source before they can be spent at the destination and preserve identity across retries. The cost during disconnection is lower utilization."

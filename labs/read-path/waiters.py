@@ -7,6 +7,8 @@ from threading import Event, Lock, Thread
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
+WAIT_SECONDS = {"short": 0.4, "medium": 0.8, "long": 6}
+
 
 @contextmanager
 def serve(get):
@@ -43,10 +45,11 @@ def request(url):
 
 
 class MapService:
-    def __init__(self, origin, workers, joined):
+    def __init__(self, origin, workers, joined, completed):
         self.origin = origin
         self.workers = workers
         self.joined = joined
+        self.completed = completed
         self.lock = Lock()
         self.pending = {}
 
@@ -61,6 +64,7 @@ class MapService:
             with self.lock:
                 del self.pending[lot]
                 result.set_result(response)
+        self.completed.put(lot)
 
     def get(self, path):
         lot, budget = path.strip("/").split("/")
@@ -72,15 +76,16 @@ class MapService:
                 self.workers.submit(self.fill, lot, result)
         self.joined.put(lot)
         try:
-            return result.result(timeout=0.4 if budget == "short" else 6)
+            return result.result(timeout=WAIT_SECONDS[budget])
         except TimeoutError:
             return 504, "caller deadline"
 
 
-def experiment(split):
+def experiment(split, both_expire=False):
     release_origin = Event()
     origin_calls = Queue()
     joined = Queue()
+    completed = Queue()
 
     def origin(path):
         origin_calls.put(path)
@@ -91,23 +96,34 @@ def experiment(split):
     with ExitStack() as stack:
         storage = stack.enter_context(serve(origin))
         workers = stack.enter_context(ThreadPoolExecutor(max_workers=4))
-        first = stack.enter_context(serve(MapService(storage, workers, joined).get))
-        second = (stack.enter_context(serve(MapService(storage, workers, joined).get))
+        first_service = MapService(storage, workers, joined, completed)
+        first = stack.enter_context(serve(first_service.get))
+        second = (stack.enter_context(serve(MapService(storage, workers, joined, completed).get))
                   if split else first)
         callers = stack.enter_context(ThreadPoolExecutor(max_workers=2))
         try:
             short = callers.submit(request, first + "/west/short")
             assert joined.get(timeout=4) == "west"
-            long = callers.submit(request, second + "/west/long")
+            second_wait = "medium" if both_expire else "long"
+            long = callers.submit(request, second + "/west/" + second_wait)
             assert joined.get(timeout=4) == "west"
             expected = 2 if split else 1
             for _ in range(expected):
                 assert origin_calls.get(timeout=4) == "/west"
             assert short.result(timeout=4) == (504, "caller deadline")
-            assert not long.done()
+            if both_expire:
+                assert long.result(timeout=4) == (504, "caller deadline")
+                assert completed.empty()
+                with first_service.lock:
+                    assert not first_service.pending["west"].done()
+            else:
+                assert not long.done()
         finally:
             release_origin.set()
-        assert long.result(timeout=4) == (200, "west map")
+        if not both_expire:
+            assert long.result(timeout=4) == (200, "west map")
+        for _ in range(expected):
+            assert completed.get(timeout=4) == "west"
         assert origin_calls.empty()
 
         # There is no completed-answer cache. Another request starts another read.
@@ -122,3 +138,5 @@ if __name__ == "__main__":
         calls = experiment(split)
         scope = "two instances" if split else "one instance"
         print(f"{scope}: short=504, long=200, origin reads during overlap={calls}, later read=200")
+    calls = experiment(False, both_expire=True)
+    print(f"both expire: Ada=504, Ben=504, origin finishes afterwards, origin reads during overlap={calls}, later read=200")

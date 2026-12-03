@@ -69,14 +69,13 @@
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-15">
-        <p id="builds-on-15"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="1"><details><summary>Puzzle 1: How much traffic arrives after a concert?</summary><p>The daily total tells you how much work arrived in a day. To test a busy period, count how much arrived in that period and how long it lasted.</p><p><a href="01-demand.html">Review puzzle 1</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="00-promise.html">0</a> → <a href="01-demand.html">1</a>. Know them already? Start here.</p>
-      </aside>
+
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>The capacity estimate counted requests in flight across the whole service. Now split that work between two workers serving the same map. Each can run one request at a time. The first read takes 100 milliseconds. The next three take 10 each. After ten milliseconds one worker is idle. Why might the next arrival still wait ninety milliseconds?</p>
+<p>The previous puzzle changed what the service checks before it sells a ticket. Now change what the service checks before it assigns a map read.</p>
+<p>Two workers, A and B, can each answer one request at a time. They can serve the same map. Assign each arrival to a worker immediately. If that worker is busy, the request waits behind its earlier work. This model keeps the request on its assigned worker until it finishes.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Read</th><th scope="col">Arrival</th><th scope="col">Time it needs once a worker starts</th></tr></thead><tbody><tr><th scope="row">1</th><td>0 ms</td><td>100 ms</td></tr><tr><th scope="row">2</th><td>0 ms</td><td>10 ms</td></tr><tr><th scope="row">3</th><td>10 ms</td><td>10 ms</td></tr><tr><th scope="row">4</th><td>20 ms</td><td>10 ms</td></tr></tbody></table></div>
+<p>A starts read 1 and B starts read 2. At 10 ms read 2 finishes just as read 3 arrives. Why might read 3 still wait another 90 ms?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -111,17 +110,18 @@
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>A load balancer receives requests and picks a healthy worker for each. <b>Round robin</b> means taking turns: A, B, A, B. Imagine two supermarket checkouts where one shopper arrives with a full cart. Sending every other shopper to that checkout distributes shoppers evenly, yet someone with one item may wait behind the full cart.</p>
-<p>In this experiment the dispatcher knows which requests have finished. A second policy picks the worker with the fewest outstanding requests and breaks ties in favor of A. At time 10, B has just finished its first read. A still has 90 milliseconds of work. The policy can see that difference without knowing how long the new request will take.</p>
+<p>A load balancer picks a worker for each incoming request. <b>Round robin</b> means taking turns in a fixed order. With two workers the order repeats A, B, A, B. Imagine two supermarket checkouts. Sending every other shopper to the same checkout distributes shoppers evenly. A shopper with one item can still land behind a full cart.</p>
+<p>The second rule counts outstanding requests. These are requests already assigned to a worker that have yet to finish, including the one running and any waiting. Pick the worker with the smaller count. If counts tie, pick A. At 10 ms, A has one unfinished request and B has zero. The rule only needs those counts to pick B.</p>
       </section>
       <section aria-labelledby="run-both-routing-policies">
         <h2 id="run-both-routing-policies">Run both routing policies</h2>
-<p>Each input pair gives arrival time and service time in milliseconds. A worker starts a request when both the request and the worker are ready. An earlier completion at exactly the arrival time frees that worker before dispatch. Before pressing Run scenario, predict request three's worker, start and finish. Run the scenario and check the third row. Now switch policies and make a second prediction.</p>
+<p>Each input pair gives arrival time and time spent doing the read in milliseconds. For example, 10 and 10 mean the request arrives at 10 ms and needs 10 ms of work. When the finish time of an assigned read equals the next arrival, count it as finished. For the new read, start at the later of its arrival and the selected worker's last scheduled finish. If read 3 starts at 100 ms, it waited 100 − 10 = 90 ms.</p>
+<p>Choose “Round robin.” Predict the worker, start and finish of read 3, then click “Run scenario” and check its row. Switch to “Fewest outstanding requests” and make another prediction before running.</p>
 <div class="read-path-example" data-read-path="routing">
 <pre><code class="language-javascript">const busy = finishTimes.map(times =&gt; times.filter(t =&gt; t &gt; arrival).length);
 let worker = index % 2;
 if (policy === 'fewest outstanding') worker = busy[0] &lt;= busy[1] ? 0 : 1;</code></pre>
-<div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Round robin</option><option value="1">Fewest outstanding requests</option><option value="2">Equal jobs, round robin</option></select></label>
+<div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Round robin</option><option value="1">Fewest outstanding requests</option><option value="2">Equal jobs, round robin</option><option value="3">Equal counts, unequal work</option></select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
@@ -140,21 +140,23 @@ if (policy === 'fewest outstanding') worker = busy[0] &lt;= busy[1] ? 0 : 1;</co
       arrival, start, finish, waiting: start - arrival };
   });
 }</code></pre></details></div>
-<p>With round robin, request three arrives at 10, starts on A at 100 and finishes at 110. With the second policy it starts on B at 10 and finishes at 20. Neither worker became faster. Only the queue in front of that request changed.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Rule for read 3</th><th scope="col">Worker</th><th scope="col">Start</th><th scope="col">Finish</th><th scope="col">Wait</th></tr></thead><tbody><tr><th scope="row">Round robin</th><td>A</td><td>100 ms</td><td>110 ms</td><td>90 ms</td></tr><tr><th scope="row">Fewest outstanding</th><td>B</td><td>10 ms</td><td>20 ms</td><td>0 ms</td></tr></tbody></table></div>
+<p>Read 3 still takes 10 ms to run in both cases. Changing which queue it enters removes the 90 ms wait in this example.</p>
       </section>
       <details class="depth-puzzle" id="go-deeper-which-count-can-the-balancer-see">
         <summary><span class="depth-label">Go deeper</span>Which count can the balancer see?</summary>
         <div class="depth-content">
-<p>A network connection can carry several requests at once. A balancer that counts open connections observes something different from the outstanding request count in this experiment. If A has one connection carrying 100 concurrent reads and B has two carrying one read each, a least-connections policy can choose A. Decide what your actual proxy measures before treating its setting as a solution.</p>
+<p>A network connection can carry several requests at once. A rule that counts connections sees a different number from a rule that counts unfinished requests. If A has one connection carrying 100 reads at once and B has two carrying one read each, a least-connections policy can choose A. Check which count your actual load balancer uses. In this experiment a single model has immediate knowledge of every completion.</p>
 <details class="recall"><summary>Which observation would help you check the setting?</summary><p>Compare per-worker active requests, connection counts and waiting times under the same burst.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>Select the equal-jobs scenario. Only the first read's duration changes, from 100 to 10 milliseconds. Predict the third request's waiting time under round robin, then run the code.</p>
+<ol><li>Select “Equal jobs, round robin.” Only read 1 changes from 100 ms to 10 ms. Predict the wait for read 3.</li><li>Select “Equal counts, unequal work.” Compared with the second rule's original run, only read 2 changes from 10 ms to 11 ms. At time 10, which worker wins the tie? How long does read 3 wait?</li></ol>
       </section>
-      <details class="course-extras" id="compare-your-result"><summary>Compare your result</summary><p>Both workers finish at 10. The difference in waiting time disappears. Next ask what happens when every worker waits on the same overloaded database. Routing alone cannot increase that database's capacity.</p></details>
+      <details class="course-extras" id="compare-your-result"><summary>Compare your result</summary><p>In the equal-jobs scenario, both workers finish their first reads at 10 ms. A starts read 3 immediately. In the equal-counts scenario, both workers still have one request at 10 ms. A wins the tie, and read 3 waits 90 ms even though B becomes free one millisecond later. Equal counts can hide different amounts of remaining work.</p>
+<p>Using finish times to evaluate a rule after the fact is easy in a model. A real system would have to estimate the remaining work before picking a worker. Test a new rule on the same recorded workload and keep the waiting time, time spent doing the read, and whether the reply arrived after its deadline.</p></details>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
@@ -179,7 +181,7 @@ if (policy === 'fewest outstanding') worker = busy[0] &lt;= busy[1] ? 0 : 1;</co
 <p class="fb no opt-2"><b>Not quite.</b> The experiment counts unfinished requests at dispatch. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://nginx.org/en/docs/http/load_balancing.html">NGINX · Load balancing methods</a> — “least number of active connections”</li></ul></details>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://nginx.org/en/docs/http/load_balancing.html">NGINX · Load balancing methods</a> — “least number of active connections”</li><li><a href="https://sre.google/sre-book/load-balancing-datacenter/">Site Reliability Engineering · Load Balancing in the Datacenter</a> — explains how uneven work can leave otherwise usable capacity idle. The four-read schedule here is an original example.</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Evenly distributed request counts can hide an uneven distribution of work.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">Choosing a worker can reduce waiting. What if two reads on that worker ask storage the very same question?</p>

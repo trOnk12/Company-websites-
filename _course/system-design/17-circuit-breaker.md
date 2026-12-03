@@ -7,7 +7,9 @@ takeaway: A circuit breaker refuses work while open and limits the probes that t
 
 ## The problem
 
-Request coalescing let two callers share a result, including a failed result. Now suppose storage keeps failing after that shared read. Each new request can occupy a worker until its own deadline. If callers keep arriving, how can the map service give storage a quiet interval and still discover that it has recovered?
+The previous puzzle let callers share one storage lookup. Storage is a dependency, the part the map service relies on to answer. A later caller could start a new lookup after the first failed. Suppose those new attempts keep failing. The first failure arrives at 5 ms, the second at 10 ms, and the next caller arrives at 50 ms.
+
+Every attempt that reaches failing storage takes up time on a worker. How can the service stop sending new work for a while and then test whether storage can answer again?
 
 ## See it
 
@@ -16,13 +18,15 @@ Request coalescing let two callers share a result, including a failed result. No
 
 ## The building block
 
-A **circuit breaker** remembers recent call outcomes. Think of a closed electrical switch allowing current to flow. In the closed state this policy allows calls. Two consecutive qualifying failures open it. While open it refuses new attempts immediately. This policy waits 100 milliseconds after opening before permitting a trial call, known as a probe. During that half-open trial, other requests are refused.
+A **circuit breaker** uses recent call outcomes to decide which new calls may go through. Think of an electrical switch. When it is closed, calls can pass. In this example two consecutive storage failures open the switch. New attempts receive an immediate refusal for the next 100 ms.
 
-A timeout answers how long one call can wait. A breaker decides whether a new call may start. The probe itself also needs a timeout. A full-lot business refusal can be a healthy response from storage, so define in advance which errors count as dependency failures.
+Once that interval ends, the next caller may send one trial call, known as a probe. The switch is half-open while waiting for that call's result. The probe's success closes it and ordinary calls can pass again. Its failure opens a new quiet interval. Other callers are refused while the one trial is underway.
+
+A timeout tells one caller when to stop waiting. The breaker decides whether a new call may start. A trial call also needs its own time limit. Define what counts as a failure first. A correct answer of “lot full” shows storage can answer the question.
 
 ## Try a successful and a failed probe
 
-Each time in the code is milliseconds on one local clock. The fixture delivers failure responses at times 5 and 10, opens the breaker at 10, and sends a request at 50. Predict whether storage receives that request. Then compare the row at 111, when the probe is in flight, with the row at 116, when its response has arrived.
+Each time in the code is milliseconds on one local clock. The model delivers failures at 5 and 10, opens at 10 and sends a request at 50. Predict whether storage receives it. Select “Recovery probe succeeds” and click “Run scenario.” Compare 111, when the trial is still waiting for a reply, with 116. Then select “Recovery probe fails” and run again.
 
 ```read-path breaker
 ```
@@ -31,17 +35,20 @@ The caller at 50 is refused locally. The caller at 110 holds the one probe slot.
 
 ## Go deeper: What does the simple policy leave out?
 
-The fixture orders the first two calls and their replies. In a busy service dozens of older calls might finish after the breaker opens. Associate probes and results with the generation of the breaker state that admitted them. An old success should not close a newer open generation. Each service instance also makes its own decision unless the design explicitly shares state.
+The model orders the first two calls and their replies. In a busy service older calls might still finish after the breaker opens. For example, a trial that timed out at 130 ms might reply at 131 ms. Check that the reply belongs to a trial still allowed to decide the switch's state before applying it. Each running copy of the map service keeps its own switch unless the design shares that state.
 
 - If ten instances each admit one probe, how many probes might the dependency see?::Up to ten in that recovery interval. The one-probe rule in this fixture belongs to one instance.
 
 ## Try it
 
-Select the missing-reply scenario. The probe begins at 110 and never reports success or failure. Predict the state at 116 and whether the next call reaches storage.
+1. Select “Recovery probe never replies.” The probe begins at 110 ms. Predict the state at 116 ms and whether the next call reaches storage.
+2. Select “Missing reply with a probe deadline.” The trial now has 20 ms to answer. Predict when the breaker opens again and the earliest time it can try another call. Run it and compare the rows at 130, 229 and 230 ms.
 
 ## Compare your result
 
-The fixture stays in the probing state and refuses the next call. The experiment has no probe timeout. Describe the deadline and cleanup your real client needs before applying the policy.
+The first run stays in the probing state. The missing reply leaves the one slot occupied and the caller at 116 ms is refused. In the second run that caller is still refused, and the probe deadline fires at 130 ms. The breaker counts the expiry as a failure. It refuses at 229 ms and admits a new trial at 230 ms. The new trial succeeds at 235 ms, allowing the ordinary call at 236 ms.
+
+Here the deadline is an event injected by the test. It releases the breaker's trial slot. The storage operation may still be running, so a real implementation tracks which trial was admitted. A late reply from the expired trial must leave the newer interval alone.
 
 ## Check yourself
 

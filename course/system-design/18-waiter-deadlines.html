@@ -70,9 +70,9 @@
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-18">
         <p id="builds-on-18"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="17"><details><summary>Puzzle 17: When is it worth calling a failing dependency again?</summary><p>A circuit breaker refuses work while open and limits the probes that test recovery.</p><p><a href="17-circuit-breaker.html">Review puzzle 17</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 5 puzzles: <a href="00-promise.html">0</a> → <a href="01-demand.html">1</a> → <a href="15-routing.html">15</a> → <a href="16-coalescing.html">16</a> → <a href="17-circuit-breaker.html">17</a>. Know them already? Start here.</p>
-      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../android/00-a-running-app-is-a-process.html"><b>process</b></a> <span class="small">Android from the foundation, puzzle 0: A running app is a process</span></li></ul></aside>
+        <ul><li data-block="16"><details><summary>Puzzle 16: Can two cache misses share one read?</summary><p>Sharing a pending result by key removes duplicate work while that result is being fetched.</p><p><a href="16-coalescing.html">Review puzzle 16</a></p></details></li><li data-block="17"><details><summary>Puzzle 17: When is it worth calling a failing dependency again?</summary><p>A circuit breaker refuses work while open and limits the probes that test recovery.</p><p><a href="17-circuit-breaker.html">Review puzzle 17</a></p></details></li></ul>
+        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="16-coalescing.html">16</a> → <a href="17-circuit-breaker.html">17</a>. Know them already? Start here.</p>
+      </aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>The circuit breaker currently allows calls. Ada and Ben ask the same worker for the west map. Request coalescing gives them one pending storage read. Ada can wait 400 milliseconds. Ben can wait six seconds. Storage has not replied when Ada's time runs out. When Ada gets a timeout, is Ben still waiting? What must happen before his six-second deadline for him to receive the map?</p>
@@ -105,70 +105,91 @@
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>Separate three lifetimes: Ada's wait, Ben's wait and the storage operation. A single storage read can supply both callers. Each caller waits for whichever happens first: its own deadline or the shared result. When Ada's deadline wins, the service can send her a timeout. Ben still holds a reference to the shared work.</p>
+<p>Suppose both callers start at time zero. Ada can wait until 400 ms. Ben can wait six seconds, or 6,000 ms. Storage completes at its own time. Each caller receives whichever arrives first for that caller, their deadline or the shared answer.</p>
+<p>If storage replies after 400 ms and before six seconds, Ada has already received a timeout and Ben can still receive the map. A caller's deadline ends that caller's wait. The service can continue to use the same pending result for the other caller.</p>
 <p>Think of two people waiting for the same printed train timetable. Ada leaves to catch a bus. Ben is still at the counter, so the clerk keeps printing. If expensive work should stop when everyone leaves, the clerk needs to know how many people remain. That is a separate policy.</p>
       </section>
       <section aria-labelledby="run-the-two-callers">
         <h2 id="run-the-two-callers">Run the two callers</h2>
-<p>The browser starts both waits and releases the deadline and storage result in a controlled order. It models the deadline as an explicit event so the result does not depend on how fast your phone is. Before pressing Run scenario, predict Ben's reply if storage succeeds before his deadline and how many storage reads will have started. Then run both callers on one instance. Then change only the routing so each caller reaches a different instance. Predict which column changes. The reads column is cumulative, including the fresh lookup in the last row.</p>
+<p>The browser starts both waits and releases the deadline and storage events in a fixed order. The model advances on events instead of waiting for a real clock. Choose “Both callers reach one instance.” Predict both replies and the number of storage reads before clicking “Run scenario.”</p>
+<p>Next choose “One caller on each instance.” Each service copy keeps its own pending table. Can the two callers still get the same replies? Predict which count changes. The final row includes a fresh read started after the first two callers and their storage work have finished.</p>
 <div class="read-path-example" data-read-path="waiters">
 <pre><code class="language-javascript">if (!pending.has(lot)) {
   reads++;
   const work = storageReady.then(() =&gt; '200 ' + lot);
-  pending.set(lot, work.finally(() =&gt; pending.delete(lot)));
+  const shared = work.finally(() =&gt; pending.delete(lot));
+  pending.set(lot, shared);
+  fills.push(shared);
 }
 return Promise.race([pending.get(lot), deadline]);</code></pre>
-<div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Both callers reach one instance</option><option value="1">One caller on each instance</option></select></label>
+<div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Both callers reach one instance</option><option value="1">One caller on each instance</option><option value="2">Both deadlines expire on one instance</option></select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
-<details class="course-extras"><summary>Read the complete runnable code</summary><pre><code class="language-javascript">async function compareWaiters(split) {
-  let releaseStorage, expireCaller;
+<details class="course-extras"><summary>Read the complete runnable code</summary><pre><code class="language-javascript">async function compareWaiters(split, bothExpire = false) {
+  let releaseStorage, expireAda, expireBen;
   let reads = 0;
+  const fills = [];
   const storageReady = new Promise(resolve =&gt; { releaseStorage = resolve; });
-  const shortDeadline = new Promise(resolve =&gt; { expireCaller = resolve; });
-  const noDeadlineInThisTrace = new Promise(() =&gt; {});
+  const adaDeadline = new Promise(resolve =&gt; { expireAda = resolve; });
+  const benDeadline = new Promise(resolve =&gt; { expireBen = resolve; });
 
   function makeInstance() {
     const pending = new Map();
-    return function read(lot, deadline) {
+    function read(lot, deadline) {
       if (!pending.has(lot)) {
         reads++;
         const work = storageReady.then(() =&gt; '200 ' + lot);
-        pending.set(lot, work.finally(() =&gt; pending.delete(lot)));
+        const shared = work.finally(() =&gt; pending.delete(lot));
+        pending.set(lot, shared);
+        fills.push(shared);
       }
       return Promise.race([pending.get(lot), deadline]);
-    };
+    }
+    return { read, pending };
   }
 
   const first = makeInstance();
   const second = split ? makeInstance() : first;
-  const short = first('west', shortDeadline);
-  const long = second('west', noDeadlineInThisTrace);
-  expireCaller('504 timeout');
+  const rows = [];
+  function record(event, short, long) {
+    const row = { event, short, long, reads };
+    if (bothExpire) row.pending = first.pending.size;
+    rows.push(row);
+  }
+  const short = first.read('west', adaDeadline);
+  const long = second.read('west', benDeadline);
+  expireAda('504 timeout');
   const shortReply = await short;
-  const rows = [{ event: 'deadline', short: shortReply, long: 'waiting', reads }];
+  record('deadline', shortReply, 'waiting');
+  if (bothExpire) {
+    expireBen('504 timeout');
+    record('Ben deadline', shortReply, await long);
+  }
   releaseStorage();
+  await Promise.all(fills); // Even two expired waits leave their uncancelled work running.
   const longReply = await long;
-  rows.push({ event: 'storage replies', short: shortReply, long: longReply, reads });
-  const later = await second('west', noDeadlineInThisTrace);
-  rows.push({ event: 'later lookup: ' + later, short: 'finished', long: 'finished', reads });
+  record('storage replies', shortReply, longReply);
+  const later = await second.read('west', new Promise(() =&gt; {}));
+  record('later lookup: ' + later, 'finished', 'finished');
   return rows;
 }</code></pre></details></div>
-<p>The code first looks up the pending work for the lot. The last line creates a separate wait for each caller. Winning that race does not cancel the other promise. Each instance has its own list of pending operations. A later call after cleanup starts a new read because this fixture has no completed-answer cache.</p>
+<p>The code first looks up the pending work for the lot. The last line creates a separate wait for each caller using both that result and the caller's own deadline. A later call after cleanup starts a new read because the model only keeps unfinished lookups.</p>
+<p>Select “Both deadlines expire on one instance” for a third prediction. Just after Ben's deadline, how many callers are still waiting? Does the model remove the pending lookup at that instant or when storage finishes? Check the pending column, which counts the unfinished lookups still in the service's table.</p>
       </section>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>Does this outcome also occur across real HTTP connections? Save <a href="/labs/read-path/waiters.py">the local experiment</a> as waiters.py and run the command below with Python 3. The script starts temporary HTTP servers on your own computer. Each service instance has its own pending table. They run in the same Python process and share an executor for the storage calls.</p>
+<p>Does this outcome also occur across real HTTP connections? Save <a href="/labs/read-path/waiters.py">the local experiment</a> as waiters.py. Open a terminal in the folder where you saved it and run this command with Python 3. The script starts temporary servers on your computer. Each service copy keeps its own pending table.</p>
 <pre><code class="language-sh">python3 waiters.py</code></pre>
-<p>The script holds the storage response until both driver requests have entered their handlers and the short wait has ended. The following lines are the decision in the handler. The timeout belongs to the caller waiting on the future, the object holding the eventual answer. The storage worker continues running. The status is 504 Gateway Timeout because the map service is acting as a gateway: it answers for a storage read it is waiting on.</p>
+<p>The script holds the storage response until both requests have joined their lookup. The next line waits for that existing read's result using the current caller's time limit. A successful map has HTTP status 200. If this caller runs out of time, the map service answers with 504 because it still lacks the storage reply needed to answer the request.</p>
 <pre><code class="language-python">try:
-    return result.result(timeout=0.4 if budget == &quot;short&quot; else 6)
-except concurrent.futures.TimeoutError:   # the same class as TimeoutError from Python 3.11
+    return result.result(timeout=WAIT_SECONDS[budget])
+except TimeoutError:
     return 504, &quot;caller deadline&quot;</code></pre>
       </section>
-      <details class="course-extras" id="compare-your-result"><summary>Compare your result</summary><p>On one instance, the server returns 504 to Ada and 200 to Ben after one overlapping storage read. Across two instances the driver replies stay the same, but storage receives two reads. Both runs also verify a successful fresh lookup after cleanup. The difference comes from the location of the pending table.</p>
-<p>What if both drivers leave? This implementation still lets an already-started storage read finish. To justify canceling it, count remaining waiters under the same ownership rule as registration and check that storage actually stopped the work. A client timeout alone cannot establish that the underlying work stopped.</p></details>
+      <details class="course-extras" id="compare-your-result"><summary>Compare your result</summary><div class="table-wrap"><table><thead><tr><th scope="col">Scenario</th><th scope="col">Ada</th><th scope="col">Ben</th><th scope="col">Storage reads for the first two callers</th><th scope="col">Total after the later lookup</th></tr></thead><tbody><tr><th scope="row">One service copy, Ada's deadline first</th><td>504</td><td>200</td><td>1</td><td>2</td></tr><tr><th scope="row">Separate copies, Ada's deadline first</th><td>504</td><td>200</td><td>2</td><td>3</td></tr><tr><th scope="row">One service copy, both deadlines first</th><td>504</td><td>504</td><td>1</td><td>2</td></tr></tbody></table></div>
+<p>In the third browser case the pending count stays at one after Ben's deadline and falls to zero when storage replies. The native drill repeats all three cases. Its last case uses 400 ms and 800 ms to shorten the experiment. It verifies both timeouts and the unfinished entry before releasing the storage response. The service completes that read, removes the pending entry and starts another read for the later caller. The script prints the two caller statuses and how many reads started for the overlap.</p>
+<p>A service that wants to stop unused work needs to track how many callers still need each result. Suppose a new west caller arrives as Ben leaves. If the service accepts the new caller on the same entry before it decides to stop the read, that caller still needs the result. If it has already removed the entry and started stopping the old read, the new caller needs a fresh lookup. Verify both the pending table and whether storage actually stops.</p></details>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">

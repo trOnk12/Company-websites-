@@ -16,41 +16,53 @@ The circuit breaker currently allows calls. Ada and Ben ask the same worker for 
 
 ## The building block
 
-Separate three lifetimes: Ada's wait, Ben's wait and the storage operation. A single storage read can supply both callers. Each caller waits for whichever happens first: its own deadline or the shared result. When Ada's deadline wins, the service can send her a timeout. Ben still holds a reference to the shared work.
+Suppose both callers start at time zero. Ada can wait until 400 ms. Ben can wait six seconds, or 6,000 ms. Storage completes at its own time. Each caller receives whichever arrives first for that caller, their deadline or the shared answer.
+
+If storage replies after 400 ms and before six seconds, Ada has already received a timeout and Ben can still receive the map. A caller's deadline ends that caller's wait. The service can continue to use the same pending result for the other caller.
 
 Think of two people waiting for the same printed train timetable. Ada leaves to catch a bus. Ben is still at the counter, so the clerk keeps printing. If expensive work should stop when everyone leaves, the clerk needs to know how many people remain. That is a separate policy.
 
 ## Run the two callers
 
-The browser starts both waits and releases the deadline and storage result in a controlled order. It models the deadline as an explicit event so the result does not depend on how fast your phone is. Before pressing Run scenario, predict Ben's reply if storage succeeds before his deadline and how many storage reads will have started. Then run both callers on one instance. Then change only the routing so each caller reaches a different instance. Predict which column changes. The reads column is cumulative, including the fresh lookup in the last row.
+The browser starts both waits and releases the deadline and storage events in a fixed order. The model advances on events instead of waiting for a real clock. Choose “Both callers reach one instance.” Predict both replies and the number of storage reads before clicking “Run scenario.”
+
+Next choose “One caller on each instance.” Each service copy keeps its own pending table. Can the two callers still get the same replies? Predict which count changes. The final row includes a fresh read started after the first two callers and their storage work have finished.
 
 ```read-path waiters
 ```
 
-The code first looks up the pending work for the lot. The last line creates a separate wait for each caller. Winning that race does not cancel the other promise. Each instance has its own list of pending operations. A later call after cleanup starts a new read because this fixture has no completed-answer cache.
+The code first looks up the pending work for the lot. The last line creates a separate wait for each caller using both that result and the caller's own deadline. A later call after cleanup starts a new read because the model only keeps unfinished lookups.
+
+Select “Both deadlines expire on one instance” for a third prediction. Just after Ben's deadline, how many callers are still waiting? Does the model remove the pending lookup at that instant or when storage finishes? Check the pending column, which counts the unfinished lookups still in the service's table.
 
 ## Try it
 
-Does this outcome also occur across real HTTP connections? Save [the local experiment](https://pachulski.dev/labs/read-path/waiters.py) as waiters.py and run the command below with Python 3. The script starts temporary HTTP servers on your own computer. Each service instance has its own pending table. They run in the same Python process and share an executor for the storage calls.
+Does this outcome also occur across real HTTP connections? Save [the local experiment](https://pachulski.dev/labs/read-path/waiters.py) as waiters.py. Open a terminal in the folder where you saved it and run this command with Python 3. The script starts temporary servers on your computer. Each service copy keeps its own pending table.
 
 ```sh
 python3 waiters.py
 ```
 
-The script holds the storage response until both driver requests have entered their handlers and the short wait has ended. The following lines are the decision in the handler. The timeout belongs to the caller waiting on the future, the object holding the eventual answer. The storage worker continues running. The status is 504 Gateway Timeout because the map service is acting as a gateway: it answers for a storage read it is waiting on.
+The script holds the storage response until both requests have joined their lookup. The next line waits for that existing read's result using the current caller's time limit. A successful map has HTTP status 200. If this caller runs out of time, the map service answers with 504 because it still lacks the storage reply needed to answer the request.
 
 ```python
 try:
-    return result.result(timeout=0.4 if budget == "short" else 6)
-except concurrent.futures.TimeoutError:   # the same class as TimeoutError from Python 3.11
+    return result.result(timeout=WAIT_SECONDS[budget])
+except TimeoutError:
     return 504, "caller deadline"
 ```
 
 ## Compare your result
 
-On one instance, the server returns 504 to Ada and 200 to Ben after one overlapping storage read. Across two instances the driver replies stay the same, but storage receives two reads. Both runs also verify a successful fresh lookup after cleanup. The difference comes from the location of the pending table.
+| Scenario | Ada | Ben | Storage reads for the first two callers | Total after the later lookup |
+| --- | ---: | ---: | ---: | ---: |
+| One service copy, Ada's deadline first | 504 | 200 | 1 | 2 |
+| Separate copies, Ada's deadline first | 504 | 200 | 2 | 3 |
+| One service copy, both deadlines first | 504 | 504 | 1 | 2 |
 
-What if both drivers leave? This implementation still lets an already-started storage read finish. To justify canceling it, count remaining waiters under the same ownership rule as registration and check that storage actually stopped the work. A client timeout alone cannot establish that the underlying work stopped.
+In the third browser case the pending count stays at one after Ben's deadline and falls to zero when storage replies. The native drill repeats all three cases. Its last case uses 400 ms and 800 ms to shorten the experiment. It verifies both timeouts and the unfinished entry before releasing the storage response. The service completes that read, removes the pending entry and starts another read for the later caller. The script prints the two caller statuses and how many reads started for the overlap.
+
+A service that wants to stop unused work needs to track how many callers still need each result. Suppose a new west caller arrives as Ben leaves. If the service accepts the new caller on the same entry before it decides to stop the read, that caller still needs the result. If it has already removed the entry and started stopping the old read, the new caller needs a fresh lookup. Verify both the pending table and whether storage actually stops.
 
 ## Check yourself
 

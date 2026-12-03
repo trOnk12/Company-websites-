@@ -8,6 +8,8 @@ The [distributed recovery puzzle](system-design/13-recovery.md) gives SQL and sy
 
 The [assigned-seat puzzle](system-design/14-design-review.md) tests why a correct total can hide a duplicate claim. The [two-connection SQLite drill](../labs/parking-design/assigned_seat.py) checks fixed and broken designs, Saturday sales and Friday resale after cancellation. A production booking test still needs two real client replies, a read after restart and the purchase/payment boundary.
 
+The [system design practice map](system-design/PRACTICE-MAP.md) records the hands-on transfer exercise for all 19 distributed design puzzles. The last four use a shared runnable model. Three new cases distinguish equal request counts from equal work, a stuck probe from a timed-out probe, and two expired callers from a stopped storage read. The separate HTTP fixture measures actual replies and origin calls for one and two service copies, including the case where both callers have left while the read remains pending.
+
 | Course | What the current material exercises | Next assessment and acceptance evidence |
 | --- | --- | --- |
 | Android foundations | The [trail-note project](android/practicum.json) traces activity recreation and recovery after process death. The background-work chapter follows a persistent worker through a retry. | **Test a constrained background upload on Android.** Supply an emulator-ready fixture. Hold the network constraint, release it, inject a retry and assert the recorded upload effect occurred once. Retain the worker states and durable records. [Android WorkManager integration testing](https://developer.android.com/develop/background-work/background-tasks/testing/persistent/integration-testing) |
