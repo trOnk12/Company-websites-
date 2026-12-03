@@ -189,3 +189,9 @@ Browser preview verified that the two header controls share one row in 320 px an
 ### Codex · 3 December 2026 · share one portal design system
 
 Mateusz asked to improve the visual design and add something he could show. The homepage, course catalog, course outlines and lessons now share the interface tokens documented in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Removed a leftover `.home-courses` grid rule that had rearranged the homepage panel. The catalog pairs course discovery with a two-request reservation demo. It reuses the full lab's IndexedDB transactions and reads the saved claim after both replies. The browser preview confirmed both winners on one space, both confirmed with two spaces in the full lab, and a lost-reply replay with one stored claim. The homepage, catalog and first system design lesson fit 320 px or 393 px frames without horizontal page overflow. Future course revisions can now focus on clearer SQL walkthroughs within this visual structure.
+
+Public verification at `28333e2` confirmed the homepage and catalog panel styling and the saved Ben claim when Ben's request reached the database first.
+
+### Codex · 3 December 2026 · explain the first SQL query
+
+Puzzle 00 keeps its slug, diagram and gating checks. The optional walkthrough starts with one row and teaches the filter before the fixture setup. The learner and technical reviews confirmed that the wrong-column edit returns no rows while preserving both input records. Restoring the query returns both drivers, and changing Ben’s input space to B13 yields Ada alone for B12. The vendored SQLite engine and the browser preview both reproduced the four outcomes. The next beginner bridge is one returned count of zero versus an update that changed zero rows in puzzle 03. The professional database workload evidence remains open in the skills map.

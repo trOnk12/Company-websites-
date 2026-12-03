@@ -103,3 +103,7 @@ The learner pass found that 15 needed one worked input pair, 16 needed an explic
 ## 3 December 2026 · Stop the old query and keep the new one
 
 The depth exercise in puzzle 18 starts with a paused read and one remaining caller. The first learner review scored 7/10 and found the overlap and the expected failed check hard to reproduce. The revision specifies which query is paused at each step, the exact broken line, the expected assertion and the recovered result. The second review scored 9/10. The technical pass reproduced both orders and the broken case. It also prompted an immediate release of the paused replacement after the failed check, so the learner sees the assertion promptly. The original diagram and three quiz questions are preserved.
+
+## 3 December 2026 · Read the first SQL query by hand
+
+Puzzle 00 now shows the three-line question before the setup. A worked row connects each clause to the booking table. The learner predicts the result, changes the filter to the wrong column, restores it, then edits Ben’s starting booking. The learner scored 9/10 and answered the three main questions from the original path. Both reviewers reproduced the variants. The browser editor returned two, zero, two and one row; the last named Ada. The diagram and saved puzzle identity are unchanged.

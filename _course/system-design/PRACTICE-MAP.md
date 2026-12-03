@@ -6,7 +6,7 @@ Use the last column to review a lesson. Ask the learner to change the stated inp
 
 | Puzzle | What the learner demonstrates | Change one thing and check the result |
 | --- | --- | --- |
-| [00 · The last space](00-promise.md) | Separate a request and a confirmed booking. | Swap which phone arrives first. One space still produces one booking. Two spaces can produce two bookings. |
+| [00 · The last space](00-promise.md) | Separate a request and a confirmed booking. Read a booking table one row at a time. | Swap which phone arrives first and inspect the saved booking. In SQL, change the filter to the wrong column and explain the empty answer. Restore the filter, move Ben to B13 and find only Ada for B12. |
 | [01 · The concert rush](01-demand.md) | Derive arrivals per second and work in flight from a stated duration. | Compress the same demand into five minutes. Check 800 arrivals/s and 120 requests in flight under the fixed-duration assumption. |
 | [02 · A lost reply](02-write-boundary.md) | Look up a committed booking through a new database connection. | Replace the marked commit with a rollback. The second connection finds no booking. |
 | [03 · One winner](03-conditional-write.md) | Use the affected-row count and stored grant to tell who won. | Roll back Ada's update and predict Ben's result. Check both the counter and saved grant. |

@@ -39,9 +39,25 @@ Which row would you need to change so that Ada keeps B12 and Ben parks elsewhere
 
 ## Go deeper: Read the booking table with SQL
 
-**SQL** is a language for reading and changing records in a database. Here the database is a temporary copy of that two-row table. The browser starts with a fresh copy on every run.
+**SQL** is a language for reading and changing records in a database. A question we send to the database is called a query. Our first question is “Which drivers have B12 booked tonight?” Use the two rows you just read.
 
-Read the setup first. The first line creates a table named bookings with two columns, driver and space. Both store text. The next two lines put one row in the table for each driver. Quotes mark text values such as 'Ada'.
+```sql
+SELECT driver
+FROM bookings
+WHERE space = 'B12';
+```
+
+Read the middle line first, then the last line, then the first line. This is a way to work out the answer by hand.
+
+| Line | What to do by hand |
+| --- | --- |
+| **FROM** bookings | Start with the table named bookings. Each row gives one driver and their space. |
+| **WHERE** space equals B12 | Look down the Space column. Keep each row where the value is B12. |
+| **SELECT** driver | From each kept row, copy just the Driver value into the answer. |
+
+Try this on Ben’s row. His space is B12, so keep the row and copy Ben. Then try Ada’s row. Predict the complete list and how many rows it has before you run the code.
+
+The first three lines of the runnable block build the same practice table. The first names its two columns and says their values are text. The next two add Ada and Ben. Single quotes mark text values such as 'Ada' and 'B12'. The browser starts with a fresh table every time you click “Run SQL.”
 
 ```sql run
 CREATE TABLE bookings (driver TEXT, space TEXT);
@@ -53,9 +69,25 @@ FROM bookings
 WHERE space = 'B12';
 ```
 
-Read the last three lines together. **FROM** names the table to read. **WHERE** checks each row and keeps it if space equals B12. The line that starts with select tells the database to show the driver column from the rows it kept.
+Click “Run SQL” and compare the result table with your prediction. Look for both names regardless of their order. Two saved bookings for B12 tonight break the rule.
 
-Press Run SQL. The answer contains two rows, Ada and Ben. The reservation rule allows one. Choose Edit SQL and change only Ben’s space from B12 to B13 in the line that adds his booking. Predict which name appears when you run it again. This second run uses a different example input where B13 was available too. Ada is now the only driver the query finds for B12.
+Now ask the wrong question. Click “Edit SQL” and replace just the last line with this line. Predict which rows will pass the check, then click “Run SQL” again.
+
+```sql
+WHERE driver = 'B12';
+```
+
+The result has zero rows. The new check searches for a driver named B12. The two bookings are still in the setup. An empty answer can mean you asked the wrong question. Click “Restore original SQL” and run it again to see both names.
+
+Finally, change the data. If the editor is closed, click “Edit SQL” again. Imagine an example where a second space is available. Replace only the line that adds Ben’s booking with this one.
+
+```sql
+INSERT INTO bookings VALUES ('Ben', 'B13');
+```
+
+Leave the last line alone. Predict who will appear in the answer, then run it. Ada is now the only driver it finds for B12. This time the answer changes because the data changed.
+
+- Compare your two edits. Which edit changed the starting rows and which changed only the question?::Editing Ben’s starting booking changed the rows. Changing the column in the last line changed only the question.
 
 ## Try it
 

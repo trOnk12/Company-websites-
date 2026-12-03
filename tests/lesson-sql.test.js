@@ -16,6 +16,14 @@ test('run, change, repair and restore the reservation contract in its lesson', a
   await exercise.getByRole('button', { name: 'Edit SQL' }).click();
   const editor = exercise.getByRole('textbox', { name: 'SQL to run' });
   const original = await editor.inputValue();
+  await editor.fill(original.replace("WHERE space = 'B12'", "WHERE driver = 'B12'"));
+  await run.click();
+  await expect(exercise.getByRole('table')).toHaveAccessibleName('Result 1 · 0 rows');
+  await exercise.getByRole('button', { name: 'Restore original SQL' }).click();
+  await run.click();
+  await expect(exercise.getByRole('table')).toHaveAccessibleName('Result 1 · 2 rows');
+  await expect(exercise.getByRole('cell', { name: 'Ada' })).toBeVisible();
+  await expect(exercise.getByRole('cell', { name: 'Ben' })).toBeVisible();
   await editor.fill(original.replace("'Ben', 'B12'", "'Ben', 'B13'"));
   await run.click();
   await expect(exercise.getByRole('cell')).toHaveText(['Ada']);

@@ -136,8 +136,14 @@
       <details class="depth-puzzle" id="go-deeper-read-the-booking-table-with-sql">
         <summary><span class="depth-label">Go deeper</span>Read the booking table with SQL</summary>
         <div class="depth-content">
-<p><b>SQL</b> is a language for reading and changing records in a database. Here the database is a temporary copy of that two-row table. The browser starts with a fresh copy on every run.</p>
-<p>Read the setup first. The first line creates a table named bookings with two columns, driver and space. Both store text. The next two lines put one row in the table for each driver. Quotes mark text values such as 'Ada'.</p>
+<p><b>SQL</b> is a language for reading and changing records in a database. A question we send to the database is called a query. Our first question is “Which drivers have B12 booked tonight?” Use the two rows you just read.</p>
+<pre><code class="language-sql">SELECT driver
+FROM bookings
+WHERE space = 'B12';</code></pre>
+<p>Read the middle line first, then the last line, then the first line. This is a way to work out the answer by hand.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Line</th><th scope="col">What to do by hand</th></tr></thead><tbody><tr><th scope="row"><b>FROM</b> bookings</th><td>Start with the table named bookings. Each row gives one driver and their space.</td></tr><tr><th scope="row"><b>WHERE</b> space equals B12</th><td>Look down the Space column. Keep each row where the value is B12.</td></tr><tr><th scope="row"><b>SELECT</b> driver</th><td>From each kept row, copy just the Driver value into the answer.</td></tr></tbody></table></div>
+<p>Try this on Ben’s row. His space is B12, so keep the row and copy Ben. Then try Ada’s row. Predict the complete list and how many rows it has before you run the code.</p>
+<p>The first three lines of the runnable block build the same practice table. The first names its two columns and says their values are text. The next two add Ada and Ben. Single quotes mark text values such as 'Ada' and 'B12'. The browser starts with a fresh table every time you click “Run SQL.”</p>
 <div class="lesson-sql" data-sql-exercise>
 <pre><code class="language-sql">CREATE TABLE bookings (driver TEXT, space TEXT);
 INSERT INTO bookings VALUES ('Ada', 'B12');
@@ -153,8 +159,14 @@ WHERE space = 'B12';</code></pre>
 <button type="button" class="button" data-reset hidden>Restore original SQL</button>
 </div>
 <p class="small" role="status"></p><div data-output></div></div>
-<p>Read the last three lines together. <b>FROM</b> names the table to read. <b>WHERE</b> checks each row and keeps it if space equals B12. The line that starts with select tells the database to show the driver column from the rows it kept.</p>
-<p>Press Run SQL. The answer contains two rows, Ada and Ben. The reservation rule allows one. Choose Edit SQL and change only Ben’s space from B12 to B13 in the line that adds his booking. Predict which name appears when you run it again. This second run uses a different example input where B13 was available too. Ada is now the only driver the query finds for B12.</p>
+<p>Click “Run SQL” and compare the result table with your prediction. Look for both names regardless of their order. Two saved bookings for B12 tonight break the rule.</p>
+<p>Now ask the wrong question. Click “Edit SQL” and replace just the last line with this line. Predict which rows will pass the check, then click “Run SQL” again.</p>
+<pre><code class="language-sql">WHERE driver = 'B12';</code></pre>
+<p>The result has zero rows. The new check searches for a driver named B12. The two bookings are still in the setup. An empty answer can mean you asked the wrong question. Click “Restore original SQL” and run it again to see both names.</p>
+<p>Finally, change the data. If the editor is closed, click “Edit SQL” again. Imagine an example where a second space is available. Replace only the line that adds Ben’s booking with this one.</p>
+<pre><code class="language-sql">INSERT INTO bookings VALUES ('Ben', 'B13');</code></pre>
+<p>Leave the last line alone. Predict who will appear in the answer, then run it. Ada is now the only driver it finds for B12. This time the answer changes because the data changed.</p>
+<details class="recall"><summary>Compare your two edits. Which edit changed the starting rows and which changed only the question?</summary><p>Editing Ben’s starting booking changed the rows. Changing the column in the last line changed only the question.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
