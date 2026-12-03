@@ -6,6 +6,8 @@ The cross-course [verifiable engineering skills map](PROFESSIONAL-SKILLS.md) now
 
 The [distributed recovery puzzle](system-design/13-recovery.md) gives SQL and system design learners a checked transfer exercise. They distinguish wrong IDs, wrong amounts and a matching restore, then identify the evidence for a sale confirmed after the stopping point. Remote-backup recovery and full service interruption timing remain open.
 
+The [assigned-seat puzzle](system-design/14-design-review.md) tests why a correct total can hide a duplicate claim. The [two-connection SQLite drill](../labs/parking-design/assigned_seat.py) checks fixed and broken designs, Saturday sales and Friday resale after cancellation. A production booking test still needs two real client replies, a read after restart and the purchase/payment boundary.
+
 | Course | What the current material exercises | Next assessment and acceptance evidence |
 | --- | --- | --- |
 | Android foundations | The [trail-note project](android/practicum.json) traces activity recreation and recovery after process death. The background-work chapter follows a persistent worker through a retry. | **Test a constrained background upload on Android.** Supply an emulator-ready fixture. Hold the network constraint, release it, inject a retry and assert the recorded upload effect occurred once. Retain the worker states and durable records. [Android WorkManager integration testing](https://developer.android.com/develop/background-work/background-tasks/testing/persistent/integration-testing) |

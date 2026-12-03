@@ -300,3 +300,7 @@ Puzzle 12 now starts with four timestamps from one 950 ms request. The learner c
 ## Distributed system design · recover one deleted receipt
 
 Puzzle 13 follows receipts 10, 20 and 30 through a saved copy, a mistaken deletion and a separate recovery copy. The diagram asks for a prediction before revealing the recovered receipts. The editable SQLite check detects missing and unexpected ID-and-amount pairs, then clears both differences after repair. The optional native PostgreSQL drill compares both stop points and restores a confirmed later sale from independent evidence.
+
+## Distributed system design · one chair, two purchase attempts
+
+Puzzle 14 separates the assigned-seat guarantee from the optional feed deadline exercise. The learner predicts the duplicate, sees the failure in editable SQLite, then checks the event-and-seat rule under cancellation and a different show. A two-connection command-line drill starts both buyers together and compares their recorded outcomes with the committed tickets.

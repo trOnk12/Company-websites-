@@ -1,72 +1,141 @@
 ---
-title: Does the design survive a changed assumption?
-short: Does the design survive a changed assumption?
-summary: Defend a decision, then transfer it to a different domain.
-takeaway: Defend the user-visible guarantee with a counterexample, a measurement and a changed assumption.
+title: Can two tickets claim the same chair?
+short: Can two tickets claim the same chair?
+summary: Find the double booking that a correct ticket count misses.
+takeaway: Check the exact event and seat on each active ticket. Let the database enforce one active claim per pair and check what the second buyer receives.
 ---
 
 ## The problem
 
-For a distributed write, mark which replica or store can make the decision. Design the service from a blank sheet. It must handle a concert peak, allocate one last space correctly and resolve an unknown payment result. How can a reviewer distinguish a sound design from a polished diagram?
+In the previous puzzle you checked which receipts survived by reading them one by one. Do the same here with tickets. The ticket service is the part of the app that accepts purchases. It saves each successful purchase in a database, where it can look up the ticket again later.
+
+The hall has two chairs, B12 and B13. It hosts a Friday show and a Saturday show. Ada buys Friday B12. Ben also requests Friday B12. The proposed design only checks that fewer than two tickets have been sold for Friday.
+
+| Before Ben buys | Value |
+| --- | --- |
+| Friday tickets already sold | 1 |
+| Friday seats in the hall | 2 |
+| Friday chair already taken | B12 |
+| Friday chair still free | B13 |
+
+If the service checks the count and saves exactly the chair Ben asked for, what will his ticket say?
 
 ## See it
 
-```diagram design-review
+```diagram seat-review
 ```
 
 ## The building block
 
-For each boundary, name the data, the decision owner, the time budget and the result after a disconnect. Draw the smallest deployment that meets the assumptions. Include a capacity calculation and a measurable trigger for changing the architecture. For each guarantee, propose an experiment that could disprove it. Two successful grants of the same last space would be such a counterexample.
+The count allows Ben's purchase because one sale has used only half of Friday's capacity. After the purchase there are two tickets for a two-chair hall. Both tickets say B12 and B13 is empty. This failure can happen even if purchases are handled one at a time.
 
-Round one is the parking service. Keep the replies from two contenders and read the winning grant after restart. Round two is assigned seating. Counting remaining tickets is insufficient because two tickets can name the same chair. Enforce uniqueness of event and seat together. Round three is a social feed. Freshness, ordering and read cost matter more than exclusive inventory. Compare building feeds on read with distributing posts at publication time.
+An **active ticket** currently gives its owner the right to sit in that chair. A cancelled ticket can stay in history without giving anyone that right. An event here is one performance of the show. The exact rule is “At most one active ticket for a particular event and seat.” Friday B12 and Saturday B12 are different claims. An old cancelled Friday B12 ticket can sit beside a new active Friday B12 ticket in history.
 
-### Defend a decision under a changed assumption
+Think of the usher's list. The total tells the usher how many people should arrive. The line for Friday B12 tells the usher whom to seat there. The database must check the same two details that the usher checks.
 
-For a feed with two million followers and a ten-second visibility objective, writing one entry per follower would need 200,000 entries per second for that post alone. Suppose the measured writer sustains 50,000 per second including ordinary work. Even dedicating all of it to this post takes at least 40 seconds. Four times more queue space cannot shorten that lower bound.
+A table stores one ticket per row. Each row has an ID, an event, a seat and a number that says whether the ticket is active. The number 1 means active and 0 means cancelled in this exercise.
 
-A candidate design merges that author's recent posts when a reader opens the feed. State the new cost: feed reads now perform merge work and must enforce current access rights. Test with the actual distribution of follows per reader and a private post revoked between reads. A reviewer can now challenge both the old throughput ceiling and the new read-latency assumption.
+Use a **partial unique index**, a database rule that blocks duplicate values among the rows that meet a condition. Here the two values are the event and seat, and the condition is `active = 1`. Every attempt to save an active ticket goes through this rule. The service can send a confirmation after the database makes the new ticket final. That step is called a commit. If the seat rule rejects the second attempt, the service returns “Seat taken.”
 
-## Transfer the parking guarantee to numbered seats
+## Run the failure and repair
 
-A counter can issue two bookings within capacity while assigning both people B12. In this design an active ticket claims one chair at one event. A partial unique index is a rule the database applies only to rows matching its condition. Here that condition is an active ticket.
+SQL is the language used to give the database commands. The browser runs these commands using SQLite, a database that runs here on the page. Each run starts empty. The first two commands create the table and add the active seat rule. The next three commands try to add tickets for Ada on Friday, Ben on Friday and a buyer on Saturday.
+
+For Ben, `ON CONFLICT ... DO NOTHING` skips the attempt if the database finds a duplicate. Each trial ticket has a different ID, so Ben's only possible duplicate here is the active Friday B12 pair. `RETURNING` reports the ID only if the database adds a row. An empty result for Ben means he has no newly saved ticket. In a real purchase, apply the seat-taken reply only to a conflict on the seat rule.
 
 ```sql run
 CREATE TABLE ticket (
-  id INTEGER PRIMARY KEY, event TEXT NOT NULL,
-  seat TEXT NOT NULL, active INTEGER NOT NULL CHECK (active IN (0, 1))
+  id INTEGER PRIMARY KEY,
+  event TEXT NOT NULL,
+  seat TEXT NOT NULL,
+  active INTEGER NOT NULL CHECK (active IN (0, 1))
 );
-CREATE UNIQUE INDEX one_live_ticket
+
+CREATE UNIQUE INDEX one_active_seat
 ON ticket(event, seat) WHERE active = 1;
 
 INSERT INTO ticket VALUES (1, 'Friday', 'B12', 1);
+-- If Ada cancels, put her UPDATE here, before Ben arrives.
+-- Result 1: the ID of Ben's ticket, if he receives one.
 INSERT INTO ticket VALUES (2, 'Friday', 'B12', 1)
-ON CONFLICT (event, seat) WHERE active = 1 DO NOTHING;
+ON CONFLICT DO NOTHING
+RETURNING id;
 INSERT INTO ticket VALUES (3, 'Saturday', 'B12', 1);
+
+-- Result 2: all active tickets across both shows.
 SELECT id, event, seat FROM ticket WHERE active = 1 ORDER BY id;
+-- Result 3: Friday's history, including cancelled tickets.
 SELECT id, active FROM ticket WHERE event = 'Friday' ORDER BY id;
 ```
 
-The first table shows active tickets 1 and 3. The second lists every Friday ticket, including any that have ended. Friday's second claim loses, while Saturday is an independent event. Now put the following statement just before the second insert and rerun. Predict which Friday ticket is active and how many Friday rows remain in the table.
+Click “Run SQL.” The first result is Ben's attempt. It has zero rows. The second shows active tickets 1 and 3. The last shows Friday history, which has only ticket 1 and its active flag of 1.
+
+1. **Break the rule.** Click “Edit SQL” and remove the two lines that create the index. Predict Ben's returned ID and the two Friday rows before running again. Ben now gets 2 and both Friday tickets are active.
+2. **Restore the rule.** Click “Restore original SQL” and rerun. Verify that Ben gets zero rows and Saturday still has B12.
+3. **Change the order.** Edit the original SQL and replace the comment that starts “If Ada cancels” with the line below. Predict Ben's result and all Friday rows. Ticket 2 now succeeds. Friday history has ticket 1 with flag 0 and ticket 2 with flag 1.
 
 ```sql
 UPDATE ticket SET active = 0 WHERE id = 1;
 ```
 
-Friday now has two historical rows and one active ticket, number 2. The database retains the old purchase for audit. Defend this choice to a reviewer who proposes uniqueness on seat alone: the same chair is sellable again on Saturday. Then ask what changes for general admission where the promise is a total capacity and tickets have no seat numbers.
+Try a rule that uses seat alone. In the original code, keep the line that creates the index and replace the next line with this:
+
+```sql
+ON ticket(seat) WHERE active = 1;
+```
+
+Predict the Saturday result while Ada's Friday ticket is still active. The Saturday insert fails because the rule now treats B12 as the same chair claim for both shows. Restore the original code before continuing.
+
+The browser exercise tests database decisions in a fixed order. In the next drill, two buyers start together and can arrive in either order.
+
+## Go deeper: What if two buyers arrive together?
+
+Save the [two-buyer SQLite drill](https://pachulski.dev/labs/parking-design/assigned_seat.py) and run it using Python 3.10+ and SQLite 3.35+.
+
+```sh
+python3 assigned_seat.py
+```
+
+The drill sends exactly two buyers, so both fit the two-ticket capacity. It omits a separate capacity check to isolate the seat rule. Each buyer opens their own connection, a way to send commands to the same database. In the first run both buyers try to save B12. Their attempts start together. SQLite takes the writes one at a time and both succeed. In the second run the same two buyers use the active seat rule. After each decision commits, the drill records whether that buyer got a ticket. It then reads the Friday rows on a separate connection and checks that there is exactly one active B12. A Saturday sale and a Friday resale after the winner cancels should both work.
+
+- If Ada and Ben trade places in the order the database accepts their writes, what should remain true?::Exactly one Friday B12 ticket becomes active. Its owner depends on which write wins, and the other buyer receives no new ticket.
+
+This drill tests two database connections. The service must still handle a lost reply after commit and payment after a hold expires. Those cases are covered in the earlier booking and payment puzzles.
+
+## Go deeper: Can a bigger queue make a feed deadline?
+
+A feed is the list of recent posts a reader sees. Suppose the service saves a separate feed entry for every follower when an author publishes. The writer is the part of the service that saves those entries. Its queue holds the entries still waiting to be saved. One author has 2,000,000 followers. Each follower needs one saved entry before they can see the post. The deadline is ten seconds.
+
+| Question | Calculation |
+| --- | --- |
+| How many writes must finish per second? | 2,000,000 entries ÷ 10 s = 200,000 entries/s |
+| How many entries can one writer finish by the deadline? | 50,000 entries/s × 10 s = 500,000 entries |
+| How long would all writes take with the writer reserved for this post? | 2,000,000 entries ÷ 50,000 entries/s = 40 s |
+
+Each number assumes equal-cost writes, a sustained rate of 50,000 entries/s and no competing work. A larger queue can hold more unfinished entries. It leaves 1,500,000 entries unfinished at ten seconds under those assumptions.
+
+One design saves the post once and fetches it when a follower opens their feed. This shifts work to feed reads. To evaluate the change, count how many authors each reader follows, time the work of combining those lists, and check that a private post disappears from the next read after access is removed. Reuse the same review method as the seat case. State the promise, change one assumption, and name the observable failure.
+
+- If the author has only 250,000 followers, what is the best-case completion time at the same rate?::Five seconds. Divide entries by entries per second. It fits the ten-second deadline in this model, and a real run still needs to include other work.
 
 ## Try it
 
-Submit a contract, an estimate with units, a diagram, a failure timeline, a repeatable test and a decision record. Have a reviewer change one assumption: a publisher now has a million followers, or one region loses contact. Predict the result before testing. Explain what measurement would make you change your own decision.
+1. Show two Friday confirmations with the same chair while the total stays within two. Point to the two active rows that together disprove the seat promise.
+2. Repair the design and record what Ben sees. Repeat with Ada cancelling her ticket before Ben arrives.
+3. Change the rule to cover seat alone instead of event and seat. Predict what fails when the Saturday insert runs. Explain why keeping both fields matters.
 
-[Open the three design cases and grading rubric](https://pachulski.dev/labs/parking-design/cases.html)
+Pass when you can state the promise, produce evidence that breaks it, and defend the repair after one condition changes. Then try another domain using the [three design cases and review rubric](https://pachulski.dev/labs/parking-design/cases.html).
 
 ## Check yourself
 
-- What protects an assigned ticket?::*Uniqueness of event and seat||A positive count of tickets >> Two tickets could name the same seat. >> the-building-block::Two tickets could name the same seat.
-- What costs work when distributing a popular post on publication?::Always writing just one list >> Each separate recipient list requires work. >> the-building-block||*Writing many recipient lists::Each separate recipient list requires work.
-- What demonstrates recovery?::*Reproduce and verify the outcome||Document the planned deployment >> A diagram expresses a hypothesis that a drill can test. >> the-building-block::A diagram expresses a hypothesis that a drill can test.
+- Friday has one active ticket for B12. Saturday B12 is requested. What should the active ticket rule do?::*Allow the Saturday ticket||Reject the Saturday ticket >> A repeated seat number is allowed when the event differs. >> the-building-block::The two event-and-seat pairs are different.
+- Ada's Friday ticket for B12 is cancelled and kept in the table. Why can Ben now buy Friday B12?::Ada's row was removed >> The history query still shows her row with flag 0. >> run-the-failure-and-repair||*The rule checks only active rows::The cancelled ticket remains in history, outside the active rule.
+- Two Friday tickets were sold for a two-chair hall. Which evidence proves the rule failed?::The sold count equals capacity >> Selling two tickets is valid if they claim different chairs. >> the-building-block||*Both active tickets say B12::One chair has two active claimants.
 
 ## Sources
 
-- [Google SRE · Implementing SLOs](https://sre.google/workbook/implementing-slos/)
-- [SQLite · Unique partial indexes](https://www.sqlite.org/partialindex.html)
+- [SQLite · Unique partial indexes](https://www.sqlite.org/partialindex.html#unique_partial_indexes) — “SQLite requires every entry in the index to be unique.”
+- [SQLite · UPSERT](https://www.sqlite.org/lang_upsert.html) — explains which uniqueness checks can skip an insert.
+- [SQLite · RETURNING](https://www.sqlite.org/lang_returning.html) — describes returning the rows the statement changes.
+- [SQLite · Isolation](https://www.sqlite.org/isolation.html) — explains how separate connections take turns writing to one database.
+- [Site Reliability Engineering · Handling Overload](https://sre.google/sre-book/handling-overload/) — capacity, load and serving limits. The seat and feed numbers here are original exercises.

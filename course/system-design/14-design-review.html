@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Defend a decision, then transfer it to a different domain.">
+  <meta name="description" content="Find the double booking that a correct ticket count misses.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Does the design survive a changed assumption? – System design from first principles to design review – Mateusz Pachulski">
-  <meta property="og:description" content="Defend a decision, then transfer it to a different domain.">
+  <meta property="og:title" content="Can two tickets claim the same chair? – System design from first principles to design review – Mateusz Pachulski">
+  <meta property="og:description" content="Find the double booking that a correct ticket count misses.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/system-design/14-design-review">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -19,7 +19,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Does the design survive a changed assumption? – System design from first principles to design review – Mateusz Pachulski</title>
+  <title>Can two tickets claim the same chair? – System design from first principles to design review – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/course/system-design/14-design-review">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
@@ -53,89 +53,112 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">System design from first principles to design review</a></p>
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 14 · 15 of 19</p>
-        <h1>Does the design survive a changed assumption?</h1>
-        <p class="lede">Defend a decision, then transfer it to a different domain.</p>
+        <h1>Can two tickets claim the same chair?</h1>
+        <p class="lede">Find the double booking that a correct ticket count misses.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
-        <nav aria-label="Puzzles"><ol class="progress"><li><a href="00-promise.html" title="Two drivers tap Reserve. Who gets the last space?">0</a></li><li><a href="01-demand.html" title="How much traffic arrives after a concert?">1</a></li><li><a href="02-write-boundary.html" title="Where is Ada’s booking when her reply is lost?">2</a></li><li><a href="03-conditional-write.html" title="How does the database choose a winner?">3</a></li><li><a href="04-retry-identity.html" title="The booking succeeded, but the reply was lost">4</a></li><li><a href="05-history.html" title="Where does the next page of history begin?">5</a></li><li><a href="06-freshness.html" title="Why does a confirmed booking still look missing?">6</a></li><li><a href="07-outbox.html" title="How do you send an event after a crash?">7</a></li><li><a href="08-overload.html" title="Why can retries prolong an outage?">8</a></li><li><a href="09-partitioning.html" title="Why can sixteen owners still leave one owner overloaded?">9</a></li><li><a href="10-consensus.html" title="Who can confirm a write when regions cannot talk?">10</a></li><li><a href="11-payment.html" title="What happens when payment succeeds after the hold expires?">11</a></li><li><a href="12-diagnosis.html" title="Is the database slow, or is the request waiting to reach it?">12</a></li><li><a href="13-recovery.html" title="Can you recover the right history after a bad release?">13</a></li><li><a href="14-design-review.html" aria-current="page" title="Does the design survive a changed assumption?">14</a></li><li><a href="15-routing.html" title="Why does an idle worker watch a request wait?">15</a></li><li><a href="16-coalescing.html" title="Can two cache misses share one read?">16</a></li><li><a href="17-circuit-breaker.html" title="When is it worth calling a failing dependency again?">17</a></li><li><a href="18-waiter-deadlines.html" title="If one driver gives up, whose read should stop?">18</a></li></ol></nav>
+        <nav aria-label="Puzzles"><ol class="progress"><li><a href="00-promise.html" title="Two drivers tap Reserve. Who gets the last space?">0</a></li><li><a href="01-demand.html" title="How much traffic arrives after a concert?">1</a></li><li><a href="02-write-boundary.html" title="Where is Ada’s booking when her reply is lost?">2</a></li><li><a href="03-conditional-write.html" title="How does the database choose a winner?">3</a></li><li><a href="04-retry-identity.html" title="The booking succeeded, but the reply was lost">4</a></li><li><a href="05-history.html" title="Where does the next page of history begin?">5</a></li><li><a href="06-freshness.html" title="Why does a confirmed booking still look missing?">6</a></li><li><a href="07-outbox.html" title="How do you send an event after a crash?">7</a></li><li><a href="08-overload.html" title="Why can retries prolong an outage?">8</a></li><li><a href="09-partitioning.html" title="Why can sixteen owners still leave one owner overloaded?">9</a></li><li><a href="10-consensus.html" title="Who can confirm a write when regions cannot talk?">10</a></li><li><a href="11-payment.html" title="What happens when payment succeeds after the hold expires?">11</a></li><li><a href="12-diagnosis.html" title="Is the database slow, or is the request waiting to reach it?">12</a></li><li><a href="13-recovery.html" title="Can you recover the right history after a bad release?">13</a></li><li><a href="14-design-review.html" aria-current="page" title="Can two tickets claim the same chair?">14</a></li><li><a href="15-routing.html" title="Why does an idle worker watch a request wait?">15</a></li><li><a href="16-coalescing.html" title="Can two cache misses share one read?">16</a></li><li><a href="17-circuit-breaker.html" title="When is it worth calling a failing dependency again?">17</a></li><li><a href="18-waiter-deadlines.html" title="If one driver gives up, whose read should stop?">18</a></li></ol></nav>
       </details>
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
-        <a href="#transfer-the-parking-guarantee-to-numbered-seats">Run SQL</a>
+        <a href="#run-the-failure-and-repair">Run SQL</a>
+        <a href="#go-deeper-what-if-two-buyers-arrive-together">Go deeper</a>
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-14">
         <p id="builds-on-14"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="5"><details><summary>Puzzle 5: Where does the next page of history begin?</summary><p>A cursor must contain every field needed to identify one exact place in the sort order.</p><p><a href="05-history.html">Review puzzle 5</a></p></details></li><li data-block="6"><details><summary>Puzzle 6: Why does a confirmed booking still look missing?</summary><p>A successful write and an immediate read need an explicit route when copies can lag.</p><p><a href="06-freshness.html">Review puzzle 6</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 4 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="05-history.html">5</a> → <a href="06-freshness.html">6</a>. Know them already? Start here.</p>
+        <ul><li data-block="5"><details><summary>Puzzle 5: Where does the next page of history begin?</summary><p>A cursor must contain every field needed to identify one exact place in the sort order.</p><p><a href="05-history.html">Review puzzle 5</a></p></details></li><li data-block="11"><details><summary>Puzzle 11: What happens when payment succeeds after the hold expires?</summary><p>A late charge must not reclaim a released seat. Save one refund obligation, then keep it pending until the payment provider confirms the refund outcome.</p><p><a href="11-payment.html">Review puzzle 11</a></p></details></li></ul>
+        <p class="small">Starting from zero? The blocks under this puzzle are 4 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="05-history.html">5</a> → <a href="11-payment.html">11</a>. Know them already? Start here.</p>
       </aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>For a distributed write, mark which replica or store can make the decision. Design the service from a blank sheet. It must handle a concert peak, allocate one last space correctly and resolve an unknown payment result. How can a reviewer distinguish a sound design from a polished diagram?</p>
+<p>In the previous puzzle you checked which receipts survived by reading them one by one. Do the same here with tickets. The ticket service is the part of the app that accepts purchases. It saves each successful purchase in a database, where it can look up the ticket again later.</p>
+<p>The hall has two chairs, B12 and B13. It hosts a Friday show and a Saturday show. Ada buys Friday B12. Ben also requests Friday B12. The proposed design only checks that fewer than two tickets have been sold for Friday.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Before Ben buys</th><th scope="col">Value</th></tr></thead><tbody><tr><th scope="row">Friday tickets already sold</th><td>1</td></tr><tr><th scope="row">Friday seats in the hall</th><td>2</td></tr><tr><th scope="row">Friday chair already taken</th><td>B12</td></tr><tr><th scope="row">Friday chair still free</th><td>B13</td></tr></tbody></table></div>
+<p>If the service checks the count and saves exactly the chair Ben asked for, what will his ticket say?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
-<figure class="stepper" aria-label="A visibility deadline meets measured fan-out capacity"><input type="radio" name="st-design-review" id="st-design-review-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-design-review" id="st-design-review-2" aria-label="Step 2 of 4"><input type="radio" name="st-design-review" id="st-design-review-3" aria-label="Step 3 of 4"><input type="radio" name="st-design-review" id="st-design-review-4" aria-label="Step 4 of 4">
-<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 290" role="img" aria-labelledby="d-title">
-<title id="d-title">A visibility deadline meets measured fan-out capacity</title>
-<text class="d-b" x="18" y="28" text-anchor="start">One post · 2 million followers</text>
-<rect class="d-box" x="20" y="72" width="376" height="39" rx="2"/>
-<text class="d-mi" x="20" y="58" text-anchor="start">Entries delivered</text>
-<g class="step s1">
-  <text class="d-t" x="19" y="149" text-anchor="start">Promise: visible within 10 s</text>
+<figure class="stepper" aria-label="Two sales fit the hall but collide on Friday B12"><input type="radio" name="st-seat-review" id="st-seat-review-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-seat-review" id="st-seat-review-2" aria-label="Step 2 of 4"><input type="radio" name="st-seat-review" id="st-seat-review-3" aria-label="Step 3 of 4"><input type="radio" name="st-seat-review" id="st-seat-review-4" aria-label="Step 4 of 4">
+<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 258" role="img" aria-labelledby="d-title">
+<title id="d-title">Two sales fit the hall but collide on Friday B12</title><defs><marker id="ah-seat-review-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-ink" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-seat-review-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-acc" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-seat-review-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-red" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-seat-review-path" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-path" d="M0,0 L10,5 L0,10 Z"/></marker></defs>
+<text class="d-b" x="22" y="30" text-anchor="start">Friday</text>
+<rect class="d-box" x="20" y="52" width="170" height="115" rx="6"/>
+<rect class="d-box" x="230" y="52" width="170" height="115" rx="6"/>
+<text class="d-mi" x="105" y="82" text-anchor="middle">B12</text>
+<text class="d-mi" x="315" y="82" text-anchor="middle">B13</text>
+<rect class="d-hl" x="36" y="94" width="138" height="30" rx="4"/>
+<text class="d-t" x="105" y="116" text-anchor="middle">Ada</text>
+<text class="d-t" x="315" y="116" text-anchor="middle">Empty</text>
+<g class="step s1 hide-2">
+  <text class="d-a" x="22" y="222" text-anchor="start">Sold: 1 of 2</text>
 </g>
-<g class="step s2">
-  <rect class="d-hl" x="20" y="72" width="94" height="39" rx="2"/>
-  <text class="d-a" x="19" y="179" text-anchor="start">At 10 s: 500,000 delivered</text>
+<g class="step s2 hide-3">
+  <rect class="d-hl" x="36" y="186" width="162" height="36" rx="4"/>
+  <text class="d-t" x="117" y="211" text-anchor="middle">Ben asks for B12</text>
+  <path class="d-arr-acc" d="M105,184V170" marker-end="url(#ah-seat-review-acc)"/>
 </g>
-<g class="step s3">
-  <path class="d-red" d="M114,116v8H390v-8"/>
-  <text class="d-r" x="239" y="232" text-anchor="middle">1.5 million still waiting</text>
+<g class="step s3 hide-4">
+  <rect class="d-bad" x="36" y="128" width="138" height="30" rx="4"/>
+  <text class="d-t" x="105" y="150" text-anchor="middle">Ben</text>
+  <text class="d-r" x="22" y="222" text-anchor="start">Sold: 2 of 2 · Two claims on B12</text>
 </g>
 <g class="step s4">
-  <text class="d-b" x="18" y="269" text-anchor="start">Minimum completion time: 40 s</text>
+  <rect class="d-bad" x="36" y="186" width="202" height="36" rx="4"/>
+  <text class="d-t" x="137" y="211" text-anchor="middle">Ben: “Seat taken”</text>
+  <text class="d-a" x="315" y="211" text-anchor="middle">Sold: 1 of 2</text>
 </g>
-<g transform="translate(21 118)" data-move="1:21,118 2:114,118 3:236,124 4:396,117"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
+<g transform="translate(30 109)" data-move="1:30,109 2:30,204 3:30,145 4:30,204"><circle class="d-dot" cx="0" cy="0" r="4"/></g>
 </svg></div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
-<li><p>A reviewer changes one assumption: a single publisher has two million followers. Suppose visibility requires one stored feed entry for each follower.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-design-review-2">Next →</label></div></li>
-<li><p>Even if the measured writer devotes all 50,000 entries per second to this post, ten seconds produces only half a million entries.</p><fieldset class="diagram-prediction" data-hint="A queued entry is not yet visible. Count how many entries the writer can finish in ten seconds." data-reason="At most 500,000 entries finish in ten seconds. The design must change the work or its capacity.">
-<legend>One post needs two million feed entries. At 50,000 entries/s, can more queue space meet a 10-second visibility target?</legend>
-<div class="actions" data-prediction-controls hidden><button type="button" class="button">Yes, by buffering the rest</button><button type="button" class="button" data-answer>No, the writes take at least 40 s</button></div><p class="small" role="status"></p></fieldset><div class="stepnav"><label for="st-design-review-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-design-review-3">Next →</label></div></li>
-<li><p>At the deadline, three quarters of the followers are still missing their entries. More queue space cannot increase write throughput.</p><div class="stepnav"><label for="st-design-review-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-design-review-4">Next →</label></div></li>
-<li><p>Forty seconds is the best possible completion time at this rate. Try merging this publisher’s recent posts when a reader opens the feed. Now measure the new read cost.</p><div class="stepnav"><label for="st-design-review-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-design-review-1">↺ Again</label></div></li>
+<li><p>Ada has a ticket for Friday B12. B13 is still empty. The count correctly reports one sale.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-seat-review-2">Next →</label></div></li>
+<li><p>Ben asks for Friday B12. The proposed design only asks whether fewer than two tickets have been sold. Predict what it will save.</p><fieldset class="diagram-prediction" data-hint="The check sees one sale and room for two. Which chair did Ben ask for?" data-reason="The count permits a second sale. The requested chair is B12, so the two tickets name the same chair.">
+<legend>Ada bought Friday B12. Ben requests it too. One of two tickets has been sold, and the service checks only the count. What will it save?</legend>
+<div class="actions" data-prediction-controls hidden><button type="button" class="button" data-answer>Both tickets claim B12</button><button type="button" class="button">Ben is refused because B12 is taken</button></div><p class="small" role="status"></p></fieldset><div class="stepnav"><label for="st-seat-review-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-seat-review-3">Next →</label></div></li>
+<li><p>The count permits a second sale. Ben's ticket points to B12 too. The two tickets fit the count, but both claim Ada's chair.</p><div class="stepnav"><label for="st-seat-review-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-seat-review-4">Next →</label></div></li>
+<li><p>Run the same two purchases again with the database checking the show and seat together. Ada keeps B12 and Ben sees “Seat taken.”</p><div class="stepnav"><label for="st-seat-review-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-seat-review-1">↺ Again</label></div></li>
 </ol>
-<div class="dots" aria-hidden="true"><label for="st-design-review-1" title="Step 1"></label><label for="st-design-review-2" title="Step 2"></label><label for="st-design-review-3" title="Step 3"></label><label for="st-design-review-4" title="Step 4"></label></div>
-</figure><p class="gif-link"><a href="gifs/design-review.gif" download>Save this diagram as a GIF</a></p>
+<div class="dots" aria-hidden="true"><label for="st-seat-review-1" title="Step 1"></label><label for="st-seat-review-2" title="Step 2"></label><label for="st-seat-review-3" title="Step 3"></label><label for="st-seat-review-4" title="Step 4"></label></div>
+</figure><p class="gif-link"><a href="gifs/seat-review.gif" download>Save this diagram as a GIF</a></p>
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>For each boundary, name the data, the decision owner, the time budget and the result after a disconnect. Draw the smallest deployment that meets the assumptions. Include a capacity calculation and a measurable trigger for changing the architecture. For each guarantee, propose an experiment that could disprove it. Two successful grants of the same last space would be such a counterexample.</p>
-<p>Round one is the parking service. Keep the replies from two contenders and read the winning grant after restart. Round two is assigned seating. Counting remaining tickets is insufficient because two tickets can name the same chair. Enforce uniqueness of event and seat together. Round three is a social feed. Freshness, ordering and read cost matter more than exclusive inventory. Compare building feeds on read with distributing posts at publication time.</p>
-<h3>Defend a decision under a changed assumption</h3>
-<p>For a feed with two million followers and a ten-second visibility objective, writing one entry per follower would need 200,000 entries per second for that post alone. Suppose the measured writer sustains 50,000 per second including ordinary work. Even dedicating all of it to this post takes at least 40 seconds. Four times more queue space cannot shorten that lower bound.</p>
-<p>A candidate design merges that author's recent posts when a reader opens the feed. State the new cost: feed reads now perform merge work and must enforce current access rights. Test with the actual distribution of follows per reader and a private post revoked between reads. A reviewer can now challenge both the old throughput ceiling and the new read-latency assumption.</p>
+<p>The count allows Ben's purchase because one sale has used only half of Friday's capacity. After the purchase there are two tickets for a two-chair hall. Both tickets say B12 and B13 is empty. This failure can happen even if purchases are handled one at a time.</p>
+<p>An <b>active ticket</b> currently gives its owner the right to sit in that chair. A cancelled ticket can stay in history without giving anyone that right. An event here is one performance of the show. The exact rule is “At most one active ticket for a particular event and seat.” Friday B12 and Saturday B12 are different claims. An old cancelled Friday B12 ticket can sit beside a new active Friday B12 ticket in history.</p>
+<p>Think of the usher's list. The total tells the usher how many people should arrive. The line for Friday B12 tells the usher whom to seat there. The database must check the same two details that the usher checks.</p>
+<p>A table stores one ticket per row. Each row has an ID, an event, a seat and a number that says whether the ticket is active. The number 1 means active and 0 means cancelled in this exercise.</p>
+<p>Use a <b>partial unique index</b>, a database rule that blocks duplicate values among the rows that meet a condition. Here the two values are the event and seat, and the condition is <code>active = 1</code>. Every attempt to save an active ticket goes through this rule. The service can send a confirmation after the database makes the new ticket final. That step is called a commit. If the seat rule rejects the second attempt, the service returns “Seat taken.”</p>
       </section>
-      <section aria-labelledby="transfer-the-parking-guarantee-to-numbered-seats">
-        <h2 id="transfer-the-parking-guarantee-to-numbered-seats">Transfer the parking guarantee to numbered seats</h2>
-<p>A counter can issue two bookings within capacity while assigning both people B12. In this design an active ticket claims one chair at one event. A partial unique index is a rule the database applies only to rows matching its condition. Here that condition is an active ticket.</p>
+      <section aria-labelledby="run-the-failure-and-repair">
+        <h2 id="run-the-failure-and-repair">Run the failure and repair</h2>
+<p>SQL is the language used to give the database commands. The browser runs these commands using SQLite, a database that runs here on the page. Each run starts empty. The first two commands create the table and add the active seat rule. The next three commands try to add tickets for Ada on Friday, Ben on Friday and a buyer on Saturday.</p>
+<p>For Ben, <code>ON CONFLICT ... DO NOTHING</code> skips the attempt if the database finds a duplicate. Each trial ticket has a different ID, so Ben's only possible duplicate here is the active Friday B12 pair. <code>RETURNING</code> reports the ID only if the database adds a row. An empty result for Ben means he has no newly saved ticket. In a real purchase, apply the seat-taken reply only to a conflict on the seat rule.</p>
 <div class="lesson-sql" data-sql-exercise>
 <pre><code class="language-sql">CREATE TABLE ticket (
-  id INTEGER PRIMARY KEY, event TEXT NOT NULL,
-  seat TEXT NOT NULL, active INTEGER NOT NULL CHECK (active IN (0, 1))
+  id INTEGER PRIMARY KEY,
+  event TEXT NOT NULL,
+  seat TEXT NOT NULL,
+  active INTEGER NOT NULL CHECK (active IN (0, 1))
 );
-CREATE UNIQUE INDEX one_live_ticket
+
+CREATE UNIQUE INDEX one_active_seat
 ON ticket(event, seat) WHERE active = 1;
 
 INSERT INTO ticket VALUES (1, 'Friday', 'B12', 1);
+-- If Ada cancels, put her UPDATE here, before Ben arrives.
+-- Result 1: the ID of Ben's ticket, if he receives one.
 INSERT INTO ticket VALUES (2, 'Friday', 'B12', 1)
-ON CONFLICT (event, seat) WHERE active = 1 DO NOTHING;
+ON CONFLICT DO NOTHING
+RETURNING id;
 INSERT INTO ticket VALUES (3, 'Saturday', 'B12', 1);
+
+-- Result 2: all active tickets across both shows.
 SELECT id, event, seat FROM ticket WHERE active = 1 ORDER BY id;
+-- Result 3: Friday's history, including cancelled tickets.
 SELECT id, active FROM ticket WHERE event = 'Friday' ORDER BY id;</code></pre>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
@@ -144,41 +167,67 @@ SELECT id, active FROM ticket WHERE event = 'Friday' ORDER BY id;</code></pre>
 <button type="button" class="button" data-reset hidden>Restore original SQL</button>
 </div>
 <p class="small" role="status"></p><div data-output></div></div>
-<p>The first table shows active tickets 1 and 3. The second lists every Friday ticket, including any that have ended. Friday's second claim loses, while Saturday is an independent event. Now put the following statement just before the second insert and rerun. Predict which Friday ticket is active and how many Friday rows remain in the table.</p>
+<p>Click “Run SQL.” The first result is Ben's attempt. It has zero rows. The second shows active tickets 1 and 3. The last shows Friday history, which has only ticket 1 and its active flag of 1.</p>
+<ol><li><b>Break the rule.</b> Click “Edit SQL” and remove the two lines that create the index. Predict Ben's returned ID and the two Friday rows before running again. Ben now gets 2 and both Friday tickets are active.</li><li><b>Restore the rule.</b> Click “Restore original SQL” and rerun. Verify that Ben gets zero rows and Saturday still has B12.</li><li><b>Change the order.</b> Edit the original SQL and replace the comment that starts “If Ada cancels” with the line below. Predict Ben's result and all Friday rows. Ticket 2 now succeeds. Friday history has ticket 1 with flag 0 and ticket 2 with flag 1.</li></ol>
 <pre><code class="language-sql">UPDATE ticket SET active = 0 WHERE id = 1;</code></pre>
-<p>Friday now has two historical rows and one active ticket, number 2. The database retains the old purchase for audit. Defend this choice to a reviewer who proposes uniqueness on seat alone: the same chair is sellable again on Saturday. Then ask what changes for general admission where the promise is a total capacity and tickets have no seat numbers.</p>
+<p>Try a rule that uses seat alone. In the original code, keep the line that creates the index and replace the next line with this:</p>
+<pre><code class="language-sql">ON ticket(seat) WHERE active = 1;</code></pre>
+<p>Predict the Saturday result while Ada's Friday ticket is still active. The Saturday insert fails because the rule now treats B12 as the same chair claim for both shows. Restore the original code before continuing.</p>
+<p>The browser exercise tests database decisions in a fixed order. In the next drill, two buyers start together and can arrive in either order.</p>
       </section>
+      <details class="depth-puzzle" id="go-deeper-what-if-two-buyers-arrive-together">
+        <summary><span class="depth-label">Go deeper</span>What if two buyers arrive together?</summary>
+        <div class="depth-content">
+<p>Save the <a href="/labs/parking-design/assigned_seat.py">two-buyer SQLite drill</a> and run it using Python 3.10+ and SQLite 3.35+.</p>
+<pre><code class="language-sh">python3 assigned_seat.py</code></pre>
+<p>The drill sends exactly two buyers, so both fit the two-ticket capacity. It omits a separate capacity check to isolate the seat rule. Each buyer opens their own connection, a way to send commands to the same database. In the first run both buyers try to save B12. Their attempts start together. SQLite takes the writes one at a time and both succeed. In the second run the same two buyers use the active seat rule. After each decision commits, the drill records whether that buyer got a ticket. It then reads the Friday rows on a separate connection and checks that there is exactly one active B12. A Saturday sale and a Friday resale after the winner cancels should both work.</p>
+<details class="recall"><summary>If Ada and Ben trade places in the order the database accepts their writes, what should remain true?</summary><p>Exactly one Friday B12 ticket becomes active. Its owner depends on which write wins, and the other buyer receives no new ticket.</p></details>
+<p>This drill tests two database connections. The service must still handle a lost reply after commit and payment after a hold expires. Those cases are covered in the earlier booking and payment puzzles.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-can-a-bigger-queue-make-a-feed-deadline">
+        <summary><span class="depth-label">Go deeper</span>Can a bigger queue make a feed deadline?</summary>
+        <div class="depth-content">
+<p>A feed is the list of recent posts a reader sees. Suppose the service saves a separate feed entry for every follower when an author publishes. The writer is the part of the service that saves those entries. Its queue holds the entries still waiting to be saved. One author has 2,000,000 followers. Each follower needs one saved entry before they can see the post. The deadline is ten seconds.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Question</th><th scope="col">Calculation</th></tr></thead><tbody><tr><th scope="row">How many writes must finish per second?</th><td>2,000,000 entries ÷ 10 s = 200,000 entries/s</td></tr><tr><th scope="row">How many entries can one writer finish by the deadline?</th><td>50,000 entries/s × 10 s = 500,000 entries</td></tr><tr><th scope="row">How long would all writes take with the writer reserved for this post?</th><td>2,000,000 entries ÷ 50,000 entries/s = 40 s</td></tr></tbody></table></div>
+<p>Each number assumes equal-cost writes, a sustained rate of 50,000 entries/s and no competing work. A larger queue can hold more unfinished entries. It leaves 1,500,000 entries unfinished at ten seconds under those assumptions.</p>
+<p>One design saves the post once and fetches it when a follower opens their feed. This shifts work to feed reads. To evaluate the change, count how many authors each reader follows, time the work of combining those lists, and check that a private post disappears from the next read after access is removed. Reuse the same review method as the seat case. State the promise, change one assumption, and name the observable failure.</p>
+<details class="recall"><summary>If the author has only 250,000 followers, what is the best-case completion time at the same rate?</summary><p>Five seconds. Divide entries by entries per second. It fits the ten-second deadline in this model, and a real run still needs to include other work.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>Submit a contract, an estimate with units, a diagram, a failure timeline, a repeatable test and a decision record. Have a reviewer change one assumption: a publisher now has a million followers, or one region loses contact. Predict the result before testing. Explain what measurement would make you change your own decision.</p>
-<p><a href="/labs/parking-design/cases.html">Open the three design cases and grading rubric</a></p>
+<ol><li>Show two Friday confirmations with the same chair while the total stays within two. Point to the two active rows that together disprove the seat promise.</li><li>Repair the design and record what Ben sees. Repeat with Ada cancelling her ticket before Ben arrives.</li><li>Change the rule to cover seat alone instead of event and seat. Predict what fails when the Saturday insert runs. Explain why keeping both fields matters.</li></ol>
+<p>Pass when you can state the promise, produce evidence that breaks it, and defend the repair after one condition changes. Then try another domain using the <a href="/labs/parking-design/cases.html">three design cases and review rubric</a>.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
-<legend>What protects an assigned ticket?</legend>
-<input type="radio" name="q-14-design-review-1" id="q-14-design-review-1-1"><label for="q-14-design-review-1-1"><span>A positive count of tickets</span></label>
-<input type="radio" name="q-14-design-review-1" id="q-14-design-review-1-2" data-ok><label for="q-14-design-review-1-2"><span>Uniqueness of event and seat</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> Two tickets could name the same seat. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> Two tickets could name the same seat.</p>
+<legend>Friday has one active ticket for B12. Saturday B12 is requested. What should the active ticket rule do?</legend>
+<input type="radio" name="q-14-design-review-1" id="q-14-design-review-1-1"><label for="q-14-design-review-1-1"><span>Reject the Saturday ticket</span></label>
+<input type="radio" name="q-14-design-review-1" id="q-14-design-review-1-2" data-ok><label for="q-14-design-review-1-2"><span>Allow the Saturday ticket</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> A repeated seat number is allowed when the event differs. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<p class="fb ok opt-2"><b>Right.</b> The two event-and-seat pairs are different.</p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What costs work when distributing a popular post on publication?</legend>
-<input type="radio" name="q-14-design-review-2" id="q-14-design-review-2-1"><label for="q-14-design-review-2-1"><span>Always writing just one list</span></label>
-<input type="radio" name="q-14-design-review-2" id="q-14-design-review-2-2" data-ok><label for="q-14-design-review-2-2"><span>Writing many recipient lists</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> Each separate recipient list requires work. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> Each separate recipient list requires work.</p>
+<legend>Ada's Friday ticket for B12 is cancelled and kept in the table. Why can Ben now buy Friday B12?</legend>
+<input type="radio" name="q-14-design-review-2" id="q-14-design-review-2-1"><label for="q-14-design-review-2-1"><span>Ada's row was removed</span></label>
+<input type="radio" name="q-14-design-review-2" id="q-14-design-review-2-2" data-ok><label for="q-14-design-review-2-2"><span>The rule checks only active rows</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> The history query still shows her row with flag 0. <a class="show-me" href="#run-the-failure-and-repair">Re-read that part ↑</a></p>
+<p class="fb ok opt-2"><b>Right.</b> The cancelled ticket remains in history, outside the active rule.</p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What demonstrates recovery?</legend>
-<input type="radio" name="q-14-design-review-3" id="q-14-design-review-3-1" data-ok><label for="q-14-design-review-3-1"><span>Reproduce and verify the outcome</span></label>
-<input type="radio" name="q-14-design-review-3" id="q-14-design-review-3-2"><label for="q-14-design-review-3-2"><span>Document the planned deployment</span></label>
-<p class="fb ok opt-1"><b>Right.</b> A diagram expresses a hypothesis that a drill can test.</p>
-<p class="fb no opt-2"><b>Not quite.</b> A diagram expresses a hypothesis that a drill can test. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>Two Friday tickets were sold for a two-chair hall. Which evidence proves the rule failed?</legend>
+<input type="radio" name="q-14-design-review-3" id="q-14-design-review-3-1"><label for="q-14-design-review-3-1"><span>The sold count equals capacity</span></label>
+<input type="radio" name="q-14-design-review-3" id="q-14-design-review-3-2" data-ok><label for="q-14-design-review-3-2"><span>Both active tickets say B12</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> Selling two tickets is valid if they claim different chairs. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<p class="fb ok opt-2"><b>Right.</b> One chair has two active claimants.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://sre.google/workbook/implementing-slos/">Google SRE · Implementing SLOs</a></li><li><a href="https://www.sqlite.org/partialindex.html">SQLite · Unique partial indexes</a></li></ul></details>
-      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Defend the user-visible guarantee with a counterexample, a measurement and a changed assumption.</p></div></section>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.sqlite.org/partialindex.html#unique_partial_indexes">SQLite · Unique partial indexes</a> — “SQLite requires every entry in the index to be unique.”</li><li><a href="https://www.sqlite.org/lang_upsert.html">SQLite · UPSERT</a> — explains which uniqueness checks can skip an insert.</li><li><a href="https://www.sqlite.org/lang_returning.html">SQLite · RETURNING</a> — describes returning the rows the statement changes.</li><li><a href="https://www.sqlite.org/isolation.html">SQLite · Isolation</a> — explains how separate connections take turns writing to one database.</li><li><a href="https://sre.google/sre-book/handling-overload/">Site Reliability Engineering · Handling Overload</a> — capacity, load and serving limits. The seat and feed numbers here are original exercises.</li></ul></details>
+      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Check the exact event and seat on each active ticket. Let the database enforce one active claim per pair and check what the second buyer receives.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">Now hold total capacity fixed. Can changing only the assignment of individual reads cut a driver's wait?</p>
       <nav class="pager" aria-label="Previous and next puzzle">
@@ -186,7 +235,7 @@ SELECT id, active FROM ticket WHERE event = 'Friday' ORDER BY id;</code></pre>
         <a class="button primary" href="15-routing.html">Puzzle 15: Send the third request to a worker →</a>
       </nav>
 
-      <p class="small fix-link">Something wrong or unclear on this page? <a href="mailto:m.pachulski94@gmail.com?subject=Course%3A%20Does%20the%20design%20survive%20a%20changed%20assumption%3F&body=Which%20part%2C%20and%20what%20was%20wrong%20or%20unclear%3F%0A%0A">Tell me</a>: a puzzle that didn't click is a bug in the puzzle.</p>
+      <p class="small fix-link">Something wrong or unclear on this page? <a href="mailto:m.pachulski94@gmail.com?subject=Course%3A%20Can%20two%20tickets%20claim%20the%20same%20chair%3F&body=Which%20part%2C%20and%20what%20was%20wrong%20or%20unclear%3F%0A%0A">Tell me</a>: a puzzle that didn't click is a bug in the puzzle.</p>
     </article>
   </main>
   <noscript><img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fcourse%2Fsystem-design%2F14-design-review" alt="" width="1" height="1"></noscript>
