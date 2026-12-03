@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Connect a user-facing objective to a concrete trace.">
+  <meta name="description" content="Split one 950 ms request into connection wait, query execution and response work before choosing a repair.">
   <meta name="author" content="Mateusz Pachulski">
   <meta property="og:title" content="Is the database slow, or is the request waiting to reach it? – System design from first principles to design review – Mateusz Pachulski">
-  <meta property="og:description" content="Connect a user-facing objective to a concrete trace.">
+  <meta property="og:description" content="Split one 950 ms request into connection wait, query execution and response work before choosing a repair.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/system-design/12-diagnosis">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -27,7 +27,6 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
-  <script src="../../labs/sql/lesson.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -54,7 +53,7 @@
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 12 · 13 of 19</p>
         <h1>Is the database slow, or is the request waiting to reach it?</h1>
-        <p class="lede">Connect a user-facing objective to a concrete trace.</p>
+        <p class="lede">Split one 950 ms request into connection wait, query execution and response work before choosing a repair.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
@@ -63,26 +62,26 @@
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
-        <a href="#find-the-missing-900-milliseconds">Run SQL</a>
-        <a href="#go-deeper-how-do-you-compare-two-releases">Go deeper</a>
+        <a href="#go-deeper-what-should-production-evidence-contain">Go deeper</a>
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-12">
-        <p id="builds-on-12"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="1"><details><summary>Puzzle 1: How much traffic arrives after a concert?</summary><p>The daily total tells you how much work arrived in a day. To test a busy period, count how much arrived in that period and how long it lasted.</p><p><a href="01-demand.html">Review puzzle 1</a></p></details></li><li data-block="5"><details><summary>Puzzle 5: Where does the next page of history begin?</summary><p>A cursor must contain every field needed to identify one exact place in the sort order.</p><p><a href="05-history.html">Review puzzle 5</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 4 puzzles: <a href="00-promise.html">0</a> → <a href="01-demand.html">1</a> → <a href="03-conditional-write.html">3</a> → <a href="05-history.html">5</a>. Know them already? Start here.</p>
-      </aside>
+
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>Count requests in flight and watch the waiting queue as you investigate. CPU usage looks healthy. Drivers wait two seconds. The team wants a larger database. What observation could separate a slow query from a wait for a connection?</p>
+<p>At 12:00:00.000 the service begins handling <code>GET /lots/west</code>. It needs a database connection before it can read the result.</p>
+<p>The service keeps a <b>connection pool</b>: a small collection of open database connections that requests borrow and return. This request asks the pool immediately, but every connection is already borrowed.</p>
+<p>The service records four moments on the same clock:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Moment</th><th scope="col">Time from request start</th></tr></thead><tbody><tr><th scope="row">Request arrived and asked for a connection</th><td>0 ms</td></tr><tr><th scope="row">Pool supplied a connection</th><td>920 ms</td></tr><tr><th scope="row">Database query finished</th><td>932 ms</td></tr><tr><th scope="row">Service sent the reply</th><td>950 ms</td></tr></tbody></table></div>
+<p>The complete request took 950 ms. A teammate proposes making the query instant. What is the greatest improvement that change could make to this trace?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
-<figure class="stepper" aria-label="Attribute the latency of one measured database call"><input type="radio" name="st-diagnosis" id="st-diagnosis-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-diagnosis" id="st-diagnosis-2" aria-label="Step 2 of 4"><input type="radio" name="st-diagnosis" id="st-diagnosis-3" aria-label="Step 3 of 4"><input type="radio" name="st-diagnosis" id="st-diagnosis-4" aria-label="Step 4 of 4">
+<p>Stop after step 2. The query has not started during the first 920 ms. Use the four moments above to predict how much time an instant query could remove.</p>
+<figure class="stepper" aria-label="Split one request into pool wait and query execution"><input type="radio" name="st-diagnosis" id="st-diagnosis-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-diagnosis" id="st-diagnosis-2" aria-label="Step 2 of 4"><input type="radio" name="st-diagnosis" id="st-diagnosis-3" aria-label="Step 3 of 4"><input type="radio" name="st-diagnosis" id="st-diagnosis-4" aria-label="Step 4 of 4">
 <div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 291" role="img" aria-labelledby="d-title">
-<title id="d-title">Attribute the latency of one measured database call</title>
-<text class="d-b" x="14" y="29" text-anchor="start">Time in one database call</text>
+<title id="d-title">Split one request into pool wait and query execution</title>
+<text class="d-b" x="14" y="29" text-anchor="start">Request A before reply work</text>
 <path class="d-line" d="M20,143H400"/>
 <path class="d-line" d="M24,140v8"/><text class="d-mi" x="24" y="171" text-anchor="middle">0</text>
 <path class="d-line" d="M390,140v8"/><text class="d-mi" x="390" y="171" text-anchor="middle">932 ms</text>
@@ -114,83 +113,92 @@
 <li><p>Even a free query would save only twelve milliseconds here. Measure which requests hold connections and for how long before deciding whether query tuning will help.</p><div class="stepnav"><label for="st-diagnosis-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-diagnosis-1">↺ Again</label></div></li>
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-diagnosis-1" title="Step 1"></label><label for="st-diagnosis-2" title="Step 2"></label><label for="st-diagnosis-3" title="Step 3"></label><label for="st-diagnosis-4" title="Step 4"></label></div>
-</figure><p class="gif-link"><a href="gifs/diagnosis.gif" download>Save this diagram as a GIF</a></p>
+</figure>
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>Define a service-level objective from the driver's perspective. In a rolling thirty-day window, suppose 99.9 percent of well-formed attempts must return a correct business result within 500 milliseconds. A timely refusal for a full lot meets this contract. A lost reply, server error or two-second success consumes the <b>error budget</b>. With exactly one million attempts, the budget is one thousand bad attempts.</p>
-<p>Measure connection wait and query execution separately. In one trace, 920 milliseconds pass before a connection becomes available and twelve inside the query. A missing index is a poor first explanation of that trace. Inspect busy connections and how long requests hold them. If the program waits on another service inside an open transaction, adding connections may simply move the bottleneck.</p>
-<h3>Measure how quickly the budget is being spent</h3>
-<p>The objective allows 0.1 percent bad attempts. A five-minute window contains 20,000 attempts and 200 bad outcomes. The observed bad fraction is 1 percent, ten times the permitted fraction. That ratio is the burn rate. If future traffic and failures stay at that proportion throughout a fresh 30-day window, it would use the budget in about three days.</p>
-<p>Inspect the same signal across a short and a longer window to separate a persistent incident from a brief spike. Then challenge the diagnosis. If slow traces consistently show connection acquisition under two milliseconds and query execution near one second, investigate the query path. The earlier 920-millisecond wait example called for a different investigation.</p>
+<p>Do not label the complete 950 ms interval “database time.” Subtract adjacent moments:</p>
+<pre><code class="language-text">connection wait = 920 - 0   = 920 ms
+query execution = 932 - 920 =  12 ms
+response work   = 950 - 932 =  18 ms
+total           = 950 - 0   = 950 ms</code></pre>
+<p>The request spent 920 ms inside the application waiting to borrow a connection. No database query from this request was running during that interval. Making its later query instant can remove at most 12 ms while the other intervals stay fixed. The resulting request would still take 938 ms.</p>
+<p>A <b>trace</b> is the saved sequence of timed work for one request. <b>Latency</b> is the elapsed time between a request starting and its result becoming available. The useful boundary here is not “before database” versus “after database.” It is:</p>
+<ol><li>asked the pool;</li><li>acquired a connection;</li><li>finished the query;</li><li>sent the reply.</li></ol>
+<h3>The same total can have another cause</h3>
+<p>Request B also finishes in 950 ms, but it acquires a connection after 2 ms and finishes its query at 932 ms:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Request</th><th scope="col">Connection wait</th><th scope="col">Query execution</th><th scope="col">Response work</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">A</th><td>920 ms</td><td>12 ms</td><td>18 ms</td><td>950 ms</td></tr><tr><th scope="row">B</th><td>2 ms</td><td>930 ms</td><td>18 ms</td><td>950 ms</td></tr></tbody></table></div>
+<p>Query tuning can materially improve B. It cannot materially improve A unless it also changes how long other requests hold connections. One latency number does not identify the mechanism.</p>
+<p>The checkout-lane analogy is literal enough to help: time waiting for a free till is different from time the cashier spends scanning your basket. A faster scanner does not remove a queue caused by every till being occupied.</p>
       </section>
-      <details class="depth-puzzle" id="go-deeper-how-do-you-compare-two-releases">
-        <summary><span class="depth-label">Go deeper</span>How do you compare two releases?</summary>
+      <section aria-labelledby="reproduce-both-failures">
+        <h2 id="reproduce-both-failures">Reproduce both failures</h2>
+<p>The <a href="/labs/latency/trace.py">complete Python fixture</a> uses one real SQLite connection in a one-place pool. Its query calls a controlled SQLite function so the test can separately hold the connection before acquisition or hold the query after acquisition.</p>
+<pre><code class="language-sh">python3 labs/latency/trace.py</code></pre>
+<p>It prints:</p>
+<pre><code class="language-text">pool_wait before_release acquired=no available=0
+pool_wait after_release wait_dominates=yes result=18 available=1
+slow_query during_query acquired=yes response=pending available=0
+slow_query after_query query_dominates=yes result=18 available=1</code></pre>
+<p>In the first case, another owner borrowed the only connection. The request thread is alive, but <code>acquired=no</code>: its database query has not started. Returning the connection unblocks this request and the query returns 18.</p>
+<p>In the second case, <code>acquired=yes</code>: the request already owns the connection and is executing its database query. Adding another connection would not shorten the statement already executing on this connection. The test must investigate work after acquisition—how the database chose to read the rows, its wait, storage or lock—not pretend the pool wait caused it.</p>
+<p>The fixture measures actual elapsed time and asserts that the named interval dominates by more than five times. Its printed output uses <code>yes</code> rather than unstable millisecond values. The <b>scheduler</b>—the operating-system mechanism that decides when each runnable thread receives processor time—may vary the exact durations without changing the lesson result.</p>
+<p>Run each mechanism alone:</p>
+<pre><code class="language-sh">python3 labs/latency/trace.py --scenario pool-wait
+python3 labs/latency/trace.py --scenario slow-query</code></pre>
+<h3>Do not repair a pool wait by guessing a pool size</h3>
+<p>For request A, first identify who holds the connections and for how long. A request may borrow one, start a transaction, then wait on another service before returning it. Adding connections can admit more copies of the same long holder and move the limit to the database.</p>
+<p>For request B, “query execution” still does not mean “CPU is slow.” Once the connection is acquired, the database operation may execute instructions, read storage or wait for a row lock. The next measurement belongs inside that interval.</p>
+      </section>
+      <section aria-labelledby="change-one-boundary">
+        <h2 id="change-one-boundary">Change one boundary</h2>
+<p>Treat this as a different hypothetical trace, not as a repair applied to request A:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Moment</th><th scope="col">Time from request start</th></tr></thead><tbody><tr><th scope="row">Request arrived and asked for a connection</th><td>0 ms</td></tr><tr><th scope="row">Pool supplied a connection</th><td>20 ms</td></tr><tr><th scope="row">Database query finished</th><td>932 ms</td></tr><tr><th scope="row">Service sent the reply</th><td>950 ms</td></tr></tbody></table></div>
+<p>Before continuing, subtract the adjacent moments. The connection wait is 20 ms, query execution is 912 ms and response work is 18 ms. The total is still 950 ms. Moving one boundary changes the diagnosis without changing the total.</p>
+      </section>
+      <details class="depth-puzzle" id="go-deeper-what-should-production-evidence-contain">
+        <summary><span class="depth-label">Go deeper</span>what should production evidence contain?</summary>
         <div class="depth-content">
-<p>Send a small, representative group to a new version and keep a control group. Measure correct replies within the deadline, write failures and connection saturation. Comparing a new version at rush hour with an old version overnight mixes traffic and software effects. Decide the stopping threshold and check that the old version can still read new data.</p>
-<details class="recall"><summary>One group handles only empty lots. Is its write duration representative of hot lots?</summary><p>No. Contention and the proportion of refusals change the work.</p></details>
+<p>Measure connection acquisition in the application, because a request waiting in its local pool does not yet have a database session for its query. For example, HikariCP exposes a timer for time waiting in <code>getConnection()</code>, the count of active connections and the number of threads awaiting one.</p>
+<p>After acquisition, the database activity view <code>pg_stat_activity</code> can show a connection's state, its current query and any database wait event. Interpret <code>query_start</code> with that state: while the state is active it is when the current query began; otherwise it describes the last query. A row-lock wait therefore belongs after acquisition even if very little CPU is used. Keep the application trace identity so a pool measurement and database observation can be joined to the same request without logging private query parameters.</p>
+<p>This fixture is one program with one connection and a controlled SQLite delay. Production evidence still requires the actual pool, driver, database, concurrent workload and timeouts.</p>
+<h3>Optional depth: does the request meet the service promise?</h3>
+<p>Suppose 99.9 percent of well-formed attempts must return the correct result within 500 ms over thirty days. This is a <b>service-level objective</b>. With exactly one million attempts, one thousand may miss that promise; that allowance is the <b>error budget</b>.</p>
+<p>Both A and B miss the 500 ms objective, but the same alert does not give them the same repair. Use the objective to decide that an outcome is bad, then use the trace boundaries to explain where its time went.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
-      <section aria-labelledby="find-the-missing-900-milliseconds">
-        <h2 id="find-the-missing-900-milliseconds">Find the missing 900 milliseconds</h2>
-<p>A trace records four timestamps on the same clock. The request begins, a connection becomes available, the query finishes, and the response reaches the measurement boundary. Each request asks for a connection at arrival and starts its query immediately upon acquisition. Both examples finish in 950 milliseconds. Predict which one a faster query could materially improve.</p>
-<div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE trace (
-  request TEXT, arrived INTEGER, acquired INTEGER,
-  query_done INTEGER, replied INTEGER
-);
-INSERT INTO trace VALUES
-  ('A', 0, 920, 932, 950),
-  ('B', 0,   2, 932, 950);
-
-SELECT request,
-       acquired - arrived AS wait_ms,
-       query_done - acquired AS query_ms,
-       replied - query_done AS rest_ms,
-       replied - arrived AS total_ms
-FROM trace ORDER BY request;</code></pre>
-<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
-<div class="actions" data-sql-controls hidden>
-<button type="button" class="button" data-run>Run SQL</button>
-<button type="button" class="button" data-edit>Edit SQL</button>
-<button type="button" class="button" data-reset hidden>Restore original SQL</button>
-</div>
-<p class="small" role="status"></p><div data-output></div></div>
-<p>Request A spent 920 milliseconds waiting and 12 executing. Holding the other intervals fixed, even an instant query would save at most 12 milliseconds from that trace. Request B spent 930 milliseconds executing. A shared total concealed two different investigations. Change B's acquisition time to 902 while keeping its end time fixed. Which measurement would you now collect first?</p>
-<p>These intervals are adjacent and use one clock. A trace containing parallel downstream calls is different. Summing both durations would count their overlap twice. Trace the chain that actually delayed the response.</p>
-      </section>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>Sort one hundred latencies: ninety-eight at 40 milliseconds and two at 2,000. The nearest-rank 99th percentile is observation 99, or two seconds. The mean is 79.2 milliseconds. Design an alert for rapid budget consumption and name one observation that would disprove your first diagnosis.</p>
+<ol><li>Before running the fixture, predict which scenario prints <code>acquired=no</code> and which prints <code>acquired=yes</code>.</li><li>Run both scenarios. Point to the exact observation proving that the request has or has not reached its database query.</li><li>Recalculate the changed trace. Explain why the same 950 ms total now points inside the database interval.</li><li>For a real service, name one application-side pool measurement and one database-side observation you would retain before changing either the query or pool size.</li></ol>
+<p>Pass when you can take four ordered timestamps, calculate three non-overlapping intervals and choose the next measurement without calling the whole total “database time.”</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
-<legend>What does this objective measure?</legend>
-<input type="radio" name="q-12-diagnosis-1" id="q-12-diagnosis-1-1" data-ok><label for="q-12-diagnosis-1-1"><span>Correctness and response time</span></label>
-<input type="radio" name="q-12-diagnosis-1" id="q-12-diagnosis-1-2"><label for="q-12-diagnosis-1-2"><span>Only processor utilization</span></label>
-<p class="fb ok opt-1"><b>Right.</b> The contract concerns the driver's result.</p>
-<p class="fb no opt-2"><b>Not quite.</b> The contract concerns the driver's result. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>A request waits 640 ms for a connection and executes its database query for 85 ms. What could an instant query save while other intervals stay fixed?</legend>
+<input type="radio" name="q-12-diagnosis-1" id="q-12-diagnosis-1-1" data-ok><label for="q-12-diagnosis-1-1"><span>At most 85 ms</span></label>
+<input type="radio" name="q-12-diagnosis-1" id="q-12-diagnosis-1-2"><label for="q-12-diagnosis-1-2"><span>About 640 ms</span></label>
+<p class="fb ok opt-1"><b>Right.</b> Only the query-execution interval can disappear.</p>
+<p class="fb no opt-2"><b>Not quite.</b> The query cannot remove time that elapsed before it started. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>Which part of this trace deserves investigation first?</legend>
-<input type="radio" name="q-12-diagnosis-2" id="q-12-diagnosis-2-1"><label for="q-12-diagnosis-2-1"><span>Index size alone</span></label>
-<input type="radio" name="q-12-diagnosis-2" id="q-12-diagnosis-2-2" data-ok><label for="q-12-diagnosis-2-2"><span>Connection wait</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> Most elapsed time precedes query execution. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> Most elapsed time precedes query execution.</p>
+<legend>The trace says <code>acquired=no</code> while the only pool connection is borrowed. Where is this request?</legend>
+<input type="radio" name="q-12-diagnosis-2" id="q-12-diagnosis-2-1" data-ok><label for="q-12-diagnosis-2-1"><span>Waiting in the application pool</span></label>
+<input type="radio" name="q-12-diagnosis-2" id="q-12-diagnosis-2-2"><label for="q-12-diagnosis-2-2"><span>Executing its database query</span></label>
+<p class="fb ok opt-1"><b>Right.</b> The acquisition boundary has not been crossed.</p>
+<p class="fb no opt-2"><b>Not quite.</b> It has no connection on which to execute a query. <a class="show-me" href="#reproduce-both-failures">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What is the budget at 99.9 percent of one million attempts?</legend>
-<input type="radio" name="q-12-diagnosis-3" id="q-12-diagnosis-3-1"><label for="q-12-diagnosis-3-1"><span>100 bad attempts</span></label>
-<input type="radio" name="q-12-diagnosis-3" id="q-12-diagnosis-3-2" data-ok><label for="q-12-diagnosis-3-2"><span>1000 bad attempts</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> One thousandth of one million is one thousand. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> One thousandth of one million is one thousand.</p>
+<legend>Two requests both take 950 ms. What must you compare before choosing the same repair?</legend>
+<input type="radio" name="q-12-diagnosis-3" id="q-12-diagnosis-3-1" data-ok><label for="q-12-diagnosis-3-1"><span>Wait time and query time</span></label>
+<input type="radio" name="q-12-diagnosis-3" id="q-12-diagnosis-3-2"><label for="q-12-diagnosis-3-2"><span>Their total latency and HTTP result again</span></label>
+<p class="fb ok opt-1"><b>Right.</b> Equal totals can contain different mechanisms.</p>
+<p class="fb no opt-2"><b>Not quite.</b> The totals are already equal. Split them at the acquisition and query-finish boundaries. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://sre.google/workbook/implementing-slos/">Google SRE · Implementing SLOs</a> — “a target level for the reliability of your service”</li></ul>
-<ul><li><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE · Alerting on SLOs</a></li></ul></details>
-      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Separate time spent waiting for a connection from time spent executing a query.</p></div></section>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://github.com/brettwooldridge/HikariCP/wiki/Dropwizard-Metrics">HikariCP · Dropwizard Metrics</a> — its pool wait timer records “how long requesting threads to <code>getConnection()</code> are waiting for a connection”.</li><li><a href="https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW">Official <code>pg_stat_activity</code> documentation</a> — the view exposes query start, state and database wait-event fields for each database session.</li><li><a href="https://opentelemetry.io/docs/specs/semconv/db/database-metrics/">OpenTelemetry · Database client metrics</a> — defines separate connection-pool wait, use, count, pending-request and timeout measurements; several pool instruments are still marked development.</li><li>Betsy Beyer et al., <em>Site Reliability Engineering</em>, O'Reilly, 2016, chapters 4 and 6 — background for separating an external reliability target from the measurements used to diagnose a particular request. The two traces and executable fixtures here are original.</li></ul></details>
+      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Measure when the request obtains a database connection and when its query finishes. The same total latency can hide a pool wait or a slow database operation.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">A trace helps diagnose delay. How would you verify the right data survived a restore?</p>
       <nav class="pager" aria-label="Previous and next puzzle">

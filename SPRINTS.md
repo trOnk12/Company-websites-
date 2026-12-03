@@ -292,3 +292,7 @@ Puzzle 10 now follows Ada's confirmed grant through a three-member network split
 ## Distributed system design · one late charge after expiry
 
 Puzzle 11 now follows one five-minute hold through expiry, a replacement booking, a late provider success, duplicate delivery, a lost refund reply and authoritative reconciliation before introducing saga terminology. The Python/SQLite fixture asserts that Ben remains the seat owner, one charge creates one refund obligation and local completion waits for the provider result. The next production extension is a concurrent expiry/payment run against a sandbox provider with retained request and webhook identities.
+
+## Distributed system design · one request before and after acquisition
+
+Puzzle 12 now starts with four timestamps from one 950 ms request. The learner calculates 920 ms waiting for a pooled connection, 12 ms executing SQL and 18 ms of response work, then compares a second 950 ms trace whose query occupies 930 ms. A standard-library Python/SQLite fixture uses one real pooled connection to reproduce both sides of the acquisition boundary. The verifiable-skills map records the runnable transfer and keeps real pool/driver/database correlation under load explicitly open.

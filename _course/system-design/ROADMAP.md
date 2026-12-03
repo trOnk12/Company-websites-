@@ -14,6 +14,7 @@ The published order is in [course.json](course.json). Each puzzle poses one deci
 
 ## Open evidence for production depth
 
+- **Pool and database attribution.** Correlate one application trace with the real connection pool and database under concurrent load. Retain acquisition time, active and waiting pool counts, database session state and wait event before changing query or pool capacity. The SQLite fixture isolates the two mechanisms but does not reproduce driver, network or multi-process behavior.
 - **Routing and overload.** Replay a measured request distribution through a real proxy and compare waiting time, rejections and service time by worker. The browser routing lesson uses one slot per worker and complete local visibility.
 - **Shared reads and deadlines.** The local HTTP fixture demonstrates independent caller deadlines with one or two service instances. Next verify actual upstream cancellation after the final waiter leaves, including a new arrival during cancellation.
 - **Distributed ownership.** Promote a replica under a controlled partition, fence the previous writer and verify every acknowledged identity. The current isolated PostgreSQL experiments cover selected schedules.
