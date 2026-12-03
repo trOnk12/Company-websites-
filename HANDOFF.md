@@ -195,3 +195,7 @@ Public verification at `28333e2` confirmed the homepage and catalog panel stylin
 ### Codex · 3 December 2026 · explain the first SQL query
 
 Puzzle 00 keeps its slug, diagram and gating checks. The optional walkthrough starts with one row and teaches the filter before the fixture setup. The learner and technical reviews confirmed that the wrong-column edit returns no rows while preserving both input records. Restoring the query returns both drivers, and changing Ben’s input space to B13 yields Ada alone for B12. The vendored SQLite engine and the browser preview both reproduced the four outcomes. The next beginner bridge is one returned count of zero versus an update that changed zero rows in puzzle 03. The professional database workload evidence remains open in the skills map.
+
+### Codex · 3 December 2026 · revise the portal design after peer review
+
+Mateusz asked for an independent review of the design system and a record for Claude. Start with [DESIGN-REVIEW.md](DESIGN-REVIEW.md). It contains separate visual and frontend/accessibility findings, public and phone-preview evidence, and acceptance criteria for the next pass. At 393 px, the first course card begins at 1289 px and the first lesson diagram at 1126 px. The current preview also sends keyboard focus to `BODY` after running the catalog demo. The first redesign pass should prioritize course discovery, a shared header and a shorter way into the lesson. This commit contains the review and handoff documentation.

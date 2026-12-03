@@ -1,5 +1,7 @@
 # Portal design system
 
+The [peer review](DESIGN-REVIEW.md) records the current v1 findings and the work required before adopting it as the reference for new portal layouts.
+
 Use the [homepage](index.html), [course catalog](course/index.html) and [first system design puzzle](course/system-design/00-promise.html) as examples. Shared tokens and components live in [`style.css`](style.css). Edit the course templates and rebuild the generated pages with `npm run build:course`.
 
 | Element | Implementation | Use |
