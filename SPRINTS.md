@@ -296,3 +296,7 @@ Puzzle 11 now follows one five-minute hold through expiry, a replacement booking
 ## Distributed system design · one request before and after acquisition
 
 Puzzle 12 now starts with four timestamps from one 950 ms request. The learner calculates 920 ms waiting for a pooled connection, 12 ms executing SQL and 18 ms of response work, then compares a second 950 ms trace whose query occupies 930 ms. A standard-library Python/SQLite fixture uses one real pooled connection to reproduce both sides of the acquisition boundary. The verifiable-skills map records the runnable transfer and keeps real pool/driver/database correlation under load explicitly open.
+
+## Distributed system design · recover one deleted receipt
+
+Puzzle 13 follows receipts 10, 20 and 30 through a saved copy, a mistaken deletion and a separate recovery copy. The diagram asks for a prediction before revealing the recovered receipts. The editable SQLite check detects missing and unexpected ID-and-amount pairs, then clears both differences after repair. The optional native PostgreSQL drill compares both stop points and restores a confirmed later sale from independent evidence.

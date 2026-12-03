@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Test restoration with real reads and writes.">
+  <meta name="description" content="Recover a deleted receipt, then account for a valid receipt saved later.">
   <meta name="author" content="Mateusz Pachulski">
   <meta property="og:title" content="Can you recover the right history after a bad release? – System design from first principles to design review – Mateusz Pachulski">
-  <meta property="og:description" content="Test restoration with real reads and writes.">
+  <meta property="og:description" content="Recover a deleted receipt, then account for a valid receipt saved later.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/system-design/13-recovery">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -54,7 +54,7 @@
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 13 · 14 of 19</p>
         <h1>Can you recover the right history after a bad release?</h1>
-        <p class="lede">Test restoration with real reads and writes.</p>
+        <p class="lede">Recover a deleted receipt, then account for a valid receipt saved later.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
@@ -63,82 +63,93 @@
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
-        <a href="#challenge-a-restore-that-has-the-right-row-count">Run SQL</a>
+        <a href="#check-two-lists-with-the-same-number-of-receipts">Run SQL</a>
+        <a href="#go-deeper-can-a-real-database-stop-on-either-side-of-the-deletion">Go deeper</a>
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-13">
         <p id="builds-on-13"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="6"><details><summary>Puzzle 6: Why does a confirmed booking still look missing?</summary><p>A successful write and an immediate read need an explicit route when copies can lag.</p><p><a href="06-freshness.html">Review puzzle 6</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 3 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="06-freshness.html">6</a>. Know them already? Start here.</p>
-      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../android/00-a-running-app-is-a-process.html"><b>process</b></a> <span class="small">Android from the foundation, puzzle 0: A running app is a process</span></li></ul></aside>
+        <ul><li data-block="3"><details><summary>Puzzle 3: How does the database choose a winner?</summary><p>Check that a space is free at the moment you take it. Save the booking only when that change succeeds.</p><p><a href="03-conditional-write.html">Review puzzle 3</a></p></details></li></ul>
+        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a>. Know them already? Start here.</p>
+      </aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>A faulty process deletes reservations and the change reaches every replica. What separates successful replication from recovery of the right data?</p>
+<p>The last puzzle used the times recorded for one request to find where it slowed down. Here the order of saved changes tells you which data to recover after a version with a bug goes live.</p>
+<p>The parking service saves a receipt when a sale succeeds. Each receipt has an ID and an amount in cents. At 10:07 a bug deletes receipt 20. The service keeps taking sales, so a valid receipt 30 is saved after the deletion.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row">10:00</th><td>The operator saves the database files while the database is stopped. They contain receipt 10.</td></tr><tr><th scope="row">10:04</th><td>The service saves receipt 20 and confirms the sale.</td></tr><tr><th scope="row">10:07</th><td>A bug deletes receipt 20.</td></tr><tr><th scope="row">10:08</th><td>The service saves receipt 30 and confirms another sale.</td></tr></tbody></table></div>
+<p>The live database now contains 10 and 30. Starting from the saved copy, how can the operator recover 20 and keep both confirmed sales?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
-<figure class="stepper" aria-label="Restore to before deletion and reconcile later receipts"><input type="radio" name="st-recovery" id="st-recovery-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-recovery" id="st-recovery-2" aria-label="Step 2 of 4"><input type="radio" name="st-recovery" id="st-recovery-3" aria-label="Step 3 of 4"><input type="radio" name="st-recovery" id="st-recovery-4" aria-label="Step 4 of 4">
-<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 314" role="img" aria-labelledby="d-title">
-<title id="d-title">Restore to before deletion and reconcile later receipts</title><defs><marker id="ah-recovery-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-ink" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-recovery-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-acc" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-recovery-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-red" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-recovery-path" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-path" d="M0,0 L10,5 L0,10 Z"/></marker></defs>
+<p>Predict the receipts you would see if you stopped just before the deletion. The last step asks what to do about the sale that followed.</p>
+<figure class="stepper" aria-label="Restore to before deletion and reconcile later receipts"><input type="radio" name="st-recovery-target" id="st-recovery-target-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-recovery-target" id="st-recovery-target-2" aria-label="Step 2 of 4"><input type="radio" name="st-recovery-target" id="st-recovery-target-3" aria-label="Step 3 of 4"><input type="radio" name="st-recovery-target" id="st-recovery-target-4" aria-label="Step 4 of 4">
+<div class="stage" tabindex="0" aria-label="Diagram"><svg class="design-figure" viewBox="0 0 420 280" role="img" aria-labelledby="d-title">
+<title id="d-title">Restore to before deletion and reconcile later receipts</title><defs><marker id="ah-recovery-target-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-ink" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-recovery-target-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-acc" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-recovery-target-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-red" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="ah-recovery-target-path" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="d-ah-path" d="M0,0 L10,5 L0,10 Z"/></marker></defs>
 <text class="d-b" x="16" y="29" text-anchor="start">Original history</text>
 <path class="d-line" d="M23,90H393"/>
-<path class="d-line" d="M47,85v8"/><text class="d-mi" x="47" y="116" text-anchor="middle">10</text>
-<path class="d-line" d="M150,85v8"/><text class="d-mi" x="150" y="116" text-anchor="middle">20</text>
-<path class="d-line" d="M264,85v8"/><text class="d-mi" x="264" y="116" text-anchor="middle">delete 20</text>
-<path class="d-line" d="M369,85v8"/><text class="d-mi" x="369" y="116" text-anchor="middle">30</text>
-<text class="d-mi" x="18" y="58" text-anchor="start">Receipt IDs</text>
-<g class="step s1">
-  <circle class="d-dot" cx="47" cy="90" r="6"/>
+<path class="d-line" d="M47,85v8"/><text class="d-mi" x="47" y="116" text-anchor="middle">Copy: 10</text>
+<path class="d-line" d="M150,85v8"/><text class="d-mi" x="150" y="116" text-anchor="middle">Add 20</text>
+<path class="d-line" d="M264,85v8"/><text class="d-mi" x="264" y="116" text-anchor="middle">Delete 20</text>
+<path class="d-line" d="M369,85v8"/><text class="d-mi" x="369" y="116" text-anchor="middle">Add 30</text>
+<g class="step s1 hide-2">
+  <rect class="d-hl" x="44" y="187" width="211" height="42" rx="5"/><text class="d-t" x="149.5" y="214" text-anchor="middle">Saved copy: 10</text>
 </g>
 <g class="step s2">
-  <path class="d-red" d="M264,65V96"/>
-  <circle class="d-dot" cx="149" cy="90" r="6"/>
-  <text class="d-t" x="20" y="163" text-anchor="start">Before delete: 10, 20</text>
+  <path class="d-red" d="M210,76V104"/>
+  <text class="d-t" x="210" y="149" text-anchor="middle">Stop here</text>
 </g>
 <g class="step s3">
-  <path class="d-arr-acc" d="M150,118H222V180" marker-end="url(#ah-recovery-acc)"/>
-  <rect class="d-hl" x="44" y="187" width="211" height="42" rx="5"/><text class="d-t" x="149.5" y="214" text-anchor="middle">Restored: 10, 20</text>
+  <path class="d-arr-acc" d="M150,125V180" marker-end="url(#ah-recovery-target-acc)"/>
+</g>
+<g class="step s3 hide-4">
+  <rect class="d-hl" x="44" y="187" width="211" height="42" rx="5"/><text class="d-t" x="149.5" y="214" text-anchor="middle">Recovered: 10, 20</text>
 </g>
 <g class="step s4">
-  <text class="d-r" x="18" y="266" text-anchor="start">Missing later receipt: 30</text>
-  <text class="d-a" x="18" y="296" text-anchor="start">Fresh write to verify: 40</text>
+  <rect class="d-hl" x="275" y="147" width="133" height="34" rx="5"/><text class="d-t" x="341.5" y="170" text-anchor="middle">Journal: 30</text>
+  <path class="d-arr-acc" d="M341,182V207H261" marker-end="url(#ah-recovery-target-acc)"/>
+  <rect class="d-hl" x="44" y="187" width="211" height="42" rx="5"/><text class="d-t" x="149.5" y="214" text-anchor="middle">Recovered: 10, 20, 30</text>
 </g>
-<g transform="translate(47 90)" data-move="1:47,90 2:265,90 3:151,178 4:367,90"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
+<g transform="translate(47 90)" data-move="1:47,90 2:204,90 3:150,157 4:341,195"><circle class="d-dot" cx="0" cy="0" r="5"/></g>
 </svg></div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
-<li><p>The base copy contains receipt 10. Follow the upper line as recorded changes arrive: insert 20, delete 20 and then insert 30.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-recovery-2">Next →</label></div></li>
-<li><p>Choose the recovery point immediately before the bad deletion. Predict the two IDs visible at that point.</p><fieldset class="diagram-prediction" data-hint="Stop replay at the target point. Which later writes have not happened yet?" data-reason="10 and 20 exist at that point. Receipt 30 needs separate reconciliation with the later history.">
-<legend>A backup contains 10; then 20 is inserted, deleted, and 30 inserted. Which IDs exist immediately before the deletion?</legend>
-<div class="actions" data-prediction-controls hidden><button type="button" class="button">10 and 30</button><button type="button" class="button" data-answer>10 and 20</button></div><p class="small" role="status"></p></fieldset><div class="stepnav"><label for="st-recovery-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-recovery-3">Next →</label></div></li>
-<li><p>Restore the base and replay to that point in a separate database. IDs 10 and 20 survive. The same process stopped after the deletion would recover only 10.</p><div class="stepnav"><label for="st-recovery-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-recovery-4">Next →</label></div></li>
-<li><p>Receipt 30 was valid but later than the chosen point. Verify it independently before replaying it. A new committed write of 40, read through another connection, tests the recovered database.</p><div class="stepnav"><label for="st-recovery-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-recovery-1">↺ Again</label></div></li>
+<li><p>The saved copy contains receipt 10. On the original database, the service adds 20, deletes 20 by mistake and then adds 30.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-recovery-target-2">Next →</label></div></li>
+<li><p>The marker sits between adding 20 and deleting it. Predict the two IDs you would see at that point.</p><fieldset class="diagram-prediction" data-hint="Follow the changes up to the marker. Which changes are still ahead?" data-reason="10 and 20 exist at that point. Receipt 30 needs separate reconciliation with the later history.">
+<legend>The saved copy contains receipt 10. The service adds 20, deletes it by mistake, then adds 30. Which IDs exist immediately before the deletion?</legend>
+<div class="actions" data-prediction-controls hidden><button type="button" class="button">10 and 30</button><button type="button" class="button" data-answer>10 and 20</button></div><p class="small" role="status"></p></fieldset><div class="stepnav"><label for="st-recovery-target-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-recovery-target-3">Next →</label></div></li>
+<li><p>Open the saved copy in a separate database and apply only the changes up to the marker. It now contains 10 and 20. Stopping between the deletion and sale 30 would leave only 10.</p><div class="stepnav"><label for="st-recovery-target-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-recovery-target-4">Next →</label></div></li>
+<li><p>Sale 30 came later. Add 30 from the separate sales journal after checking that it records a confirmed sale. The recovered copy now contains all three receipts.</p><div class="stepnav"><label for="st-recovery-target-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-recovery-target-1">↺ Again</label></div></li>
 </ol>
-<div class="dots" aria-hidden="true"><label for="st-recovery-1" title="Step 1"></label><label for="st-recovery-2" title="Step 2"></label><label for="st-recovery-3" title="Step 3"></label><label for="st-recovery-4" title="Step 4"></label></div>
-</figure><p class="gif-link"><a href="gifs/recovery.gif" download>Save this diagram as a GIF</a></p>
+<div class="dots" aria-hidden="true"><label for="st-recovery-target-1" title="Step 1"></label><label for="st-recovery-target-2" title="Step 2"></label><label for="st-recovery-target-3" title="Step 3"></label><label for="st-recovery-target-4" title="Step 4"></label></div>
+</figure><p class="gif-link"><a href="gifs/recovery-target.gif" download>Save this diagram as a GIF</a></p>
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>Define the acceptable amount of data loss in time, the recovery point objective, and the acceptable restoration time, the recovery time objective. A deletion at 10:07 and a usable base copy from 10:00 leave seven minutes of intervening work to account for. A base backup and archived change log can allow recovery to a point immediately before the mistake.</p>
-<p>Restore synthetic reservations into a separate database. Count confirmations, compare identities and make a new reservation. If valid requests arrived after the deletion, rewinding the entire database can also remove them. Reconcile those requests and external payments. Healthy replicas may have copied the original mistake perfectly.</p>
-<h3>Score a recovery by the clock</h3>
-<p>The deletion occurs at 10:07. A monitor detects it at 10:10, the operator finishes restoring at 10:18, and validation permits traffic again at 10:24. If interruption began at 10:07, recovery took 17 minutes and missed a 15-minute objective. Measuring only the eight minutes spent restoring would hide the miss.</p>
-<p>Suppose the newest consistent state you can actually recover is 10:04. The gap at deletion time is three minutes. That fails a two-minute recovery point objective even if the database restarts instantly. Choose one known reservation from 10:03 and one from 10:06, look them up after restoration, then reconcile any later external charge independently.</p>
+<p>The saved database files are a <b>base backup</b>. Starting from those files alone gives you receipt 10. The database software used here, PostgreSQL, records changes in a <b>write-ahead log</b>, or WAL. The drill saves copies of completed log files in a separate folder. A change can be saved in the original database before its log file reaches that folder. During recovery the database applies the recorded changes again in order. This is called replay.</p>
+<p>In this controlled drill, the operator left a marker in the log just before triggering the deletion. A <b>restore point</b> is a named position in the log where recovery can stop. Start a separate database from the base backup and replay to that position. The insert of 20 has already happened and the deletion is still ahead, so the restored copy contains 10 and 20. In a real incident you may need to find the bad change before you can choose where to stop.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Where the recovered copy stops</th><th scope="col">Receipt IDs</th></tr></thead><tbody><tr><th scope="row">At the base backup, with no later log applied</th><td>10</td></tr><tr><th scope="row">After the insert of 20, before the deletion</th><td>10, 20</td></tr><tr><th scope="row">Just after the deletion, before the insert of 30</th><td>10</td></tr><tr><th scope="row">After all three changes</th><td>10, 30</td></tr></tbody></table></div>
+<p>Think of the operator starting from a printed receipt list and applying dated amendments in order. Stop the list just before the erroneous crossing-out and receipt 20 stays on it. Receipt 30 is valid, but its amendment comes later. Replaying all the remaining changes would first apply the bad deletion again.</p>
+<p>In this exercise a separate sales journal was kept outside the database being restored. Its entry says “10:08 · receipt 30 · 300 cents · sale confirmed.” <b>Receipt reconciliation</b> means checking the recovered copy against independent records and applying verified missing operations. Add 30 using the original receipt ID. If an unchanged copy of that receipt already exists with the same ID and amount, leave the row alone. If the ID matches and the amount differs, stop and investigate. A production sale may also change space availability or record a payment. If the payment outcome is uncertain, check the payment provider's records before making any change to the charge.</p>
+<p>Finally, save a test receipt in the recovered database. Open a second connection and look up that receipt there. Before sending customers to the recovered database, stop the original service from saving new receipts. Check the independent journal through the last sale the original confirmed and add any verified receipts still missing.</p>
       </section>
-      <section aria-labelledby="challenge-a-restore-that-has-the-right-row-count">
-        <h2 id="challenge-a-restore-that-has-the-right-row-count">Challenge a restore that has the right row count</h2>
-<p>An independent receipt journal lists the two confirmations that should exist at the recovery point. The restored table also has two rows. Is that enough to reopen reservations? Compare identities and amounts in both directions.</p>
+      <section aria-labelledby="check-two-lists-with-the-same-number-of-receipts">
+        <h2 id="check-two-lists-with-the-same-number-of-receipts">Check two lists with the same number of receipts</h2>
+<p>An independent record says the correct receipts at the chosen point are 10 for 100 cents and 20 for 200 cents. The recovered copy has two receipts too, one per row in the table. Read the lists in the commands below and predict which pair is missing and which pair is unexpected.</p>
+<p>Click “Run SQL” below. The first two commands create the expected and restored lists, with one receipt per ID and a required amount. The next two fill the lists. Each comparison reads the IDs and amounts from one list. <code>EXCEPT</code> keeps the pairs that are absent from the other list. The label in each result row tells you which direction you are checking.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE journal (id INTEGER PRIMARY KEY, cents INTEGER);
-CREATE TABLE restored (id INTEGER PRIMARY KEY, cents INTEGER);
-INSERT INTO journal VALUES (10, 500), (20, 900);
-INSERT INTO restored VALUES (10, 500), (30, 900);
+<pre><code class="language-sql">CREATE TABLE expected (id INTEGER PRIMARY KEY, cents INTEGER NOT NULL);
+CREATE TABLE restored (id INTEGER PRIMARY KEY, cents INTEGER NOT NULL);
+INSERT INTO expected VALUES (10, 100), (20, 200);
+INSERT INTO restored VALUES (10, 100), (30, 300);
 
-SELECT id, cents FROM journal
-EXCEPT SELECT id, cents FROM restored;
-SELECT id, cents FROM restored
-EXCEPT SELECT id, cents FROM journal;</code></pre>
+SELECT 'missing' AS check_result, id, cents FROM expected
+EXCEPT
+SELECT 'missing', id, cents FROM restored;
+
+SELECT 'unexpected' AS check_result, id, cents FROM restored
+EXCEPT
+SELECT 'unexpected', id, cents FROM expected;</code></pre>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -146,45 +157,63 @@ EXCEPT SELECT id, cents FROM journal;</code></pre>
 <button type="button" class="button" data-reset hidden>Restore original SQL</button>
 </div>
 <p class="small" role="status"></p><div data-output></div></div>
-<p>The first query returns the missing receipt 20. The second returns unexpected receipt 30. Change 30 to 20 and 900 to 800 in the restored table. Counts and identities now agree, but the two comparisons still reveal a disagreement over the amount. Fix the amount too and both differences disappear.</p>
-<p>The comparison assumes the journal is complete for this exact recovery point. A legitimate later receipt belongs to reconciliation against the later timeline. Treating every extra row as disposable can erase a real customer operation.</p>
+<p>The exercise reports missing (20, 200) and unexpected (30, 300). Receipt 30 was confirmed later. Its presence here shows the candidate differs from the expected state at the chosen point.</p>
+<p>Click “Edit SQL” and change only the last pair on the restored side to (20, 250). Predict both results, then click Run SQL again. The IDs now match, but the exercise still reports a missing (20, 200) and an unexpected (20, 250). Change 250 to 200 and run again. Both results should be empty. This check assumes the independent list is complete for the chosen point.</p>
       </section>
+      <details class="depth-puzzle" id="go-deeper-can-a-real-database-stop-on-either-side-of-the-deletion">
+        <summary><span class="depth-label">Go deeper</span>Can a real database stop on either side of the deletion?</summary>
+        <div class="depth-content">
+<p>Save <a href="/labs/postgres-isolation/restore.py">restore.py</a> and <a href="/labs/postgres-isolation/failover.py">failover.py</a> in the same folder. Open a terminal there. The drill needs Python 3, psycopg 3 (the Python package that connects to the database), and the PostgreSQL 17 commands that initialize and start the database. Follow the <a href="https://github.com/trOnk12/Company-websites-/tree/main/labs/postgres-isolation#which-acknowledged-grant-survives-promotion">native setup instructions</a>. On Linux or macOS, run the drill under your regular account. It starts temporary databases on your computer and supplies its own test data.</p>
+<p>The three commands stop before deletion, stop after deletion, and stop before deletion followed by reconciliation.</p>
+<pre><code class="language-sh">python3 restore.py before_delete
+python3 restore.py after_delete
+python3 restore.py before_delete --reconcile</code></pre>
+<p>The first run recovers 10 and 20. The second stops a little later and recovers only 10. Both runs also insert 40 in the recovered database and read it from a new connection. The third run brings back the independently confirmed 30, checks that a repeated delivery adds zero rows and refuses a conflicting amount without leaving a partial change.</p>
+<p>The script copies stopped database files and keeps the log files on the same computer. Recovery needs the full sequence of files between the base backup and the chosen point. In a real incident those files and the backup may come from remote storage, and the independent sales evidence must come from records you trust and verify.</p>
+<details class="recall"><summary>If recovery stops just after deletion, what does the successful write of 40 prove?</summary><p>The restored database can accept a new write. The missing 20 still shows that recovery included the deletion.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-how-do-you-judge-the-recovery-against-a-time-limit">
+        <summary><span class="depth-label">Go deeper</span>How do you judge the recovery against a time limit?</summary>
+        <div class="depth-content">
+<p>Consider a separate run in which the service goes offline at 10:07. The <b>recovery point objective</b> sets the maximum tolerable loss of recent data, expressed in time. If 10:04 is the newest correct state you can recover, the gap is three minutes. A two-minute objective is missed.</p>
+<p>The <b>recovery time objective</b> sets the maximum tolerable time to restore service. If the interruption starts at 10:07, the operator finishes restoring at 10:18 and verification permits traffic at 10:24, the interruption lasted seventeen minutes. A fifteen-minute objective is missed. The lab's timer covers only its local restore through the verified write, so measure the remaining work separately in an incident drill.</p>
+<details class="recall"><summary>If traffic reopens at 10:21 and the newest recoverable state remains 10:04, which objective is met?</summary><p>The fifteen-minute time objective is met. The three-minute data-loss window still misses the two-minute point objective.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>A receipt database starts with ID 10. The service commits ID 20, marks a recovery point, accidentally deletes 20, marks a second point, then commits ID 30. Before running the experiment, write down the exact IDs you expect at each point. Which valid receipt could you lose even if you restore perfectly?</p>
-<p>On Linux or macOS, use Python 3 with psycopg 3 and the PostgreSQL 17 server tools on your command path. Save <a href="/labs/postgres-isolation/restore.py">the experiment</a> and <a href="/labs/postgres-isolation/failover.py">its helper</a> in one folder. From that folder run both commands as an ordinary user.</p>
-<pre><code class="language-sh">python3 restore.py before_delete
-python3 restore.py after_delete</code></pre>
-<p>Each command creates disposable local clusters, takes a clean base copy, archives subsequent writes and restores to the named point in a separate directory.</p>
-<p>Before deletion the restored IDs are 10 and 20. After deletion only 10 survives. The original database contains 10 and 30 at shutdown. Receipt 30 is a valid later commit after both named points. Before reopening service, decide how to reconcile it with an independent receipt record. The lab also writes ID 40 on the recovered timeline and checks it from a fresh connection. Compare its measured time with the full incident timeline below.</p>
-<p>Record detection, decision, restore, validation and reopening times. A fifteen-minute interruption budget covers that entire path. For a schema change, first add a compatible field, switch writers and readers, and remove the old field after the compatibility window. Run the old application against the upgraded schema before relying on rollback.</p>
+<ol><li>Predict the receipt IDs at both sides of the deletion before opening the diagram's answer.</li><li>Run the two comparisons. Fix the wrong ID first, then the amount. Explain why the two empty results are meaningful.</li><li>Before reopening service, explain what evidence lets you add 30 and what you would do if its ID already existed with a different amount.</li></ol>
+<p>Pass when you can choose a stopping point, show which confirmed records it preserves, and name the evidence needed to recover later legitimate operations and verify a fresh write.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
-<legend>What can damage all current replicas logically?</legend>
-<input type="radio" name="q-13-recovery-1" id="q-13-recovery-1-1"><label for="q-13-recovery-1-1"><span>Reading a backup file</span></label>
-<input type="radio" name="q-13-recovery-1" id="q-13-recovery-1-2" data-ok><label for="q-13-recovery-1-2"><span>A replicated deletion</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> Replication propagates unwanted changes too. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> Replication propagates unwanted changes too.</p>
+<legend>A backup has receipt 7. The log adds 8, deletes 8 by mistake, then adds 9. Which IDs appear if replay stops just before the mistake?</legend>
+<input type="radio" name="q-13-recovery-1" id="q-13-recovery-1-1" data-ok><label for="q-13-recovery-1-1"><span>7 and 8</span></label>
+<input type="radio" name="q-13-recovery-1" id="q-13-recovery-1-2"><label for="q-13-recovery-1-2"><span>7 and 9</span></label>
+<p class="fb ok opt-1"><b>Right.</b> The insert of 8 is already in the recovered history.</p>
+<p class="fb no opt-2"><b>Not quite.</b> The insert of 9 comes after the chosen point. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What does restoring only the 10:00 copy omit?</legend>
-<input type="radio" name="q-13-recovery-2" id="q-13-recovery-2-1" data-ok><label for="q-13-recovery-2-1"><span>Seven minutes before the error</span></label>
-<input type="radio" name="q-13-recovery-2" id="q-13-recovery-2-2"><label for="q-13-recovery-2-2"><span>No valid writes at all</span></label>
-<p class="fb ok opt-1"><b>Right.</b> Drivers may have completed reservations in that period.</p>
-<p class="fb no opt-2"><b>Not quite.</b> Drivers may have completed reservations in that period. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>Both lists have the same IDs and counts. Why do the comparisons include the amount?</legend>
+<input type="radio" name="q-13-recovery-2" id="q-13-recovery-2-1"><label for="q-13-recovery-2-1"><span>To sort the receipts by their amount</span></label>
+<input type="radio" name="q-13-recovery-2" id="q-13-recovery-2-2" data-ok><label for="q-13-recovery-2-2"><span>To catch an incorrect amount</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> The comparisons look for differences between pairs. <a class="show-me" href="#check-two-lists-with-the-same-number-of-receipts">Re-read that part ↑</a></p>
+<p class="fb ok opt-2"><b>Right.</b> The same ID can have a different amount in the two lists.</p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What finishes a recovery drill?</legend>
-<input type="radio" name="q-13-recovery-3" id="q-13-recovery-3-1" data-ok><label for="q-13-recovery-3-1"><span>Verified data and a successful write</span></label>
-<input type="radio" name="q-13-recovery-3" id="q-13-recovery-3-2"><label for="q-13-recovery-3-2"><span>The database process starting</span></label>
-<p class="fb ok opt-1"><b>Right.</b> A running process does not establish a correct history.</p>
-<p class="fb no opt-2"><b>Not quite.</b> A running process does not establish a correct history. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend>The service restores the pre-deletion data and verifies a fresh write. What should the operator do with a later confirmed sale absent from the restored copy?</legend>
+<input type="radio" name="q-13-recovery-3" id="q-13-recovery-3-1"><label for="q-13-recovery-3-1"><span>Apply every later database change in order</span></label>
+<input type="radio" name="q-13-recovery-3" id="q-13-recovery-3-2" data-ok><label for="q-13-recovery-3-2"><span>Verify its independent record and reconcile it</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> That would replay the bad deletion as well. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<p class="fb ok opt-2"><b>Right.</b> Recover the verified missing sale using its original identity.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.postgresql.org/docs/17/continuous-archiving.html">PostgreSQL · Continuous Archiving</a> — “restore the database to a previous point in time”</li></ul></details>
-      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A recovered process earns traffic after the restored history and a new write pass verification.</p></div></section>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.postgresql.org/docs/17/continuous-archiving.html">PostgreSQL 17 · Continuous Archiving and Point-in-Time Recovery</a> — “It is not necessary to replay the WAL entries all the way to the end.”</li><li><a href="https://www.postgresql.org/docs/17/runtime-config-wal.html#RUNTIME-CONFIG-WAL-RECOVERY-TARGET">PostgreSQL 17 · Recovery Target</a> — named targets tell the database where to stop recovery.</li><li><a href="https://www.sqlite.org/lang_select.html#compound_select_statements">SQLite · SELECT</a> — <code>EXCEPT</code> returns the distinct rows from the left query that are absent from the right.</li><li><a href="https://sre.google/sre-book/data-integrity/">Site Reliability Engineering · Data Integrity</a> — background on testing recovery. The receipts and timeline here are original.</li><li><a href="https://github.com/trOnk12/Company-websites-/blob/main/labs/postgres-isolation/README.md#run-the-four-experiments">Native drill setup</a> — installation commands for the same PostgreSQL tools and Python package.</li></ul></details>
+      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Check the restored IDs and amounts against independent records. Account for confirmed later operations and verify a new write before reopening service.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">You can test a restore. How do you challenge a design when a reviewer changes the workload itself?</p>
       <nav class="pager" aria-label="Previous and next puzzle">
