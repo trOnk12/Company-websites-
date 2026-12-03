@@ -9,6 +9,8 @@ takeaway: One caller can stop waiting while a shared operation still serves anot
 
 The circuit breaker currently allows calls. Ada and Ben ask the same worker for the west map. Request coalescing gives them one pending storage read. Ada can wait 400 milliseconds. Ben can wait six seconds. Storage has not replied when Ada's time runs out. When Ada gets a timeout, is Ben still waiting? What must happen before his six-second deadline for him to receive the map?
 
+An instance is one running copy of the service. In HTTP, the protocol used here to request the map, a map reply carries status 200. Here, a caller gets status 504 when their time runs out before the storage reply arrives.
+
 ## See it
 
 ```diagram waiter-deadline
@@ -26,7 +28,7 @@ Think of two people waiting for the same printed train timetable. Ada leaves to 
 
 The browser starts both waits and releases the deadline and storage events in a fixed order. The model advances on events instead of waiting for a real clock. Choose “Both callers reach one instance.” Predict both replies and the number of storage reads before clicking “Run scenario.”
 
-Next choose “One caller on each instance.” Each service copy keeps its own pending table. Can the two callers still get the same replies? Predict which count changes. The final row includes a fresh read started after the first two callers and their storage work have finished.
+Next choose “One caller on each instance.” Each copy has its own table of unfinished reads, which maps a lot name such as west to its current read. Can the two callers still get the same replies? Predict which count changes. The final row includes a fresh read started after the first two callers and their storage work have finished.
 
 ```read-path waiters
 ```
@@ -60,9 +62,60 @@ except TimeoutError:
 | Separate copies, Ada's deadline first | 504 | 200 | 2 | 3 |
 | One service copy, both deadlines first | 504 | 504 | 1 | 2 |
 
-In the third browser case the pending count stays at one after Ben's deadline and falls to zero when storage replies. The native drill repeats all three cases. Its last case uses 400 ms and 800 ms to shorten the experiment. It verifies both timeouts and the unfinished entry before releasing the storage response. The service completes that read, removes the pending entry and starts another read for the later caller. The script prints the two caller statuses and how many reads started for the overlap.
+In the third browser case the pending count stays at one after Ben's deadline and falls to zero when storage replies. The local HTTP drill repeats all three cases. Its last case uses 400 ms and 800 ms to shorten the experiment. It verifies both timeouts and the unfinished entry before releasing the storage response. The service completes that read, removes the pending entry and starts another read for the later caller. The script prints the two caller statuses and how many reads started for the overlap.
 
-A service that wants to stop unused work needs to track how many callers still need each result. Suppose a new west caller arrives as Ben leaves. If the service accepts the new caller on the same entry before it decides to stop the read, that caller still needs the result. If it has already removed the entry and started stopping the old read, the new caller needs a fresh lookup. Verify both the pending table and whether storage actually stops.
+## Go deeper: How do you prove storage stopped?
+
+Try a different rule. As long as at least one caller needs a read, keep it running. When the last caller leaves, ask the database to stop. Start with Ada gone and Ben still waiting. The running database query, which produces the result for west, is paused so we can choose what happens next. Now Cara asks for west just as Ben leaves. Before running the drill, predict how many queries start in each order. Who still needs the first query when Ben leaves?
+
+| Order | Your prediction |
+| --- | --- |
+| Cara joins, then Ben leaves | Can Cara use the first query? |
+| Ben leaves, then Cara joins before the first query has stopped | Which query should Cara use? |
+
+Save [cancel_last_waiter.py](https://pachulski.dev/labs/read-path/cancel_last_waiter.py). Open a terminal in the folder where you saved it and run this command with Python 3.11 or newer. The drill simulates callers joining and leaving one copy of the service. Each query uses its own SQLite database in memory, adds 1 through 500 and normally returns 125250. That small query gives both runs the same answer to check.
+
+```sh
+python3 cancel_last_waiter.py
+```
+
+The service counts callers for each pending read. A lock in the service lets only one caller change the table and count at a time. When the count falls to zero, the service removes that read from the table and marks it as ready to stop. A new caller can then create a fresh read for west while the old query is still on its way out.
+
+```python
+if read.callers == 0 and self.pending.get(key) is read:
+    del self.pending[key]
+    read.stop.set()
+```
+
+SQLite calls a small Python function called a progress handler while it executes the query. The drill pauses each query on the first such call so it can choose the order exactly. After the pause, the function returns the number one if the service has asked for a stop. That tells SQLite to **interrupt the query**, which means ending it early with an error. Watch for both the stop request in the service and `SQLITE_INTERRUPT` from the database. Those are two separate events.
+
+When Cara joins first, the caller count goes from one to two, then back to one when Ben leaves. The west entry stays the same. One query starts and Cara gets 125250 from it.
+
+When Ben leaves first, the count reaches zero and the service removes the west entry. Cara's arrival creates a new entry with one caller. The drill waits for Cara's query to start and pauses it too. Then it lets the old query receive the stop request and end with `SQLITE_INTERRUPT`. It checks that west still points to Cara's paused query before letting that query return 125250.
+
+**Break one line.** Find this line under “finally” at the end of the function that runs the query. That block cleans up after a query even if it ended with an error. The line checks that the table still contains the exact read that is finishing.
+
+```python
+if self.pending.get(key) is read:
+```
+
+Replace just that line, keeping its indentation. This version checks only whether any read is listed under west. Predict what happens to Cara's entry when the old query exits, then run again.
+
+```python
+if key in self.pending:
+```
+
+The first order still passes. The second stops at this failed check because the old query found the west key and removed Cara's entry.
+
+```text
+AssertionError: The old query's cleanup removed Cara's pending read
+```
+
+Restore the original line and run again. Both orders now end with Cara getting 125250.
+
+For a separate database server, run a different check while many requests arrive at once. Record when the service asks to stop a query, when the database confirms it has stopped and whether a connection can answer another query afterward.
+
+- Why does starting a second query before the first one exits help test the repair?::Both reads use the same west key. The first read must leave the second read's entry alone when it exits.
 
 ## Check yourself
 
@@ -73,4 +126,5 @@ A service that wants to stop unused work needs to track how many callers still n
 ## Sources
 
 - [Python · Future.result](https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result) — “this method will wait up to timeout seconds”
+- [Python · SQLite progress handler](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler) — “Returning a non-zero value from the handler function will terminate the currently executing query”
 - [MDN · Promise.race](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race)

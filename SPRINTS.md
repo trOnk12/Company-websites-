@@ -308,3 +308,7 @@ Puzzle 14 separates the assigned-seat guarantee from the optional feed deadline 
 ## Distributed system design · follow one read from dispatch to reply
 
 Puzzles 15–18 now build from assignment to shared work, failure admission and caller deadlines. The practice map covers every puzzle in the course with a changed condition and observable result. The revised final project asks for routing, storage-call and deadline evidence alongside the booking outcome.
+
+## Distributed system design · stop an abandoned query
+
+Puzzle 18 adds a local SQLite drill with both orders of a replacement caller arriving. The learner predicts which query survives, compares a stop request with the database's stop result and breaks the cleanup rule to remove the new pending read. The final project asks for both the database result and the survival of a later read when the learner adopts this policy. The professional check still requires a networked driver, concurrent traffic and a connection that can be reused after cancellation.

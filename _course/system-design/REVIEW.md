@@ -99,3 +99,7 @@ Puzzle 14 used to switch between parking review, concert seats and social feed p
 ## 3 December 2026 · From arrival to a map reply
 
 The learner pass found that 15 needed one worked input pair, 16 needed an explicit boundary between pending and saved answers, and 17 needed concrete instructions for the two probe replies. The first 18 pass scored 7/10 because the schedule and output were difficult to reconstruct. It now has one start time, three observed schedules and a smaller HTTP explanation. All four scored 9/10 in the rendered-text re-review. The technical pass verified unchanged outputs for the 12 pre-existing model choices and found that the new two-timeout trace needed to expose pending membership. Its added column and native assertion now distinguish unfinished work from a reply the caller no longer awaits. Model tests, native HTTP, clarity lint and build checks passed.
+
+## 3 December 2026 · Stop the old query and keep the new one
+
+The depth exercise in puzzle 18 starts with a paused read and one remaining caller. The first learner review scored 7/10 and found the overlap and the expected failed check hard to reproduce. The revision specifies which query is paused at each step, the exact broken line, the expected assertion and the recovered result. The second review scored 9/10. The technical pass reproduced both orders and the broken case. It also prompted an immediate release of the paused replacement after the failed check, so the learner sees the assertion promptly. The original diagram and three quiz questions are preserved.
