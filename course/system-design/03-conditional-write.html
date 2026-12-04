@@ -64,7 +64,7 @@
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
         <a href="#run-the-same-condition-twice">Run SQL</a>
-        <a href="#go-deeper-why-would-an-old-edit-also-change-zero-rows">Go deeper</a>
+        <a href="#go-deeper-how-can-zero-be-a-result-or-a-row-count">Go deeper</a>
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
@@ -136,7 +136,8 @@ UPDATE lot SET free = free - 1 WHERE name = ? AND free &gt; 0;</code></pre>
       </section>
       <section aria-labelledby="run-the-same-condition-twice">
         <h2 id="run-the-same-condition-twice">Run the same condition twice</h2>
-<p>The first three lines set up one lot with one free space and an empty list of bookings. Each block starts a transaction, adds the driver’s booking, then subtracts one only if the count is still positive. <code>RETURNING</code> shows the new free count for each row the update changed. The last question pairs each saved driver’s name with the free count for the only lot in the example.</p>
+<p>The first three lines create two tables and give west one free space. In the setup, “text” stores names and “integer” stores whole numbers. The “primary key” rule prevents two rows from sharing the same lot name or, in the second table, the same driver name. The insert adds one row.</p>
+<p>Each block starts a transaction, adds the driver’s booking, then subtracts one only if the count is still positive. <code>RETURNING</code> shows the new free count for each row the update changed. The word “as” names a result column so you can tell Ada's result from Ben's. The last question pairs each saved driver’s name with the free count for the only lot in the example.</p>
 <p>Before pressing Run SQL, write down three predictions: what Ada’s update shows, what Ben’s update shows and whose name appears at the end.</p>
 <div class="lesson-sql" data-sql-exercise>
 <pre><code class="language-sql">CREATE TABLE lot (name TEXT PRIMARY KEY, free INTEGER);
@@ -165,7 +166,7 @@ SELECT driver, free FROM grant_log CROSS JOIN lot;</code></pre>
 <p class="small" role="status"></p><div data-output></div></div>
 <p>The first result contains a row whose value is zero. That is a successful write: Ada took the last space. The second result contains <b>no row</b>. Ben's condition failed. The last result contains Ada and zero free spaces. Ben's rollback removed his provisional grant.</p>
 <p>Run a deliberate mistake: change only Ben’s rollback to a commit. Will the free count show that anything went wrong? It still says zero, but the final query now lists both drivers. This is why the service checks the affected-row count before choosing either branch. The SQL above spells out the application’s two decisions for this exact one-space schedule.</p>
-<p>In the reservation service the condition requires a positive free count and a provisional grant already exists in the same transaction. This is the branch that turns the database result into a reply. The variable named take holds the prepared conditional update. Executing it returns its affected-row count.</p>
+<p>In the reservation service the condition requires a positive free count and a provisional grant already exists in the same transaction. This is the branch that turns the database result into a reply. The variable named take holds the update with its placeholder ready to fill. Executing it returns its affected-row count, the number of rows it updated.</p>
 <pre><code class="language-java">take.setString(1, lot);
 if (take.executeUpdate() == 0) {
     db.rollback();
@@ -175,6 +176,40 @@ db.commit();
 return new Reply(201, lot);</code></pre>
 <p>A count of zero does not automatically undo the provisional grant. The explicit rollback does that. The browser example runs statements in a chosen order on SQLite. The PostgreSQL exercise below uses two live connections to measure the wait that can precede the same decision.</p>
       </section>
+      <details class="depth-puzzle" id="go-deeper-how-can-zero-be-a-result-or-a-row-count">
+        <summary><span class="depth-label">Go deeper</span>How can zero be a result or a row count?</summary>
+        <div class="depth-content">
+<p>Start just after Ada has taken the last space. The west lot still has a row in the table, and its free count is 0. Ben's program can ask how many lot rows pass the check, or it can try to write and ask how many rows the write changed. Counting and writing are separate operations.</p>
+<p>Predict the four results in order before running the SQL:</p>
+<ol><li>The first query uses “count(*)” to count the rows that pass both checks after “WHERE”. It asks for one total, so its answer has one result row even when the total is zero.</li><li>The update tries to subtract one using those same checks. “RETURNING free” gives back the new free count for each row the update touched. How many result rows do you expect, and what would be in them?</li><li>SQLite's “changes()” asks how many rows the preceding write affected. Read it right after the update, before another write. The answer itself is one result row.</li><li>The last “SELECT” reads the saved free count without applying the positive-count check. Predict its value too.</li></ol>
+<p>Press <b>Run SQL</b> and compare the result labels such as “Result 2 · 0 rows” with the values inside each result. Every run starts with a fresh copy of the setup.</p>
+<div class="lesson-sql" data-sql-exercise>
+<pre><code class="language-sql">CREATE TABLE lot (name TEXT PRIMARY KEY, free INTEGER);
+INSERT INTO lot VALUES ('west', 0);
+
+SELECT COUNT(*) AS matches
+FROM lot WHERE name = 'west' AND free &gt; 0;
+
+UPDATE lot SET free = free - 1
+WHERE name = 'west' AND free &gt; 0
+RETURNING free;
+
+SELECT changes() AS changed;
+SELECT free FROM lot WHERE name = 'west';</code></pre>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+<p>Result 1 has one cell with the value zero under “matches”. Result 2 is empty. Result 3 has one cell with the value zero under “changed”. Result 4 has one cell with the value zero under “free”. The three zero values answer three different questions. The service uses Result 3's kind of information to decide whether it can save Ben's booking. A separate count before the update cannot protect the write on its own. Another request could take the space between the two statements.</p>
+<p><b>Break the write.</b> Choose <b>Edit SQL</b> and remove the final check from the update's “WHERE” line so that it reads “WHERE name = 'west'”. Leave the counting query alone. Predict whether the first result changes. Run it. The count still says 0, but the update now returns −1, the write affected one row and the stored free count is −1. The edit lets the write pass even though the count correctly observed a full lot.</p>
+<p><b>Repair and transfer.</b> Choose <b>Restore original SQL</b> and run it to recover the empty update result and stored zero. In the still-open editor, change only the starting “('west', 0)” to “('west', 1)”. Before running, predict whether an update result containing zero means Ben took a space. Verify that Result 2 now has one row with zero and Result 3 reports one changed row.</p>
+<details class="recall"><summary>Another program sees zero in the update result and refuses the booking. What should it check?</summary><p>Check how many rows the update affected. One returned row with a new free count of zero means the last space was taken. An empty update result means the condition matched no row in this exercise.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <details class="depth-puzzle" id="go-deeper-why-would-an-old-edit-also-change-zero-rows">
         <summary><span class="depth-label">Go deeper</span>Why would an old edit also change zero rows?</summary>
         <div class="depth-content">
@@ -211,7 +246,7 @@ SELECT name, capacity, version FROM lot;</code></pre>
       <details class="depth-puzzle" id="go-deeper-what-if-the-rule-spans-different-rows">
         <summary><span class="depth-label">Go deeper</span>What if the rule spans different rows?</summary>
         <div class="depth-content">
-<p>Two attendants are on duty. Each may leave if another remains. Two transactions read the same initial picture, see two attendants, then update different rows. Locking just each writer’s own row leaves the shared rule unprotected. This anomaly is called write skew. Serialize the decision on a shared duty record, or use serializable isolation and retry an aborted transaction from the beginning, including its decision-making read.</p>
+<p>Two attendants are on duty. Each may leave if another remains. Two transactions read the same initial picture, see two attendants, then update different rows. Locking just each writer’s own row leaves the shared rule unprotected. This anomaly is called write skew. One repair makes both transactions lock the same duty record before deciding, so they take turns. Another uses serializable isolation, a mode where the saved results must be consistent with running the transactions one at a time. If the database stops one attempt to enforce that rule, retry it from the decision-making read.</p>
 <details class="recall"><summary>Does one changed row per writer prove that an attendant remains?</summary><p>No. A per-write count does not prove the cross-row rule. Inspect the combined outcome.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
@@ -221,7 +256,7 @@ SELECT name, capacity, version FROM lot;</code></pre>
 <p>Run the browser lab. Start with one space, send both requests and inspect the surviving claims. Repeat with two spaces. Imagine committing the insert separately before decrementing the counter. Which row would survive a crash between the two commits?</p>
 <p><a href="/labs/parking-design/#race">Run two competing reservations</a></p>
 <h3>Predict the database result</h3>
-<p>Ada has changed the last free space to zero, but her transaction is still open. Ben tries the same update. A third connection reads the lot. Predict what each connection sees. Now change just one event: Ada rolls back. Which results change? Verify both the free count and the name on the surviving claim.</p>
+<p>Ada has changed the last free space to zero, but her transaction is still open. Ben tries the same update. A third connection starts an ordinary read. In PostgreSQL's Read Committed mode this read sees the value already saved when it starts, without seeing Ada’s unfinished change. Predict what it reads and what Ben’s update reports if Ada commits. Now change just one event: Ada rolls back. Which results change? Verify both the free count and the name on the surviving claim.</p>
 <p><a href="/labs/parking-design/#isolation">Step through four PostgreSQL schedules</a></p>
       </section>
       <section aria-labelledby="check-yourself">
@@ -248,7 +283,7 @@ SELECT name, capacity, version FROM lot;</code></pre>
 <p class="fb ok opt-2"><b>Right.</b> Each attempt owns its own transaction.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">PostgreSQL · Transaction Isolation</a> — “it will attempt to apply its operation to the updated version of the row”</li><li><a href="https://www.sqlite.org/lang_returning.html">SQLite · RETURNING</a></li></ul></details>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">PostgreSQL · Transaction Isolation</a> — “it will attempt to apply its operation to the updated version of the row”</li><li><a href="https://www.sqlite.org/lang_aggfunc.html">SQLite · Aggregate Functions</a> — <code>count(*)</code> “returns the total number of rows in the group”</li><li><a href="https://www.sqlite.org/lang_returning.html">SQLite · RETURNING</a> — “one result row for each database row that is deleted, inserted, or updated”</li><li><a href="https://www.sqlite.org/lang_corefunc.html#changes">SQLite · changes()</a> — “the most recently completed INSERT, DELETE, or UPDATE statement”</li><li><a href="https://www.postgresql.org/docs/17/sql-update.html">PostgreSQL · UPDATE</a> — “If <code>count</code> is 0, no rows were updated by the query”</li><li>Further reading for the save-or-undo boundary: <a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/glossary01.html">Designing Data-Intensive Applications, 2nd ed. · Glossary, “atomic”</a></li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Check that a space is free at the moment you take it. Save the booking only when that change succeeds.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">One booking survives. What should the driver’s phone send if the confirmation never arrives?</p>

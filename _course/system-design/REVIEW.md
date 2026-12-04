@@ -107,3 +107,7 @@ The depth exercise in puzzle 18 starts with a paused read and one remaining call
 ## 3 December 2026 · Read the first SQL query by hand
 
 Puzzle 00 now shows the three-line question before the setup. A worked row connects each clause to the booking table. The learner predicts the result, changes the filter to the wrong column, restores it, then edits Ben’s starting booking. The learner scored 9/10 and answered the three main questions from the original path. Both reviewers reproduced the variants. The browser editor returned two, zero, two and one row; the last named Ada. The diagram and saved puzzle identity are unchanged.
+
+## 4 December 2026 · A value of zero and an update of zero rows
+
+The fresh learner scored puzzle 03 at 8/10 overall and the optional drill at 9/10. They predicted all four results and answered all three existing quiz questions. The review prompted explanations of the setup and result column names, an ordinary read during an unfinished write, and the alternative for the two-row duty check. The technical reviewer independently ran the exact SQLite worker and checked the edits, reset behavior and assertions. Their feedback qualified the warning about a separate count. The diagram, slug and main questions were retained.

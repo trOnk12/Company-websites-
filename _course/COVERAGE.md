@@ -12,6 +12,8 @@ The [system design practice map](system-design/PRACTICE-MAP.md) records the hand
 
 The [local query cancellation drill](../labs/read-path/cancel_last_waiter.py) adds the other policy. When the last caller leaves, it requests a stop and asserts that SQLite returns `SQLITE_INTERRUPT`. Changing the old query's cleanup reproduces the loss of a newer pending read for the same key. The networked database driver and connection reuse under load remain open.
 
+The [conditional-write drill](system-design/03-conditional-write.md) separates a count of zero from an update returning no rows and a successful update returning the new value zero. Removing only the write's condition stores −1 even though the earlier count is zero. This demonstrates a foundational SQL diagnostic skill in SQLite. The production-sized SQL plan assessment remains open in the skills map.
+
 | Course | What the current material exercises | Next assessment and acceptance evidence |
 | --- | --- | --- |
 | Android foundations | The [trail-note project](android/practicum.json) traces activity recreation and recovery after process death. The background-work chapter follows a persistent worker through a retry. | **Test a constrained background upload on Android.** Supply an emulator-ready fixture. Hold the network constraint, release it, inject a retry and assert the recorded upload effect occurred once. Retain the worker states and durable records. [Android WorkManager integration testing](https://developer.android.com/develop/background-work/background-tasks/testing/persistent/integration-testing) |

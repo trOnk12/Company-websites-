@@ -20,6 +20,8 @@ Status meanings:
 
 ## Completion rule
 
+The [conditional-write SQL bridge](system-design/03-conditional-write.md) records foundational transfer evidence for SQL and system design. The learner predicts four results from the same lot, removes only the write guard to reproduce a negative counter and repairs the query before testing one remaining space. This controlled SQLite example does not qualify performance or concurrent application behavior.
+
 For SQL and system design, the [restore verification exercise](system-design/13-recovery.md) tests exact receipt IDs and amounts in both directions. The [native drill](../labs/postgres-isolation/README.md#restore-a-receipt-deleted-by-mistake) supplies two recovery targets and a later sale to reconcile. The production acceptance evidence is a timed restore from remote storage and agreement with the verified sales history at reopening.
 
 An area is complete for this portal only when every acceptance statement above has a linked fixture or captured run, the learner can repeat it from a clean environment, and a reviewer can change one assumption without invalidating the instructions. Device- or infrastructure-specific evidence stays explicitly open until it is actually collected.

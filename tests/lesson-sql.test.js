@@ -136,6 +136,38 @@ test('committing the losing reservation exposes two grants despite the same free
   await expect(results.nth(2).getByRole('cell')).toHaveText(['Ada', '0', 'Ben', '0']);
 });
 
+test('a count of zero, an empty update and updating the free count to zero are distinct', async ({ page }) => {
+  await page.goto('/course/system-design/03-conditional-write.html');
+  const depth = page.locator('details.depth-puzzle').filter({ hasText: 'How can zero be a result or a row count?' });
+  await depth.locator('summary').click();
+  const run = depth.getByRole('button', { name: 'Run SQL' });
+  const tables = depth.getByRole('table');
+  const cells = tables.getByRole('cell');
+
+  await run.click();
+  await expect(tables).toHaveCount(4);
+  await expect(tables.nth(0)).toHaveAccessibleName('Result 1 · 1 row');
+  await expect(tables.nth(1)).toHaveAccessibleName('Result 2 · 0 rows');
+  await expect(cells).toHaveText(['0', '0', '0']);
+
+  await depth.getByRole('button', { name: 'Edit SQL' }).click();
+  const editor = depth.getByRole('textbox', { name: 'SQL to run' });
+  const original = await editor.inputValue();
+  await editor.fill(original.replace(' AND free > 0\nRETURNING', '\nRETURNING'));
+  await run.click();
+  await expect(cells).toHaveText(['0', '-1', '1', '-1']);
+
+  await depth.getByRole('button', { name: 'Restore original SQL' }).click();
+  await run.click();
+  await expect(tables.nth(1)).toHaveAccessibleName('Result 2 · 0 rows');
+  await expect(cells).toHaveText(['0', '0', '0']);
+
+  await editor.fill(original.replace("('west', 0)", "('west', 1)"));
+  await run.click();
+  await expect(tables.nth(1)).toHaveAccessibleName('Result 2 · 1 row');
+  await expect(cells).toHaveText(['1', '0', '1', '0']);
+});
+
 test('a retried request ID keeps the first booking and a new ID adds one row', async ({ page }) => {
   await page.goto('/course/system-design/04-retry-identity.html');
   await page.locator('summary').filter({ hasText: 'prove the rule with four rows' }).click();

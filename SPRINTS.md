@@ -315,4 +315,8 @@ Puzzle 18 adds a local SQLite drill with both orders of a replacement caller arr
 
 ## Distributed system design · the first SQL question
 
-Puzzle 00 follows one row through table selection, filtering and the displayed column. The learner reproduces a misleading empty result with a wrong-column filter, restores the query and compares it with a genuinely changed input. The next SQL teaching check is the distinction between a returned count of zero and an update that changed zero rows in puzzle 03.
+Puzzle 00 follows one row through table selection, filtering and the displayed column. The learner reproduces a misleading empty result with a wrong-column filter, restores the query and compares it with a genuinely changed input.
+
+## Distributed system design · one returned zero and zero changed rows
+
+Puzzle 03 adds an optional SQLite exercise. The learner predicts the matched row count, the update result, the affected row count and the saved value. Removing the guard drops free capacity to −1 while the count stays zero. Restoring it and starting with one space produces one changed row whose new value is zero. The same browser engine reproduced the four runs. The production-sized SQL assessment remains open.

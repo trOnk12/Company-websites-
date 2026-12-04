@@ -31,7 +31,9 @@ UPDATE lot SET free = free - 1 WHERE name = ? AND free > 0;
 
 ## Run the same condition twice
 
-The first three lines set up one lot with one free space and an empty list of bookings. Each block starts a transaction, adds the driver’s booking, then subtracts one only if the count is still positive. `RETURNING` shows the new free count for each row the update changed. The last question pairs each saved driver’s name with the free count for the only lot in the example.
+The first three lines create two tables and give west one free space. In the setup, “text” stores names and “integer” stores whole numbers. The “primary key” rule prevents two rows from sharing the same lot name or, in the second table, the same driver name. The insert adds one row.
+
+Each block starts a transaction, adds the driver’s booking, then subtracts one only if the count is still positive. `RETURNING` shows the new free count for each row the update changed. The word “as” names a result column so you can tell Ada's result from Ben's. The last question pairs each saved driver’s name with the free count for the only lot in the example.
 
 Before pressing Run SQL, write down three predictions: what Ada’s update shows, what Ben’s update shows and whose name appears at the end.
 
@@ -59,7 +61,7 @@ The first result contains a row whose value is zero. That is a successful write:
 
 Run a deliberate mistake: change only Ben’s rollback to a commit. Will the free count show that anything went wrong? It still says zero, but the final query now lists both drivers. This is why the service checks the affected-row count before choosing either branch. The SQL above spells out the application’s two decisions for this exact one-space schedule.
 
-In the reservation service the condition requires a positive free count and a provisional grant already exists in the same transaction. This is the branch that turns the database result into a reply. The variable named take holds the prepared conditional update. Executing it returns its affected-row count.
+In the reservation service the condition requires a positive free count and a provisional grant already exists in the same transaction. This is the branch that turns the database result into a reply. The variable named take holds the update with its placeholder ready to fill. Executing it returns its affected-row count, the number of rows it updated.
 
 ```java
 take.setString(1, lot);
@@ -72,6 +74,42 @@ return new Reply(201, lot);
 ```
 
 A count of zero does not automatically undo the provisional grant. The explicit rollback does that. The browser example runs statements in a chosen order on SQLite. The PostgreSQL exercise below uses two live connections to measure the wait that can precede the same decision.
+
+## Go deeper: How can zero be a result or a row count?
+
+Start just after Ada has taken the last space. The west lot still has a row in the table, and its free count is 0. Ben's program can ask how many lot rows pass the check, or it can try to write and ask how many rows the write changed. Counting and writing are separate operations.
+
+Predict the four results in order before running the SQL:
+
+1. The first query uses “count(*)” to count the rows that pass both checks after “WHERE”. It asks for one total, so its answer has one result row even when the total is zero.
+2. The update tries to subtract one using those same checks. “RETURNING free” gives back the new free count for each row the update touched. How many result rows do you expect, and what would be in them?
+3. SQLite's “changes()” asks how many rows the preceding write affected. Read it right after the update, before another write. The answer itself is one result row.
+4. The last “SELECT” reads the saved free count without applying the positive-count check. Predict its value too.
+
+Press **Run SQL** and compare the result labels such as “Result 2 · 0 rows” with the values inside each result. Every run starts with a fresh copy of the setup.
+
+```sql run
+CREATE TABLE lot (name TEXT PRIMARY KEY, free INTEGER);
+INSERT INTO lot VALUES ('west', 0);
+
+SELECT COUNT(*) AS matches
+FROM lot WHERE name = 'west' AND free > 0;
+
+UPDATE lot SET free = free - 1
+WHERE name = 'west' AND free > 0
+RETURNING free;
+
+SELECT changes() AS changed;
+SELECT free FROM lot WHERE name = 'west';
+```
+
+Result 1 has one cell with the value zero under “matches”. Result 2 is empty. Result 3 has one cell with the value zero under “changed”. Result 4 has one cell with the value zero under “free”. The three zero values answer three different questions. The service uses Result 3's kind of information to decide whether it can save Ben's booking. A separate count before the update cannot protect the write on its own. Another request could take the space between the two statements.
+
+**Break the write.** Choose **Edit SQL** and remove the final check from the update's “WHERE” line so that it reads “WHERE name = 'west'”. Leave the counting query alone. Predict whether the first result changes. Run it. The count still says 0, but the update now returns −1, the write affected one row and the stored free count is −1. The edit lets the write pass even though the count correctly observed a full lot.
+
+**Repair and transfer.** Choose **Restore original SQL** and run it to recover the empty update result and stored zero. In the still-open editor, change only the starting “('west', 0)” to “('west', 1)”. Before running, predict whether an update result containing zero means Ben took a space. Verify that Result 2 now has one row with zero and Result 3 reports one changed row.
+
+- Another program sees zero in the update result and refuses the booking. What should it check?::Check how many rows the update affected. One returned row with a new free count of zero means the last space was taken. An empty update result means the condition matched no row in this exercise.
 
 ## Go deeper: Why would an old edit also change zero rows?
 
@@ -104,7 +142,7 @@ The first update returns capacity 12 at version 8. The second returns no rows. T
 
 ## Go deeper: What if the rule spans different rows?
 
-Two attendants are on duty. Each may leave if another remains. Two transactions read the same initial picture, see two attendants, then update different rows. Locking just each writer’s own row leaves the shared rule unprotected. This anomaly is called write skew. Serialize the decision on a shared duty record, or use serializable isolation and retry an aborted transaction from the beginning, including its decision-making read.
+Two attendants are on duty. Each may leave if another remains. Two transactions read the same initial picture, see two attendants, then update different rows. Locking just each writer’s own row leaves the shared rule unprotected. This anomaly is called write skew. One repair makes both transactions lock the same duty record before deciding, so they take turns. Another uses serializable isolation, a mode where the saved results must be consistent with running the transactions one at a time. If the database stops one attempt to enforce that rule, retry it from the decision-making read.
 
 - Does one changed row per writer prove that an attendant remains?::No. A per-write count does not prove the cross-row rule. Inspect the combined outcome.
 
@@ -116,7 +154,7 @@ Run the browser lab. Start with one space, send both requests and inspect the su
 
 ### Predict the database result
 
-Ada has changed the last free space to zero, but her transaction is still open. Ben tries the same update. A third connection reads the lot. Predict what each connection sees. Now change just one event: Ada rolls back. Which results change? Verify both the free count and the name on the surviving claim.
+Ada has changed the last free space to zero, but her transaction is still open. Ben tries the same update. A third connection starts an ordinary read. In PostgreSQL's Read Committed mode this read sees the value already saved when it starts, without seeing Ada’s unfinished change. Predict what it reads and what Ben’s update reports if Ada commits. Now change just one event: Ada rolls back. Which results change? Verify both the free count and the name on the surviving claim.
 
 [Step through four PostgreSQL schedules](https://pachulski.dev/labs/parking-design/#isolation)
 
@@ -130,4 +168,8 @@ Ada has changed the last free space to zero, but her transaction is still open. 
 ## Sources
 
 - [PostgreSQL · Transaction Isolation](https://www.postgresql.org/docs/17/transaction-iso.html) — “it will attempt to apply its operation to the updated version of the row”
-- [SQLite · RETURNING](https://www.sqlite.org/lang_returning.html)
+- [SQLite · Aggregate Functions](https://www.sqlite.org/lang_aggfunc.html) — `count(*)` “returns the total number of rows in the group”
+- [SQLite · RETURNING](https://www.sqlite.org/lang_returning.html) — “one result row for each database row that is deleted, inserted, or updated”
+- [SQLite · changes()](https://www.sqlite.org/lang_corefunc.html#changes) — “the most recently completed INSERT, DELETE, or UPDATE statement”
+- [PostgreSQL · UPDATE](https://www.postgresql.org/docs/17/sql-update.html) — “If `count` is 0, no rows were updated by the query”
+- Further reading for the save-or-undo boundary: [Designing Data-Intensive Applications, 2nd ed. · Glossary, “atomic”](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/glossary01.html)
