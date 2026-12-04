@@ -4,7 +4,7 @@ The [live component catalogue](design-system/index.html) shows each supported va
 
 | Component | Available variants | Decision |
 | --- | --- | --- |
-| `site-header` | `menu` | One header per page. Put audience destinations in the menu and keep Courses visible. |
+| `site-header` | `menu` | One header per page. Keep Courses visible in the English portfolio and catalog. The Polish service page keeps its local contact visible. Mark the language of separate audience routes. |
 | `action` | `primary`, `secondary`, `text` | Choose one primary action per section. Use secondary for a supporting action and text for low-priority navigation. Give links a destination and buttons a behavior. |
 | `section-nav` | `links` | Use for a short set of distinct destinations on the same page. |
 | `course-card` | `new`, `started` | Show the course title as the main link. Show the previous progress and the continuation link after the course has started. |

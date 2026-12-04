@@ -2,6 +2,18 @@
 
 **4 December 2026.** The site serves four different visitor tasks. Keep the homepage as Mateusz’s professional identity and give each audience a destination it can share directly. Use the same [component catalogue](DESIGN-SYSTEM.md) across the routes.
 
+## Service direction · 4 December 2026
+
+Mateusz asked for a coherent offer that shows one concrete job and reads naturally for a Polish customer. Keep the portfolio in English. Its menu and footer name the Polish destination as “Business automation (PL)”. The [Polish landing page](automatyzacja/) opens with a simulated business inquiry and a separate local contact route.
+
+| US reference | What we applied |
+| --- | --- |
+| [Elevanta Labs · service-business demo](https://elevantalabs.com/) and [Skillful Hands case](https://elevantalabs.com/work/skillful-hands) | Show the incoming message and exactly what the team gets. Include a human decision at the end. Elevanta discloses common ownership with the case business. |
+| [XRAY · The Sociable Society](https://www.xray.tech/case-study/the-sociable-society) | Name the manual step the workflow removes, and agree how to observe the change. Our example measures preparation time and corrections alongside the client’s baseline. |
+| [Zapier · Results Grow](https://zapier.com/blog/how-zapier-tables-and-chatgpt-prevent-missed-sales-leads/) | Start with one inbox problem for a crew already on a job. Our scope starts with one channel, one kind of inquiry and one output. |
+
+The simulation uses two synthetic messages about air-conditioner installation. The visitor can compare a complete inquiry with one that needs clarification. Staff approve any reply and decide price and timing. A full input/output example remains readable without JavaScript. The service page exposes the contact address and uses its own localized preview image. The benchmark examples are provider-authored and inform the page structure. The public page describes what a pilot measures and makes no claims about realized results.
+
 ## Independent AI walkthroughs
 
 Two reviewers inspected the site independently, each taking two roles. Their observations concern the source, information hierarchy and visible claims. First-click predictions are hypotheses. They did not interview visitors or observe buying behavior.
@@ -9,13 +21,13 @@ Two reviewers inspected the site independently, each taking two roles. Their obs
 | Visitor and task | What the existing site offers | Gap and proposed destination |
 | --- | --- | --- |
 | Recruiter on a phone. Confirm Android/KMP experience and reach Mateusz. | The homepage gives the role, availability and email. Menu → Portfolio reveals shipped work and links to the Wire PR search. | Keep the homepage as a CV and make a short Android/KMP work section easy to reach. Use one concrete example with Mateusz’s role, the change and a directly checkable reference. |
-| Owner of a small business without IT. Reduce time spent sorting and replying to requests. | “How I use AI” explains engineering practices. The reservation lab illustrates how a technical process handles a race. | The Polish [automation page](automatyzacja/) demonstrates answers drawn from a fictional salon’s documents. The homepage and shared menu both link to it. |
+| Owner of a small business without IT. Reduce time spent sorting and replying to requests. | The Polish [service page](automatyzacja/) demonstrates turning an incoming message into a quote request and flags missing details. | Start with one intake path. Confirm the manual task and measure whether staff can prepare a useful quote with fewer corrections. |
 | Parent near Wschowa. Find math help for a class-eight student, the rate and how to ask about a time. | The separate Polish tutoring page already has the class-specific rate, formats, introductory meeting and contact. Review found no homepage path before the menu pilot. | The homepage footer names the subject and links to the tutoring page. Use its direct URL for parent-facing links. Test whether parents find the new footer entry from the homepage. |
 | Developer learning system design. Find a runnable exercise. | The course catalogue has separate distributed and mobile System Design routes. Reservations cover competing backend requests. The mobile course links to a two-phone offline sync lab. | Keep Courses visible. Use those examples when testing whether visitors can distinguish the two learning paths and open a runnable exercise. |
 
 ## First service hypothesis
 
-The initial offer starts with one enquiry or booking process. The [service demo](automatyzacja/#demo) runs locally and shows a cited answer, a rephrased question and a handoff when the source has no answer. It uses three embedded documents for a fictional salon. Price each pilot by scope and state implementation, tools and support separately. A planning example of 12–16 hours at PLN 165/hour is PLN 1,980–2,640 before tool charges. That is an effort estimate for a small pilot with prepared sources and a handover, subject to discovery and testing.
+The initial offer starts with one enquiry process. Price each pilot by scope and state implementation, tools and support separately. A planning example of 12–16 hours at PLN 165/hour is PLN 1,980–2,640 before tool charges. That is an effort estimate for a small pilot with prepared sources and a handover, subject to discovery and testing.
 
 A generative version could retrieve approved text on a server, pass its excerpts to the model and cite the source in the result. It needs a server-side key, a usage limit, and test questions that should trigger a handoff. At an illustrative 2,000 input and 300 output tokens per answer, 1,000 GPT-5.4 mini answers cost about USD 2.85 in model tokens. Hosting, retrieval, tool calls and maintenance are separate. See the [model rates](https://developers.openai.com/api/docs/models/gpt-5.4-mini) and [retrieval documentation](https://developers.openai.com/api/docs/guides/retrieval).
 

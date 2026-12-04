@@ -5,22 +5,25 @@ const { esc } = require('./build-learning');
 const components = {
   'site-header': {
     title: 'Site header',
-    use: 'Use once per page. Keep Courses visible and put the other destinations under Menu.',
+    use: 'Use once per page. Keep the main route action visible and put the other destinations under Menu.',
     variants: ['menu'],
     html: (_, { base, home = false, current = false, services = false, lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
     <div class="wrap header-inner">
       <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
       <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : 'Sections'}">
-        <a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>${lang === 'pl' ? 'Kursy' : 'Courses'}</a>
+        ${services ? '<a class="button primary" href="#kontakt">Kontakt</a>' : `<a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>`}
         <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
           <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
         </button>
-        <ul class="home-menu" id="home-menu" popover>
-          <li><a href="${esc(base)}automatyzacja/" lang="pl"${services ? ' aria-current="page"' : ''}>Automatyzacja</a></li>
-          <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
+        <ul class="home-menu" id="home-menu" popover>${services ? `
+          <li><a href="${esc(base)}automatyzacja/" aria-current="page">Oferta dla firm</a></li>
+          <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
+          <li><a href="${esc(base)}course/">Kursy techniczne (EN)</a></li>` : `
           <li><a href="${esc(base)}#work">Portfolio</a></li>
+          <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
+          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">Business automation (PL)</a></li>
           <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
-          <li><a href="${esc(base)}#contact">${lang === 'pl' ? 'Kontakt' : 'Contact'}</a></li>
+          <li><a href="${esc(base)}#contact">Contact</a></li>`}
         </ul>
       </nav>
     </div>

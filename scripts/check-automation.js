@@ -1,23 +1,29 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { facts, findAnswer } = require('../automatyzacja/demo');
+const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
+const { automationPage } = require('./build-automation');
 
-const cases = [
-  ['Ile kosztuje manicure hybrydowy?', 'demo-cennik'],
-  ['Jaka jest cena zdjęcia hybrydy?', 'demo-cennik'],
-  ['cennik', 'demo-cennik'],
-  ['Jak umówić wizytę?', 'demo-zapisy'],
-  ['Chcę przełożyć rezerwację', 'demo-odwolanie'],
-  ['Jak zmienic termin wizyty?', 'demo-odwolanie'],
-  ['Czy macie jutro wolny termin?', null],
-  ['Czy mogę umówić się dziś?', null],
-  ['Ile kosztuje pedicure?', null],
-  ['Czy lakier hybrydowy jest bezpieczny przy alergii?', null],
-  ['Ile kosztuje manicure i jak zmienić termin?', null],
-  ['', null],
-];
+const complete = prepareInquiry(scenarios.complete);
+assert.deepEqual(complete, {
+  service: 'Montaż klimatyzacji',
+  town: 'Wschowa',
+  area: '45 m²',
+  step: 'Przekaż ekipie do wyceny. Ekipa ustala cenę i termin.',
+});
 
-for (const [question, expected] of cases) assert.equal(findAnswer(question)?.id ?? null, expected, question);
-assert.equal(new Set(facts.map(fact => fact.id)).size, facts.length);
-console.log(`Checked ${cases.length} examples of source matching and fallback.`);
+const incomplete = prepareInquiry(scenarios.incomplete);
+assert.equal(incomplete.town, 'Do uzupełnienia');
+assert.equal(incomplete.area, 'Do uzupełnienia');
+assert.match(incomplete.step, /proszę podać miejscowość i metraż/);
+
+const partial = prepareInquiry({ ...scenarios.incomplete, town: 'Wschowa' });
+assert.equal(partial.town, 'Wschowa');
+assert.match(partial.step, /proszę podać metraż lokalu/);
+
+const html = automationPage();
+assert.match(html, /id="demo-scenarios"[^>]+hidden/);
+assert.match(html, /data-field="town">Wschowa/);
+assert.match(html, /href="#kontakt">Kontakt/);
+assert.match(html, /property="og:image" content="https:\/\/pachulski.dev\/automatyzacja\/og.png"/);
+console.log('Checked complete and incomplete work orders, a single missing field and the static example.');

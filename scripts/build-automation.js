@@ -2,62 +2,76 @@
 
 const L = require('./build-learning');
 const DS = require('./design-system');
-const { facts } = require('../automatyzacja/demo');
+const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
 
 function automationPage() {
   const render = DS.render;
-  const mailto = `mailto:m.pachulski94@gmail.com?subject=${encodeURIComponent('Automatyzacja obsługi zapytań')}`;
-  const examples = ['Ile kosztuje manicure hybrydowy?', 'Jak zmienić termin wizyty?', 'Czy macie jutro wolny termin?'];
+  const email = 'm.pachulski94@gmail.com';
+  const subject = 'Automatyzacja zapytań w mojej firmie';
+  const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}`;
+  const initial = prepareInquiry(scenarios.complete);
   const demo = render('feature-panel', 'dark', {
-    title: 'Zapytaj przykładowy salon',
+    title: 'Od wiadomości do wyceny',
     titleId: 'demo-title',
-    bodyHtml: `<p>Wypróbuj odpowiedź na podstawie cennika i zasad salonu. Ten pokaz wyszukuje gotowe odpowiedzi lokalnie w przeglądarce.</p>
-      <form id="sample-questions" hidden>
-        ${render('search-field', 'search', { id: 'demo-question', label: 'Twoje pytanie', placeholder: 'Np. jak umówić wizytę?', maxLength: 180 })}
-        <div class="actions">
-          ${render('action', 'primary', { text: 'Zapytaj', submitValue: '' })}
-          ${examples.map(question => render('action', 'secondary', { text: question, submitValue: question })).join('\n')}
-        </div>
+    bodyHtml: `<p>Symulacja dla fikcyjnej firmy montażowej. Wybierz, jaką wiadomość dostała ekipa.</p>
+      <form class="actions demo-scenarios" id="demo-scenarios" aria-label="Wybierz przykładowe zapytanie" hidden>
+        ${render('action', 'secondary', { text: 'Pełne dane', submitValue: 'complete' })}
+        ${render('action', 'secondary', { text: 'Brakuje danych', submitValue: 'incomplete' })}
       </form>
-      ${render('status', 'idle', { id: 'demo-result' })}`,
+      <div class="workflow-card">
+        <p class="workflow-label">Wiadomość klienta</p>
+        <blockquote id="demo-message">${L.esc(scenarios.complete.message)}</blockquote>
+        <p class="workflow-label">Karta zapytania dla ekipy</p>
+        <dl id="demo-record">
+          <dt>Usługa</dt><dd data-field="service">${L.esc(initial.service)}</dd>
+          <dt>Miejscowość</dt><dd data-field="town">${L.esc(initial.town)}</dd>
+          <dt>Metraż</dt><dd data-field="area">${L.esc(initial.area)}</dd>
+        </dl>
+        ${render('status', 'idle', { id: 'demo-result', text: initial.step })}
+      </div>`,
   });
 
   return L.page({
-    title: 'Automatyzacja obsługi zapytań dla małych firm – Mateusz Pachulski',
-    description: 'Uporządkuj powtarzalne zapytania klientów, cennik i zapisy. Wdrożenie jednego procesu dla małych firm w okolicach Wschowy lub zdalnie.',
-    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-3', script: 'demo.js',
+    title: 'Automatyzacja zapytań dla firm usługowych – Mateusz Pachulski',
+    description: 'Zamień wiadomości klientów w uporządkowane zapytania do wyceny. Pomagam małym firmom usługowym we Wschowie i zdalnie.',
+    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-4', script: 'demo.js',
+    image: `${L.SITE}/automatyzacja/og.png`, imageAlt: 'Zapytania gotowe do wyceny. Mateusz Pachulski, automatyzacja dla firm usługowych.',
     portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true }),
-    body: `<article class="wrap narrow service-page">
-      <header class="hero">
-        <p class="eyebrow">Dla małych firm · Wschowa i okolice · zdalnie</p>
-        <h1>Mniej pytań o ceny. Prostsze zapisy.</h1>
-        <p class="lede">Pomagam uporządkować to, co klienci najczęściej piszą i o co pytają. Zaczynam od jednego procesu, który dziś zabiera Ci czas.</p>
-        <div class="actions">
-          ${render('action', 'primary', { text: 'Opisz swój proces', href: mailto })}
-          ${render('action', 'secondary', { text: 'Wypróbuj demo', href: '#demo' })}
+    body: `<article class="wrap service-page">
+      <div class="service-opening">
+        <header class="service-intro">
+          <p class="eyebrow">Firmy usługowe · Wschowa i zdalnie</p>
+          <h1>Zapytania gotowe do wyceny.</h1>
+          <p class="lede">Kiedy jesteś u klienta, kolejne wiadomości czekają w skrzynce. Pomagam zbierać z nich potrzebne dane, żeby po powrocie można było od razu zająć się wyceną.</p>
+          <div class="actions">
+            ${render('action', 'primary', { text: 'Opisz swój proces', href: '#kontakt' })}
+            ${render('action', 'text', { text: 'Zobacz, jak to działa', href: '#demo' })}
+          </div>
+        </header>
+        <div id="demo" class="service-demo">${demo}</div>
+      </div>
+
+      <section class="section service-section" aria-labelledby="process-title">
+        <h2 id="process-title">Zacznijmy od jednego procesu</h2>
+        <ol class="service-steps">
+          <li><h3>Sprawdzamy, co dziś robisz ręcznie</h3><p>Oglądamy kilka zanonimizowanych zapytań. Ustalamy, jakie informacje są potrzebne do wyceny i komu powinny trafić.</p></li>
+          <li><h3>Testujemy zwykłe i niepełne wiadomości</h3><p>Podpinam jeden kanał, np. formularz lub skrzynkę. Sprawdzamy, czy karta zawiera potrzebne dane i czy brakujące informacje kończą się szkicem dopytania.</p></li>
+          <li><h3>Porównujemy pracę przed i po</h3><p>Mierzymy czas potrzebny na przygotowanie zapytania do wyceny i liczymy ręczne poprawki. Dostajesz instrukcję obsługi i wyłączenia procesu.</p></li>
+        </ol>
+      </section>
+
+      <section class="section service-section service-contact" id="kontakt" aria-labelledby="service-contact-title">
+        <div>
+          <h2 id="service-contact-title">Co najczęściej przepisujesz z wiadomości?</h2>
+          <p>Napisz w dwóch zdaniach, skąd przychodzą zapytania i co robisz z nimi dalej. Ustalimy zakres i koszt przed rozpoczęciem.</p>
         </div>
-      </header>
-      <div id="demo">${demo}</div>
-      <section class="section" aria-labelledby="scope-title">
-        <h2 id="scope-title">Co można wdrożyć</h2>
-        <ul>
-          <li><strong>Prostsze zapisy.</strong> Sprawdzam drogę od strony lub profilu firmy do wyboru terminu. Poprawiam ten odcinek, na którym klienci się gubią.</li>
-          <li><strong>Obsługa powtarzalnych pytań.</strong> Porządkuję cennik i zasady, tak żeby asystent mógł znaleźć odpowiedź. Pytania spoza bazy trafiają do pracownika.</li>
-          <li><strong>Szkice odpowiedzi do akceptacji.</strong> Jeśli problem dotyczy skrzynki, można zacząć od przygotowywania szkiców. Wysyłkę zatwierdza pracownik.</li>
-        </ul>
-      </section>
-      <section class="section" aria-labelledby="cost-title">
-        <h2 id="cost-title">Zakres i koszt</h2>
-        <p>Ustalamy jeden proces, źródła odpowiedzi i sytuacje, które przejmuje człowiek. Przed rozpoczęciem podaję osobno koszt wdrożenia, narzędzi i ewentualnej opieki. Wdrożenie na kontach firmy obejmuje instrukcję aktualizacji odpowiedzi.</p>
-        ${render('action', 'text', { text: 'Napisz, które pytanie wraca najczęściej', href: mailto })}
-      </section>
-      <section class="section" aria-labelledby="sources-title">
-        <h2 id="sources-title">Dokumenty użyte w demo</h2>
-        <p>To dane fikcyjnego salonu. Pytania wpisane w demo pozostają w Twojej przeglądarce.</p>
-        <dl>${facts.map(fact => `<dt id="${L.esc(fact.id)}"><strong>${L.esc(fact.title)}</strong></dt><dd>${L.esc(fact.text)}</dd>`).join('\n')}</dl>
+        <p class="actions">
+          ${render('action', 'primary', { text: 'Napisz do mnie', href: mailto })}
+          <a class="text-action" href="mailto:${email}">${email}</a>
+        </p>
       </section>
     </article>`,
-    footer: `<p class="small"><a href="../">Portfolio Mateusza Pachulskiego</a></p>`,
+    footer: `<p class="small"><a href="../" lang="en">Mateusz Pachulski · English portfolio</a></p>`,
   });
 }
 
