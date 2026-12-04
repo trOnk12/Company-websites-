@@ -54,10 +54,20 @@ test.describe('Course', () => {
     await page.goto('/course/');
     const preview = page.getByRole('region', { name: 'Two requests. One space.' });
     const result = preview.getByRole('status');
-    await preview.getByRole('button', { name: 'Ada first' }).click();
+    const ada = preview.getByRole('button', { name: 'Ada first' });
+    await ada.press('Enter');
     await expect(result).toHaveText(/Ada: confirmed\s+Ben: lot full\s+Saved booking: Ada · 0 spaces free/);
+    await expect(ada).toBeFocused();
     await preview.getByRole('button', { name: 'Ben first' }).click();
     await expect(result).toHaveText(/Ben: confirmed\s+Ada: lot full\s+Saved booking: Ben · 0 spaces free/);
+  });
+
+  test('the phone catalog opens with search and course choices', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 760 });
+    await page.goto('/course/');
+    await expect(page.getByRole('searchbox', { name: 'Find a lesson' })).toBeInViewport();
+    await expect(page.locator('.course-card h3 a').first()).toBeInViewport();
+    await expect(page.getByRole('region', { name: 'Two requests. One space.' })).not.toBeInViewport();
   });
 
   test('overview starts at the first puzzle and lists every puzzle', async ({ page }) => {

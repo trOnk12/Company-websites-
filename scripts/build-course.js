@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const L = require('./build-learning');
+const DS = require('./design-system');
 
 const SRC = path.join(L.ROOT, '_course');
 const CONTACT = 'm.pachulski94@gmail.com'; // the address already shown on the home page
@@ -502,6 +503,10 @@ function renderMe(cs) {
   });
 }
 
+function catalogCard(c, intro, base = '') {
+  return { title: c.meta.title, href: `${base}${c.id}/`, intro, contents: courseContents(c), slugs: c.puzzles.map(p => p.slug) };
+}
+
 function renderIndex(cs) {
   const cat = fs.existsSync(path.join(SRC, 'catalog.json')) ? JSON.parse(fs.readFileSync(path.join(SRC, 'catalog.json'), 'utf8')) : null;
   const live = new Set(cs.map(c => c.id));
@@ -509,13 +514,7 @@ function renderIndex(cs) {
   const groups = cat?.groups || [];
   const grouped = new Set(groups.flatMap(g => g.courses));
   const others = cs.filter(c => !grouped.has(c.id)).map(c => c.id);
-  const card = c => `<li class="course-card" data-progress="${c.id}" data-total="${c.puzzles.length}">
-          <h3><a href="${c.id}/">${L.esc(c.meta.title)}</a></h3>
-          <p>${L.esc(cat?.descriptions?.[c.id] || c.meta.intro)}</p>
-          <p class="small card-status"><span>${courseContents(c)}</span><span class="mine">Not started</span></p>
-          <progress class="card-progress" value="0" max="${c.puzzles.length}" aria-label="${L.esc(c.meta.title)} progress"></progress>
-          <a class="button" href="${c.id}/${c.puzzles[0].slug}.html" data-puzzles="${c.puzzles.map(p => p.slug).join(' ')}">Start the first puzzle</a>
-        </li>`;
+  const card = c => DS.render('course-card', 'new', { ...catalogCard(c, cat?.descriptions?.[c.id] || c.meta.intro), id: c.id });
   const sections = [...groups, ...(others.length ? [{ title: 'More courses', courses: others }] : [])]
     .map((g, i) => {
       const anchor = g.id || `group-${i}`;
@@ -536,46 +535,52 @@ function renderIndex(cs) {
     }
     return entries.map(e => `<li data-summary="${L.esc(e.summary)}"><a href="${c.id}/${e.href}">${L.esc(e.title)}</a> · ${L.esc(c.meta.title)}</li>`);
   }).join('');
-  const body = `    <section class="catalog-hero" aria-labelledby="courses-heading">
-      <div class="wrap home-hero-grid">
-        <div>
-          <h1 id="courses-heading">Engineering courses</h1>
-          <p class="lede">Start with one request. Work up to shipping a service and testing what it does when something fails.</p>
-          <p class="actions"><a class="button primary" href="#browse-courses">Browse courses</a> <a class="button" href="me.html">Your learning</a></p>
-        </div>
-        <section class="feature-panel reservation-preview" aria-labelledby="reservation-preview-title">
-          <h2 id="reservation-preview-title">Two requests. One space.</h2>
-          <p>Ada and Ben ask for the last parking space. Choose whose request reaches the database first.</p>
-          <form class="reservation-actions" data-reservation-demo hidden>
-            <input type="hidden" name="spaces" value="1">
-            <button type="submit" class="button" value="Ada">Ada first</button>
-            <button type="submit" class="button" value="Ben">Ben first</button>
-          </form>
-          <output class="reservation-result" aria-live="polite" aria-atomic="true" hidden></output>
-          <a class="feature-link" href="../labs/parking-design/#race">Open the reservation lab</a>
-        </section>
-      </div>
-    </section>
-    <div class="wrap catalog-body" id="browse-courses">
-      <nav class="lesson-jumps" aria-label="Course paths">${groups.map(g => `<a href="#${g.id}">${L.esc(g.title)}</a>`).join(' ')}</nav>
-      <section hidden aria-labelledby="search-heading">
-        <h2 id="search-heading"><label for="puzzle-search">Find a lesson</label></h2>
-        <input type="search" id="puzzle-search" placeholder="Try TLS, Flow or state">
-        <p class="small" role="status"></p>
+  const coursePaths = groups.map(g => ({ href: `#${g.id}`, text: g.title }));
+  const reservation = DS.render('feature-panel', 'dark', {
+    title: 'Two requests. One space.', titleId: 'reservation-preview-title',
+    bodyHtml: `<p>Ada and Ben ask for the last parking space. Choose whose request reaches the database first.</p>
+      <form class="reservation-actions" data-reservation-demo hidden>
+        <input type="hidden" name="spaces" value="1">
+        ${DS.render('action', 'secondary', { text: 'Ada first', submitValue: 'Ada' })}
+        ${DS.render('action', 'secondary', { text: 'Ben first', submitValue: 'Ben' })}
+      </form>
+      ${DS.render('status', 'idle', { id: 'reservation-result' })}
+      ${DS.render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}`,
+  });
+  const body = `    <div class="wrap catalog-opening" aria-labelledby="courses-heading">
+      <h1 id="courses-heading">Engineering courses</h1>
+      <section hidden aria-label="Find a lesson" class="catalog-search">
+        ${DS.render('search-field', 'search', { id: 'puzzle-search', label: 'Find a lesson', placeholder: 'Try TLS, Flow or state' })}
+        ${DS.render('status', 'idle', {})}
         <ul hidden>${searchResults}</ul>
       </section>
+      ${DS.render('section-nav', 'links', { label: 'Course paths', links: coursePaths })}
+    </div>
+    <div class="wrap catalog-body" id="browse-courses">
       ${sections}
-${soon ? `      <details class="course-extras"><summary>${L.esc(cat.title)}</summary><ul class="modules">${soon}</ul></details>\n` : ''}      <p class="catalog-method"><a href="how-its-made.html">How the puzzles are written and checked</a></p>
+      <div class="reservation-preview">${reservation}</div>
+${soon ? `      ${DS.render('disclosure', 'plain', { labelHtml: L.esc(cat.title), bodyHtml: `<ul class="modules">${soon}</ul>` })}\n` : ''}      <p class="catalog-method"><a href="how-its-made.html">How the puzzles are written and checked</a></p>
     </div>`;
   return L.page({
     title: 'Free courses – Mateusz Pachulski',
     description: 'Learn backend engineering, system design, Android, networking and device integrations through short lessons and practical experiments.',
     canonical: `${L.SITE}/course/`,
-    base: '../', current: 'courses', feed: false, styleVersion: 'portal-1',
-    script: ['progress-index.js', 'course.js', '../labs/parking-design/reservations.js', 'reservation-preview.js'],
+    base: '../', feed: false, styleVersion: 'portal-2', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
+    script: ['progress-index.js', 'course.js?v=portal-2', '../labs/parking-design/reservations.js', 'reservation-preview.js?v=portal-2'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against primary sources. Your progress is saved only in this browser.</p>
-      <p class="small"><a href="../learning/">Learning log</a> · <a href="../">pachulski.dev</a></p>`,
+      <p class="small"><a href="../learning/">Learning log</a> · <a href="../design-system/">Design system</a> · <a href="../">pachulski.dev</a></p>`,
     body,
+  });
+}
+
+function designSystemPage(course) {
+  return L.page({
+    title: 'Design system – Mateusz Pachulski',
+    description: 'The available pachulski.dev components, variants and live examples.',
+    canonical: `${L.SITE}/design-system/`, base: '../', feed: false, styleVersion: 'portal-2',
+    portalHeader: DS.render('site-header', 'menu', { base: '../' }),
+    body: DS.guide(catalogCard(course, course.meta.intro, '../course/')),
+    footer: '<p class="small"><a href="../course/">Engineering courses</a></p>',
   });
 }
 
@@ -652,6 +657,13 @@ function build() {
   if (fs.existsSync(made)) out.set(path.join(OUT, 'how-its-made.html'), renderMethod(made));
   if (cs.length) out.set(path.join(OUT, 'index.html'), renderIndex(cs));
   if (cs.length) out.set(path.join(OUT, 'me.html'), renderMe(cs));
+  const sample = cs.find(c => c.id === 'system-design');
+  if (sample) out.set(path.join(L.ROOT, 'design-system', 'index.html'), designSystemPage(sample));
+  const home = path.join(L.ROOT, 'index.html');
+  const source = fs.readFileSync(home, 'utf8');
+  const header = /<!-- Design system header -->[\s\S]*?<!-- End design system header -->/g;
+  if ([...source.matchAll(header)].length !== 1) throw new Error('The homepage needs one design system header section.');
+  out.set(home, source.replace(header, () => `<!-- Design system header -->\n  ${DS.render('site-header', 'menu', { base: '', home: true })}\n  <!-- End design system header -->`));
   // Every course page loads this first: each course's puzzle slugs in order, so progress is saved by slug and
   // survives puzzles being inserted; plus the old orders, to migrate progress saved by number.
   const legacyFile = path.join(L.ROOT, '_course', 'progress-legacy.json');

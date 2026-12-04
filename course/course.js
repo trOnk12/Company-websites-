@@ -455,6 +455,7 @@
       }
       list.hidden = !count;
       status.textContent = !terms.length ? '' : count ? `${count} matching lesson${count === 1 ? '' : 's'}` : 'No lessons found. Try a shorter term or browse the courses below.';
+      status.dataset.variant = count ? 'success' : 'idle';
     }
     filterPuzzles();
     panel.hidden = false;
@@ -472,11 +473,17 @@
     bar.value = have.size + practice.checked.size;
     const last = unfinishedVisit(course, have);
     if (!practice.started) continue;
-    card.querySelector('.mine').textContent = `${practice.complete ? 'Complete · ' : ''}${have.size}/${total} puzzles passed · ${practiceLabel(practice)}`;
+    card.dataset.variant = 'started';
+    const summary = card.querySelector('.mine');
+    summary.textContent = `${practice.complete ? 'Complete · ' : ''}${have.size}/${total} puzzles passed · ${practiceLabel(practice)}`;
+    summary.hidden = false;
+    bar.hidden = false;
     const go = card.querySelector('[data-puzzles]');
     const puzzles = go.dataset.puzzles.split(' ');
     const next = last >= 0 ? last : puzzles.findIndex((_, i) => !have.has(i));
     go.textContent = practice.complete ? 'Review course' : 'Continue learning';
+    go.setAttribute('aria-label', `${go.textContent}: ${card.querySelector('h3').textContent}`);
+    go.hidden = false;
     if (practice.resume) go.href = `${course}/${practice.resume.href}`;
     else if (next !== -1) go.href = `${course}/${puzzles[next]}.html`;
   }
