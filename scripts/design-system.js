@@ -7,20 +7,20 @@ const components = {
     title: 'Site header',
     use: 'Use once per page. Keep Courses visible and put the other destinations under Menu.',
     variants: ['menu'],
-    html: (_, { base, home = false, current = false }, attrs) => `<header class="site-header home-header" ${attrs}>
+    html: (_, { base, home = false, current = false, services = false, lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
     <div class="wrap header-inner">
       <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
-      <nav class="home-nav" aria-label="Sections">
-        <a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>
+      <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : 'Sections'}">
+        <a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>${lang === 'pl' ? 'Kursy' : 'Courses'}</a>
         <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
           <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
         </button>
         <ul class="home-menu" id="home-menu" popover>
-          <li><a href="${esc(base)}course/me.html">Your learning</a></li>
+          <li><a href="${esc(base)}automatyzacja/" lang="pl"${services ? ' aria-current="page"' : ''}>Automatyzacja</a></li>
+          <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
           <li><a href="${esc(base)}#work">Portfolio</a></li>
-          <li><a href="${esc(base)}#ai">How I use AI</a></li>
-          <li><a href="${esc(base)}korepetycje/" lang="pl">Korepetycje</a></li>
-          <li><a href="${esc(base)}#contact">Contact</a></li>
+          <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
+          <li><a href="${esc(base)}#contact">${lang === 'pl' ? 'Kontakt' : 'Contact'}</a></li>
         </ul>
       </nav>
     </div>
@@ -80,7 +80,7 @@ const components = {
     title: 'Search field',
     use: 'Give a search input a visible label. Put examples in the placeholder and keep search results next to the field.',
     variants: ['search'],
-    html: (_, { id, label, placeholder }, attrs) => `<div class="search-field" ${attrs}><label for="${esc(id)}">${esc(label)}</label><input id="${esc(id)}" type="search"${placeholder ? ` placeholder="${esc(placeholder)}"` : ''}></div>`,
+    html: (_, { id, label, placeholder, maxLength }, attrs) => `<div class="search-field" ${attrs}><label for="${esc(id)}">${esc(label)}</label><input id="${esc(id)}" type="search"${placeholder ? ` placeholder="${esc(placeholder)}"` : ''}${Number.isInteger(maxLength) && maxLength > 0 ? ` maxlength="${maxLength}" autocomplete="off"` : ''}></div>`,
   },
   status: {
     title: 'Status',

@@ -6,8 +6,8 @@ const path = require('node:path');
 const { components, render } = require('./design-system');
 
 const root = path.join(__dirname, '..');
-const files = ['index.html', 'course/index.html', 'design-system/index.html'];
-const guide = fs.readFileSync(path.join(root, files[2]), 'utf8');
+const files = ['index.html', 'course/index.html', 'design-system/index.html', 'automatyzacja/index.html'];
+const guide = fs.readFileSync(path.join(root, 'design-system/index.html'), 'utf8');
 
 for (const [component, { variants }] of Object.entries(components)) {
   for (const variant of variants) {

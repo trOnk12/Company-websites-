@@ -1,6 +1,6 @@
 # Portal design system
 
-The [live component catalogue](design-system/index.html) shows each supported variant. [`scripts/design-system.js`](scripts/design-system.js) defines the component names, allowed variants and markup. [`style.css`](style.css) defines the appearance. The homepage header and course catalogue use these components. The remaining page templates are migration work tracked in the [peer review](DESIGN-REVIEW.md).
+The [live component catalogue](design-system/index.html) shows each supported variant. [`scripts/design-system.js`](scripts/design-system.js) defines the component names, allowed variants and markup. [`style.css`](style.css) defines the appearance. The homepage header, course catalogue and automation service page use these components. The remaining page templates are migration work tracked in the [peer review](DESIGN-REVIEW.md).
 
 | Component | Available variants | Decision |
 | --- | --- | --- |
@@ -29,6 +29,6 @@ DS.render('action', 'primary', { text: 'Browse courses', href: '../course/' });
 | Space and sizing | `--ui-pad`, `--ui-gap`, `--ui-target` | Component padding, gaps and 44 px project target at default text size. |
 | Shape | `--ui-radius-control`, `--ui-radius-card`, `--ui-shadow` | Control and card shapes, with a light shared shadow. |
 
-Use Atkinson Hyperlegible Next for the interface. Use monospace for code and observed technical output. Keep prose readable on narrow displays and check scrollable diagrams and tables separately.
+Use Literata for editorial headings, Atkinson Hyperlegible Next for interface text and monospace for code and observed technical output. The current palette combines warm paper surfaces with dark green controls. Keep prose readable on narrow displays and check scrollable diagrams and tables separately.
 
 Run `npm run build:course` after editing the registry. Run `npm run check:course` and `npm run check:design` before publication. The check rejects unregistered variants in the covered pages and requires a live example for each registered variant. Review the first view at phone and desktop widths. Verify visible focus and announcements on an interactive path. The catalogue’s course links and menu work as HTML when scripts are unavailable.

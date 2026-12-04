@@ -565,7 +565,7 @@ ${soon ? `      ${DS.render('disclosure', 'plain', { labelHtml: L.esc(cat.title)
     title: 'Free courses – Mateusz Pachulski',
     description: 'Learn backend engineering, system design, Android, networking and device integrations through short lessons and practical experiments.',
     canonical: `${L.SITE}/course/`,
-    base: '../', feed: false, styleVersion: 'portal-2', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
+    base: '../', feed: false, styleVersion: 'portal-3', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
     script: ['progress-index.js', 'course.js?v=portal-2', '../labs/parking-design/reservations.js', 'reservation-preview.js?v=portal-2'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against primary sources. Your progress is saved only in this browser.</p>
       <p class="small"><a href="../learning/">Learning log</a> · <a href="../design-system/">Design system</a> · <a href="../">pachulski.dev</a></p>`,
@@ -577,7 +577,7 @@ function designSystemPage(course) {
   return L.page({
     title: 'Design system – Mateusz Pachulski',
     description: 'The available pachulski.dev components, variants and live examples.',
-    canonical: `${L.SITE}/design-system/`, base: '../', feed: false, styleVersion: 'portal-2',
+    canonical: `${L.SITE}/design-system/`, base: '../', feed: false, styleVersion: 'portal-3',
     portalHeader: DS.render('site-header', 'menu', { base: '../' }),
     body: DS.guide(catalogCard(course, course.meta.intro, '../course/')),
     footer: '<p class="small"><a href="../course/">Engineering courses</a></p>',
@@ -659,6 +659,7 @@ function build() {
   if (cs.length) out.set(path.join(OUT, 'me.html'), renderMe(cs));
   const sample = cs.find(c => c.id === 'system-design');
   if (sample) out.set(path.join(L.ROOT, 'design-system', 'index.html'), designSystemPage(sample));
+  out.set(path.join(L.ROOT, 'automatyzacja', 'index.html'), require('./build-automation').automationPage());
   const home = path.join(L.ROOT, 'index.html');
   const source = fs.readFileSync(home, 'utf8');
   const header = /<!-- Design system header -->[\s\S]*?<!-- End design system header -->/g;
