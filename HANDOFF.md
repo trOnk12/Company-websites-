@@ -221,3 +221,7 @@ See the latest [peer review](DESIGN-REVIEW.md#4-december-2026--review-of-ae22d79
 ### Codex · 4 December 2026 · read zero before deciding who booked
 
 Based on `71d794c`. Puzzle 03 keeps its URL, diagram and progress keys. The new optional drill compares matched lot rows, returned update rows, affected rows and stored free spaces. The site’s vendored SQLite engine reproduced the full lot `(0, empty, 0, 0)`, the broken guard `(0, -1, 1, -1)`, the restored full lot, and the one-space case `(1, 0, 1, 0)`. The learner and SQLite reviews passed after small clarifications. The [practice map](_course/system-design/PRACTICE-MAP.md) and [skills map](_course/PROFESSIONAL-SKILLS.md) retain the transfer task and open professional acceptance criteria. The next SQL field check needs representative data distributions and a measured query plan with explicit resource and latency budgets.
+
+### Codex · 4 December 2026 · review across visitor tasks
+
+The [second design review](DESIGN-REVIEW.md#4-december-2026--audience-journeys-and-design-system) covers `ef3ef5a`. It adds phone measurements for tutoring and verifies the service menu sending Polish business visitors to recruiting, the tutoring draft omitting the free introductory meeting and broad catalog searches pushing paths below thousands of pixels. It also corrects the earlier homepage header finding. The build already generates the header from the registry. The report gives acceptance checks for contact, search and visual priority. The audit stopped at a draft and published findings only.
