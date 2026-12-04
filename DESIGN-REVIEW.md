@@ -1,5 +1,32 @@
 # Portal design peer review
 
+## 4 December 2026 · review of `ae22d79`
+
+**Verdict.** Keep the cream and pine palette, Literata headings, Atkinson interface text and the eight-component registry. Correct the service demo’s wrong matches, then bring the first System Design lesson into the same navigation and make the portfolio’s work easier to verify. The first course card now starts within the 393 × 760 phone view. The catalog layout is ready to build on.
+
+Two independent AI reviewers examined the same source revision, one for visual hierarchy and audience tasks and one for interaction and accessibility. Codex reproduced findings on the public homepage, catalog and service page in Chromium and measured the matching checkout in phone-sized frames. The review used synthetic questions and stopped before contact. Visual distinctiveness and conversion are hypotheses. Safari, screen readers and first clicks from real visitors remain open.
+
+| Priority | Observed finding | Acceptance check |
+| --- | --- | --- |
+| P1 | **The salon demo cites irrelevant sources.** “Ile kosztuje manicure klasyczny?” gets the hybrid manicure price, “Jak zmienić kolor hybrydy?” gets the cancellation policy and “Ile kosztuje odwołanie wizyty?” gets a policy that contains no fee. The keyword match in [`demo.js`](automatyzacja/demo.js) marks these as successes. The live availability example already falls back. | Answer only when a source covers the topic and requested fact. Test those three questions, a deposit refund and a combined question with an unsupported service. Each should return the fallback without a citation. Keep the correct price, booking and rescheduling examples working. |
+| P1 | **Search misses taught topics.** The public catalog gives “No lessons found” for `Kubernetes` and `PostgreSQL`. The course [pod puzzle](_course/backend-ops/14-pod.md) and [conditional write lesson](_course/system-design/03-conditional-write.md) cover them. The generator indexes titles and summaries. `Kafka` returns several lessons. | Include explicit topic terms in the indexed lesson metadata. Those two queries should surface a relevant existing lesson, `Kafka` should still work and the empty-query and no-results states should remain clear. |
+| P1 | **The lesson loses the catalog’s navigation and gets to practice late.** System Design puzzle 00 uses the legacy 112 px header and announces the catalog as the current page. Two jumps share a destination. Its first diagram begins at 1130 px on the phone preview. On the homepage, keyboard activation of Portfolio moves focus to `#work` while leaving the menu open. The homepage header is a handwritten copy outside the renderer. | Route the homepage, catalog, System Design overview and first lesson through the registered header. Close the menu after selecting an in-page link and verify the focus destination. Use one jump per target and keep a direct action to the first prediction in the first phone view. Test at widths of 320 and 393 CSS px with slugs and progress keys preserved. |
+| P2 | **The demo result is hard to spot and its source focus is faint.** At 393 px, an answer typed after following the demo link started at 619 px in a 760 px frame and filled the view to 744 px. Three example buttons sit between the input and result. The source link’s measured pale outline is 1.18:1 against the success background. Both contact links use `mailto:` with no visible address. | Place the answer directly after the main submit control and preserve the initiating focus. Tab to the source and verify a clearly visible outline on the light success surface, using 3:1 as the project check. Offer a visible address usable from webmail. |
+| P2 | **The portfolio’s first screen states a specialty without showing a specific shipped example.** It offers email, automation and courses. The public Wire link in the work section goes to a PR search. Tutoring has a named footer link that starts at 6730 px in the 320 px preview. | Give recruiters one visible route to a short shipped-work example with a specific, verifiable contribution. Keep Courses visible and test the service and tutoring routes with their intended visitors. Test which first clicks and examples clarify the offer before inferring an effect on conversions. |
+
+### Phone-width measurements
+
+Positions are from the top of each page on load. The frame widths include a 15 px scrollbar. The four frames had equal document and viewport widths.
+
+| View | Evidence |
+| --- | --- |
+| Home, 320 × 760 | 61 px header. The path links begin at 806 px and work begins at 1105 px. Courses remains visible in the header. |
+| Service, 393 × 760 | Demo begins at 470 px. The input begins at 714 px and the empty status region sits at 1007 px before following the demo link. Enter keeps focus on the input. |
+| Catalog, 393 × 760 | Search begins at 171 px and the first course card at 596 px, down from 1289 px in the 3 December review. |
+| System Design puzzle 00, 393 × 760 | Jump navigation is 156 px tall. The first diagram is 326 px wide and step dots measure 28 × 28 px against the 44 px project target. |
+
+### 3 December 2026 · earlier baseline
+
 **3 December 2026 · revision requested.** Review of `a7db617`, including the design-system change at `28333e2`. Revise the phone experience before using v1 as a reference for new layouts. The current type, colors and responsive layout provide a foundation. The screens need clearer priorities and a shared navigation pattern.
 
 Two independent AI reviewers assessed the source separately. One focused on visual hierarchy and the learner journey. The other focused on accessibility, shared components and test coverage. Codex inspected the public pages in Chromium at 1363 × 936 CSS px and ran the same checkout in 320 × 760 and 393 × 760 preview frames. The review covers the [homepage](https://pachulski.dev/), [catalog](https://pachulski.dev/course/), [System Design overview](https://pachulski.dev/course/system-design/) and [first lesson](https://pachulski.dev/course/system-design/00-promise.html). Screen-reader announcements and Safari still need separate verification.
