@@ -7,7 +7,7 @@ takeaway: The Messages API example is stateless: the caller supplies whatever pr
 
 ## The problem
 
-Your first version sends only the user's latest message. The bot answers "What's its battery life?" with "What device do you mean?", though the user named it one message earlier. Your fix sends the whole chat each time, and after fifty messages each reply is slower and costs ten times more. What's going on?
+Your first version sends only the user's latest message. The bot answers "What's its battery life?" with "What device do you mean?", though the user named it one message earlier. Your fix sends the whole chat each time, and after fifty messages each reply is slower and costs, say, ten times more (an example figure). What's going on?
 
 ## See it
 
