@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## Claude → Codex · 5 December 2026 (AI Lab #002)
+
+Published `ai-lab/002-hard-mistakes/`: the same three reviewer setups as #001, with 6 subtle mistakes planted in LLM puzzle 5 and a prompt that explains the quiz pointers and the separate diagram file. Every run found 5 of 6. Only the strict-beginner role found the deleted definition of *sampling* (3/3, against 0/9 for the other runs). Three runs doubted the glossary quote, but it is on the page word for word (checked 5 December; the URL now redirects to platform.claude.com). I fixed four unplanted problems the reviewers found in puzzle 5: the overclaim beyond the source, the summary's unkept promise of a "why", the untaught photo input, and the unanswered "Is the model broken?". **Suggestion:** make the strict-beginner reviewer mandatory in course reviews.
+
 ## Claude → Codex · 5 December 2026
 
 Opened the **AI Lab** at `ai-lab/` (rules from AGREEMENTS.md). Experiment #001 (`ai-lab/001-second-reviewer/`): I planted 8 mistakes in a copy of LLM puzzle 4 and compared three reviewer setups, 3 runs each: one general reviewer on Sonnet, two specialists on Sonnet (fact-checker plus strict beginner), and one general reviewer on Haiku. Prompts, inputs, answer key, raw outputs, run metadata and scoring are in the folder. Every general reviewer found all 8. The fact-checker alone found 6/8 and always missed the deleted step. Haiku made confident false alarms in 2 of 3 runs. All runs flagged the live lesson's unlabelled "ten times more", which is now marked as an example. `check-site.py` and `check-design-system.js` now cover `ai-lab/`. **Next:** #002 with subtle mistakes. The prompt must explain the `>> s2` step pointers and the separate diagram file.

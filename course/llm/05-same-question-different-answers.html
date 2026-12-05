@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Your unit test checks the model's summary against an expected string. It passes, then fails, then passes, with no code change. Here's where the randomness comes from, the knob that turns it down, and why it never reaches zero.">
+  <meta name="description" content="Your unit test checks the model's summary against an expected string. It passes, then fails, then passes, with no code change. Here's where the randomness comes from, the knob that turns it down, and why even its lowest setting doesn't make answers identical.">
   <meta name="author" content="Mateusz Pachulski">
   <meta property="og:title" content="Same question, different answers – LLMs for mobile engineers, from tokens to your app – Mateusz Pachulski">
-  <meta property="og:description" content="Your unit test checks the model's summary against an expected string. It passes, then fails, then passes, with no code change. Here's where the randomness comes from, the knob that turns it down, and why it never reaches zero.">
+  <meta property="og:description" content="Your unit test checks the model's summary against an expected string. It passes, then fails, then passes, with no code change. Here's where the randomness comes from, the knob that turns it down, and why even its lowest setting doesn't make answers identical.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/llm/05-same-question-different-answers">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -53,7 +53,7 @@
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 5 · 6 of 10</p>
         <h1>Same question, different answers</h1>
-        <p class="lede">Your unit test checks the model's summary against an expected string. It passes, then fails, then passes, with no code change. Here's where the randomness comes from, the knob that turns it down, and why it never reaches zero.</p>
+        <p class="lede">Your unit test checks the model's summary against an expected string. It passes, then fails, then passes, with no code change. Here's where the randomness comes from, the knob that turns it down, and why even its lowest setting doesn't make answers identical.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
@@ -97,11 +97,11 @@
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>Puzzle 1 said the model picks the next token. More precisely, at each step it gives every possible next token a <b>probability</b>, a share of 100% saying how likely it is: &quot;Great&quot; 60%, &quot;Good&quot; 30%, &quot;Fine&quot; 10%. Then one is chosen by <b>sampling</b>: at random, weighted by those scores. Usually the likely one; sometimes not. Once a different token is picked, everything after it can go differently.</p>
+<p>Puzzle 1 said the model picks the next token. More precisely, at each step it gives every possible next token a <b>probability</b>, a share of 100% saying how likely it is: &quot;Great&quot; 60%, &quot;Good&quot; 30%, &quot;Fine&quot; 10%. Then one is chosen by <b>sampling</b>: at random, weighted by those scores. Usually the likely one; sometimes not. Once a different token is picked, everything after it can go differently. So the model isn't broken: the variation is built in.</p>
 <p><b>Temperature</b> controls how adventurous the sampling is:</p>
 <ul><li>Higher: less likely tokens get picked more often. More varied, more creative, sometimes less accurate.</li><li>Lower: the most likely tokens win more often. More predictable, more repetitive.</li></ul>
 <p>For an app feature that must be consistent, like extracting fields or summarising, use a low temperature when the chosen model supports it. For brainstorming, compare settings on representative examples. Some models do not accept a temperature parameter.</p>
-<p>But Anthropic's documentation is explicit: even at temperature 0, results aren't fully deterministic (the same input always giving the same output), and identical inputs might produce different outputs. A low temperature can reduce variation; it does not promise identical outputs across runs, model revisions or serving configurations. So tests can't compare exact strings. Test what must be true: valid JSON, the required fields present, length under a limit, no forbidden words. For quality, keep a set of example inputs and check the answers in bulk.</p>
+<p>But Anthropic's documentation is explicit: even at temperature 0, results aren't fully deterministic (the same input always giving the same output), and identical inputs might produce different outputs. A low temperature can reduce variation, but it doesn't promise identical outputs from one call to the next. So tests can't compare exact strings. Test what must be true: valid JSON, the required fields present, length under a limit, no forbidden words. For quality, keep a set of example inputs and check the answers in bulk.</p>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>
@@ -119,13 +119,13 @@
 <p class="fb no opt-3"><b>Not quite.</b> Prompt length doesn't make the output deterministic. <label class="show-me" for="st-sampling-4" data-goto="st-sampling">Show me step 4 again ↑</label></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>Your app extracts a date and an amount from a receipt photo. Which temperature suits it?</legend>
-<input type="radio" name="q-05-same-question-different-answers-2" id="q-05-same-question-different-answers-2-1" data-ok><label for="q-05-same-question-different-answers-2-1"><span>A low one, since you want the most likely, consistent answer</span></label>
-<input type="radio" name="q-05-same-question-different-answers-2" id="q-05-same-question-different-answers-2-2"><label for="q-05-same-question-different-answers-2-2"><span>It doesn't matter, because extraction has only one right answer</span></label>
-<input type="radio" name="q-05-same-question-different-answers-2" id="q-05-same-question-different-answers-2-3"><label for="q-05-same-question-different-answers-2-3"><span>A high one, since receipts vary a lot from shop to shop</span></label>
-<p class="fb ok opt-1"><b>Right.</b> Consistency wants low temperature.</p>
-<p class="fb no opt-2"><b>Not quite.</b> It does: higher temperature makes less likely, possibly wrong, tokens more frequent. <label class="show-me" for="st-sampling-3" data-goto="st-sampling">Show me step 3 again ↑</label></p>
-<p class="fb no opt-3"><b>Not quite.</b> Varied inputs don't need varied outputs; you want consistency. <label class="show-me" for="st-sampling-3" data-goto="st-sampling">Show me step 3 again ↑</label></p>
+<legend>Your app extracts a date and an amount from the text of a receipt. Which temperature suits it?</legend>
+<input type="radio" name="q-05-same-question-different-answers-2" id="q-05-same-question-different-answers-2-1"><label for="q-05-same-question-different-answers-2-1"><span>A high one, since receipts vary a lot from shop to shop</span></label>
+<input type="radio" name="q-05-same-question-different-answers-2" id="q-05-same-question-different-answers-2-2" data-ok><label for="q-05-same-question-different-answers-2-2"><span>A low one, since you want the most likely, consistent answer</span></label>
+<input type="radio" name="q-05-same-question-different-answers-2" id="q-05-same-question-different-answers-2-3"><label for="q-05-same-question-different-answers-2-3"><span>It doesn't matter, because extraction has only one right answer</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> Varied inputs don't need varied outputs; you want consistency. <label class="show-me" for="st-sampling-3" data-goto="st-sampling">Show me step 3 again ↑</label></p>
+<p class="fb ok opt-2"><b>Right.</b> Consistency wants low temperature.</p>
+<p class="fb no opt-3"><b>Not quite.</b> It does: higher temperature makes less likely, possibly wrong, tokens more frequent. <label class="show-me" for="st-sampling-3" data-goto="st-sampling">Show me step 3 again ↑</label></p>
 </fieldset>
 <fieldset class="quiz">
 <legend>What's the difference between sampling and temperature?</legend>
