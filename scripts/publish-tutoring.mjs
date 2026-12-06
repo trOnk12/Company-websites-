@@ -27,9 +27,9 @@ const OLX = 'https://www.olx.pl/api';
 
 // Posts rotate by ISO week, so a weekly or fortnightly schedule never repeats the same text twice in a row.
 const POSTS = [
-  `Dzień dobry! Mam na imię Mateusz, mieszkam w Lginiu koło Wschowy. Prowadzę indywidualne korepetycje z matematyki od 4 klasy do matury, online albo na miejscu w okolicy Wschowy, od 50 zł za 60 minut. Pierwsze 20 minut za darmo. Na pierwszą lekcję wystarczy jedno zadanie z zeszytu, z którym jest kłopot: rozrysujemy je razem krok po kroku.`,
-  `Ułamki, procenty, zadania tekstowe? Uczę matematyki od 4 klasy do matury, online albo na miejscu, jeden na jeden, od 50 zł za 60 minut. Także egzamin ósmoklasisty i matura. Najpierw rysujemy, potem liczymy. Na stronie można wypróbować przykładowe zadanie z ułamków i zaproponować termin.`,
-  `Szukasz korepetycji z matematyki od 4 klasy, przed egzaminem ósmoklasisty albo przed maturą? Prowadzę lekcje online i na miejscu w okolicy Wschowy (Lgiń), od 50 zł za 60 minut. Proszę napisać, z czym jest trudność, a zaproponuję termin.`,
+  `Dzień dobry! Jestem Mateusz z Lginia i uczę matematyki od 4 klasy do matury, u ucznia w okolicy Wschowy albo online. Pierwsze 20 minut za darmo, potem od 50 zł za godzinę. Na początek wystarczy jedno zadanie, z którym dziecko ma kłopot: rozrysujemy je razem krok po kroku.`,
+  `Dzień dobry! Ułamki, procenty, zadania tekstowe? Uczę matematyki od 4 klasy do matury, online albo na miejscu w okolicy Wschowy, jeden na jeden, od 50 zł za 60 minut. Także egzamin ósmoklasisty i matura. Najpierw rysujemy, potem liczymy. Pierwsze 20 minut za darmo. Na stronie są przykładowe zadania z rozwiązaniami.`,
+  `Szukasz korepetycji z matematyki dla dziecka: w podstawówce, przed egzaminem ósmoklasisty albo przed maturą? Uczę online i na miejscu w okolicy Wschowy (Lgiń), od 50 zł za 60 minut. Pierwsze 20 minut za darmo. Napisz, z czym jest kłopot, a zaproponuję termin.`
 ];
 const week = () => { const d = new Date(); const t = Date.UTC(d.getUTCFullYear(), 0, 1); return Math.floor((d - t) / 6048e5); };
 const post = () => POSTS[week() % POSTS.length];

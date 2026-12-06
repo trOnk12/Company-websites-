@@ -114,12 +114,23 @@ W grudniu i styczniu szkoły robią próbne egzaminy ósmoklasisty i próbne mat
 - Prawdziwą opinię dopisz na stronę (zasada niżej: tylko prawdziwe, z podpisem).
 - Następne zagadki do postów: zadania, z którymi przychodzą uczniowie. To najlepszy materiał, bo dotyczy tego, czego właśnie uczą się dzieci w okolicy.
 
-## Gotowy post do grup
+## Gotowe posty do grup (6 grudnia 2026)
 
-> Dzień dobry! Mam na imię Mateusz, mieszkam w Lginiu. Prowadzę indywidualne korepetycje z matematyki od 4 klasy
-> do matury, online albo na miejscu w okolicy Wschowy (od 50 zł za 60 minut). Na pierwszą lekcję wystarczy jedno
-> zadanie z zeszytu, z którym jest kłopot: rozrysujemy je razem krok po kroku. Na stronie można wypróbować przykładowe zadanie z ułamków
-> i zaproponować termin: https://pachulski.dev/korepetycje/
+**Post 1: oferta** (dodaj zdjęcie `korepetycje/fb/oferta.jpg`):
+
+> Dzień dobry! Jestem Mateusz z Lginia i uczę matematyki od 4 klasy do matury, u ucznia w okolicy Wschowy albo online. Pierwsze 20 minut za darmo, potem od 50 zł za godzinę. Na początek wystarczy jedno zadanie, z którym dziecko ma kłopot: rozrysujemy je razem krok po kroku.
+> Tel., SMS, WhatsApp: 789 174 023
+> Przykładowe zadania i szczegóły: https://pachulski.dev/korepetycje/
+
+**Post 2: zagadka**, 2–3 dni później (dodaj zdjęcie `korepetycje/fb/zagadka.jpg`; bez linku i bez reklamy, żeby ludzie zgadywali w komentarzach):
+
+> Zagadka dla ósmoklasisty (i rodzica): kurtka kosztowała 200 zł. Najpierw potaniała o 20%, potem podrożała o 20%. Ile kosztuje teraz? A) 200 zł, B) 192 zł, C) 208 zł. Napisz w komentarzu A, B albo C. Rozwiązanie jutro!
+
+**Komentarz pod zagadką, następnego dnia:**
+
+> Rozwiązanie: B) 192 zł. Obniżka: 20% z 200 zł to 40 zł, zostaje 160 zł. Podwyżkę liczymy już od 160 zł: 20% to 32 zł, więc 160 + 32 = 192 zł. Dlatego cena nie wraca do 200 zł. Takie zadania rozrysowujemy na lekcjach. Jeśli dziecko potrzebuje pomocy z matematyką: 789 174 023, a więcej przykładów jest tu: https://pachulski.dev/korepetycje/#procenty
+
+Teksty 1–3 i zagadka są też na `korepetycje/udostepnij/` (kopiowanie jednym dotknięciem).
 
 ## Zasada
 
@@ -133,6 +144,8 @@ Mateusz: „dlaczego nie liceum?”. Decyzja: **od 4 klasy do matury, online i n
 miejscu; matura podstawowa w regionie kosztuje 60–100 zł/h. Cena 60 zł / 45 min (80 zł/h) była wtedy w środku rynku; 6 grudnia 2026 zmieniona, patrz „Cena”.
 Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po egzaminie; opisywać tylko sposób pracy.
 ## Do ustalenia
+- Zdjęcie: wyraźna, przyjazna twarz zamiast zdjęcia z gór (strona, `og.png`, obrazki w `fb/`). Rodzic chce zobaczyć, kto będzie z dzieckiem.
+- Przetestować przycisk SMS w aplikacji Facebook na iPhonie i na Androidzie.
 - Miejscowości, do których Mateusz dojeżdża, i ewentualna opłata za dojazd.
 - Potwierdzenie numeru WhatsApp +48 789 174 023; opcjonalnie nazwa m.me do Messengera.
 - Program do lekcji online, wymagania dotyczące kamery i liczba lekcji tygodniowo.

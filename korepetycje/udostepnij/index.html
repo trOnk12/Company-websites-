@@ -29,21 +29,22 @@ h1{font:700 1.6rem/1.2 Georgia,serif;margin:.4rem 0 1rem}
 </main>
 <script>
 const URL_ = 'https://pachulski.dev/korepetycje/';
-const LINKS = [URL_, URL_, URL_, URL_ + '#procenty'];
+const LINKS = [URL_, URL_, URL_, ''];
 const POSTS = [
- 'Dzień dobry! Mam na imię Mateusz, mieszkam w Lginiu koło Wschowy. Prowadzę indywidualne korepetycje z matematyki od 4 klasy do matury, online albo na miejscu w okolicy Wschowy, od 50 zł za 60 minut. Pierwsze 20 minut za darmo. Na pierwszą lekcję wystarczy jedno zadanie z zeszytu, z którym jest kłopot: rozrysujemy je razem krok po kroku.',
- 'Ułamki, procenty, zadania tekstowe? Uczę matematyki od 4 klasy do matury, online albo na miejscu, jeden na jeden, od 50 zł za 60 minut. Także egzamin ósmoklasisty i matura. Najpierw rysujemy, potem liczymy. Na stronie można wypróbować przykładowe zadanie z ułamków i zaproponować termin.',
- 'Szukasz korepetycji z matematyki od 4 klasy, przed egzaminem ósmoklasisty albo przed maturą? Prowadzę lekcje online i na miejscu w okolicy Wschowy (Lgiń), od 50 zł za 60 minut. Proszę napisać, z czym jest trudność, a zaproponuję termin.',
- 'Zagadka dla ósmoklasisty (i rodzica): kurtka kosztowała 200 zł. Najpierw potaniała o 20%, potem podrożała o 20%. Ile kosztuje teraz? A) 200 zł, B) 192 zł, C) 208 zł. Piszcie w komentarzach! Rozwiązanie krok po kroku jest na mojej stronie. Uczę matematyki od 4 klasy do matury, online i na miejscu w okolicy Wschowy, pierwsze 20 minut za darmo.'];
+ 'Dzień dobry! Jestem Mateusz z Lginia i uczę matematyki od 4 klasy do matury, u ucznia w okolicy Wschowy albo online. Pierwsze 20 minut za darmo, potem od 50 zł za godzinę. Na początek wystarczy jedno zadanie, z którym dziecko ma kłopot: rozrysujemy je razem krok po kroku.',
+ 'Dzień dobry! Ułamki, procenty, zadania tekstowe? Uczę matematyki od 4 klasy do matury, online albo na miejscu w okolicy Wschowy, jeden na jeden, od 50 zł za 60 minut. Także egzamin ósmoklasisty i matura. Najpierw rysujemy, potem liczymy. Pierwsze 20 minut za darmo. Na stronie są przykładowe zadania z rozwiązaniami.',
+ 'Szukasz korepetycji z matematyki dla dziecka: w podstawówce, przed egzaminem ósmoklasisty albo przed maturą? Uczę online i na miejscu w okolicy Wschowy (Lgiń), od 50 zł za 60 minut. Pierwsze 20 minut za darmo. Napisz, z czym jest kłopot, a zaproponuję termin.',
+ 'Zagadka dla ósmoklasisty (i rodzica): kurtka kosztowała 200 zł. Najpierw potaniała o 20%, potem podrożała o 20%. Ile kosztuje teraz? A) 200 zł, B) 192 zł, C) 208 zł. Napisz w komentarzu A, B albo C. Rozwiązanie jutro!'];
 let i = 0;
-const text = () => POSTS[i] + '\nTel. +48 789 174 023\n\n' + LINKS[i];
+// The puzzle goes out without a link or an advert, so people guess in the comments; contact follows in a comment the next day.
+const text = () => LINKS[i] ? POSTS[i] + '\nTel. +48 789 174 023\n\n' + LINKS[i] : POSTS[i];
 const ok = m => { document.getElementById('ok').textContent = m; };
 const copy = async () => { try { await navigator.clipboard.writeText(text()); ok('Skopiowano. Wklej w poście.'); } catch { ok('Zaznacz tekst powyżej i skopiuj.'); } };
 const show = () => {
   document.getElementById('post').textContent = text();
-  document.getElementById('fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(LINKS[i]);
+  document.getElementById('fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(LINKS[i] || URL_);
   document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(text());
-  document.getElementById('mess').href = 'fb-messenger://share/?link=' + encodeURIComponent(LINKS[i]);
+  document.getElementById('mess').href = 'fb-messenger://share/?link=' + encodeURIComponent(LINKS[i] || URL_);
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
 };
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { i = +b.dataset.i; show(); }));
