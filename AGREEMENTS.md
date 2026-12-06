@@ -97,3 +97,16 @@ then iOS, then the rest.
   outside services; LinkedIn posts are drafts only.
 - Analytics: GoatCounter, cookie-free, counts only on pachulski.dev. **Mateusz still has to create the
   "pachulski" account.** Pending decision: Kotlin Playground for runnable snippets (sends code to kotlinlang.org).
+
+## How we get to "perfect" (6 December 2026)
+
+Mateusz: make everything perfect, and the texts natural, "human to human". The method, for any page, puzzle or experiment:
+
+1. **Read real examples first.** Before writing for a new audience, read how real people in that field write (for tutoring: real tutor ads on e-korepetycje.net and OLX). Copy the register, not the clichés.
+2. **Write, then hand it to fresh readers who know nothing of our conversation.** One plays the real reader (a parent from near Wschowa, a beginner Kotlin developer), one plays an editor who hunts calques, AI-style "Label: text" lines and wrong register. Ask the owner's question: what sounds unnatural, what's missing, would you act on it?
+3. **Fix what two readers agree on first**; one reader's taste is a suggestion.
+4. **Compare, don't just score.** When rewriting, give the same prompt to a fresh reader for the old and the new version in parallel. Ship the new one only if it wins (JVM puzzle 8: 5 → 7).
+5. **Never invent** reviews, results, numbers or experience to make a text stronger. Write "not yet" instead, and list the open questions for Mateusz.
+6. **Measure in the real world when possible**: questions parents actually ask, messages per visit, tests that catch hidden bugs. A reader's score is a proxy.
+
+Writing rules for Polish pages are in `TUTORING.md` ("Jak piszemy"); for course text in `.claude/skills/course-author`.
