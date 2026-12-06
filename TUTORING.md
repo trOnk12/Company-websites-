@@ -1,8 +1,8 @@
 # Korepetycje: jak zdobyć pierwszych uczniów
 
 Strona: https://pachulski.dev/korepetycje/ (po polsku, dla rodziców i uczniów z okolicy). Oferta: matematyka od 4 klasy do matury, online
-albo na miejscu w okolicy Wschowy: 45 zł (klasy 4–6), 50 zł (7–8, egzamin ósmoklasisty), 60 zł (liceum, technikum,
-matura) za 45 minut; pierwsze 20 minut za darmo. Zmiany na stronie nie mogą psuć wyglądu, który Mateusz zaakceptował.
+albo na miejscu w okolicy Wschowy: 50 zł (klasy 4–8, egzamin ósmoklasisty) i 60 zł (liceum, technikum, matura
+podstawowa) za 60 minut; pierwsze 20 minut za darmo. Uzasadnienie ceny: sekcja „Cena (6 grudnia 2026)”. Zmiany na stronie nie mogą psuć wyglądu, który Mateusz zaakceptował.
 
 ## Zrobione na stronie (24 listopada 2026)
 
@@ -55,6 +55,37 @@ Settings → Secrets and variables → Actions). Bez `--send` skrypt tylko pokaz
      po pierwszym ogłoszeniu `OLX_ADVERT_ID`. Pierwsze uruchomienie zrób ręcznie (Actions → Run workflow)
      i sprawdź ogłoszenie na OLX; format zapytania o token sprawdzimy wtedy na żywo.
 
+## Cena (6 grudnia 2026)
+
+Decyzja: **50 zł / 60 minut** w szkole podstawowej (klasy 4–8, egzamin ósmoklasisty) i **60 zł / 60 minut** w liceum
+i technikum (matura podstawowa). Wcześniej 45 / 50 / 60 zł za 45 minut, czyli 60, 67 i 80 zł za godzinę.
+
+Dlaczego:
+- Rynek w 2026 r. (ogłoszenia, sprawdzone 6 grudnia): we Wschowie nauczyciel matematyki bierze 70 zł / 60 min, najtańsza oferta
+  to 40 zł / 45 min w podstawówce i 50 zł w liceum. Mediana w Polsce to ok. 60 zł / h, w podstawówce ok. 53 zł, w liceum ok. 66 zł
+  (analiza ogłoszeń e-korepetycje.net, lipiec 2026). Online w Lesznie od 50 zł / h.
+- Poprzednia stawka za liceum (80 zł / h) była wyższa niż u lokalnego nauczyciela, a strona nie ma jeszcze opinii z matematyki.
+  Rodzic wybrałby nauczyciela.
+- Pełna godzina za okrągłą kwotę jest łatwiejsza do porównania („50 zł za godzinę”) i daje więcej za jeden dojazd.
+- Cel teraz to pierwsi uczniowie i opinie, nie najwyższa stawka.
+
+Kiedy podnieść: po 5 prawdziwych opiniach o matematyce albo gdy grafik jest pełny. Nowym uczniom wtedy 60 / 70 zł; obecni zostają
+przy swojej cenie do końca roku szkolnego. Nie pisać „promocja” ani „ostatnie miejsca”, jeśli to nieprawda.
+
+## Kryteria dobrej strony (sprawdzaj przy każdej zmianie)
+
+Rodzic klika post na Facebooku, na telefonie, w przeglądarce Facebooka. Strona jest dobra, gdy:
+1. **W 5 sekund wiadomo co, dla kogo, gdzie i za ile:** nagłówek, klasy, online i na miejscu, cena za godzinę.
+2. **Kontakt to jedno dotknięcie** i działa w przeglądarce Facebooka: SMS z gotowym tekstem, telefon, WhatsApp, zawsze w zasięgu kciuka.
+3. **Widać, kto uczy:** twarz, imię, miejscowość, wykształcenie, prawdziwe opinie ze źródłem.
+4. **Widać, jak uczy, na każdym poziomie:** przykład dla klas 4–6, klasy 8 i liceum, z rozwiązaniem krok po kroku.
+5. **Zero ryzyka:** darmowe 20 minut, płatność po lekcji, jasne zasady odwołania, rodzic może być obok.
+6. **Nic wymyślonego:** żadnych opinii, wyników ani „ostatnich miejsc”, których nie ma.
+7. **Podgląd linku sprzedaje:** zdjęcie, aktualna cena i „20 minut za darmo” na obrazku podglądu.
+8. **Poprawna polszczyzna:** jedna forma zwracania się (na „Ty”), bez jednoliterowych słów na końcu linii.
+9. **Działa szybko i bez błędów:** jedna lekka strona, bez błędów w konsoli, bez przewijania w bok na telefonie.
+10. **Da się znaleźć:** tytuł z „korepetycje z matematyki” i „Wschowa”, dane strukturalne z ceną, strona w sitemap.
+
 ## Start w grupach na Facebooku (plan z 6 grudnia 2026)
 
 Strona jest gotowa na ruch z Facebooka:
@@ -86,7 +117,7 @@ W grudniu i styczniu szkoły robią próbne egzaminy ósmoklasisty i próbne mat
 ## Gotowy post do grup
 
 > Dzień dobry! Mam na imię Mateusz, mieszkam w Lginiu. Prowadzę indywidualne korepetycje z matematyki od 4 klasy
-> do matury, online albo na miejscu w okolicy Wschowy (od 45 zł za 45 minut). Na pierwszą lekcję wystarczy jedno
+> do matury, online albo na miejscu w okolicy Wschowy (od 50 zł za 60 minut). Na pierwszą lekcję wystarczy jedno
 > zadanie z zeszytu, z którym jest kłopot: rozrysujemy je razem krok po kroku. Na stronie można wypróbować przykładowe zadanie z ułamków
 > i zaproponować termin: https://pachulski.dev/korepetycje/
 
@@ -99,7 +130,7 @@ jako opinie z programowania i linkują do źródła.
 
 Mateusz: „dlaczego nie liceum?”. Decyzja: **od 4 klasy do matury, online i na miejscu.** Rynek (raport
 `_tutoring-review-2026-11-21.md`): we Wschowie jedyna konkurencja uczy klasy 4–8 i maturę za 90 zł/h, tylko na
-miejscu; matura podstawowa w regionie kosztuje 60–100 zł/h. Cena 60 zł / 45 min (80 zł/h) jest w środku rynku.
+miejscu; matura podstawowa w regionie kosztuje 60–100 zł/h. Cena 60 zł / 45 min (80 zł/h) była wtedy w środku rynku; 6 grudnia 2026 zmieniona, patrz „Cena”.
 Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po egzaminie; opisywać tylko sposób pracy.
 ## Do ustalenia
 - Miejscowości, do których Mateusz dojeżdża, i ewentualna opłata za dojazd.

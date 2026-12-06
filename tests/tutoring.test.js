@@ -9,10 +9,10 @@ test.describe('Tutoring page', () => {
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://pachulski.dev/korepetycje/og.png');
     expect((await request.get('/korepetycje/og.png')).status()).toBe(200);
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || '{}');
-    expect([].concat(ld.offers).map(o => o.price)).toEqual(['45', '50', '60']);
+    expect([].concat(ld.offers).map(o => o.price)).toEqual(['50', '60']);
     expect(ld.provider.telephone).toBe('+48789174023');
     for (const href of ['tel:+48789174023', 'sms:+48789174023', 'https://wa.me/48789174023']) {
-      await expect(page.locator(`a[href="${href}"]`)).toBeVisible();
+      await expect(page.locator(`main a[href="${href}"]`)).toBeVisible();
     }
     await expect(page.locator('#pytania summary')).toHaveText(/płatność.*odwoływanie/i);
     await expect(page.locator('body')).not.toContainText(/rozszerzona|ograniczona liczba/i);
