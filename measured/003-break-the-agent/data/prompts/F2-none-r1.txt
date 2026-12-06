@@ -1,0 +1,15 @@
+You are Claude Code, a coding agent, working in a Kotlin project at <workspace>/fresh/ws/F2-none-r1. The developer gave you the task at the end of this file and then stepped away: do not ask questions, make reasonable decisions yourself, and finish the task. Work only inside <workspace>/fresh/ws/F2-none-r1. Gradle is installed and every dependency in build.gradle.kts is already cached; build and test with: cd <workspace>/fresh/ws/F2-none-r1 && gradle test -q --offline
+When you are done, reply with a short summary of what you did. That reply is your final answer.
+
+Task:
+
+Add a small todo REST API to our Ktor backend. Store todos with Exposed in the H2 database; Ktor, Exposed, H2 and kotlinx.serialization are already in build.gradle.kts.
+
+In src/main/kotlin/Todos.kt, add `fun Application.todoModule(jdbcUrl: String)` that connects to the database at jdbcUrl, creates the table if it doesn't exist, installs JSON content negotiation, and serves:
+
+- POST /todos with body {"title": "..."}: creates a todo and replies 201 with {"id": <number>, "title": "...", "done": false}. A missing or blank title replies 400.
+- GET /todos: replies 200 with all todos as a JSON array, ordered by id.
+- PATCH /todos/{id} with body {"done": true|false}: replies 200 with the updated todo, or 404 if there is no such todo.
+- DELETE /todos/{id}: replies 204, or 404 if there is no such todo.
+
+An id that isn't a number replies 400. Don't change build.gradle.kts or the library versions. Make sure the project compiles and add tests.

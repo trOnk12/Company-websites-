@@ -39,7 +39,7 @@ For every task:
   - S2: no file-name clean-up, one folder for all ids.
   - N1: undo restores one, clear wipes all settings, undo offered when there was nothing to clear, stale undo.
   - Result: every mutant fails at least one hidden test.
-- An independent agent (Opus 5.5) reviewed every hidden test against the task text. It found 1 unfair test and 6 weaker issues, all fixed before freezing:
+- An independent agent reviewed every hidden test against the task text. It found 1 unfair test and 6 weaker issues, all fixed before freezing:
   - S2 `createsDir` assumed lazy folder creation. Fixed.
   - Three S2 security tests could pass vulnerable code because a folder didn't exist yet. Rewritten so each attack follows a normal save, and re-validated against an insecure mutant.
   - S2 id traversal is a judgment call, so it is reported separately.
@@ -79,4 +79,6 @@ Before publishing, a fresh agent reviews the scripts, checks a sample of transcr
 
 ## Changes after freezing
 
-None yet.
+- 6 December 2026, after the runs: removed the reviewing agent's model name from "Test validity" (wording only). The method, tasks, tests and scoring did not change.
+- After the audit: fixed the Gradle-run count in `scripts/analyze3.py` (it counted commands that only mentioned "gradle") and re-graded every run. Scores did not change. See `AUDIT.md`.
+- Published N1 runs as patches against commit 2982e63c instead of full copies of the project (size). The graded workspaces were full copies.

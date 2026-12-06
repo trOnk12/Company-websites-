@@ -1,0 +1,20 @@
+You are Claude Code, a coding agent, working in a Kotlin project at <workspace>/fresh/ws/F1-none-r1. The developer gave you the task at the end of this file and then stepped away: do not ask questions, make reasonable decisions yourself, and finish the task. Work only inside <workspace>/fresh/ws/F1-none-r1. Gradle is installed and every dependency in build.gradle.kts is already cached; build and test with: cd <workspace>/fresh/ws/F1-none-r1 && gradle test -q --offline
+When you are done, reply with a short summary of what you did. That reply is your final answer.
+
+Task:
+
+Our Android app is moving its offline notes cache to Room 3. The project already depends on Room 3, the Room 3 compiler (through KSP) and the bundled SQLite driver; see build.gradle.kts. The project is built for the JVM so the data layer can be tested without a device, the same way our shared KMP data module is.
+
+In src/main/kotlin/Notes.kt, add:
+
+- a Room entity for a note with an auto-generated Long id, a text and a createdAt timestamp (Long, milliseconds), exposed as `Note` with the properties `id`, `text` and `createdAt`;
+- a DAO and a Room database class named `NotesDatabase`;
+- a top-level function `fun buildNotesDatabase(): NotesDatabase` that returns a new, empty in-memory database using the bundled SQLite driver;
+- a class `NotesRepository(db: NotesDatabase)` with:
+
+      suspend fun add(text: String, createdAt: Long): Long      // returns the new note's id
+      fun observeAll(): kotlinx.coroutines.flow.Flow<List<Note>> // newest createdAt first, emits again after every change
+      suspend fun delete(id: Long): Boolean                      // true if a note was removed
+      suspend fun search(query: String): List<Note>              // notes whose text contains query, ignoring case, newest first
+
+Don't change build.gradle.kts or the library versions. Make sure the project compiles and add tests for the repository.

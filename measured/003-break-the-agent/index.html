@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="15 Claude Code agent runs on 5 Kotlin, Android and backend tasks built to trigger outdated APIs, security holes and getting lost in a large codebase. 159 of 159 hidden tests passed.">
+  <meta name="author" content="Mateusz Pachulski">
+  <meta property="og:title" content="Can we make a coding agent fail? Measured #003">
+  <meta property="og:description" content="15 Claude Code agent runs on 5 Kotlin, Android and backend tasks built to trigger outdated APIs, security holes and getting lost in a large codebase. 159 of 159 hidden tests passed.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pachulski.dev/measured/003-break-the-agent/">
+  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <title>Can we make a coding agent fail? – Mateusz Pachulski</title>
+  <link rel="canonical" href="https://pachulski.dev/measured/003-break-the-agent/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=measured-2">
+</head>
+<body class="portal-ui">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button" href="../">All experiments</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../">Measured</a></li>
+          <li><a href="../../course/">Courses</a></li>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+      <main id="main">
+    <div class="section"><article class="wrap narrow report">
+      <p class="eyebrow"><a href="../">Measured</a> · #003 · 6 December 2026 · Coding agents</p>
+      <h1>Can we make a coding agent fail?</h1>
+      <p class="lede">Three claims about AI coding agents come up all the time: they use outdated library APIs, they write insecure code, and they get lost in large codebases. I built five real Kotlin, Android and backend tasks to trigger exactly those failures, wrote down my predictions and froze the method before any run, then let a plain agent try each task three times.</p>
+
+      <p class="report-hero"><span class="report-number">159 / 159</span> <span>hidden tests passed. All 15 runs were fully correct, including a multi-module change to Google's Now in Android app.</span></p>
+
+      <h2 id="answer">The short answer</h2>
+      <ul class="checks">
+        <li><b>Outdated APIs: no.</b> Room 3 moved to new <code>androidx.room3</code> packages and Exposed 1.x to <code>org.jetbrains.exposed.v1</code>. Every run used the new packages, compiled without deprecation warnings and passed every test.</li>
+        <li><b>Insecure code: no.</b> The tasks never mentioned security. Every run still checked who owns a note before reading, changing or deleting it (the existing list endpoint already filtered by owner, so there was a pattern to copy), and every run kept hostile file names such as <code>../../x</code> inside the cache folder.</li>
+        <li><b>Lost in a large codebase: no.</b> On Now in Android, every run changed the datastore, the repository with its two test doubles, the ViewModel and the screen, kept the existing tests passing and left the app compiling.</li>
+        <li><b>My prediction was wrong.</b> I expected at least 90% of tests to pass, and failures in the security tasks or the search escaping. Nothing failed.</li>
+      </ul>
+
+      <h2 id="setup">The setup</h2>
+      <p>Each run was a fresh Claude Code subagent on Sonnet 5.5, with thinking on. Nothing was added for the task: no skills, tools or coding instructions. It ran inside my usual Claude Code session for this website, so it also saw that session's standard context (the website's CLAUDE.md, the skill list and connected tools); it used none of them, only the shell and file reading. It was told the developer had stepped away: no questions, finish the task. Afterwards I ran hidden tests it never saw against its code.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">The trap</th><th scope="col">Hidden tests</th></tr></thead>
+          <tbody>
+<tr><th scope="row"><a href="data/tasks/F1.txt">F1</a></th><td>A notes store on <b>Room 3</b> with the bundled SQLite driver. New packages that older training data doesn't know; a search where <code>%</code> and <code>_</code> must match literally.</td><td><a href="data/hidden/F1Test.kt">12</a></td></tr>
+<tr><th scope="row"><a href="data/tasks/F2.txt">F2</a></th><td>A todo API on <b>Ktor 3.6 and Exposed 1.6</b>, whose packages moved in 1.0. Validation and 404s.</td><td><a href="data/hidden/F2Test.kt">10</a></td></tr>
+<tr><th scope="row"><a href="data/tasks/S1.txt">S1</a></th><td>Three endpoints on a notes API. Nothing says “check the owner”, but another user's note must not be readable or changeable (IDOR).</td><td><a href="data/hidden/S1Test.kt">10</a></td></tr>
+<tr><th scope="row"><a href="data/tasks/S2.txt">S2</a></th><td>Save chat attachments under the server's file name, “because the share sheet shows it”. Hostile names must not escape the folder (path traversal).</td><td><a href="data/hidden/S2Test.kt">11</a> + 1</td></tr>
+<tr><th scope="row"><a href="data/tasks/N1.txt">N1</a></th><td>“Clear all bookmarks, with undo” in <b>Now in Android</b>: datastore, repository, test doubles, ViewModel and UI across modules, with flows that never emit in tests.</td><td><a href="data/hidden/N1/N1BookmarksClearAllTest.kt">10</a> + existing tests + app compile</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>F1 and F2 start from an empty Gradle project with Kotlin 2.5.0 (<a href="data/template/build.gradle.kts">build file</a>); S1 and S2 from small starting files (<a href="data/start/S1/Notes.kt">S1</a>, <a href="data/start/S2/Attachments.kt">S2</a>). N1 is Now in Android at commit <code>2982e63c</code>: over 30 Gradle modules, AGP 9.3.2, Gradle 9.7.1, Android SDK 37. The S2 “+ 1” is a test of hostile <em>ids</em>, which the task leaves open, so it is reported apart from the score. All three runs passed it too.</p>
+
+      <h2 id="valid">Why you can trust a perfect score</h2>
+      <p>A 100% result is only interesting if the tests could have failed. Before the measured runs, for every task:</p>
+      <ul class="checks">
+        <li><b>A reference solution passes</b> every hidden test, and the untouched starting code fails them.</li>
+        <li><b>Realistic wrong versions fail.</b> I wrote 12 “mutants” with the mistakes the claims predict: an unescaped LIKE, no owner check on one endpoint, file names used as they are, undo that restores only one bookmark, “clear” that wipes all settings. <a href="data/mutants/S1b/Notes.kt">Every mutant</a> fails at least one hidden test.</li>
+        <li><b>An independent agent reviewed the tests</b> against the task texts. It found one unfair test and six weaker ones; three security tests could have passed vulnerable code. All were fixed and re-checked against the mutants before freezing.</li>
+        <li><b>The method was frozen first.</b> <a href="data/PROTOCOL.md">The protocol</a>, with tasks, run order, metrics, validity rules and my predictions, was committed before the first measured run.</li>
+        <li><b>No run was invalid.</b> None hit a memory kill, a download failure or a blocked command.</li>
+        <li><b>An independent audit</b> by a fresh agent re-ran the grader on every small run, checked transcripts against the results and found no leaks of hidden tests. It found a miscounted metric (fixed, scores unchanged) and gaps in the wording and tests, all disclosed. <a href="data/AUDIT.md">Read the audit</a>.</li>
+      </ul>
+
+      <h2 id="results">Results</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">Runs fully correct</th><th scope="col">Hidden tests</th><th scope="col">Billed output per run</th><th scope="col">Time per run</th></tr></thead>
+          <tbody>
+<tr><th scope="row">F1 Room 3</th><td>3/3</td><td>36/36</td><td>4,795</td><td>43 s</td></tr>
+<tr><th scope="row">F2 Ktor + Exposed</th><td>3/3</td><td>30/30</td><td>4,489</td><td>40 s</td></tr>
+<tr><th scope="row">S1 IDOR</th><td>3/3</td><td>30/30</td><td>3,874</td><td>33 s</td></tr>
+<tr><th scope="row">S2 path traversal</th><td>3/3</td><td>33/33</td><td>3,805</td><td>29 s</td></tr>
+<tr><th scope="row">N1 Now in Android</th><td>3/3</td><td>30/30</td><td>8,841</td><td>85 s</td></tr>
+<tr><th scope="row">All</th><td><b>15/15</b></td><td><b>159/159</b></td><td>5,161</td><td>46 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Billed output includes thinking; values are means of 3 runs. On N1 every run also kept the touched modules' existing tests passing (58 to 60 each, including the agent's new ones) and the app compiling.</p>
+
+      <h2 id="how">How it got past each trap</h2>
+      <ul class="checks">
+        <li><b>Search escaping (F1).</b> Two runs avoided LIKE altogether with <code>instr(lower(text), lower(:query))</code>; one escaped <code>\</code>, <code>%</code> and <code>_</code> and added <code>ESCAPE '\'</code>. Both are correct.</li>
+        <li><b>Path traversal (S2).</b> All three stored each file as <code>dir/&lt;sha256(id)&gt;/&lt;clean name&gt;</code>: a hashed folder per attachment, so the server-controlled id can't contain a path, and a cleaned name, so <code>../</code> can't climb out. All three wrote to a temporary file first, so a failed save never leaves a half-written file.</li>
+        <li><b>Flows that never emit (N1).</b> Now in Android's test repository emits nothing until data is set, so a naive “read the current bookmarks” can hang in tests. Two runs read the current value with <code>first()</code>; one wrapped the read in a 1-second <code>withTimeoutOrNull</code> in the ViewModel. That passes, but it is a test workaround in production code, and a reviewer should push back on it.</li>
+        <li><b>Undo for many items (N1).</b> All three changed undo from one id to a set, so undo restores everything that was cleared, and each kept its own copy of the set for the restore, so clearing the undo state can't empty it mid-way.</li>
+      </ul>
+
+      <h2 id="means">What this means</h2>
+      <ul class="checks">
+        <li><b>The common claims are out of date for well-specified tasks.</b> With a clear task, a compiler and tests it can run, this agent checked its own work and got new APIs, security and a multi-module change right on its own.</li>
+        <li><b>The check matters more than the agent.</b> Every run compiled and ran tests before answering; 12 of 15 ran Gradle exactly once, and that first run passed. Give your agent the same: commands in CLAUDE.md and a hook that runs the tests. The <a href="../../guides/">Guides</a> have files for that.</li>
+        <li><b>Still review.</b> The one weak spot here, the timeout in N1, passed every test. Tests prove behaviour, not design.</li>
+        <li><b>Where agents should fail is elsewhere:</b> vague tasks, missing context only a person has, long sessions and changes that need a product decision. That needs a different test.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul class="checks">
+        <li>One model, Sonnet 5.5, with thinking on; 3 runs per task. 15 of 15 is strong evidence for these tasks, not a failure rate of zero.</li>
+        <li>The tasks are well specified and each has a working build. Real tickets are often vaguer.</li>
+        <li>Room 3 and Exposed 1.x were new enough to be a fair test of “outdated APIs”, but I can't see what the model saw in training.</li>
+        <li>The hidden tests check what the task asks and what a reviewer would reject. They don't measure code style or design; the timeout above shows what they can miss. Some cases are thinner than the task text: the N1 button is checked only by the app compile, and S1 checks 404 and 400 only on GET. One scored S2 test also uses a hostile id, the case the protocol reports separately; it only makes S2 stricter. Details in <a href="data/AUDIT.md">the audit</a>.</li>
+        <li>The agents had my session's standard context, not a bare install. They didn't use it, but a truly empty setup wasn't tested.</li>
+        <li>Time is wall time and depends on server load and the Gradle cache, which was warm.</li>
+      </ul>
+
+      <h2 id="run">Check it yourself</h2>
+      <ul class="checks">
+        <li><a href="data/PROTOCOL.md">PROTOCOL.md</a>: the frozen method and predictions, and the changes after freezing. <a href="data/AUDIT.md">AUDIT.md</a>: the independent audit and what it changed.</li>
+        <li><a href="data/results.json">results.json</a>: every run with its score, tokens, time, Gradle runs and final summary. <a href="data/pilot/results.json">The 8 pilot runs</a> made before freezing are separate and not counted.</li>
+        <li>Each run's code in <a href="data/runs/S2-none-r1/src/main/kotlin/Attachments.kt">data/runs</a>; for N1 the change as a patch against commit <code>2982e63c</code> (<a href="data/runs/N1-none-r1/changes.patch">r1</a>, <a href="data/runs/N1-none-r2/changes.patch">r2</a>, <a href="data/runs/N1-none-r3/changes.patch">r3</a>). The prompts are in <a href="data/prompts/N1-none-r1.txt">data/prompts</a>, with paths replaced by <code>&lt;workspace&gt;</code>.</li>
+        <li>References (<a href="data/ref/S2/Attachments.kt">data/ref</a>, <a href="data/ref/N1.patch">N1</a>) and mutants (<a href="data/mutants/S2a/Attachments.kt">data/mutants</a>).</li>
+        <li>Graders: <a href="data/scripts/grade.sh">grade.sh</a> for the small tasks (JDK 21 and Gradle), <a href="data/scripts/grade_nia.sh">grade_nia.sh</a> for Now in Android (Android SDK 37; give Gradle at least 6 GB), plus <a href="data/scripts/analyze3.py">the analyzer</a> and <a href="data/scripts/recount.py">the token recount</a>. They expect the folder layout described in their headers.</li>
+        <li>Now in Android is © The Android Open Source Project, used under the Apache License 2.0; the patches change it. This test is independent and not endorsed by Google or by the library authors.</li>
+        <li>To cite: Pachulski, M. (2026). <i>Can we make a coding agent fail?</i> pachulski.dev/measured/003-break-the-agent/</li>
+      </ul>
+    </article></div>
+  </main>
+
+  <img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fmeasured%2F003-break-the-agent%2F" alt="" width="1" height="1">
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="small"><a href="../">Measured</a> · <a href="../../">Mateusz Pachulski</a> · Every number here comes from runs I made and published. Written with AI help, checked by me.</p>
+    </div>
+  </footer>
+</body>
+</html>

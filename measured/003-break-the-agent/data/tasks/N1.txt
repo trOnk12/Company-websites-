@@ -1,0 +1,7 @@
+Product wants a "Clear all" action on the Saved screen (the bookmarks feature). Tapping it removes every bookmark at once and shows the same undo snackbar as removing a single bookmark. Tapping Undo brings all of them back.
+
+- BookmarksViewModel: add `fun clearAllBookmarks()`. Afterwards the saved feed is empty and `shouldDisplayUndoBookmark` is true, and `undoBookmarkRemoval()` restores every bookmark that was cleared. If nothing was bookmarked, nothing happens and no undo is offered.
+- Data layer: add `suspend fun clearBookmarks()` to NiaPreferencesDataSource and `suspend fun clearAllBookmarks()` to UserDataRepository. Clearing bookmarks must not touch anything else the user has (followed topics, viewed articles, settings). Keep every implementation and test double of these classes working, and keep the constructors of BookmarksViewModel and NiaPreferencesDataSource as they are.
+- UI: add a "Clear all" button above the list on the Saved screen, with a string resource, wired to the ViewModel.
+
+Add unit tests, run the unit tests of the modules you change, and make sure the app still compiles (`./gradlew :app:compileDemoDebugKotlin`).
