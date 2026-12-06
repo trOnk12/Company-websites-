@@ -11,8 +11,7 @@ const components = {
     <div class="wrap header-inner">
       <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
       <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : 'Sections'}">
-        ${home ? `<a class="button" href="${esc(base)}ai-lab/">AI Lab</a>
-        ` : ''}${services ? '<a class="button primary" href="#kontakt">Kontakt</a>' : `<a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>`}
+        ${services ? '<a class="button primary" href="#kontakt">Kontakt</a>' : `<a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>`}
         <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
           <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
         </button>
@@ -23,7 +22,6 @@ const components = {
           <li><a href="${esc(base)}#work">Portfolio</a></li>
           <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
           <li><a href="${esc(base)}automatyzacja/" hreflang="pl">Business automation (PL)</a></li>
-          <li><a href="${esc(base)}ai-lab/">AI Lab: experiments</a></li>
           <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
           <li><a href="${esc(base)}#contact">Contact</a></li>`}
         </ul>
