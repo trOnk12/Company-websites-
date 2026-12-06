@@ -1,0 +1,98 @@
+{
+ "V1": [
+  "PreRelease.kt",
+  "firstPart != null && secondPart == null -> -1\n            firstPart == null && secondPart != null -> 1",
+  "firstPart != null && secondPart == null -> 1\n            firstPart == null && secondPart != null -> -1",
+  "numeric pre-release parts rank above alphanumeric ones"
+ ],
+ "V2": [
+  "PreRelease.kt",
+  "return thisSize.compareTo(otherSize)",
+  "return otherSize.compareTo(thisSize)",
+  "a longer pre-release with the same prefix ranks lower"
+ ],
+ "V3": [
+  "PreRelease.kt",
+  "part.length > 1 && part[0] == '0'",
+  "part.length > 2 && part[0] == '0'",
+  "pre-release part like 01 is accepted"
+ ],
+ "V4": [
+  "PreRelease.kt",
+  "newParts.lastOrNull { it.toIntOrNull() != null }",
+  "newParts.firstOrNull { it.toIntOrNull() != null }",
+  "increment bumps the first numeric part, not the last"
+ ],
+ "V5": [
+  "Version.kt",
+  "parsedPreRelease != null && other.parsedPreRelease == null -> -1\n            parsedPreRelease == null && other.parsedPreRelease != null -> 1",
+  "parsedPreRelease != null && other.parsedPreRelease == null -> 1\n            parsedPreRelease == null && other.parsedPreRelease != null -> -1",
+  "a pre-release ranks above its release"
+ ],
+ "V6": [
+  "VersionExtensions.kt",
+  "if (parsedPreRelease == null || preRelease != null) patch + 1 else patch",
+  "if (parsedPreRelease == null) patch + 1 else patch",
+  "nextPatch with a new pre-release on a pre-release version keeps the patch"
+ ],
+ "V7": [
+  "VersionExtensions.kt",
+  "        major,\n        minor + 1,\n        0,",
+  "        major,\n        minor + 1,\n        patch,",
+  "nextMinor keeps the patch number"
+ ],
+ "V8": [
+  "VersionExtensions.kt",
+  "if (parsedPreRelease?.identity == it)",
+  "if (parsedPreRelease?.toString() == it)",
+  "nextPreRelease(\"alpha\") on alpha.1 restarts instead of incrementing"
+ ],
+ "C1": [
+  "constraints/Op.kt",
+  "\">=\", \"=>\" -> LowerBoundOp.GREATER_THAN_OR_EQUAL",
+  "\">=\" -> LowerBoundOp.GREATER_THAN_OR_EQUAL",
+  "the => spelling is rejected"
+ ],
+ "C2": [
+  "constraints/VersionDescriptor.kt",
+  "end = UpperBoundCondition(UpperBoundOp.LESS_THAN, version.nextMinor(preRelease = \"\")),\n                )\n            }\n            else ->",
+  "end = UpperBoundCondition(UpperBoundOp.LESS_THAN, version.nextMajor(preRelease = \"\")),\n                )\n            }\n            else ->",
+  "1.2.x also matches 1.3.0"
+ ],
+ "C3": [
+  "constraints/ConditionBuilder.kt",
+  "UpperBoundOp.LESS_THAN_OR_EQUAL -> condition.end",
+  "UpperBoundOp.LESS_THAN_OR_EQUAL -> condition.start.negate()",
+  "<=1.2.x excludes 1.2.5 (copy of the < branch)"
+ ],
+ "C4": [
+  "constraints/Condition.kt",
+  "UpperBoundOp.LESS_THAN_OR_EQUAL -> version <= this.version",
+  "UpperBoundOp.LESS_THAN_OR_EQUAL -> version < this.version",
+  "<= v rejects v"
+ ],
+ "C5": [
+  "constraints/Condition.kt",
+  "start.isSatisfiedBy(version) && end.isSatisfiedBy(version)",
+  "start.isSatisfiedBy(version) || end.isSatisfiedBy(version)",
+  "a range matches anything above its start or below its end"
+ ],
+ "C6": [
+  "constraints/VersionDescriptor.kt",
+  "arrayOf(\"*\", \"x\", \"X\")",
+  "arrayOf(\"*\", \"x\")",
+  "1.X is not a wildcard"
+ ],
+ "C7": [
+  "constraints/ConditionBuilder.kt",
+  "versionDescriptor.minorString != \"0\" -> version.nextMinor(preRelease = \"\")",
+  "versionDescriptor.minorString != \"0\" -> version.nextMajor(preRelease = \"\")",
+  "^0.2.3 also matches 0.3.0"
+ ],
+ "C8": [
+  "constraints/ConditionBuilder.kt",
+  "end = UpperBoundCondition(UpperBoundOp.LESS_THAN, version.nextMinor(preRelease = \"\")),\n                )\n            }\n        }\n}\n\ninternal class CaretConditionBuilder",
+  "end = UpperBoundCondition(UpperBoundOp.LESS_THAN, version.nextMajor(preRelease = \"\")),\n                )\n            }\n        }\n}\n\ninternal class CaretConditionBuilder",
+  "~1.2.3 also matches 1.3.0"
+ ]
+}

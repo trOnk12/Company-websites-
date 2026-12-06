@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="15 AI agent runs wrote unit tests for a real Kotlin library. Every approach caught almost all planted bugs, but 7 of 8 suites also locked in a real bug the library already had.">
+  <meta name="author" content="Mateusz Pachulski">
+  <meta property="og:title" content="Do AI-written tests protect your code? Measured #004">
+  <meta property="og:description" content="15 AI agent runs wrote unit tests for a real Kotlin library. Every approach caught almost all planted bugs, but 7 of 8 suites also locked in a real bug the library already had.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pachulski.dev/measured/004-ai-written-tests/">
+  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <title>Do AI-written tests protect your code? – Mateusz Pachulski</title>
+  <link rel="canonical" href="https://pachulski.dev/measured/004-ai-written-tests/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=measured-2">
+</head>
+<body class="portal-ui">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button" href="../">All experiments</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../">Measured</a></li>
+          <li><a href="../../course/">Courses</a></li>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+      <main id="main">
+    <div class="section"><article class="wrap narrow report">
+      <p class="eyebrow"><a href="../">Measured</a> · #004 · 6 December 2026 · AI-written tests</p>
+      <h1>Do AI-written tests protect your code?</h1>
+      <p class="lede">I asked an AI agent to write unit tests for a real Kotlin library, kotlin-semver 3.1.0, in four popular ways: plain, property-based, chasing coverage, and with mutation-testing feedback (the loop behind Meta's ACH). Then I planted bugs it never saw and checked which suites caught them. Halfway through I added a fifth way, because the first results showed something more important.</p>
+
+      <p class="report-hero"><span class="report-number">7 / 8</span> <span>test suites written the usual way locked in a real bug the library already has. The 2 suites told to test the spec, not the code, locked in none and reported it with a failing test.</span></p>
+
+      <h2 id="answer">The short answer</h2>
+      <ul class="checks">
+        <li><b>Planted bugs: every approach caught almost all.</b> 118 of 120 hidden bugs caught across 15 graded runs. The method barely mattered here.</li>
+        <li><b>Mutation feedback gave the strongest suites.</b> It killed the most mutants in both packages (129 of 131, and 284 of 301), but it reads those same mutants while working, so that score is partly practice. On the hidden bugs it was no better than plain.</li>
+        <li><b>Property-based tests were the weakest by mutation score</b> (120 of 131), still catching all hidden bugs.</li>
+        <li><b>The real risk is the prompt “tests must pass on the current code”.</b> kotlin-semver 3.1.0 has a bug: <code>"1.2.3-alpha.1.x.1".toVersion().nextPreRelease()</code> gives <code>alpha.2.x.1</code> instead of <code>alpha.1.x.2</code>. Most agents noticed it, then wrote a test that expects the wrong answer. Fix the bug and those suites fail.</li>
+        <li><b>One extra paragraph fixed that:</b> “test the behaviour the SemVer spec and the docs promise; put tests for suspected bugs in a separate folder.” Both such runs reported the bug, plus 4 to 5 more real spec violations, with 11 tests that all fail on the current code.</li>
+      </ul>
+
+      <h2 id="setup">The setup</h2>
+      <p>Each run was a fresh Claude Code subagent on Sonnet 5.5. It got the library's source and one prompt: write unit tests for one package, they must compile and pass, don't touch the source. The conditions differ by one paragraph (<a href="data/prompts/V-plain-1.txt">plain</a>, <a href="data/prompts/V-property-1.txt">property</a>, <a href="data/prompts/V-coverage-1.txt">coverage</a>, <a href="data/prompts/V-mutation-1.txt">mutation</a>, <a href="data/prompts/V-spec-1.txt">spec</a>). Two packages: V, versions (131 mutants), and C, constraints like <code>^1.2 || &gt;=3.0</code> (301 mutants).</p>
+      <p>Grading is scripted, no AI judge. Each suite runs against 8 hand-written bugs per package (<a href="data/bugs/bugs.json">bugs.json</a>), each checked by a separate oracle test, plus PIT mutation testing and JaCoCo coverage. A last check swaps in a fixed version of the real increment bug: a suite that fails there has locked the bug in.</p>
+
+      <h2 id="results">Results</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Run</th><th scope="col">Hidden bugs</th><th scope="col">Mutants killed</th><th scope="col">Branches</th><th scope="col">Locks in real bug</th><th scope="col">Output tokens</th></tr></thead>
+          <tbody>
+<tr><th scope="row">V plain ×2</th><td>8, 7</td><td>126, 124 / 131</td><td>96%, 96%</td><td>yes, no</td><td>19k, 21k</td></tr>
+<tr><th scope="row">V property ×2</th><td>8, 8</td><td>120, 120</td><td>93%, 93%</td><td>yes, yes</td><td>23k, 21k</td></tr>
+<tr><th scope="row">V coverage ×2</th><td>8, 8</td><td>123, 121</td><td>95%, 96%</td><td>yes, yes</td><td>12k, 13k</td></tr>
+<tr><th scope="row">V mutation ×2</th><td>8, 8</td><td><b>129, 129</b></td><td>96%, 96%</td><td>yes, yes</td><td>22k, 18k</td></tr>
+<tr><th scope="row">V spec ×2</th><td>7, 8</td><td>120, 120</td><td>93%, 94%</td><td><b>no, no</b></td><td>29k, 22k</td></tr>
+<tr><th scope="row">C plain ×2</th><td>8, 8</td><td>266, 254 / 301</td><td>87%, 83%</td><td>n/a</td><td>41k, 35k</td></tr>
+<tr><th scope="row">C property</th><td>8</td><td>257</td><td>84%</td><td>n/a</td><td>49k</td></tr>
+<tr><th scope="row">C coverage</th><td>8</td><td>271</td><td>93%</td><td>n/a</td><td>34k</td></tr>
+<tr><th scope="row">C mutation</th><td>8</td><td><b>284</b></td><td>92%</td><td>n/a</td><td>51k</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Line coverage was 95 to 99% in every run. Output tokens include thinking. The real bug lives in package V, so the lock-in check applies only there.</p>
+
+      <h2 id="spec">What the spec runs found</h2>
+      <p>Each reported bug came with a test, and I ran each test on the unchanged library: all 11 fail, so each one shows real behaviour. Checked against the SemVer 2.0.0 spec:</p>
+      <ul class="checks">
+        <li><b>Wrong part incremented</b> (both runs): the bug above.</li>
+        <li><b>Numbers above Int compared as text</b> (both): <code>1.0.0-9999999999</code> sorts above <code>1.0.0-10000000000</code>. The spec says number-only parts compare as numbers.</li>
+        <li><b><code>-1</code> read as a number</b> (both): the spec counts it as text, so the order flips.</li>
+        <li><b>Build metadata not validated</b> in the constructor and <code>copy()</code> (both), though the parser rejects the same strings.</li>
+        <li><b>Increment overflow</b> (one): <code>1.0.0-2147483647</code> becomes <code>1.0.0--2147483648</code>.</li>
+        <li><b>Loose parsing turns a too-big minor into 0</b> (one): <code>1.99999999999.2</code> parses as <code>1.0.2</code>.</li>
+        <li>One run also flagged a blank pre-release becoming <code>0</code>; it called that a judgment call itself.</li>
+      </ul>
+      <p>Most of these are edge cases. The increment one is not: <code>nextPreRelease()</code> is the kind of call a release script makes.</p>
+
+      <h2 id="means">What to do</h2>
+      <ul class="checks">
+        <li><b>Don't tell an agent “the tests must pass” on code you haven't verified.</b> It will make the tests match the code, bugs included. Tell it what the code should do and where to put what disagrees.</li>
+        <li><b>Use mutation testing as a check, not a target.</b> It found the weakest tests fastest, but chasing the score didn't catch more real bugs here.</li>
+        <li><b>Read the agent's “quirks”.</b> Several runs described the increment bug in their summary and still tested for it. The finding was there; the prompt told them to keep it.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul class="checks">
+        <li>One model, one library, 15 graded runs. Five more C runs stopped on a usage limit and are not counted (logged in <a href="data/PROTOCOL.md">the protocol</a>), so C has one run for property, coverage and mutation, and no spec run.</li>
+        <li>The spec condition was added after the first results, so it is exploratory, not part of the frozen plan.</li>
+        <li>Planted bugs were nearly all caught, so this test can't rank the methods on them. Harder, subtler bugs might.</li>
+        <li>The machine was heavily loaded, so time is not reported as a result.</li>
+        <li>Meta reports engineers accepted 73% of ACH's mutation-guided tests (<a href="https://arxiv.org/abs/2501.12862">arXiv 2501.12862</a>). That is a different setup and goal; this test does not check their claim.</li>
+      </ul>
+
+      <h2 id="run">Check it yourself</h2>
+      <ul class="checks">
+        <li><a href="data/PROTOCOL.md">PROTOCOL.md</a> and <a href="data/results.json">results.json</a>: every run's score, tokens and notes.</li>
+        <li>Every suite in <a href="data/runs/V-spec-1/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt">data/runs</a>; the spec runs' bug reports in <code>suspected-bugs/</code>.</li>
+        <li>Bugs, oracles and the fix check in <a href="data/bugs/bugs.json">data/bugs</a>; graders in <a href="data/scripts/grade.sh">data/scripts</a> (JDK 21, Gradle, PIT 1.20.6, the <a href="data/scripts/build.gradle.kts">build file</a>).</li>
+        <li>kotlin-semver is by z4kn4fein on GitHub, MIT licence; its source is not copied here. This test is independent and not endorsed by its author.</li>
+        <li>To cite: Pachulski, M. (2026). <i>Do AI-written tests protect your code?</i> pachulski.dev/measured/004-ai-written-tests/</li>
+      </ul>
+    </article></div>
+  </main>
+
+  <img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fmeasured%2F004-ai-written-tests%2F" alt="" width="1" height="1">
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="small"><a href="../">Measured</a> · <a href="../../">Mateusz Pachulski</a> · Every number here comes from runs I made and published. Written with AI help, checked by me.</p>
+    </div>
+  </footer>
+</body>
+</html>
