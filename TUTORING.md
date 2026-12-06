@@ -153,11 +153,17 @@ Mateusz: „dlaczego nie liceum?”. Decyzja: **od 4 klasy do matury, online i n
 `_tutoring-review-2026-11-21.md`): we Wschowie jedyna konkurencja uczy klasy 4–8 i maturę za 90 zł/h, tylko na
 miejscu; matura podstawowa w regionie kosztuje 60–100 zł/h. Cena 60 zł / 45 min (80 zł/h) była wtedy w środku rynku; 6 grudnia 2026 zmieniona, patrz „Cena”.
 Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po egzaminie; opisywać tylko sposób pracy.
+## Ustalone 6 grudnia 2026 (Mateusz: „podejmij najlepsze decyzje”)
+
+- Dojazd: Lgiń, Wschowa, Sława i okolice do ok. 20 km (Mateusz ma auto).
+- Lekcje online: Google Meet (rozmowa we dwoje bez limitu czasu na darmowym koncie; Zoom za darmo kończy po 40 min), tablica Excalidraw („Live collaboration”, bez konta; zapisać jako obrazek przed zamknięciem karty), GeoGebra do wykresów i geometrii. Uczeń pisze w zeszycie i pokazuje do kamery albo wysyła zdjęcie. Plan B: telefon + zdjęcia na WhatsAppie. Tablet graficzny (XP-Pen Deco / Wacom One S) kupić przy pierwszym uczniu online.
+- Po każdej lekcji: zdjęcie notatki i jedno zdanie do rodzica (co poszło dobrze, co poćwiczyć). Obiecane na stronie w „Jak wygląda lekcja…”, więc trzeba to robić albo usunąć zdanie.
+
 ## Do ustalenia
 - Przetestować przycisk SMS w aplikacji Facebook na iPhonie i na Androidzie.
 - Dalej niż ok. 20 km od Lginia: dopłata za dojazd albo lekcje online (do ustalenia przy pierwszym takim zapytaniu).
 - Potwierdzenie numeru WhatsApp +48 789 174 023; opcjonalnie nazwa m.me do Messengera.
-- Program do lekcji online, wymagania dotyczące kamery i liczba lekcji tygodniowo.
+- Liczba lekcji tygodniowo i stałe wolne terminy (wtedy dopisać jedną linijkę „Wolne: …” pod ceną).
 - Sprawdzenie kwestii JDG przed pierwszą płatną lekcją.
 - Matura rozszerzona dopiero po samodzielnym rozwiązaniu dwóch ostatnich arkuszy CKE.
 - Autentyczna opinia rodzica po pierwszych uczniach matematyki.
