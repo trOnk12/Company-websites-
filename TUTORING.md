@@ -154,7 +154,6 @@ Mateusz: „dlaczego nie liceum?”. Decyzja: **od 4 klasy do matury, online i n
 miejscu; matura podstawowa w regionie kosztuje 60–100 zł/h. Cena 60 zł / 45 min (80 zł/h) była wtedy w środku rynku; 6 grudnia 2026 zmieniona, patrz „Cena”.
 Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po egzaminie; opisywać tylko sposób pracy.
 ## Do ustalenia
-- Zdjęcie: wyraźna, przyjazna twarz zamiast zdjęcia z gór (strona, `og.png`, obrazki w `fb/`). Rodzic chce zobaczyć, kto będzie z dzieckiem.
 - Przetestować przycisk SMS w aplikacji Facebook na iPhonie i na Androidzie.
 - Miejscowości, do których Mateusz dojeżdża, i ewentualna opłata za dojazd.
 - Potwierdzenie numeru WhatsApp +48 789 174 023; opcjonalnie nazwa m.me do Messengera.
