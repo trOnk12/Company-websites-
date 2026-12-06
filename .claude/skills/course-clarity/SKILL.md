@@ -83,6 +83,10 @@ who knows Kotlin but nothing about Android internals, and to report, per puzzle:
 Run it in the background while you do pass 3 and the visual check. After fixing, re-run it on the
 puzzles that were under 8 only (targeted re-review), not the whole course.
 
+Never replace this pass with an expert or general review. In [AI Lab #002](../../../ai-lab/002-hard-mistakes/) a deleted
+definition was found by 3 of 3 strict-beginner runs and 0 of 9 general or fact-checking runs: experts fill a gap
+from their own knowledge without noticing it.
+
 ## Pass 2b — the pictures (a second fresh reviewer who sees only the diagrams)
 
 The text reviewer never sees motion. So: `npm run shots:course`, then spawn a second general-purpose agent,
