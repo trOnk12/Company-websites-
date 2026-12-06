@@ -28,7 +28,11 @@ for k,aid in runs.items():
                 tools[c['name']]=tools.get(c['name'],0)+1
                 if c['name']=='SubagentHandback': msg=c['input'].get('message')
                 if c['name']=='Read': reads.append(c['input'].get('file_path',''))
-                if c['name']=='Bash' and 'gradle' in c['input'].get('command',''): gradle+=1
+                if c['name']=='Bash':
+                    cmd=c['input'].get('command','')
+                    if 'gradle' in cmd: gradle+=1
+                    # tool files read through the shell (cat, head, sed) count as reads too
+                    reads+=[m.group(0) for m in re.finditer(r'(?<![\w.-])(?:\S*/)?tool/[\w.-]+\S*',cmd)]
     if msg is None: continue
     u=list(per.values())
     out=sum(x.get('output_tokens',0) for x in u)
@@ -38,7 +42,7 @@ for k,aid in runs.items():
     task=k.split('-')[0]; ws=f'{S}/ws/{k}'
     g=json.loads(subprocess.run([KIT+'/grade.sh',task,ws+'/src/main/kotlin'],capture_output=True,text=True,env={**os.environ,'HIDDEN':S+'/hidden'}).stdout.strip().split('\n')[-1])
     tests=sum(len(re.findall(r'@Test',open(os.path.join(d,f)).read())) for d,_,fs in os.walk(ws+'/src/test') for f in fs if f.endswith('.kt'))
-    skills=sorted({os.path.basename(os.path.dirname(r)) for r in reads if S+'/tool' in r})
+    skills=sorted({os.path.basename(os.path.dirname(r)) for r in reads if '/tool/' in r or r.startswith('tool/')})
     res[k]=dict(passed=g['passed'],total=g['total'],failed=g['failed'],compiled=g['compiled'],output_tokens=out,input_tokens=inp,uncached_input=fresh,turns=len(u),
                tool_calls=sum(tools.values()),gradle_runs=gradle,own_tests=tests,seconds=round((t1-t0).total_seconds()),tool_files_read=skills,thinking=think,summary=msg)
     json.dump(res,open(S+'/results.json','w'),indent=1)

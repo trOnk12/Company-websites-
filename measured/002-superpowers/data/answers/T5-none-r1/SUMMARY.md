@@ -1,0 +1,7 @@
+I added `nextRun(expression: String, after: LocalDateTime): LocalDateTime` as a top-level function in `src/main/kotlin/Cron.kt`, with exactly the signature you gave. The tests I wrote in `src/test/kotlin/CronTest.kt` pass with `gradle test -q --offline`.
+
+- **Parsing:** each field accepts `*`, a number, a range `a-b`, a comma list of these, and a step `/n` after `*` or a range. Anything else throws `IllegalArgumentException`. That covers a wrong field count, double spaces, out-of-range values, reversed ranges, a zero step, a step after a plain number (`5/10`), and empty list items. In day of week, 7 counts as Sunday, so `5-7` includes Sunday.
+- **Day fields:** this follows Vixie cron. If both day-of-month and day-of-week are restricted (neither starts with `*`), a day matches when either one matches. Otherwise both must match. So `0 0 13 * 5` fires on the 13th and on every Friday, and `*/2` counts as unrestricted, as in Vixie.
+- **Result:** it returns the first matching minute strictly after `after`, with seconds and nanoseconds set to 0.
+- **Never-matching expressions:** the search runs day by day for up to 401 years, which covers the full Gregorian leap cycle. If nothing matches in that window, it throws. For example, `0 0 31 2 *` and `0 0 31 4,6,9,11 *` throw, while `0 0 29 2 *` correctly finds the next leap day.
+- **Tests:** they cover basic matches, ranges and steps, the OR rule for the two day fields, Sunday as 0 and 7, a leap-day expression, and a list of invalid expressions.
