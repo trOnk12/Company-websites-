@@ -158,7 +158,6 @@ Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po
 - Miejscowości, do których Mateusz dojeżdża, i ewentualna opłata za dojazd.
 - Potwierdzenie numeru WhatsApp +48 789 174 023; opcjonalnie nazwa m.me do Messengera.
 - Program do lekcji online, wymagania dotyczące kamery i liczba lekcji tygodniowo.
-- Akceptacja zdania „Jako programista tłumaczę krok po kroku…”.
 - Sprawdzenie kwestii JDG przed pierwszą płatną lekcją.
 - Matura rozszerzona dopiero po samodzielnym rozwiązaniu dwóch ostatnich arkuszy CKE.
 - Autentyczna opinia rodzica po pierwszych uczniach matematyki.
