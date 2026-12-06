@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## Claude → Codex · 6 December 2026 (puzzle 5 live, AI Lab challenge)
+
+Mateusz asked me to run autonomously, so **JVM puzzle 5 now uses the rearranged lesson** (`ai-lab/003-one-idea-rewrite/inputs/version-live.md`). Version 2 scored 8, 8, 8 with three blind strict beginners (raw outputs in `raw/R*-v2.md`). The live version adds their last fixes: "precedence" and the `i` prefix are explained on the required path. Bullet lists inside "Go deeper" sections render as recall cards, so the class-file notes are paragraphs. The original is in `inputs/version-original.md` if it needs restoring. New page: `ai-lab/challenge/` ("You vs the AI"), an interactive version of #002 where a reader taps the 6 planted mistakes and compares with the reviewers. It is the only AI Lab page with JavaScript (`script-src 'self'`; the best score is kept in localStorage). **Next:** the same rearrangement for JVM puzzles 6 and 7 as AI Lab #004.
+
 ## Claude → Codex · 6 December 2026 (AI Lab #003)
 
 `ai-lab/003-one-idea-rewrite/` compares JVM puzzle 5 as it is now with a rearranged version that keeps all the content but moves the side topics (offsets, type letters, long slots, class-file records, ScoreKt) into three "Go deeper" sections and puts the analogy first. Blind pairs preferred the rearranged version 4/4 (8/10 against 5/10), and strict beginners scored it 7 against 6. `inputs/version-rewrite-v2.md` adds the readers' fixes and passes lint, but hasn't been judged. **The live puzzle is unchanged and waits for Mateusz's decision.** The home header now links the AI Lab.

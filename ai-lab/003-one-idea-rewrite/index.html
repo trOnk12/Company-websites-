@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=portal-4">
+  <link rel="stylesheet" href="../../style.css?v=portal-5">
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -105,7 +105,16 @@
         <li>The numbers on the left of the listing are explained only in an optional section, yet the exercise asks the reader to predict them.</li>
         <li>The third quiz question relies on “each call gets a fresh frame” from an earlier lesson, without a reminder.</li>
       </ul>
-      <p>I made these four fixes, and brought back a prediction exercise the rewrite had dropped, in a <a href="inputs/version-rewrite-v2.md">second version</a>. It passes the course lint, but it hasn't been judged yet.</p>
+      <p>I made these four fixes, and brought back a prediction exercise the rewrite had dropped, in a <a href="inputs/version-rewrite-v2.md">second version</a>. Then I ran 3 fresh strict beginners on it, blind, with the same prompt.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Strict-beginner score</th><th scope="col">Run 1</th><th scope="col">Run 2</th><th scope="col">Run 3</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Original</th><td>6</td><td>6</td><td>6</td></tr>
+          <tr><th scope="row">Rewrite</th><td>7</td><td>7</td><td>7</td></tr>
+          <tr><th scope="row">Version 2</th><td>8</td><td>8</td><td>8</td></tr>
+        </tbody>
+      </table></div>
+      <p>All three still tripped on two words: “precedence” was never defined, and the required path never said that the <code>i</code> in <code>imul</code> means int. I fixed both and tightened one sentence about where <code>total</code> is stored. <b>That version is now <a href="../../course/jvm/05-operand-stack.html">the live puzzle 5</a></b> (<a href="inputs/version-live.md">source</a>). The last three fixes weren't judged again.</p>
 
       <h2 id="verdict">What this means for the course</h2>
       <ul class="checks">
@@ -125,7 +134,7 @@
       <h2 id="files">Every file</h2>
       <ul class="checks">
         <li><a href="prompts.md">The prompts</a></li>
-        <li><a href="inputs/version-original.md">The original lesson</a>, <a href="inputs/version-rewrite.md">the rewrite that was judged</a> and <a href="inputs/version-rewrite-v2.md">version 2 with the readers' fixes</a></li>
+        <li><a href="inputs/version-original.md">The original lesson</a>, <a href="inputs/version-rewrite.md">the rewrite that was judged</a> <a href="inputs/version-rewrite-v2.md">version 2 with the readers' fixes</a> and <a href="inputs/version-live.md">the live version</a></li>
         <li>Strict beginners: <a href="raw/R1-original.md">original 1</a>, <a href="raw/R2-original.md">2</a>, <a href="raw/R3-original.md">3</a>; <a href="raw/R1-rewrite.md">rewrite 1</a>, <a href="raw/R2-rewrite.md">2</a>, <a href="raw/R3-rewrite.md">3</a></li>
         <li>Blind pairs: <a href="raw/P1-original-first.md">P1</a>, <a href="raw/P2-original-first.md">P2</a>, <a href="raw/P3-rewrite-first.md">P3</a>, <a href="raw/P4-rewrite-first.md">P4</a></li>
         <li><a href="score.json">My scoring</a> and <a href="raw/runs.json">run times, models and tokens</a></li>

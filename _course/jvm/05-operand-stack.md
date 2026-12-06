@@ -1,13 +1,13 @@
 ---
 title: Where does the arithmetic happen?
 short: The operand stack does the arithmetic
-summary: Puzzle 1 traced one addition. Now a method with two inputs, a multiplication and a local variable. Read every instruction and predict what the operand stack holds after each one.
+summary: Puzzle 1 traced one addition. Now a method with two inputs, a multiplication and a local variable. One rule explains every instruction in it.
 takeaway: Instructions never name the variables they combine. Each one takes its inputs from the top of the operand stack and leaves its result there; loads copy a local onto the stack and stores move the top back into a local, so the order of the instructions is the order of the arithmetic.
 ---
 
 ## The problem
 
-Puzzle 1's helper added one to seven in four instructions. Real methods have several inputs, several operators and named local variables. You write this:
+Puzzle 1's helper added one to seven. Now you write this:
 
 ```kotlin
 fun score(visits: Int, stars: Int): Int {
@@ -16,16 +16,114 @@ fun score(visits: Int, stars: Int): Int {
 }
 ```
 
-The compiled instructions contain no brackets, no operator precedence and no variable names. So how does the JVM know to multiply before it adds, and where does total live while the method runs?
+The compiled instructions have no brackets, no "multiply before add" rule and no variable names. So how does the JVM know to multiply first, and where does total live while the method runs?
 
 ## See it
 
 ```diagram operand-stack
 ```
 
+## The analogy
+
+A clerk has a spike for paper slips and a row of numbered drawers. The clerk's order list never says "visits", only "drawer 0". A load copies the slip from a drawer onto the spike. An arithmetic order takes the top two slips off the spike, writes the answer on a new slip and spikes it. A store takes the top slip off and files it in a drawer. The clerk does the orders strictly in the order they're written.
+
+The spike is the operand stack from puzzle 1: putting a slip on it is a **push**, taking the top one off is a pop. The drawers are the method's local variables, numbered from 0. The JVM calls each drawer a local slot.
+
 ## The building block
 
-The instructions inside a class file are called **bytecode**, because each one starts with a single byte, its **opcode**, that says which operation to perform. Some instructions carry a few more bytes after the opcode, such as a small number. This is the bytecode of score, printed by javap from puzzle 0. The instructions are the same from the Kotlin function above (in class ScoreKt, as public static final) and from the method written in Java, shown here with a second method, big, used further down, and a main to run it:
+The one rule: an instruction takes its inputs from the top of the operand stack and leaves its result there. It never names the values it combines.
+
+The instructions inside a class file are called **bytecode**. Here is the bytecode of score, printed by javap from puzzle 0:
+
+```text
+0: iload_0
+1: iconst_2
+2: imul
+3: iload_1
+4: iadd
+5: istore_2
+6: iload_2
+7: ireturn
+```
+
+The number on the left of each line only marks where the instruction starts; ignore it for now (the first Go deeper section explains it). The i at the start of most names means the instruction works on ints (the second Go deeper section explains the other letters). The number at the end of a name means different things: in `iload_0` and `istore_2` it is a slot number, in `iconst_2` it is the value 2.
+
+Follow the call score(3, 4) one line at a time. This call has its own fresh frame (puzzle 1), so slot 2 starts empty. The parameters are already in the drawers: visits in local slot 0, stars in local slot 1.
+
+| Instruction | What it does | Stack afterwards (top on the right) | Local slot 2 |
+| --- | --- | --- | --- |
+| `iload_0` | copy local 0 (visits = 3) | 3 | empty |
+| `iconst_2` | push the constant 2 | 3, 2 | empty |
+| `imul` | remove two values, push their product | 6 | empty |
+| `iload_1` | copy local 1 (stars = 4) | 6, 4 | empty |
+| `iadd` | remove two values, push their sum | 10 | empty |
+| `istore_2` | remove the top value, write it into local 2 | empty | 10 |
+| `iload_2` | copy local 2 | 10 | 10 |
+| `ireturn` | hand the top value to the caller | frame discarded | |
+
+Quick check: after `imul`, is the 3 still on the stack? No. `imul` removed both 3 and 2 and left only 6.
+
+### Where the brackets went
+
+The compiler already turned the "multiply before add" rule, called precedence, into an order: `imul` comes before `iadd`. Write (visits + stars) * 2 and the compiler emits a different order: `iload_0`, `iload_1`, `iadd`, `iconst_2`, `imul`. The JVM doesn't know about precedence. It just runs the list.
+
+### Where total lives
+
+`istore_2` is the opposite of a load: it removes the top value and writes it into local slot 2. The parameters took slots 0 and 1, so total, the first local you declare, gets slot 2. The name "total" stays in your source; the JVM only knows "slot 2". Storing it and then loading it straight back looks wasteful, but it is just your two lines translated one by one: the line that sets total becomes the store, and return total becomes the load.
+
+### Which side is which
+
+For subtraction the order matters. The value pushed first sits deeper and is the left-hand side. visits - stars compiles to `iload_0`, `iload_1`, `isub`: the JVM subtracts the top value (stars) from the one below it (visits).
+
+That's the whole idea. The sections below are optional: open one when you want to know why the listing looks the way it does.
+
+## Go deeper: Why do the numbers on the left sometimes skip?
+
+Each instruction starts with a single byte, its **opcode**, that says which operation to perform. The numbers on the left are **byte offsets**: where each instruction starts, counted in bytes from the start of the method. In score every instruction is one byte long, so they count 0 to 7.
+
+Some instructions carry a few more bytes after the opcode. Change the constant 2 to 100 and the compiler emits `bipush` 100, which carries the number in a second byte, so the next instruction starts two bytes later. 1000 doesn't fit in one byte; `sipush` 1000 carries two:
+
+```text
+0: iload_0           0: iload_0
+1: bipush  100       1: sipush  1000
+3: imul              4: imul
+4: ireturn           5: ireturn
+```
+
+When javap shows a jump in the offsets, an instruction carried extra bytes. A number too large for two bytes, such as 100000, can't travel inside the instruction at all; the next puzzle shows where it lives.
+
+## Go deeper: Why do most names start with i?
+
+The first letter is a **type letter**: i for int, l for long, a for a reference (puzzle 2). The JVM doesn't work out types while it runs; the compiler picks the instruction for the type. A long is 8 bytes and needs two slots: a method that takes one long uses local slots 0 and 1 for it, and the long counts twice towards the stack's depth.
+
+```java
+static long big(long visits) {
+    return visits + 100000;
+}
+```
+
+```text
+static long big(long);
+  Code:
+     0: lload_0
+     1: ldc2_w        #7        // long 100000l
+     4: ladd
+     5: lreturn
+```
+
+## Go deeper: What else does the class file record?
+
+It records how deep the stack can get and how many local slots the method uses, so a frame can be set up before its first instruction runs. javap's verbose option prints them: score shows stack=2, locals=3. The compiler computed that depth by walking the same list you just walked.
+
+The instructions describe an execution model. As puzzle 1 said, a runtime may run the same method differently, for example translated to machine instructions, the processor's own instructions that it runs directly, as long as the result is the one this model gives.
+
+A Kotlin function written at the top of a file becomes a static method of a class named after the file (Score.kt becomes a class named `ScoreKt`). The instructions for score are the same whether you write it in Kotlin or Java. Puzzle 8 reads more of what Kotlin compiles to.
+
+## Run it yourself
+
+You need a JDK (it brings javac, java and javap) and, for the Kotlin puzzles, kotlinc. One way on macOS or Linux is SDKMAN!, a small installer for both: after installing it from sdkman.io, run sdk install java and sdk install kotlin. Or download them by hand: a JDK build from your vendor of choice, and the Kotlin compiler zip from Kotlin's GitHub releases, adding its kotlinc/bin folder to your path. Check with javac -version and kotlinc -version. This course used JDK 21 and kotlinc 2.2.21.
+
+Save this as Score.java:
 
 ```java
 public class Score {
@@ -42,76 +140,7 @@ public class Score {
 }
 ```
 
-
-```text
-static int score(int, int);
-  Code:
-     0: iload_0
-     1: iconst_2
-     2: imul
-     3: iload_1
-     4: iadd
-     5: istore_2
-     6: iload_2
-     7: ireturn
-```
-
-Read it with one rule: **an instruction takes its inputs from the top of the operand stack and leaves its result there**. It never names the values it combines. `iload_0` copies the value in local slot 0 (visits) onto the stack. `iconst_2` pushes the constant 2. `imul` removes the top two values and pushes their product. Then `iload_1` pushes stars, and `iadd` replaces the two values with their sum. The call score(3, 4) leaves 10.
-
-| Instruction | What it does | Stack afterwards (top on the right) | Local slot 2 |
-| --- | --- | --- | --- |
-| `iload_0` | copy local 0 (visits = 3) | 3 | empty |
-| `iconst_2` | push the constant 2 | 3, 2 | empty |
-| `imul` | remove two values, push their product | 6 | empty |
-| `iload_1` | copy local 1 (stars = 4) | 6, 4 | empty |
-| `iadd` | remove two values, push their sum | 10 | empty |
-| `istore_2` | remove the top value, write it into local 2 | empty | 10 |
-| `iload_2` | copy local 2 | 10 | 10 |
-| `ireturn` | hand the top value to the caller | frame discarded | |
-
-So the compiler has already turned the precedence into an order. Multiplication binds tighter in Kotlin, so `imul` comes before `iadd`. Write (visits + stars) * 2 and the compiler emits a different order: `iload_0`, `iload_1`, `iadd`, `iconst_2`, `imul`. The JVM just runs the list.
-
-A store is the opposite of a load. `istore_2` removes the top value and writes it into local slot 2, which is where the source's total lives: locals are numbered slots, and the names stay in the source. The parameters take the first slots (visits is 0, stars is 1), so the first local you declare gets slot 2.
-
-For subtraction the order matters. The value pushed first sits deeper and is the left-hand side. visits - stars compiles to `iload_0`, `iload_1`, `isub`: the JVM subtracts the top value (stars) from the one below it (visits).
-
-The numbers on the left are **byte offsets**: where each instruction starts, counted in bytes from the start of the method. Here every instruction is one byte long, so they count 0 to 7. Change the constant 2 to 100 and the compiler emits `bipush` 100, which carries the number in a second byte, so the next instruction starts two bytes later. 1000 doesn't fit in one byte; `sipush` 1000 carries two:
-
-```text
-0: iload_0           0: iload_0
-1: bipush  100       1: sipush  1000
-3: imul              4: imul
-4: ireturn           5: ireturn
-```
-
-When javap shows a jump in the offsets, an instruction carried extra bytes. A number too large for two bytes, such as 100000, can't travel inside the instruction at all; the next puzzle shows where it lives.
-
-The first letter of most of these names is a **type letter**: i for int, l for long, a for a reference (puzzle 2). The JVM doesn't work out types while it runs; the compiler picks the instruction for the type. A long is 8 bytes and needs two slots: a method that takes one long uses local slots 0 and 1 for it, and the long counts twice towards the stack's depth.
-
-```text
-static long big(long);
-  Code:
-     0: lload_0
-     1: ldc2_w        #7        // long 100000l
-     4: ladd
-     5: lreturn
-```
-
-### The edges
-
-- The class file records how deep the stack can get and how many local slots the method uses, so a frame can be set up before its first instruction runs. Print them with javap's verbose option: score shows stack=2, locals=3. The compiler computed that depth by walking the same list you just walked.
-- This is the execution model the instructions describe. As puzzle 1 said, a runtime may run the same method differently, for example translated to machine instructions, the processor's own instructions that it runs directly, as long as the result is the one this model gives.
-- A Kotlin function written at the top of a file becomes a static method of a class named after the file (Score.kt becomes a class named `ScoreKt`). Puzzle 8 reads more of what Kotlin compiles to.
-
-## The analogy
-
-A clerk works with a spike for paper slips and a row of numbered drawers. A load copies the slip in a drawer onto the spike. An arithmetic order takes the top two slips off the spike, writes the answer on a new slip and spikes it. A store takes the top slip off and files it in a drawer. The clerk's list of orders never says "visits", only "drawer 0", and the clerk does them strictly in the order they're written.
-
-## Run it yourself
-
-You need a JDK (it brings javac, java and javap) and, for the Kotlin puzzles, kotlinc. One way on macOS or Linux is SDKMAN!, a small installer for both: after installing it from sdkman.io, run sdk install java and sdk install kotlin. Or download them by hand: a JDK build from your vendor of choice, and the Kotlin compiler zip from Kotlin's GitHub releases, adding its kotlinc/bin folder to your path. Check with javac -version and kotlinc -version. This course used JDK 21 and kotlinc 2.2.21.
-
-Save the Java class above as Score.java, then:
+Then:
 
 ```sh
 javac -d out Score.java
@@ -119,7 +148,7 @@ javap -classpath out -c Score
 javap -classpath out -v Score
 ```
 
-Before running the javap commands, write down the instruction list you expect for score, and the stack and locals numbers -v will print. Then change the constant 2 to 100 and predict the new offsets.
+Before running the javap commands, write down the instruction list you expect for score, and how deep the stack gets (the -v output prints it as stack=). Then open the first Go deeper section, change the constant 2 to 100 and predict the new offsets.
 
 ## Check yourself
 
