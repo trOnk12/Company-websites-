@@ -62,6 +62,7 @@
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
+        <a href="#go-deeper-what-are-the-iconst-0-istore-and-nop-lines-in-the-copy">Go deeper</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-9">
@@ -126,9 +127,14 @@ fun main() {
 <div class="dots" aria-hidden="true"><label for="st-lambda-inline-1" title="Step 1"></label><label for="st-lambda-inline-2" title="Step 2"></label><label for="st-lambda-inline-3" title="Step 3"></label><label for="st-lambda-inline-4" title="Step 4"></label><label for="st-lambda-inline-5" title="Step 5"></label><label for="st-lambda-inline-6" title="Step 6"></label></div>
 </figure>
       </section>
+      <section aria-labelledby="the-analogy">
+        <h2 id="the-analogy">The analogy</h2>
+<p>runLater is a colleague who takes your instructions away to do later: you must write them on a card (the function object) that they can carry. The first time, the office makes up a card format for this kind of instruction (the bootstrap method). runNow is the colleague who says &quot;just do it yourself, here's how&quot;, and you copy their steps into your own notebook: no card, no handover, but your notebook gets longer each time.</p>
+      </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>This is main as kotlinc 2.2.21 compiled it:</p>
+<p>The one rule: a lambda passed to an ordinary function becomes an object, because that function receives it as a value. A lambda passed to an inline function never becomes an object: its code is copied into the caller.</p>
+<p>This is main as kotlinc 2.2.21 compiled it. Both calls are in it:</p>
 <pre><code class="language-text">public static final void main();
   Code:
      0: bipush        7
@@ -147,28 +153,66 @@ fun main() {
     24: nop
     25: nop
     26: return</code></pre>
-<p><em>The plain function, runLater (offsets 3 to 9).</em> A lambda that runLater can keep, store or call later must exist as something the JVM can pass around, so it becomes a <b>function object</b>: an object with one method, invoke(), whose class implements Kotlin's interface <code>Function0</code> (a function with zero parameters). <code>iload_0</code> pushes step, and <code>invokedynamic</code> takes it and leaves a function object on the stack; its descriptor reads &quot;take an int, return a <code>Function0</code>&quot;. The captured value 7 travels inside the object. <code>invokestatic</code> then passes the object to runLater, and runLater's own bytecode calls it:</p>
+<h3>runLater gets a function object (offsets 3 to 9)</h3>
+<p>A lambda that runLater can keep, store or call later must exist as something the JVM can pass around, so it becomes a <b>function object</b>: an object with one method, invoke(), whose class implements Kotlin's interface <code>Function0</code> (a function with zero parameters). <code>iload_0</code> pushes step, and <code>invokedynamic</code> takes it and leaves a function object on the stack; its descriptor reads &quot;take an int, return a <code>Function0</code>&quot;. The captured value 7 travels inside the object. <code>invokestatic</code> then passes the object to runLater, and runLater's own bytecode calls it:</p>
 <pre><code class="language-text">6: aload_0
 7: invokeinterface #22,  1      // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;</code></pre>
 <p><code>invokeinterface</code>, because runLater calls it through its parameter's type, Function0, an interface (puzzle 7). The lambda's body was compiled into a private static method of main's own class, main$lambda$0, which javap shows with -p. So the call goes from runLater through invoke() into main$lambda$0(7), which prints.</p>
-<p>Where does the object's class come from? There is no class file for it on disk. <code>invokedynamic</code> #46 points to a bootstrap method (puzzle 7), and javap's verbose output names it:</p>
+<p>Quick check: does the value 7 reach the lambda's body as an argument of runLater? No. It travels inside the function object.</p>
+<h3>The object's class is made the first time</h3>
+<p>There is no class file for the object's class on disk. <code>invokedynamic</code> #46 points to a bootstrap method (puzzle 7), here <code>LambdaMetafactory</code>, part of the JDK. The first time offset 4 runs, the JVM calls it. It creates a <b>hidden class</b> for the lambda while the program runs: a class with no class file, which no other code can name in its bytecode. Then it links this one <b>call site</b> (the place in the code where the call is written, here offset 4 of main) to a factory for that class's objects. From then on, each run of offset 4 just produces an object; the bootstrap method doesn't run again.</p>
+<p>Quick check: in a loop that calls runLater three times from one line, are there three hidden classes? No. One class, three objects; the second Go deeper section shows the run.</p>
+<h3>runNow gets a copy (offsets 12 to 25)</h3>
+<p>There is no call to runNow at all, and no function object. An inline function's body is copied into each place that calls it, and the lambda's code is copied in with it. Offsets 16 to 20 are println(step) itself: read System.out, push step, call println. The other lines there only help a debugger (first Go deeper section).</p>
+<p>Quick check: is there an <code>invokedynamic</code> for runNow's lambda? No. Nothing needs passing, so nothing is built.</p>
+<h3>What each choice costs</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">runLater (plain)</th><th scope="col">runNow (inline)</th></tr></thead><tbody><tr><th scope="row">What main contains</th><td><code>invokedynamic</code>, then a call to runLater</td><td>the lambda's code itself</td></tr><tr><th scope="row">Objects created</th><td>one function object per call</td><td>none</td></tr><tr><th scope="row">Calls at run time</th><td>runLater, then invoke(), then main$lambda$0</td><td>println only</td></tr><tr><th scope="row">Size of main</th><td>same for any lambda</td><td>grows with every copy</td></tr></tbody></table></div>
+<p>That's why the Kotlin docs say functions that take lambdas impose &quot;runtime penalties&quot; (an object and extra calls), and why the standard library's forEach is inline. It's also why inline is for small functions: each call site gets a full copy.</p>
+<p>That's the whole idea. The sections below are optional: open one when you want to know more.</p>
+      </section>
+      <details class="depth-puzzle" id="go-deeper-what-are-the-iconst-0-istore-and-nop-lines-in-the-copy">
+        <summary><span class="depth-label">Go deeper</span>What are the iconst_0, istore and nop lines in the copy?</summary>
+        <div class="depth-content">
+<p>The iconst_0 and istore pairs only fill marker locals whose names, such as $i$f$runNow, tell a debugger where copied code came from (javap -l lists them), and nop does nothing.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-where-can-i-see-the-bootstrap-method-and-the-hidden-class">
+        <summary><span class="depth-label">Go deeper</span>Where can I see the bootstrap method and the hidden class?</summary>
+        <div class="depth-content">
+<p>javap's verbose output names the bootstrap method that <code>invokedynamic</code> #46 points to:</p>
 <pre><code class="language-text">BootstrapMethods:
   0: #43 REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(...)Ljava/lang/invoke/CallSite;
     Method arguments:
       #29 ()Ljava/lang/Object;
       #34 REF_invokeStatic LambdasKt.main$lambda$0:(I)Lkotlin/Unit;
       #36 ()Lkotlin/Unit;</code></pre>
-<p><code>LambdaMetafactory</code> is part of the JDK. Its arguments say: implement invoke() by calling main$lambda$0. The first time offset 4 runs, the JVM calls this bootstrap method. It creates a <b>hidden class</b> for the lambda while the program runs: a class with no class file, which no other code can name in its bytecode. Then it links this one <b>call site</b> (the place in the code where the call is written, here offset 4 of main) to a factory for that class's objects. From then on, each run of offset 4 just produces an object; the bootstrap method doesn't run again. Print action.javaClass.name inside runLater and you see the generated class: LambdasKt$$Lambda/0x00007fa17c001000 in this run (the number differs each time). In a loop that calls runLater three times from one line, all three objects printed the same class name, and javaClass.isHidden printed true.</p>
-<p><em>The inline function, runNow (offsets 12 to 25).</em> There is no call to runNow at all, and no function object. An inline function's body is copied into each place that calls it, and the lambda's code is copied in with it. Offsets 16 to 20 are println(step) itself: read System.out, push step, call println. The iconst_0 and istore pairs only fill marker locals whose names, such as $i$f$runNow, tell a debugger where copied code came from (javap -l lists them), and nop does nothing.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">runLater (plain)</th><th scope="col">runNow (inline)</th></tr></thead><tbody><tr><th scope="row">What main contains</th><td><code>invokedynamic</code>, then a call to runLater</td><td>the lambda's code itself</td></tr><tr><th scope="row">Objects created</th><td>one function object per call</td><td>none</td></tr><tr><th scope="row">Calls at run time</th><td>runLater, then invoke(), then main$lambda$0</td><td>println only</td></tr><tr><th scope="row">Size of main</th><td>same for any lambda</td><td>grows with every copy</td></tr></tbody></table></div>
-<p>That's why the Kotlin docs say functions that take lambdas impose &quot;runtime penalties&quot; (an object and extra calls), and why the standard library's forEach is inline. It's also why inline is for small functions: each call site gets a full copy.</p>
-<h3>The edges</h3>
-<ul><li><em>Before Kotlin 2.0</em> a lambda like the one passed to runLater became its own class file, LambdasKt$main$1.class, created with new and <code>invokespecial</code>. Kotlin 2.0 made <code>invokedynamic</code> the default. The compiler option -Xlambdas=class brings the old way back for a whole module, for example when lambdas must be serializable, or annotate that one lambda with @JvmSerializableLambda: in a run with runLater @JvmSerializableLambda { println(step) }, that lambda became its own class file again while the other stayed <code>invokedynamic</code>.</li><li><em>An inline lambda can't be stored.</em> Because it never becomes an object, an inline function can only call its lambda or pass it to another inline function. To keep one, mark that parameter noinline; it then becomes a function object again.</li><li><em>Return means something different.</em> A bare return inside a lambda passed to an inline function, such as forEach, returns from the enclosing function, because the code was copied there; the Kotlin docs show it returning from a function called hasZeros. In a lambda passed to runLater, a bare return isn't allowed.</li><li><em>Android rewrites this.</em> Android's build tools convert class files into their own format and always replace <code>invokedynamic</code> lambdas with generated classes; module 3 ends with that bridge (puzzle 18).</li></ul>
-      </section>
-      <section aria-labelledby="the-analogy">
-        <h2 id="the-analogy">The analogy</h2>
-<p>runLater is a colleague who takes your instructions away to do later: you must write them on a card (the function object) that they can carry. The first time, the office makes up a card format for this kind of instruction (the bootstrap method). runNow is the colleague who says &quot;just do it yourself, here's how&quot;, and you copy their steps into your own notebook: no card, no handover, but your notebook gets longer each time.</p>
-      </section>
+<p>Its arguments say: implement invoke() by calling main$lambda$0. Print action.javaClass.name inside runLater and you see the generated class: LambdasKt$$Lambda/0x00007fa17c001000 in this run (the number differs each time). In a loop that calls runLater three times from one line, all three objects printed the same class name, and javaClass.isHidden printed true.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-how-did-kotlin-compile-lambdas-before-2-0">
+        <summary><span class="depth-label">Go deeper</span>How did Kotlin compile lambdas before 2.0?</summary>
+        <div class="depth-content">
+<p>Before Kotlin 2.0 a lambda like the one passed to runLater became its own class file, LambdasKt$main$1.class, created with new and <code>invokespecial</code>. Kotlin 2.0 made <code>invokedynamic</code> the default. The compiler option -Xlambdas=class brings the old way back for a whole module, for example when lambdas must be serializable, or annotate that one lambda with @JvmSerializableLambda: in a run with runLater @JvmSerializableLambda { println(step) }, that lambda became its own class file again while the other stayed <code>invokedynamic</code>.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-what-can-t-an-inline-lambda-do">
+        <summary><span class="depth-label">Go deeper</span>What can't an inline lambda do?</summary>
+        <div class="depth-content">
+<p>Because it never becomes an object, an inline function can only call its lambda or pass it to another inline function. To keep one, mark that parameter noinline; it then becomes a function object again.</p>
+<p>Return means something different too. A bare return inside a lambda passed to an inline function, such as forEach, returns from the enclosing function, because the code was copied there; the Kotlin docs show it returning from a function called hasZeros. In a lambda passed to runLater, a bare return isn't allowed.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-what-does-android-do-with-invokedynamic-lambdas">
+        <summary><span class="depth-label">Go deeper</span>What does Android do with invokedynamic lambdas?</summary>
+        <div class="depth-content">
+<p>Android's build tools convert class files into their own format and always replace <code>invokedynamic</code> lambdas with generated classes; module 3 ends with that bridge (puzzle 18).</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program at the top of this page as Lambdas.kt, then:</p>

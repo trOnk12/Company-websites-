@@ -62,6 +62,7 @@
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
+        <a href="#go-deeper-what-are-the-other-instructions-in-visit">Go deeper</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-8">
@@ -129,8 +130,14 @@ fun main() {
 <div class="dots" aria-hidden="true"><label for="st-kotlin-javap-1" title="Step 1"></label><label for="st-kotlin-javap-2" title="Step 2"></label><label for="st-kotlin-javap-3" title="Step 3"></label><label for="st-kotlin-javap-4" title="Step 4"></label><label for="st-kotlin-javap-5" title="Step 5"></label></div>
 </figure>
       </section>
+      <section aria-labelledby="the-analogy">
+        <h2 id="the-analogy">The analogy</h2>
+<p>The office only has three kinds of things: drawers (fields), tasks a clerk can do (methods) and departments (classes). You speak to the front desk in a friendlier language, with words the office has no form for. Before anything reaches a clerk, the desk rewrites your request using only drawers, tasks and departments. The clerks never see your words.</p>
+<p>The front desk is kotlinc. Its rewrites are ordinary class-file members, and javap shows them.</p>
+      </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
+<p>The one rule: every Kotlin feature the JVM doesn't have is rewritten into fields, methods and classes, which the JVM does have. The three features in Bookmark.kt show three rewrites.</p>
 <p>kotlinc wrote three class files: Bookmark.class, Bookmark$Companion.class and BookmarkKt.class (the top-level functions, as in puzzle 5). javap without -c lists the members, with -p to show the private ones:</p>
 <pre><code class="language-text">public final class Bookmark {
   public static final Bookmark$Companion Companion;
@@ -142,7 +149,35 @@ fun main() {
   public final void setVisits(int);
   static {};
 }</code></pre>
-<p><em>Properties.</em> Each property became a private field plus a <b>getter</b>, a method that returns the field: <code>getUrl()</code>, <code>getVisits()</code>. The var also got a <b>setter</b>, <code>setVisits(int)</code>, a method that stores its argument in the field. The methods are final because Kotlin classes and members are final unless marked open. Code outside the class calls these methods; it never reads the field. Here is visit:</p>
+<h3>A property is a field plus methods</h3>
+<p>Each property became a private field plus a <b>getter</b>, a method that returns the field: <code>getUrl()</code>, <code>getVisits()</code>. The var also got a <b>setter</b>, <code>setVisits(int)</code>, a method that stores its argument in the field. Code outside the class calls these methods; it never reads the field. These two lines from visit show it (the full listing is in the first Go deeper section):</p>
+<pre><code class="language-text"> 8: invokevirtual #21     // Method Bookmark.getVisits:()I
+13: invokevirtual #25     // Method Bookmark.setVisits:(I)V</code></pre>
+<p>So b.visits = b.visits + times is two method calls, not two field accesses.</p>
+<p>Quick check: does visit ever touch the field visits itself? No. It calls <code>getVisits()</code> to read and <code>setVisits</code> to write.</p>
+<h3>A companion object is a second class</h3>
+<p>The companion became its own class, Bookmark$Companion, with create as an ordinary method. Bookmark got a static field named Companion holding the companion's one instance. The static {} member is code that runs once, before the class is first used, and creates that instance. So Bookmark.create(...) in Kotlin compiles to:</p>
+<pre><code class="language-text">0: getstatic     #38     // Field Bookmark.Companion:LBookmark$Companion;
+3: ldc           #40     // String pachulski.dev
+5: invokevirtual #46     // Method Bookmark$Companion.create:(Ljava/lang/String;)LBookmark;</code></pre>
+<p>Read the static field to get the companion, push the argument, and call create on it with <code>invokevirtual</code>. It's not a static method: the companion is an object. If Java code must call Bookmark.create(...) directly as a static method, mark the function <code>@JvmStatic</code>; Kotlin then also generates a static method in Bookmark.</p>
+<p>Quick check: is create a static method of Bookmark? No. It's an ordinary method of the object stored in Bookmark.Companion.</p>
+<h3>A default argument becomes a $default method</h3>
+<p>The JVM has no default values: every call must push every argument. So kotlinc generated a second method, visit$default, and compiled visit(b) as a call to it with two extra values:</p>
+<pre><code class="language-text"> 9: aload_0
+10: iconst_0
+11: iconst_2
+12: aconst_null
+13: invokestatic  #48     // Method visit$default:(LBookmark;IILjava/lang/Object;)V</code></pre>
+<p>The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads. The 2 is the <b>mask</b>: an int in which bit number n is set when argument n was left out. b is argument 0 and times is argument 1, and bit 1 has the value 2. visit$default tests that bit, puts the default 1 into times, and calls the real visit(b, 1). The second Go deeper section traces those instructions.</p>
+<p>You ask the front desk for &quot;visit, the usual amount&quot;. The office has no form for &quot;the usual&quot;. So the desk fills in a standard form with a box ticked: &quot;amount not given&quot;. The clerk who receives it sees the tick, writes in the usual amount, and passes the completed form on. The person you asked never saw your shorthand.</p>
+<p>Quick check: does visit(b, 5) go through visit$default? No. No argument is missing, so it compiles straight to <code>invokestatic</code> visit, with no mask at all.</p>
+<p>That's the whole idea. The sections below are optional: open one when you want to know more.</p>
+      </section>
+      <details class="depth-puzzle" id="go-deeper-what-are-the-other-instructions-in-visit">
+        <summary><span class="depth-label">Go deeper</span>What are the other instructions in visit?</summary>
+        <div class="depth-content">
+<p>This is the whole of visit:</p>
 <pre><code class="language-text">public static final void visit(Bookmark, int);
   Code:
      0: aload_0
@@ -155,19 +190,14 @@ fun main() {
     12: iadd
     13: invokevirtual #25     // Method Bookmark.setVisits:(I)V
     16: return</code></pre>
-<p>Read it with puzzles 5 and 7. The first three instructions are a check Kotlin adds to public functions: <code>checkNotNullParameter</code> throws at once if b is null, which only a caller written in Java could do. Then b is pushed twice. The upper copy is the receiver of <code>getVisits()</code>, which leaves the current count; <code>iload_1</code> pushes times and <code>iadd</code> adds. The lower copy of b is still there, so <code>setVisits</code> finds its receiver and its argument on top, in that order. So b.visits = b.visits + times is two method calls, not two field accesses.</p>
-<p><em>The companion object.</em> It became its own class, Bookmark$Companion, with create as an ordinary method. Bookmark got a static field named Companion holding the companion's one instance. The static {} member is code that runs once, before the class is first used, and creates that instance. So Bookmark.create(...) in Kotlin compiles to:</p>
-<pre><code class="language-text">0: getstatic     #38     // Field Bookmark.Companion:LBookmark$Companion;
-3: ldc           #40     // String pachulski.dev
-5: invokevirtual #46     // Method Bookmark$Companion.create:(Ljava/lang/String;)LBookmark;</code></pre>
-<p>Read the static field to get the companion, push the argument, and call create on it with <code>invokevirtual</code>. It's not a static method: the companion is an object. If Java code must call Bookmark.create(...) directly as a static method, mark the function <code>@JvmStatic</code>; Kotlin then also generates a static method in Bookmark.</p>
-<p><em>Default arguments.</em> The JVM has no default values: every call must push every argument. So kotlinc generated a second method, visit$default, and compiled visit(b) as a call to it with two extra values:</p>
-<pre><code class="language-text"> 9: aload_0
-10: iconst_0
-11: iconst_2
-12: aconst_null
-13: invokestatic  #48     // Method visit$default:(LBookmark;IILjava/lang/Object;)V</code></pre>
-<p>The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads (no instruction below uses slot 3). The 2 is the <b>mask</b>: an int in which bit number n is set when argument n was left out. b is argument 0 and times is argument 1, and bit 1 has the value 2. Inside, visit$default tests that bit and fills in the default:</p>
+<p>Read it with puzzles 5 and 7. The first three instructions are a check Kotlin adds to public functions: <code>checkNotNullParameter</code> throws at once if b is null, which only a caller written in Java could do. Then b is pushed twice. The upper copy is the receiver of <code>getVisits()</code>, which leaves the current count; <code>iload_1</code> pushes times and <code>iadd</code> adds. The lower copy of b is still there, so <code>setVisits</code> finds its receiver and its argument on top, in that order.</p>
+<p>The getters and setters are final because Kotlin classes and members are final unless marked open.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-how-does-visit-default-read-the-mask">
+        <summary><span class="depth-label">Go deeper</span>How does visit$default read the mask?</summary>
+        <div class="depth-content">
 <pre><code class="language-text">public static void visit$default(Bookmark, int, int, java.lang.Object);
   Code:
      0: iload_2
@@ -180,14 +210,26 @@ fun main() {
      9: iload_1
     10: invokestatic  #32     // Method visit:(LBookmark;I)V
     13: return</code></pre>
-<p><code>iand</code> keeps only the bits set in both values: mask and 2. <code>ifeq</code> 8 jumps to offset 8 if the result is zero, which skips the next two instructions. Here it isn't zero, so <code>iconst_1</code> and <code>istore_1</code> put 1 into times. Then it calls the real visit(b, 1). The call visit(b, 5) has no missing argument, so it compiles straight to <code>invokestatic</code> visit, with no mask at all.</p>
-<h3>The edges</h3>
-<ul><li><em>Java callers must pass every argument.</em> Java has no default arguments, so Java code must pass times. <code>@JvmOverloads</code> on the function generates the shorter overloads too.</li><li><em>Inside its own class, Kotlin reads the field directly.</em> Bookmark's own code uses <code>getfield</code>, because the field is private to that class; the getter is for everyone else. A const val skips the getter entirely and is copied into the caller (puzzle 6).</li><li><em>Your own Android app's bytecode.</em> An Android build runs the same kotlinc, and the class files it writes stay in the module's build folder. From the project folder, find app/build -name 'MainActivity*.class' lists them (use your own class name), and javap -c -p on that file reads it exactly as here. What the phone finally runs is a different format, which puzzle 18 shows; Android Studio's APK Analyzer can show that one.</li><li><em>Names can change.</em> <code>@JvmName</code> renames a generated method, and a property whose name starts with is keeps that name for its getter (isOpen, not getIsOpen). When javap shows a name you don't expect, look for these annotations before assuming a bug.</li></ul>
-      </section>
-      <section aria-labelledby="the-analogy">
-        <h2 id="the-analogy">The analogy</h2>
-<p>You ask the front desk for &quot;visit, the usual amount&quot;. The office has no form for &quot;the usual&quot;. So the desk fills in a standard form with a box ticked: &quot;amount not given&quot;. The clerk who receives it sees the tick, writes in the usual amount, and passes the completed form on. The person you asked never saw your shorthand.</p>
-      </section>
+<p><code>iand</code> keeps only the bits set in both values: mask and 2. <code>ifeq</code> 8 jumps to offset 8 if the result is zero, which skips the next two instructions. Here it isn't zero, so <code>iconst_1</code> and <code>istore_1</code> put 1 into times. Then it calls the real visit(b, 1). No instruction uses slot 3, the null the caller pushed.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-what-do-java-callers-see">
+        <summary><span class="depth-label">Go deeper</span>What do Java callers see?</summary>
+        <div class="depth-content">
+<p>Java has no default arguments, so Java code must pass times. <code>@JvmOverloads</code> on the function generates the shorter overloads too.</p>
+<p>Inside its own class, Kotlin reads the field directly. Bookmark's own code uses <code>getfield</code>, because the field is private to that class; the getter is for everyone else. A const val skips the getter entirely and is copied into the caller (puzzle 6).</p>
+<p>Names can change. <code>@JvmName</code> renames a generated method, and a property whose name starts with is keeps that name for its getter (isOpen, not getIsOpen). When javap shows a name you don't expect, look for these annotations before assuming a bug.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-how-do-i-read-my-own-android-app-s-bytecode">
+        <summary><span class="depth-label">Go deeper</span>How do I read my own Android app's bytecode?</summary>
+        <div class="depth-content">
+<p>An Android build runs the same kotlinc, and the class files it writes stay in the module's build folder. From the project folder, find app/build -name 'MainActivity*.class' lists them (use your own class name), and javap -c -p on that file reads it exactly as here. What the phone finally runs is a different format, which puzzle 18 shows; Android Studio's APK Analyzer can show that one.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program at the top of this page as Bookmark.kt, then:</p>
