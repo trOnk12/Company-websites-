@@ -36,9 +36,11 @@ runLater is a colleague who takes your instructions away to do later: you must w
 
 ## The building block
 
+This refines puzzle 7, which said a lambda leads to `invokedynamic`. That's true for an ordinary function, not for an inline one.
+
 The one rule: a lambda passed to an ordinary function becomes an object, because that function receives it as a value. A lambda passed to an inline function never becomes an object: its code is copied into the caller.
 
-This is main as kotlinc 2.2.21 compiled it. Both calls are in it:
+The lambda uses step, a variable of main: it **captures** it, so the value must go wherever the lambda's code goes. This is main as kotlinc 2.2.21 compiled it. Both calls are in it:
 
 ```text
 public static final void main();
@@ -63,7 +65,7 @@ public static final void main();
 
 ### runLater gets a function object (offsets 3 to 9)
 
-A lambda that runLater can keep, store or call later must exist as something the JVM can pass around, so it becomes a **function object**: an object with one method, invoke(), whose class implements Kotlin's interface `Function0` (a function with zero parameters). `iload_0` pushes step, and `invokedynamic` takes it and leaves a function object on the stack; its descriptor reads "take an int, return a `Function0`". The captured value 7 travels inside the object. `invokestatic` then passes the object to runLater, and runLater's own bytecode calls it:
+A lambda that runLater can keep, store or call later must exist as something the JVM can pass around, so it becomes a **function object**: an object with one method, invoke(), whose class implements Kotlin's interface `Function0` (a function with zero parameters). `iload_0` pushes step, and `invokedynamic` takes it and leaves a function object on the stack; its descriptor reads "take an int, return a `Function0`". The captured value 7 travels inside the object. `invokestatic` then passes the object to runLater, and runLater's own bytecode calls it (offsets 0 to 5 are the null check from puzzle 8):
 
 ```text
 6: aload_0
@@ -76,13 +78,13 @@ Quick check: does the value 7 reach the lambda's body as an argument of runLater
 
 ### The object's class is made the first time
 
-There is no class file for the object's class on disk. `invokedynamic` #46 points to a bootstrap method (puzzle 7), here `LambdaMetafactory`, part of the JDK. The first time offset 4 runs, the JVM calls it. It creates a **hidden class** for the lambda while the program runs: a class with no class file, which no other code can name in its bytecode. Then it links this one **call site** (the place in the code where the call is written, here offset 4 of main) to a factory for that class's objects. From then on, each run of offset 4 just produces an object; the bootstrap method doesn't run again.
+There is no class file for the object's class on disk. `invokedynamic` #46 points to a bootstrap method (puzzle 7), here `LambdaMetafactory`, part of the JDK. The first time offset 4 runs, the JVM calls it. It creates a **hidden class** for the lambda while the program runs: a class with no class file, which no other code can name in its bytecode. So not every class comes from a class file a compiler wrote. Then it links this one **call site** (the place in the code where the call is written, here offset 4 of main): it records that from now on this call site runs a factory, a small piece of code that makes a new object of that class each time. From then on, each run of offset 4 just produces an object; the bootstrap method doesn't run again.
 
 Quick check: in a loop that calls runLater three times from one line, are there three hidden classes? No. One class, three objects; the second Go deeper section shows the run.
 
 ### runNow gets a copy (offsets 12 to 25)
 
-There is no call to runNow at all, and no function object. An inline function's body is copied into each place that calls it, and the lambda's code is copied in with it. Offsets 16 to 20 are println(step) itself: read System.out, push step, call println. The other lines there only help a debugger (first Go deeper section).
+There is no call to runNow at all, and no function object. An inline function's body is copied into each place that calls it, and the lambda's code is copied in with it. Offsets 16 to 20 are println(step) itself. Kotlin's println(x) prints through Java's System.out, so the copy reads System.out, pushes step and calls println on it. The other lines there only help a debugger (first Go deeper section).
 
 Quick check: is there an `invokedynamic` for runNow's lambda? No. Nothing needs passing, so nothing is built.
 

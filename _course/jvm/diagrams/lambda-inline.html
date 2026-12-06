@@ -26,9 +26,9 @@
 <g class="step s5"><rect class="d-dash" x="364" y="270" width="260" height="34" rx="6"/><text class="d-tiny" x="376" y="293">inline fun runNow</text></g>
 </svg>
 <ol class="caps">
-<li><p>The first time main's <code>invokedynamic</code> runs, the JVM calls its bootstrap method, <code>LambdaMetafactory</code>'s metafactory, with the lambda's private method as an argument.</p></li>
+<li><p>The first time main's <code>invokedynamic</code> runs, the JVM calls its bootstrap method, <code>LambdaMetafactory</code>'s metafactory, with the lambda's code as an argument (kotlinc compiled it into a private method).</p></li>
 <li><p>LambdaMetafactory defines a <b>hidden class</b> for the lambda: created while the program runs, with no class file, and no name other bytecode can use.</p></li>
-<li><p>It links this <b>call site</b>, the place in main where the call is written, to a factory for that class. The factory returns a <b>function object</b> holding step = 7, and runLater calls its invoke(). <i>Predict: the loop runs this line again. What runs?</i></p></li>
+<li><p>It links this <b>call site</b> (where main makes the call) to a factory: code that makes a new object of that class. It returns a <b>function object</b> holding step = 7, and runLater calls its invoke(). <i>Predict: this line runs again, in a loop. What runs?</i></p></li>
 <li><p>Only the factory: it returns a new object of the same class. The bootstrap method ran once for this call site and never runs again.</p></li>
 <li><p>Now runNow, an <b>inline function</b>: kotlinc copies its body into each caller. <i>Predict: what does main contain for this call?</i></p></li>
 <li><p>The lambda's body itself, copied into main: read System.out, push step, call println. No function object, no call to runNow.</p></li>

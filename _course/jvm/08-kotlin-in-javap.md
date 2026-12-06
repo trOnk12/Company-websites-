@@ -35,7 +35,7 @@ fun main() {
 
 ## The analogy
 
-The office only has three kinds of things: drawers (fields), tasks a clerk can do (methods) and departments (classes). You speak to the front desk in a friendlier language, with words the office has no form for. Before anything reaches a clerk, the desk rewrites your request using only drawers, tasks and departments. The clerks never see your words.
+The office only has three kinds of things: records kept on file (fields), tasks a clerk can do (methods) and departments (classes). You speak to the front desk in a friendlier language, with words the office has no form for. Before anything reaches a clerk, the desk rewrites your request using only drawers, tasks and departments. The clerks never see your words.
 
 The front desk is kotlinc. Its rewrites are ordinary class-file members, and javap shows them.
 
@@ -43,7 +43,7 @@ The front desk is kotlinc. Its rewrites are ordinary class-file members, and jav
 
 The one rule: every Kotlin feature the JVM doesn't have is rewritten into fields, methods and classes, which the JVM does have. The three features in Bookmark.kt show three rewrites.
 
-kotlinc wrote three class files: Bookmark.class, Bookmark$Companion.class and BookmarkKt.class (the top-level functions, as in puzzle 5). javap without -c lists the members, with -p to show the private ones:
+kotlinc wrote three class files: Bookmark.class, Bookmark$Companion.class and BookmarkKt.class. The last one holds visit and main: Kotlin puts the functions written at the top of a file into a class named after the file. (This Bookmark is a new Kotlin class, not the Java Bookmark of puzzles 0 to 3.) javap without -c lists the members, with -p to show the private ones:
 
 ```text
 public final class Bookmark {
@@ -69,11 +69,13 @@ Each property became a private field plus a **getter**, a method that returns th
 
 So b.visits = b.visits + times is two method calls, not two field accesses.
 
+Java has no property syntax. Java code that uses Bookmark must call `getVisits()` and `setVisits()` itself, and it can't touch the field, because the field is private.
+
 Quick check: does visit ever touch the field visits itself? No. It calls `getVisits()` to read and `setVisits` to write.
 
 ### A companion object is a second class
 
-The companion became its own class, Bookmark$Companion, with create as an ordinary method. Bookmark got a static field named Companion holding the companion's one instance. The static {} member is code that runs once, before the class is first used, and creates that instance. So Bookmark.create(...) in Kotlin compiles to:
+The companion became its own class, Bookmark$Companion, with create as an ordinary method. Here object has its Kotlin meaning: a class that has exactly one instance. That instance is still an ordinary object, as in puzzle 2. Bookmark got a static field named Companion holding it. The static {} member is code that runs once, before the class is first used, and creates that instance. So Bookmark.create(...) in Kotlin compiles to:
 
 ```text
 0: getstatic     #38     // Field Bookmark.Companion:LBookmark$Companion;
@@ -81,7 +83,7 @@ The companion became its own class, Bookmark$Companion, with create as an ordina
 5: invokevirtual #46     // Method Bookmark$Companion.create:(Ljava/lang/String;)LBookmark;
 ```
 
-Read the static field to get the companion, push the argument, and call create on it with `invokevirtual`. It's not a static method: the companion is an object. If Java code must call Bookmark.create(...) directly as a static method, mark the function `@JvmStatic`; Kotlin then also generates a static method in Bookmark.
+In descriptors, L and ; around a name mean a class: LBookmark$Companion; is Bookmark$Companion. Read the static field to get the companion, push the argument, and call create on it with `invokevirtual`. It's not a static method: the companion is an object. (Java callers can get a real static method; see the third Go deeper section.)
 
 Quick check: is create a static method of Bookmark? No. It's an ordinary method of the object stored in Bookmark.Companion.
 
@@ -97,7 +99,9 @@ The JVM has no default values: every call must push every argument. So kotlinc g
 13: invokestatic  #48     // Method visit$default:(LBookmark;IILjava/lang/Object;)V
 ```
 
-The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads. The 2 is the **mask**: an int in which bit number n is set when argument n was left out. b is argument 0 and times is argument 1, and bit 1 has the value 2. visit$default tests that bit, puts the default 1 into times, and calls the real visit(b, 1). The second Go deeper section traces those instructions.
+The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads. In the descriptor, V means the method returns nothing.
+
+The 2 is the **mask**: one number that says which arguments were left out. Each argument has its own value, doubling by position: argument 0 counts 1, argument 1 counts 2, argument 2 counts 4, argument 3 counts 8. The mask adds up the values of the arguments that were left out. Here only times, argument 1, is missing, so the mask is 2. (These doubling values are the bits of the number, which is why each argument gets one.) visit$default tests that bit, puts the default 1 into times, and calls the real visit(b, 1). The second Go deeper section traces those instructions.
 
 You ask the front desk for "visit, the usual amount". The office has no form for "the usual". So the desk fills in a standard form with a box ticked: "amount not given". The clerk who receives it sees the tick, writes in the usual amount, and passes the completed form on. The person you asked never saw your shorthand.
 
@@ -151,6 +155,8 @@ public static void visit$default(Bookmark, int, int, java.lang.Object);
 
 Java has no default arguments, so Java code must pass times. `@JvmOverloads` on the function generates the shorter overloads too.
 
+Java code also can't call Bookmark.create(...) as a static method, because create belongs to the companion. Mark the function `@JvmStatic` and Kotlin also generates a static method in Bookmark.
+
 Inside its own class, Kotlin reads the field directly. Bookmark's own code uses `getfield`, because the field is private to that class; the getter is for everyone else. A const val skips the getter entirely and is copied into the caller (puzzle 6).
 
 Names can change. `@JvmName` renames a generated method, and a property whose name starts with is keeps that name for its getter (isOpen, not getIsOpen). When javap shows a name you don't expect, look for these annotations before assuming a bug.
@@ -161,12 +167,12 @@ An Android build runs the same kotlinc, and the class files it writes stay in th
 
 ## Run it yourself
 
-Save the program at the top of this page as Bookmark.kt, then:
+Save the program at the top of this page as Bookmark.kt, then compile it into a new folder, out8, so it doesn't overwrite puzzle 0's Bookmark.class:
 
 ```sh
-kotlinc Bookmark.kt -d out
-javap -classpath out -p Bookmark 'Bookmark$Companion'
-javap -classpath out -c -p BookmarkKt
+kotlinc Bookmark.kt -d out8
+javap -classpath out8 -p Bookmark 'Bookmark$Companion'
+javap -classpath out8 -c -p BookmarkKt
 ```
 
 Before running the last command, predict the mask main passes if visit had a third parameter with a default and you left out only that one.
