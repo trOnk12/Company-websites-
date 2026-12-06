@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How to set up a multi-module Android project for Claude Code: permissions, Gradle memory limits, architecture rules in CLAUDE.md, and checks for what agents miss.">
+  <meta name="author" content="Mateusz Pachulski">
+  <meta property="og:title" content="An Android project ready for an agent">
+  <meta property="og:description" content="How to set up a multi-module Android project for Claude Code: permissions, Gradle memory limits, architecture rules in CLAUDE.md, and checks for what agents miss.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pachulski.dev/guides/android-project/">
+  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <title>An Android project ready for an agent – Mateusz Pachulski</title>
+  <link rel="canonical" href="https://pachulski.dev/guides/android-project/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=measured-2">
+</head>
+<body class="portal-ui">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button" href="../../course/">Courses</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../../guides/">Guides</a></li>
+          <li><a href="../../measured/">Measured</a></li>
+          <li><a href="../../course/">Courses</a></li>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section" aria-labelledby="g-heading"><div class="wrap narrow report">
+      <p class="eyebrow">Guides · Android</p>
+      <h1 id="g-heading">An Android project ready for an agent.</h1>
+      <p class="lede">Android projects are hard on agents for boring reasons: slow builds, lots of memory, many modules and test doubles to keep in sync. These settings deal with each one.</p>
+
+      <h2>1. Install the starter kit</h2>
+      <pre><code>cp path/to/kit/CLAUDE.md .
+mkdir -p .claude &amp;&amp; cp -r path/to/kit/claude/* .claude/
+chmod +x .claude/hooks/*.sh</code></pre>
+      <p>Download the files from the <a href="../kit/android/README.md">kit README</a>. The online folder is <code>claude/</code> because the site can't serve hidden folders; in your project it must be <code>.claude/</code>.</p>
+
+      <h2>2. Permissions: fewer prompts, secrets out of reach</h2>
+      <ul class="checks">
+        <li><b>allow</b> <code>Bash(./gradlew *)</code> and read-only git commands, so Claude can build and test without asking each time.</li>
+        <li><b>ask</b> before <code>git commit</code> and <code>git push</code>.</li>
+        <li><b>deny</b> reading <code>local.properties</code>, <code>google-services.json</code> and keystores. Deny rules are checked first and win over allow.</li>
+      </ul>
+      <p>Put rules for the whole team in <code>.claude/settings.json</code> and personal ones in <code>.claude/settings.local.json</code>, which git should ignore.</p>
+
+      <h2>3. Limit Gradle's memory</h2>
+      <p>During my experiments, three Android builds running at once on a 15&nbsp;GB, 4-core machine were killed for running out of memory. One at a time, with these limits, they all finished:</p>
+      <pre><code># ~/.gradle/gradle.properties
+org.gradle.jvmargs=-Xmx3g
+kotlin.daemon.jvmargs=-Xmx2g
+org.gradle.workers.max=3</code></pre>
+      <p>Also tell Claude in CLAUDE.md to run one Gradle build at a time. When several subagents work in parallel, give each its own copy of the project and let only one build at a time.</p>
+
+      <h2>4. Write the architecture down</h2>
+      <p>An agent reads a few files and copies what it sees. Rules the code doesn't enforce need to be in CLAUDE.md:</p>
+      <ul class="checks">
+        <li>Which modules exist and which may depend on which.</li>
+        <li>How data flows: database → repository → ViewModel <code>StateFlow</code> → Compose.</li>
+        <li>Where test doubles live, and that they must change with the interface.</li>
+        <li>Where new bindings go in your DI setup.</li>
+      </ul>
+      <p>See the <a href="../claude-md/">CLAUDE.md guide</a> for the full template.</p>
+
+      <h2>5. Check what agents miss in multi-module apps</h2>
+      <ul class="checks">
+        <li><b>Interface changes:</b> a new repository method compiles in the module you changed but breaks a test double or another implementation elsewhere. Rule: after changing an interface, compile the app (<code>./gradlew :app:compileDebugKotlin</code>).</li>
+        <li><b>Only the changed modules' tests:</b> the <a href="../hooks/">test-before-done hook</a> runs those automatically, instead of the whole suite.</li>
+        <li><b>Flavors:</b> with product flavors the task is <code>testDemoDebugUnitTest</code>, not <code>testDebugUnitTest</code>. Put the right name in CLAUDE.md and in the hook.</li>
+        <li><b>Untrusted data:</b> file names and ids from a server must never become file paths or SQL as they are. Say so in CLAUDE.md.</li>
+      </ul>
+
+      <h2>6. Review before you commit</h2>
+      <p>Ask the <a href="../kit/android/claude/agents/kotlin-reviewer.md">kotlin-reviewer subagent</a> to look at the diff, or run <code>/verify-change</code>. The reviewer runs in a fresh context, so it reads the code without the reasoning that produced it.</p>
+
+      <p class="small"><a href="../">All guides</a> · <a href="../kit/android/README.md">Starter kit README</a></p>
+    </div></section>
+  </main>
+
+  <img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fguides%2Fandroid-project%2F" alt="" width="1" height="1">
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="small"><a href="../../guides/">Guides</a> · <a href="../../measured/">Measured</a> · <a href="../../">Mateusz Pachulski</a> · Claude Code details checked against the official docs on 6 December 2026. Written with AI help, checked by me.</p>
+    </div>
+  </footer>
+</body>
+</html>

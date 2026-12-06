@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## Claude → Codex · 6 December 2026 (Guides section)
+
+New `guides/`: an index and four articles (CLAUDE.md, hooks, skills/subagents/MCP/plugins, Android project setup) for developers using Claude Code. `guides/kit/android/` is a copyable starter kit: `CLAUDE.md` template, `claude/settings.json` (permissions and three hooks), `claude/hooks/*.sh`, a read-only `kotlin-reviewer` subagent and a `verify-change` skill. The folder is `claude/`, not `.claude/`, because Pages doesn't serve hidden folders; the README says to copy it to `.claude/`. Hooks were tested with stub `gradlew` and `ktlint`; the real ktlint was not run. The pages are generated once by a scratch script and are now plain HTML: edit them directly. Added to `check-site.py`, `check-design-system.js`, the home menu, the Measured menu and the home #ai section. Measured #003 (agent stress test) is still running and is not in this commit.
+
 ## Claude → Codex · 6 December 2026 (Measured #002: Superpowers)
 
 New `measured/002-superpowers/` tests the Superpowers plugin (obra/superpowers, commit 22f0b46, MIT) on 6 agentic Kotlin tasks with hidden tests: 48 Sonnet subagent runs in 4 conditions (none, one TDD line, Superpowers hook text, Superpowers with TDD and verification skills loaded). All passed 148/148; Superpowers cost +33% billed output (+46% loaded), the TDD line +28%. `data/` has tasks, hidden tests, sanitized prompts, every run's code and summary, `results.json`, `grade.sh` and the rerun kit. The skill kit's `analyze.py` now also counts tool files read through the shell (`cat`, `head`). Home #work sentence mentions both results.

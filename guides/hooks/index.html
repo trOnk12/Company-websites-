@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Three tested Claude Code hooks for Kotlin projects: block destructive shell commands, format every Kotlin edit with ktlint, and run the changed modules&#x27; tests before Claude says it is done.">
+  <meta name="author" content="Mateusz Pachulski">
+  <meta property="og:title" content="Hooks: rules Claude can&#x27;t forget">
+  <meta property="og:description" content="Three tested Claude Code hooks for Kotlin projects: block destructive shell commands, format every Kotlin edit with ktlint, and run the changed modules&#x27; tests before Claude says it is done.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pachulski.dev/guides/hooks/">
+  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <title>Hooks: rules Claude can&#x27;t forget – Mateusz Pachulski</title>
+  <link rel="canonical" href="https://pachulski.dev/guides/hooks/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=measured-2">
+</head>
+<body class="portal-ui">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button" href="../../course/">Courses</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../../guides/">Guides</a></li>
+          <li><a href="../../measured/">Measured</a></li>
+          <li><a href="../../course/">Courses</a></li>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section" aria-labelledby="g-heading"><div class="wrap narrow report">
+      <p class="eyebrow">Guides · Automation</p>
+      <h1 id="g-heading">Hooks: rules Claude can't forget.</h1>
+      <p class="lede">A hook is a shell command Claude Code runs at a fixed moment, such as before a tool call or when Claude is about to stop. Unlike a line in CLAUDE.md, it runs every time.</p>
+
+      <h2>How hooks work</h2>
+      <ul class="checks">
+        <li>You declare hooks in <code>.claude/settings.json</code> (shared) or <code>.claude/settings.local.json</code> (yours only): an <b>event</b>, a <b>matcher</b> for the tool name, and the <b>command</b> to run.</li>
+        <li>Claude Code sends the event as JSON on the command's standard input, for example <code>{"tool_input": {"command": "rm -rf src"}}</code>. Read it with <code>jq</code>.</li>
+        <li><b>Exit 0</b>: carry on. <b>Exit 2</b>: block, and show your standard error to Claude so it can react. Before a tool call (<code>PreToolUse</code>) that stops the call; at <code>Stop</code> it keeps Claude working. After a tool call (<code>PostToolUse</code>) nothing can be undone, but Claude still sees the message.</li>
+        <li><code>$CLAUDE_PROJECT_DIR</code> points at your project root, so the hook paths work from any folder.</li>
+        <li>Run <code>/hooks</code> in Claude Code to see which hooks are loaded.</li>
+      </ul>
+
+      <h2>The settings file</h2>
+      <pre><code>{
+  &quot;permissions&quot;: {
+    &quot;allow&quot;: [
+      &quot;Bash(./gradlew *)&quot;,
+      &quot;Bash(git status)&quot;,
+      &quot;Bash(git diff *)&quot;,
+      &quot;Bash(git log *)&quot;
+    ],
+    &quot;ask&quot;: [
+      &quot;Bash(git push *)&quot;,
+      &quot;Bash(git commit *)&quot;
+    ],
+    &quot;deny&quot;: [
+      &quot;Read(./local.properties)&quot;,
+      &quot;Read(./**/google-services.json)&quot;,
+      &quot;Read(./**/*.keystore)&quot;,
+      &quot;Read(./**/*.jks)&quot;
+    ]
+  },
+  &quot;hooks&quot;: {
+    &quot;PreToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Bash&quot;,
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;\&quot;$CLAUDE_PROJECT_DIR\&quot;/.claude/hooks/block-dangerous.sh&quot; }
+        ]
+      }
+    ],
+    &quot;PostToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Edit|Write&quot;,
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;\&quot;$CLAUDE_PROJECT_DIR\&quot;/.claude/hooks/format-kotlin.sh&quot; }
+        ]
+      }
+    ],
+    &quot;Stop&quot;: [
+      {
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;\&quot;$CLAUDE_PROJECT_DIR\&quot;/.claude/hooks/test-before-done.sh&quot;, &quot;timeout&quot;: 900 }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+      <p>The <code>permissions</code> part is covered in <a href="../android-project/">the Android guide</a>. The <code>timeout</code> on the Stop hook gives a Gradle test run room to finish; check the unit and the default in the <a href="https://code.claude.com/docs/en/hooks">hooks docs</a> for your version.</p>
+
+      <h2>1. Block destructive commands</h2>
+      <p>Runs before every shell command. It blocks <code>rm -rf</code> on anything except a <code>build</code> folder, force pushes, <code>git reset --hard</code>, <code>git clean -f</code> and <code>--no-verify</code>. Claude sees the reason and asks you instead.</p>
+      <pre><code>#!/bin/bash
+# PreToolUse hook for Bash: stops commands that destroy work or rewrite shared history.
+# Claude Code passes the tool call as JSON on stdin. Exit 2 blocks the call and shows stderr to Claude.
+# Needs jq. From pachulski.dev/guides (tested on bash 5).
+
+CMD=$(jq -r &#x27;.tool_input.command // empty&#x27;)
+
+block() {
+  echo &quot;Blocked by .claude/hooks/block-dangerous.sh: $1. Ask the user before doing this.&quot; &gt;&amp;2
+  exit 2
+}
+
+# rm -rf (any flag order), unless every target is a build output folder
+while IFS= read -r seg; do
+  set -f; set -- $seg; set +f
+  [ &quot;$1&quot; = &quot;sudo&quot; ] &amp;&amp; shift
+  [ &quot;$1&quot; = &quot;rm&quot; ] || continue
+  shift; flags=&quot;&quot;; targets=()
+  for a in &quot;$@&quot;; do case &quot;$a&quot; in -*) flags=&quot;$flags$a&quot; ;; *) targets+=(&quot;$a&quot;) ;; esac; done
+  case &quot;$flags&quot; in *r*f*|*f*r*|*R*f*|*f*R*) ;; *) continue ;; esac
+  [ ${#targets[@]} -eq 0 ] &amp;&amp; continue
+  for t in &quot;${targets[@]}&quot;; do
+    case &quot;/$t/&quot; in */../*) block &quot;recursive force delete outside the project ($t)&quot; ;; esac
+    echo &quot;$t&quot; | grep -Eq &#x27;^(\./)?([A-Za-z0-9_.-]+/)*build/?$&#x27; || block &quot;recursive force delete of $t&quot;
+  done
+done &lt; &lt;(echo &quot;$CMD&quot; | sed -E &#x27;s/(&amp;&amp;|\|\||;|\||&amp;)/\n/g&#x27;)
+
+# force push, in any form
+echo &quot;$CMD&quot; | grep -Eq &#x27;git[[:space:]]+push.*([[:space:]]-f([[:space:]]|$)|--force)&#x27; &amp;&amp; block &quot;force push&quot;
+# throwing away uncommitted work
+echo &quot;$CMD&quot; | grep -Eq &#x27;git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f|checkout[[:space:]]+--[[:space:]]+\.)&#x27; &amp;&amp; block &quot;discarding uncommitted changes&quot;
+# skipping the project&#x27;s own checks
+echo &quot;$CMD&quot; | grep -Eq &#x27;git[[:space:]]+(commit|push).*--no-verify&#x27; &amp;&amp; block &quot;skipping git hooks&quot;
+
+exit 0</code></pre>
+      <p><b>Tested</b> on 28 commands, including flags in any order (<code>rm -fr</code>, <code>rm -r -f</code>), <code>sudo</code>, chained commands (<code>cd x &amp;&amp; rm -rf src</code>), mixed targets (<code>rm -rf build src</code>) and <code>../build</code>. All were blocked or allowed as intended.</p>
+      <p><b>Limit:</b> pattern matching is a safety net, not a sandbox. A command hidden in a script file or built from variables gets past it. For real isolation, use the permission <code>deny</code> rules and Claude Code's sandbox, and keep your work committed.</p>
+
+      <h2>2. Format every Kotlin edit</h2>
+      <p>Runs after every <code>Edit</code> or <code>Write</code>. If the file is <code>.kt</code> or <code>.kts</code> and <code>ktlint</code> is installed, it formats the file in place. Anything ktlint can't fix is shown to Claude, which usually fixes it in the next step.</p>
+      <pre><code>#!/bin/bash
+# PostToolUse hook for Edit|Write: formats the Kotlin file Claude just changed with ktlint.
+# Runs only on .kt and .kts files, and only if ktlint is installed. Never blocks: formatting problems
+# that ktlint can&#x27;t fix are printed to stderr, which Claude sees after the edit.
+# Needs jq and ktlint (https://pinterest.github.io/ktlint/). From pachulski.dev/guides.
+
+FILE=$(jq -r &#x27;.tool_input.file_path // empty&#x27;)
+case &quot;$FILE&quot; in
+  *.kt|*.kts) ;;
+  *) exit 0 ;;
+esac
+[ -f &quot;$FILE&quot; ] || exit 0
+command -v ktlint &gt;/dev/null 2&gt;&amp;1 || exit 0
+
+# --format fixes what it can in place; anything left is reported.
+if ! OUT=$(ktlint --format &quot;$FILE&quot; 2&gt;&amp;1); then
+  echo &quot;ktlint could not fix everything in $FILE:&quot; &gt;&amp;2
+  echo &quot;$OUT&quot; | tail -n 20 &gt;&amp;2
+fi
+exit 0</code></pre>
+      <p><b>Tested</b> with a stand-in <code>ktlint</code>: Kotlin files are formatted, other files and missing ktlint are skipped, and unfixable problems are reported without blocking. I couldn't run the real ktlint in my test environment, so check it on your project first. If you use Spotless, call <code>./gradlew spotlessApply</code> instead, but that is much slower per edit.</p>
+
+      <h2>3. Run the tests before "done"</h2>
+      <p>Runs when Claude is about to finish. It finds the Kotlin files changed since the last commit, maps each to its Gradle module, and runs only those modules' unit tests. If they fail, exit 2 sends Claude back to work with the failures.</p>
+      <pre><code>#!/bin/bash
+# Stop hook: before Claude says it&#x27;s done, run the unit tests of the modules it changed.
+# If they fail, exit 2 keeps Claude working and shows it the failures.
+# Skips when no Kotlin file changed, so questions and small talk cost nothing.
+# Needs jq and git. From pachulski.dev/guides.
+#
+# Set TEST_TASK to your unit test task name (default: testDebugUnitTest).
+# Projects with flavors use names like testDemoDebugUnitTest.
+
+INPUT=$(cat)
+# If this hook already sent Claude back once, let it stop: no endless loops.
+[ &quot;$(echo &quot;$INPUT&quot; | jq -r &#x27;.stop_hook_active&#x27;)&quot; = &quot;true&quot; ] &amp;&amp; exit 0
+
+cd &quot;$CLAUDE_PROJECT_DIR&quot; || exit 0
+TASK=${TEST_TASK:-testDebugUnitTest}
+
+# Kotlin files changed compared with the last commit (staged, unstaged and new).
+CHANGED=$( { git diff --name-only HEAD 2&gt;/dev/null; git ls-files --others --exclude-standard; } | grep -E &#x27;\.kts?$&#x27; | sort -u)
+[ -z &quot;$CHANGED&quot; ] &amp;&amp; exit 0
+
+# Map each changed file to its Gradle module (the folder that holds a build.gradle.kts).
+MODULES=&quot;&quot;
+for f in $CHANGED; do
+  d=$(dirname &quot;$f&quot;)
+  while [ &quot;$d&quot; != &quot;.&quot; ] &amp;&amp; [ ! -f &quot;$d/build.gradle.kts&quot; ]; do d=$(dirname &quot;$d&quot;); done
+  [ &quot;$d&quot; = &quot;.&quot; ] &amp;&amp; continue
+  MODULES=&quot;$MODULES :$(echo &quot;$d&quot; | tr &#x27;/&#x27; &#x27;:&#x27;):$TASK&quot;
+done
+MODULES=$(echo &quot;$MODULES&quot; | tr &#x27; &#x27; &#x27;\n&#x27; | sort -u | tr &#x27;\n&#x27; &#x27; &#x27;)
+[ -z &quot;${MODULES// /}&quot; ] &amp;&amp; exit 0
+
+if ! OUT=$(./gradlew $MODULES --quiet 2&gt;&amp;1); then
+  echo &quot;Unit tests fail in the modules you changed ($MODULES). Fix them before finishing:&quot; &gt;&amp;2
+  echo &quot;$OUT&quot; | grep -E &#x27;FAILED|Test.*&gt;|e: |Exception|expected&#x27; | head -n 40 &gt;&amp;2
+  exit 2
+fi
+exit 0</code></pre>
+      <ul class="checks">
+        <li><b>No endless loop:</b> Claude Code sets <code>stop_hook_active</code> when Claude is already continuing because of a Stop hook. The hook then lets it stop, so a test Claude can't fix doesn't trap it.</li>
+        <li><b>Cheap when nothing changed:</b> no Kotlin changes means no Gradle run, so questions and reviews cost nothing extra.</li>
+        <li><b>Tested</b> in a fake multi-module project with a stand-in <code>gradlew</code>: nothing changed, only a README changed, two modules changed (exactly those two test tasks ran), failing tests (exit 2 with the failures) and the second stop (allowed).</li>
+      </ul>
+
+      <h2>Before you rely on them</h2>
+      <ul class="checks">
+        <li>Hooks run with your user's permissions. Read every hook before you install it, including these.</li>
+        <li>They need <code>jq</code>, <code>git</code> and, for formatting, <code>ktlint</code>. Make them executable: <code>chmod +x .claude/hooks/*.sh</code>.</li>
+        <li>Try each one by hand: <code>echo '{"tool_input":{"command":"git push --force"}}' | .claude/hooks/block-dangerous.sh; echo $?</code> should print the reason and <code>2</code>.</li>
+      </ul>
+
+      <p class="small"><a href="../">All guides</a> · <a href="../kit/android/README.md">Starter kit README</a></p>
+    </div></section>
+  </main>
+
+  <img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fguides%2Fhooks%2F" alt="" width="1" height="1">
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="small"><a href="../../guides/">Guides</a> · <a href="../../measured/">Measured</a> · <a href="../../">Mateusz Pachulski</a> · Claude Code details checked against the official docs on 6 December 2026. Written with AI help, checked by me.</p>
+    </div>
+  </footer>
+</body>
+</html>
