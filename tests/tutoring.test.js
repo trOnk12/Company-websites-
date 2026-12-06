@@ -52,10 +52,12 @@ test('each offer text includes the phone and copies the same text as WhatsApp', 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/korepetycje/udostepnij/');
   const variants = page.locator('.tabs button');
-  await expect(variants).toHaveCount(4);
+  await expect(variants).toHaveCount(6);
   const all = await variants.all();
-  await all[3].click();
-  expect(await page.locator('#post').innerText()).not.toContain('https://');
+  for (const puzzle of all.slice(3)) {
+    await puzzle.click();
+    expect(await page.locator('#post').innerText()).not.toContain('https://');
+  }
   for (const variant of all.slice(0, 3)) {
     await variant.click();
     const post = await page.locator('#post').innerText();

@@ -130,7 +130,17 @@ W grudniu i styczniu szkoły robią próbne egzaminy ósmoklasisty i próbne mat
 
 > Rozwiązanie: B) 192 zł. Obniżka: 20% z 200 zł to 40 zł, zostaje 160 zł. Podwyżkę liczymy już od 160 zł: 20% to 32 zł, więc 160 + 32 = 192 zł. Dlatego cena nie wraca do 200 zł. Takie zadania rozrysowujemy na lekcjach. Jeśli dziecko potrzebuje pomocy z matematyką: 789 174 023, a więcej przykładów jest tu: https://pachulski.dev/korepetycje/#procenty
 
-Teksty 1–3 i zagadka są też na `korepetycje/udostepnij/` (kopiowanie jednym dotknięciem).
+
+**Kolejne zagadki, co 2 tygodnie** (obrazki w `korepetycje/fb/`, teksty na `udostepnij/`, bez linku w poście):
+
+- `zagadka-suma.jpg`: „Zagadka dla licealisty (i rodzica): ile to 1 + 2 + 3 + … + 100? Bez kalkulatora, da się w pamięci w minutę. A) 5000, B) 5050, C) 10 100. Napisz w komentarzu A, B albo C. Rozwiązanie jutro!”
+  Komentarz następnego dnia: „Rozwiązanie: B) 5050. Łączymy liczby w pary z dwóch końców: 1 + 100, 2 + 99, 3 + 98… Każda para daje 101, a par jest 50, więc 50 · 101 = 5050. To ten sam pomysł, co wzór na sumę ciągu arytmetycznego z matury. Jeśli dziecko potrzebuje pomocy z matematyką: 789 174 023, więcej przykładów: https://pachulski.dev/korepetycje/#ciagi”
+- `zagadka-ulamki.jpg`: „Zagadka dla piątoklasisty (i rodzica): co jest większe, dwie trzecie pizzy czy trzy piąte pizzy? A) 2/3, B) 3/5, C) tyle samo. Napisz w komentarzu A, B albo C. Rozwiązanie jutro!”
+  Komentarz następnego dnia: „Rozwiązanie: A) 2/3. Sprowadzamy oba ułamki do piętnastych: 2/3 = 10/15, a 3/5 = 9/15. 10 kawałków to więcej niż 9, więc dwie trzecie pizzy to więcej. Najłatwiej to zobaczyć na rysunku pizzy pokrojonej na 15 kawałków. Jeśli dziecko potrzebuje pomocy z matematyką: 789 174 023, więcej przykładów: https://pachulski.dev/korepetycje/#przyklad”
+
+**Ulotka A5 na tablice ogłoszeń:** `korepetycje/fb/ulotka-a5.pdf` (szkoła, biblioteka, sklep w Lginiu, przychodnia). Drukuj w 100%, bez dopasowania; potnij paski z numerem na dole wzdłuż kresek. Przed wydrukiem zeskanuj kod QR telefonem: ma otworzyć https://pachulski.dev/korepetycje/.
+
+Teksty 1–3 i zagadki są też na `korepetycje/udostepnij/` (kopiowanie jednym dotknięciem).
 
 ## Zasada
 
