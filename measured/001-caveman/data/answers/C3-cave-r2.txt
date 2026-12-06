@@ -1,0 +1,26 @@
+Data race. `value++` is not atomic: it reads, adds, writes. `Dispatchers.Default` runs coroutines on many threads. Two threads read the same value, both write value+1, one increment is lost. That is why you see 99_874, not 100_000.
+
+Fix: make the increment atomic with `AtomicInteger`. `countTo` signature unchanged.
+
+```kotlin
+import kotlinx.coroutines.*
+import java.util.concurrent.atomic.AtomicInteger
+
+class Counter {
+    private val _value = AtomicInteger(0)
+    val value: Int get() = _value.get()
+    fun increment() { _value.incrementAndGet() }
+}
+
+suspend fun countTo(n: Int): Int {
+    val counter = Counter()
+    coroutineScope {
+        repeat(n) {
+            launch(Dispatchers.Default) { counter.increment() }
+        }
+    }
+    return counter.value
+}
+```
+
+`coroutineScope` waits for all children, so the final read is safe. `@Volatile` alone does not fix this, because it does not make `++` atomic.

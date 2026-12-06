@@ -1,0 +1,36 @@
+**Why it's slow**
+
+`Dispatchers.Default` has only as many threads as your machine has CPU cores. On a 4-core server, that's 4 threads. A coroutine normally gives its thread back whenever it waits. A blocking JDBC call can't do that. It holds the thread, doing nothing, until the database answers.
+
+Under load, a few slow queries are enough to tie up all 4 threads. Every other coroutine then has to wait for a free thread. That includes coroutines for endpoints that never touch the database, because Ktor's own request handling is also queued behind them. That's why unrelated endpoints slow down too.
+
+**The fix**
+
+Run blocking JDBC calls on a dispatcher meant for blocking work:
+
+```kotlin
+suspend fun <T> db(block: () -> T): T =
+    withContext(Dispatchers.IO) { block() }
+
+get("/users") {
+    val users = db { userRepository.findAll() }  // blocking JDBC runs on IO threads
+    call.respond(users)
+}
+```
+
+- `Dispatchers.IO` allows up to 64 threads by default. A blocked thread there doesn't starve the CPU-bound `Default` threads.
+- `Dispatchers.IO` and `Default` share one thread pool underneath. Switching between them is cheap, and `Default` keeps its own limit.
+
+**Better still**
+
+1. **Use a dedicated limited dispatcher for the database.** This keeps database work from eating all the IO threads:
+   ```kotlin
+   val dbDispatcher = Dispatchers.IO.limitedParallelism(20)
+   ```
+   Set the number to match your connection pool size (for example, HikariCP's `maximumPoolSize`). Extra requests then wait in a queue instead of fighting over connections.
+
+2. **Check your connection pool.** If you have 64 threads but only 10 connections, the threads just block waiting for a connection. Size the pool and the dispatcher together.
+
+3. **Consider a non-blocking approach later.** Exposed's suspend transactions (`newSuspendedTransaction`) or R2DBC avoid blocking threads at all. This is a bigger change, and `withContext(Dispatchers.IO)` solves your problem now.
+
+**Rule of thumb:** `Default` is for CPU work, `IO` is for waiting work (database, files, network calls that block). Never block on `Default`.

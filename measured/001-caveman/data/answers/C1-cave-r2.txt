@@ -1,0 +1,19 @@
+Use `matchEntire` so a trailing newline cannot slip past `$`. `NumberFormatException` from an oversized number is already an `IllegalArgumentException`. Other overflow is converted explicitly.
+
+```kotlin
+fun parseDuration(s: String): Long {
+    val match = Regex("""(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?""").matchEntire(s)
+    require(s.isNotEmpty() && match != null) { "Invalid duration: '$s'" }
+
+    val (h, m, sec) = match.destructured
+    return try {
+        var total = 0L
+        if (h.isNotEmpty()) total = Math.addExact(total, Math.multiplyExact(h.toLong(), 3600L))
+        if (m.isNotEmpty()) total = Math.addExact(total, Math.multiplyExact(m.toLong(), 60L))
+        if (sec.isNotEmpty()) total = Math.addExact(total, sec.toLong())
+        total
+    } catch (e: ArithmeticException) {
+        throw IllegalArgumentException("Duration too large: '$s'", e)
+    }
+}
+```

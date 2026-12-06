@@ -1,0 +1,25 @@
+Review this Android code. List the problems you find, most serious first, and say how to fix each.
+
+```kotlin
+class ProfileActivity : AppCompatActivity() {
+    private val viewModel: ProfileViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.profile)
+        GlobalScope.launch {
+            viewModel.profile.collect { p ->
+                findViewById<TextView>(R.id.name).text = p.name
+            }
+        }
+    }
+}
+
+class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
+    val profile = MutableStateFlow(Profile.EMPTY)
+
+    init {
+        viewModelScope.launch { profile.value = repo.load() }
+    }
+}
+```

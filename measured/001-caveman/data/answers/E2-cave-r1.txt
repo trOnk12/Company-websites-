@@ -1,0 +1,64 @@
+Use a `Channel` exposed as a Flow for one-off events. If you want only StateFlow vs SharedFlow: `SharedFlow` beats `StateFlow` for events, but both can lose or repeat them.
+
+**StateFlow**
+- Always holds a current value, so it needs an initial value.
+- New collectors get the latest value at once.
+- Equal consecutive values are dropped. Setting the same value twice emits once.
+- Fast updates are conflated: a slow collector sees only the latest value.
+- It models state: "what the screen looks like now".
+
+**SharedFlow**
+- No initial value.
+- `replay` is configurable. Default is 0, so new collectors get nothing old.
+- Equal values are not dropped.
+- No conflation by default.
+- It models a stream of things that happen.
+
+**Why StateFlow is wrong for "show snackbar"**
+- An event is not state. After screen rotation, a new collector gets the old value and the snackbar shows again.
+- Sending the same message twice shows it once, because equal values are dropped.
+
+**Why plain SharedFlow is risky**
+- With `replay = 0`, an event emitted while nobody collects is lost. This happens when the app is in the background or the screen is rotating.
+- With `replay = 1`, the event comes back after rotation, which is the StateFlow problem again.
+
+**Best fit: Channel**
+
+A `Channel` buffers events until a collector arrives. Each event is delivered once.
+
+```kotlin
+class MyViewModel : ViewModel() {
+    private val _events = Channel<UiEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
+
+    fun onSaveClicked() {
+        viewModelScope.launch { _events.send(UiEvent.ShowSnackbar("Saved")) }
+    }
+}
+
+sealed interface UiEvent {
+    data class ShowSnackbar(val message: String) : UiEvent
+}
+```
+
+Collect it in the UI with lifecycle awareness:
+
+```kotlin
+LaunchedEffect(Unit) {
+    viewModel.events.collect { /* show snackbar */ }
+}
+```
+
+In the View system, use `repeatOnLifecycle(Lifecycle.State.STARTED)`.
+
+A `Channel` has one limit: with several collectors, each event goes to only one of them. For a single screen this is fine.
+
+**Alternative (current Android guidance)**
+
+Put the event in the `StateFlow` state, for example `snackbarMessage: String?`. The UI shows it, then calls `viewModel.snackbarShown()`, which sets it back to `null`. Nothing is lost and nothing repeats. The cost is an extra function per event.
+
+**Pick**
+- `Channel` + `receiveAsFlow()` for simple one-off events.
+- State field plus a "consumed" call if you want events that can never be lost.
+
+I only read the prompt file, as asked. No tools were used for the answer and nothing in the repo was changed.

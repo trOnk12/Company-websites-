@@ -1,0 +1,33 @@
+Six problems, most serious first.
+
+1. **`by viewModels()` cannot build `ProfileViewModel`.** The class needs a `ProfileRepository` argument, but the default factory only calls a no-arg constructor. The app crashes on first access with "Cannot create an instance of class ProfileViewModel".
+   Fix: supply a factory, or use Hilt (`@HiltViewModel`, `@Inject constructor`, `@AndroidEntryPoint` on the Activity).
+   ```kotlin
+   private val viewModel: ProfileViewModel by viewModels { ProfileViewModelFactory(repo) }
+   ```
+
+2. **`GlobalScope.launch` runs on `Dispatchers.Default`, so the UI update happens off the main thread.** Setting `.text` there throws `CalledFromWrongThreadException`.
+
+3. **`GlobalScope` also leaks.** It outlives the Activity, so `collect` keeps running after `onDestroy` and holds the Activity. It also keeps collecting while the app is in the background.
+   Fix for 2 and 3: use `lifecycleScope` with `repeatOnLifecycle`. It runs on Main and stops collecting when the screen is not visible.
+   ```kotlin
+   lifecycleScope.launch {
+       repeatOnLifecycle(Lifecycle.State.STARTED) {
+           viewModel.profile.collect { p -> nameView.text = p.name }
+       }
+   }
+   ```
+
+4. **`repo.load()` has no error handling.** An exception inside `viewModelScope.launch` crashes the app. The UI also cannot tell loading from loaded.
+   Fix: wrap the call in `try/catch`, and expose a state type such as `Loading`, `Success(profile)` and `Error`.
+
+5. **`Profile.EMPTY` shows as if it were real data until the load finishes.** The user sees a blank profile, not a loading state. This is fixed by the `Loading` state from point 4.
+
+6. **`val profile = MutableStateFlow(...)` is public.** Any caller can write to it.
+   Fix: keep a private `_profile` and expose it with `asStateFlow()`.
+   ```kotlin
+   private val _profile = MutableStateFlow(Profile.EMPTY)
+   val profile: StateFlow<Profile> = _profile.asStateFlow()
+   ```
+
+7. **Minor: `findViewById` runs on every emission.** Look the view up once before `collect`, or use ViewBinding.

@@ -1,0 +1,25 @@
+Blocking JDBC call starves `Dispatchers.Default`. Move it to an IO dispatcher.
+
+Why:
+- `Dispatchers.Default` has one thread per CPU core (minimum 2). It is built for CPU work.
+- A JDBC call does not suspend. It holds its thread until the DB answers.
+- Under load, slow queries occupy every Default thread. Other coroutines wait for a free thread, so endpoints that never touch the DB stall too. Ktor request handling shares this pool.
+
+Fix:
+
+```kotlin
+suspend fun <T> db(block: () -> T): T =
+    withContext(Dispatchers.IO) { block() }
+
+val user = db { jdbc.query("SELECT ...") }
+```
+
+- `Dispatchers.IO` is for blocking calls. It allows up to 64 threads by default, and the limit is set by `kotlinx.coroutines.io.parallelism`.
+- Better: give the DB its own cap, so a slow DB cannot use up all IO threads. Size the cap to your connection pool:
+
+```kotlin
+val dbDispatcher = Dispatchers.IO.limitedParallelism(10) // match Hikari maximumPoolSize
+```
+
+- Set `maximumPoolSize` in HikariCP to the same number. More threads than connections only means threads waiting on the pool.
+- Long term: use a non-blocking driver (R2DBC), or Exposed's `newSuspendedTransaction`. Exposed still runs JDBC on a dispatcher you choose.

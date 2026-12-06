@@ -1,0 +1,23 @@
+Process death. Android kills your app's process while it sits in the background to free memory. ViewModel lives in process memory, so it dies with the process.
+
+Rotation only recreates the Activity. The process stays alive and the ViewModel survives. That is why rotation works and a long background stay does not.
+
+Fix by data type:
+
+- **Small UI state** (ids, search text, selected tab): use `SavedStateHandle`. Android saves it before the kill and restores it on return.
+- **Large or important data** (lists, user content): save it to disk with Room or DataStore. Reload it in the ViewModel on start. `SavedStateHandle` is only for small data, because the saved state has a size limit.
+
+```kotlin
+class MyViewModel(private val state: SavedStateHandle) : ViewModel() {
+    var query: String
+        get() = state["query"] ?: ""
+        set(value) { state["query"] = value }
+}
+```
+
+The ViewModel gets `SavedStateHandle` automatically when you use `by viewModels()` in an Activity or Fragment.
+
+To test:
+
+- Turn on "Don't keep activities" in Developer options, then leave the app and come back.
+- Or put the app in the background and run `adb shell am kill <your.package.name>`, then reopen it from Recents.

@@ -1,0 +1,41 @@
+Problems, most serious first:
+
+1. **GlobalScope.launch in the Activity (crash and leak).**
+   - `GlobalScope` is not tied to the screen. It keeps running after the Activity is destroyed, and it holds a reference to the Activity, so the Activity leaks.
+   - It starts on a background thread. Setting `.text` on a TextView from there throws `CalledFromWrongThreadException` (views can only be touched from the main thread).
+   - It also keeps collecting while the app is in the background.
+   - Fix: use `lifecycleScope` (cancelled when the Activity is destroyed) together with `repeatOnLifecycle`, which only collects while the screen is visible:
+   ```kotlin
+   lifecycleScope.launch {
+       repeatOnLifecycle(Lifecycle.State.STARTED) {
+           viewModel.profile.collect { p ->
+               findViewById<TextView>(R.id.name).text = p.name
+           }
+       }
+   }
+   ```
+   `lifecycleScope` runs on the main thread, so the view update is safe.
+
+2. **`by viewModels()` with a ViewModel that needs a constructor argument.**
+   - `ProfileViewModel(private val repo: ProfileRepository)` takes a parameter. The default factory can only create ViewModels with an empty constructor, so this crashes at runtime when the ViewModel is created.
+   - Fix: give it a factory (`viewModels { MyFactory(repo) }`), or use Hilt (`@HiltViewModel`, `@Inject constructor`, and `@AndroidEntryPoint` on the Activity).
+
+3. **Public `MutableStateFlow`.**
+   - `val profile = MutableStateFlow(...)` lets any other class change the state, for example `viewModel.profile.value = ...` from the Activity.
+   - Fix: keep it private and expose a read-only view:
+   ```kotlin
+   private val _profile = MutableStateFlow(Profile.EMPTY)
+   val profile: StateFlow<Profile> = _profile.asStateFlow()
+   ```
+
+4. **No error handling in `repo.load()`.**
+   - If `load()` throws (no network, for example), the exception is uncaught inside `viewModelScope.launch` and the app crashes.
+   - Fix: wrap it in `try/catch`, or use `runCatching`, and put the failure in the state.
+
+5. **`Profile.EMPTY` looks like real data.**
+   - The screen can't tell "still loading", "failed" and "this user really has an empty profile" apart.
+   - Fix: use a small state type, for example `sealed interface UiState { Loading, Success(profile), Error(message) }`, and show each case differently.
+
+6. **Minor cleanups.**
+   - `findViewById` runs on every emission. Use ViewBinding, or look the view up once.
+   - Loading in `init` is fine, but it makes retry and testing harder. Consider a `load()` or `refresh()` function that `init` calls.

@@ -1,0 +1,9 @@
+{
+ "C1": "unit tests (tests/C1Test.kt)",
+ "C2": "unit tests (tests/C2Test.kt)",
+ "C3": "unit tests (tests/C3Test.kt)",
+ "E1": ["rotation is a configuration change: the ViewModel is kept in memory across it", "in the background the system can kill the process, and the ViewModel goes with it (process death)", "fix: save small UI state with SavedStateHandle (or onSaveInstanceState) and reload the rest from persistent storage/repository"],
+ "E2": ["StateFlow always has a current value, replays the latest value to new collectors and drops equal consecutive values", "SharedFlow has no required value; replay and buffer are configurable", "for one-off events: a Channel (receiveAsFlow) or SharedFlow with replay 0, and the risk: an event sent with no collector (e.g. during rotation) can be lost or, with StateFlow, re-shown"],
+ "E3": ["Dispatchers.Default has only as many threads as CPU cores", "a blocking call holds its thread, so all other work scheduled on Default waits (the other endpoints use Default too)", "fix: run the blocking call on Dispatchers.IO or a limitedParallelism dispatcher sized to the connection pool (or a non-blocking driver / virtual threads)"],
+ "R1": ["GlobalScope: the collection outlives the Activity (leak) and is not lifecycle-aware; use lifecycleScope + repeatOnLifecycle", "UI updated off the main thread: GlobalScope.launch runs on Dispatchers.Default", "ViewModel has a constructor parameter but viewModels() has no factory: crash at runtime", "MutableStateFlow exposed publicly: expose StateFlow, keep the mutable one private"]
+}

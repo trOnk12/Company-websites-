@@ -1,0 +1,46 @@
+**Why it gets slow**
+
+Start with one fact: Dispatchers.Default has only as many threads as your machine has CPU cores (for example, 4 cores means 4 threads). It is built for work that uses the CPU the whole time, so a small pool is fine for that.
+
+A blocking JDBC call is different. The thread sits and waits for the database and does nothing else. A coroutine can only hand its thread back at a suspension point, and a blocking call has none. So the thread is stuck until the database answers.
+
+Example with made-up numbers: you have 4 Default threads and 4 slow queries running at once. All 4 threads are now waiting on the database. Every other coroutine on Default has to queue behind them. That includes the endpoints that never touch the database. They are not slow themselves. They are just waiting for a free thread.
+
+Think of 4 cashiers where each one is told to stand and wait for a delivery truck. Customers who only want to buy gum still have to queue.
+
+**The fix**
+
+Run blocking JDBC calls on a dispatcher meant for blocking work. This keeps your small CPU pool free:
+
+```kotlin
+suspend fun <T> db(block: () -> T): T =
+    withContext(Dispatchers.IO) { block() }
+
+// in a route
+get("/users") {
+    val users = db { userRepo.findAll() }   // blocking JDBC runs on IO threads
+    call.respond(users)
+}
+```
+
+What each part does:
+- `withContext(Dispatchers.IO)` moves the block onto the IO thread pool, which allows up to 64 threads by default. It is made for waiting.
+- Your coroutine suspends while the query runs, so the Default thread is free for other requests.
+- It then resumes with the result.
+
+**Better version: match the thread count to your connection pool**
+
+Your connection pool (HikariCP, for example) already limits how many queries can run at once. If it has 10 connections, more than 10 waiting threads gains you nothing. A dedicated dispatcher of that size also stops database traffic from using up all the IO threads:
+
+```kotlin
+val dbDispatcher = Dispatchers.IO.limitedParallelism(10) // same as the Hikari pool size
+
+suspend fun <T> db(block: () -> T): T =
+    withContext(dbDispatcher) { block() }
+```
+
+If you use Exposed, the equivalent is `newSuspendedTransaction(dbDispatcher) { ... }`.
+
+**Also worth knowing**
+- To find the cause, take a thread dump under load. If the `DefaultDispatcher-worker-*` threads are all sitting inside JDBC calls, this is the problem.
+- Truly non-blocking drivers (R2DBC, or Vert.x SQL client) remove the problem completely, but moving the blocking calls to the right dispatcher is usually enough.

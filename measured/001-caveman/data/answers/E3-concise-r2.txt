@@ -1,0 +1,22 @@
+**Why:** Dispatchers.Default has only as many threads as CPU cores (minimum 2). A blocking JDBC call holds one of those threads for the whole query. Under load, enough queries run at once to occupy every thread, so no thread is left for other coroutines. Ktor request handling runs on the same pool, so endpoints that never touch the database stall too.
+
+**Fix:** Run the blocking calls on `Dispatchers.IO`, which is built for blocking work and has up to 64 threads by default.
+
+```kotlin
+suspend fun <T> db(block: () -> T): T = withContext(Dispatchers.IO) { block() }
+```
+
+Wrap every JDBC call in it.
+
+Better still, give the database its own bounded dispatcher:
+
+```kotlin
+val dbDispatcher = Dispatchers.IO.limitedParallelism(poolSize)
+```
+
+Set `poolSize` to match your HikariCP connection pool size. That way, a flood of queries can't take over the shared IO threads either.
+
+**Also check:**
+- Size the connection pool sensibly. Requests queue up waiting for a connection if it's too small.
+- Add query timeouts, so one slow query doesn't hold a thread indefinitely.
+- If you can, use a framework like Exposed with `newSuspendedTransaction`, or an async/R2DBC driver. Both avoid blocking a thread.

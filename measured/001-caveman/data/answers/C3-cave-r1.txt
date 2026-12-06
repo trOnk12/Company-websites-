@@ -1,0 +1,28 @@
+Data race. `value++` is read, add, write: three steps, not atomic. `Dispatchers.Default` runs coroutines on many threads. Two threads read the same `value`, both write `value + 1`, one increment is lost. Hence 99_874 not 100_000.
+
+Fix: use `AtomicInteger`. `incrementAndGet()` is one atomic step. `countTo` signature unchanged.
+
+```kotlin
+import kotlinx.coroutines.*
+import java.util.concurrent.atomic.AtomicInteger
+
+class Counter {
+    private val _value = AtomicInteger(0)
+    val value: Int get() = _value.get()
+    fun increment() { _value.incrementAndGet() }
+}
+
+suspend fun countTo(n: Int): Int {
+    val counter = Counter()
+    coroutineScope {
+        repeat(n) {
+            launch(Dispatchers.Default) { counter.increment() }
+        }
+    }
+    return counter.value
+}
+```
+
+`coroutineScope` waits for all children, so the final read of `counter.value` sees every increment.
+
+Alternatives: `Mutex` with `withLock` (needs suspend context, slower here), or `limitedParallelism(1)` dispatcher (serializes all work). `AtomicInteger` is simplest for a plain counter.

@@ -1,0 +1,34 @@
+**Why it happens**
+
+`value++` looks like one step, but it is three: read `value`, add 1, write it back. `Dispatchers.Default` runs your 100,000 coroutines on several threads at the same time. Two threads can read the same number, for example 500, and both write back 501. One increment is lost. That is a race condition. You saw 99,874, so about 126 increments were lost.
+
+`coroutineScope` is not the problem. It does wait for every `launch` to finish. The lost updates happen inside the coroutines.
+
+**How to fix it**
+
+Make the increment atomic. `AtomicInteger.incrementAndGet()` does the read, add and write as one indivisible step, so no thread can slip in between.
+
+```kotlin
+import kotlinx.coroutines.*
+import java.util.concurrent.atomic.AtomicInteger
+
+class Counter {
+    private val _value = AtomicInteger(0)
+    val value: Int get() = _value.get()
+    fun increment() { _value.incrementAndGet() }
+}
+
+suspend fun countTo(n: Int): Int {
+    val counter = Counter()
+    coroutineScope {
+        repeat(n) {
+            launch(Dispatchers.Default) { counter.increment() }
+        }
+    }
+    return counter.value
+}
+```
+
+`countTo` keeps its signature. `counter.value` is read after `coroutineScope` returns, so all the coroutines have finished by then.
+
+A `Mutex` or `synchronized` would also work. For a plain counter, `AtomicInteger` is the simplest and fastest.

@@ -1,0 +1,37 @@
+**Why it happens**
+
+`value++` looks like one step, but it is three: read `value`, add 1, write the result back. `Dispatchers.Default` runs your 100,000 coroutines on several threads at once. Two threads can both read the same number, say 41. Each adds 1 and writes 42. Two increments happened, but the counter only went up by one. That lost update is a data race, and it is why you saw 99_874 instead of 100_000. The result changes from run to run because it depends on thread timing.
+
+Marking `value` as `@Volatile` would not fix it. `@Volatile` makes writes visible to other threads, but it does not make read, add and write happen as one step.
+
+**The fix**
+
+Use an `AtomicInteger`. Its `incrementAndGet()` does the whole read-add-write as one indivisible operation, so no update is lost. `countTo` keeps its signature.
+
+```kotlin
+import kotlinx.coroutines.*
+import java.util.concurrent.atomic.AtomicInteger
+
+class Counter {
+    private val _value = AtomicInteger(0)
+    val value: Int get() = _value.get()
+    fun increment() { _value.incrementAndGet() }
+}
+
+suspend fun countTo(n: Int): Int {
+    val counter = Counter()
+    coroutineScope {
+        repeat(n) {
+            launch(Dispatchers.Default) { counter.increment() }
+        }
+    }
+    return counter.value
+}
+```
+
+`coroutineScope` waits for all the launched children to finish. So the final `counter.value` read happens after every increment, and it returns exactly `n`.
+
+**Alternatives**
+
+- Wrap `value++` in `synchronized(this)` or a `Mutex`. This is correct but slower for a simple counter.
+- Run everything on a single thread with `limitedParallelism(1)`. This works but gives up the parallelism.

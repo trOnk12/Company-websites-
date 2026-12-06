@@ -1,0 +1,26 @@
+Use **SharedFlow** for one-off UI events like "show a snackbar".
+
+- **StateFlow** holds a current state. It always has a value, new collectors get that value right away, and it skips repeated equal values. It suits state such as "what the screen looks like now".
+- **SharedFlow** is a stream of events. It has no required initial value and, with the default `replay = 0`, new collectors get nothing from the past. It does not skip repeated values. It suits things that happen once.
+
+A snackbar is an event, not state. With StateFlow, the snackbar would show again after a screen rotation because the collector re-reads the last value. Two identical events in a row would also be merged into one.
+
+```kotlin
+class MyViewModel : ViewModel() {
+    private val _events = MutableSharedFlow<UiEvent>()
+    val events = _events.asSharedFlow()
+
+    fun onSaveClicked() {
+        viewModelScope.launch { _events.emit(UiEvent.ShowSnackbar("Saved")) }
+    }
+}
+```
+
+One catch: with `replay = 0`, an event emitted while nobody is collecting (for example, the app is in the background) is lost. If you can't afford to lose events, use a `Channel` with `receiveAsFlow()`. It buffers events until a collector arrives and delivers each one once:
+
+```kotlin
+private val _events = Channel<UiEvent>(Channel.BUFFERED)
+val events = _events.receiveAsFlow()
+```
+
+Many teams prefer keeping the snackbar as state and clearing it after it has been shown, which also avoids losing events. For a simple case, SharedFlow or Channel is fine.

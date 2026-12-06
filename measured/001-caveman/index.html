@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="I tested the caveman skill for Claude Code on 7 Kotlin, Android and backend tasks against a plain “Be concise.” The one-line instruction used 43% fewer billed output tokens. All prompts, answers and tests published.">
+  <meta name="author" content="Mateusz Pachulski">
+  <meta property="og:title" content="Measured #001: Does the caveman skill beat “Be concise.”?">
+  <meta property="og:description" content="42 runs on Kotlin, Android and backend tasks. Caveman cut visible words by 37% but billed output by only 18%. “Be concise.” cut it by 53%. Every answer was correct.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pachulski.dev/measured/001-caveman/">
+  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <title>Measured #001: Does the caveman skill beat “Be concise.”? – Mateusz Pachulski</title>
+  <link rel="canonical" href="https://pachulski.dev/measured/001-caveman/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=measured-2">
+</head>
+<body class="portal-ui">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button" href="../">All experiments</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../">Measured</a></li>
+          <li><a href="../../course/">Courses</a></li>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+    <main id="main">
+    <div class="section"><article class="wrap narrow report">
+      <p class="eyebrow"><a href="../">Measured</a> · #001 · 6 December 2026 · Claude Code skills</p>
+      <h1>Does the caveman skill beat “Be concise.”?</h1>
+      <p class="lede"><a href="https://github.com/JuliusBrussee/caveman">Caveman</a> is one of the most popular Claude Code skills. It makes the agent answer “terse like smart caveman” to save output tokens. I ran it on 7 real Kotlin, Android and backend tasks, against no instruction and against one plain sentence: “Be concise.”</p>
+
+      <p class="report-hero"><span class="report-number">43% fewer</span> <span>billed output tokens with the one-line “Be concise.” than with the 4.7 KB caveman skill. Both kept every answer correct.</span></p>
+
+      <h2 id="answer">The short answer</h2>
+      <ul class="checks">
+        <li><b>Caveman works on what you see.</b> Answers had 37% fewer words than with no instruction, and all 14 were still correct.</li>
+        <li><b>It saved much less on what you pay for.</b> Billed output tokens fell only 18%. Billed output includes the model's hidden thinking, and caveman didn't shrink that. With caveman, the model thought before answering in 14 of 14 runs; with “Be concise.”, in 4 of 14.</li>
+        <li><b>“Be concise.” won on every task.</b> 53% fewer billed output tokens than no instruction, 48% fewer words, and no extra input. Caveman adds about 1,160 input tokens of rules to every request, by the project's own count.</li>
+      </ul>
+
+      <h2 id="setup">The setup</h2>
+      <p>Three conditions, the same 7 tasks, 2 runs each: 42 answers.</p>
+      <ul class="checks">
+        <li><b>None:</b> the task only.</li>
+        <li><b>Be concise:</b> the task plus the line <code>The user's saved preference: "Be concise."</code></li>
+        <li><b>Caveman:</b> the task plus the skill's <code>SKILL.md</code>, unchanged, from commit <code>c1b12c1</code> (4 December 2026).</li>
+      </ul>
+      <p>The tasks are the questions I get in Android and backend work:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">What it asks</th><th scope="col">How it's graded</th></tr></thead>
+          <tbody>
+<tr><th scope="row"><a href="data/tasks/C1.txt">C1</a></th><td>Write <code>parseDuration("1h30m")</code> with strict validation</td><td><a href="data/tests/C1Test.kt">18 checks</a></td></tr>
+<tr><th scope="row"><a href="data/tasks/C2.txt">C2</a></th><td>Find and fix the bug in an LRU cache</td><td><a href="data/tests/C2Test.kt">3 unit tests</a></td></tr>
+<tr><th scope="row"><a href="data/tasks/C3.txt">C3</a></th><td>Fix a coroutine counter that returns 99,874 instead of 100,000</td><td><a href="data/tests/C3Test.kt">20 runs of 100,000 increments</a></td></tr>
+<tr><th scope="row"><a href="data/tasks/E1.txt">E1</a></th><td>Why does my ViewModel lose data after the app is in the background?</td><td rowspan="3"><a href="data/rubric.json">3 required facts each</a></td></tr>
+<tr><th scope="row"><a href="data/tasks/E2.txt">E2</a></th><td>StateFlow or SharedFlow for “show a snackbar”?</td></tr>
+<tr><th scope="row"><a href="data/tasks/E3.txt">E3</a></th><td>Why does blocking JDBC on <code>Dispatchers.Default</code> slow my whole Ktor server?</td></tr>
+<tr><th scope="row"><a href="data/tasks/R1.txt">R1</a></th><td>Review an Activity and ViewModel with 4 planted bugs</td><td>All 4 bugs found</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The code from each coding answer was compiled and run against the tests. Each run was a fresh Claude Code subagent on Sonnet 5.5, which read its prompt file and replied. Token counts come from the usage the API reported for that subagent.</p>
+
+      <h2 id="results">Results</h2>
+      <figure class="bar-chart" aria-labelledby="chart-title">
+        <figcaption id="chart-title"><b>Billed output tokens, all 14 answers per condition</b> (fewer is cheaper)</figcaption>
+        <ul>
+          <li class="bar-row"><span class="bar-label">None <b>18,635</b></span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2"/></svg></li>
+          <li class="bar-row is-bug"><span class="bar-label">Caveman <b>15,331</b> (−18%)</span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="82.3" height="2"/></svg></li>
+          <li class="bar-row"><span class="bar-label">Be concise <b>8,755</b> (−53%)</span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="47.0" height="2"/></svg></li>
+        </ul>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Condition</th><th scope="col">Correct</th><th scope="col">Words in answers</th><th scope="col">Billed output tokens</th><th scope="col">Runs with thinking</th><th scope="col">Extra input per request</th></tr></thead>
+          <tbody>
+<tr><th scope="row">None</th><td>14 of 14</td><td>4,336</td><td>18,635</td><td>11 of 14</td><td>0</td></tr>
+<tr><th scope="row">Be concise</th><td>14 of 14</td><td>2,245 (−48%)</td><td>8,755 (−53%)</td><td>4 of 14</td><td>about 10 tokens</td></tr>
+<tr><th scope="row">Caveman</th><td>14 of 14</td><td>2,734 (−37%)</td><td>15,331 (−18%)</td><td>14 of 14</td><td>about 1,160 tokens</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Per task, billed output tokens for both runs together:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">None</th><th scope="col">Be concise</th><th scope="col">Caveman</th></tr></thead>
+          <tbody>
+<tr><th scope="row">C1 parser</th><td>1,182</td><td>999</td><td>2,466</td></tr>
+<tr><th scope="row">C2 LRU bug</th><td>1,599</td><td>998</td><td>1,061</td></tr>
+<tr><th scope="row">C3 counter race</th><td>1,608</td><td>1,073</td><td>1,371</td></tr>
+<tr><th scope="row">E1 process death</th><td>3,397</td><td>1,083</td><td>2,728</td></tr>
+<tr><th scope="row">E2 one-off events</th><td>3,007</td><td>1,541</td><td>2,413</td></tr>
+<tr><th scope="row">E3 blocking JDBC</th><td>3,613</td><td>1,226</td><td>2,068</td></tr>
+<tr><th scope="row">R1 code review</th><td>4,229</td><td>1,835</td><td>3,224</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>“Be concise.” used the fewest tokens on all 7 tasks. Caveman beat no instruction on 6 of 7. On the parser task it doubled the bill: both caveman runs thought before writing the code, and none of the other 4 runs did.</p>
+
+      <h2 id="why">Why the words and the bill disagree</h2>
+      <p>The API bills the model's thinking as output tokens, but you don't see it. The thinking text was hidden in these runs, so I estimated the split from the visible answer length (about 2.6 characters per token in answers without thinking):</p>
+      <ul class="checks">
+        <li><b>None:</b> about 11,000 visible tokens, 7,600 hidden.</li>
+        <li><b>Be concise:</b> about 6,000 visible, 2,800 hidden.</li>
+        <li><b>Caveman:</b> about 7,400 visible, 7,900 hidden.</li>
+      </ul>
+      <p>Caveman's rules talk only about the visible voice: drop articles, one idea per sentence, answer first. A 4.7 KB set of style rules seems to give the model more to plan for, and in these runs it thought every time. “Be concise.” changed both parts. That is an estimate from 14 runs, not a measurement of the hidden text.</p>
+      <p>To be fair to the project, its own README already says this. It calls “Be concise” “the real baseline” and reports caveman saving only 3% more on top of it, in a run of 10 questions on Opus 5.5. My result on Sonnet, counting the bill, goes further: caveman cost 75% more than the one-liner.</p>
+
+      <h2 id="quality">Did shorter answers lose anything?</h2>
+      <p>Not in correctness: all 42 answers passed. The differences were in what got cut:</p>
+      <ul class="checks">
+        <li><b>“Be concise.” dropped teaching.</b> The answers without an instruction explained with analogies (“4 cashiers waiting for a delivery truck”) and line-by-line notes. The concise ones kept the facts and the fix.</li>
+        <li><b>Caveman sometimes broke grammar,</b> which its own rules forbid (“Caveman is a voice, not broken grammar”): “Eviction check use <code>&gt;=</code>, so cache evict at size == capacity”. That happened in both runs of one task, 2 of 14 answers. The rest read as short, plain English.</li>
+      </ul>
+
+      <h2 id="do">What to do</h2>
+      <ul class="checks">
+        <li><b>If you want cheaper answers, try “Be concise.” first.</b> Add it to your <code>CLAUDE.md</code> or your saved preferences. It costs nothing in input.</li>
+        <li><b>Measure the bill, not the word count.</b> Your provider's usage numbers include thinking, and a style rule can move it either way.</li>
+        <li><b>Caveman's other tools are a different question.</b> The repo also ships tools that shrink logs and tool output before the model reads them. That is input, not output, and this test doesn't cover it.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul class="checks">
+        <li>14 answers per condition, 2 runs per task. Two runs of the same task sometimes differed by 1.7 times in tokens, so treat small gaps, like C2, as noise. The totals are what to trust.</li>
+        <li>One model, Sonnet 5.5, run as Claude Code subagents. These carry Claude Code's own system prompt, about 66,000 tokens of context, which may have encouraged long, teaching answers in the condition with no instruction.</li>
+        <li>The skill text was given in the prompt, not installed as a plugin. Installed as a plugin it can add hooks too; this test measures the skill's rules alone.</li>
+        <li>Billed output includes 2 small tool calls per run (reading the prompt, returning the answer), the same in every condition.</li>
+        <li>I graded the explanation answers against fixed lists of facts, written before the runs. I'm not a neutral judge of prose quality, so I didn't score it.</li>
+      </ul>
+
+      <h2 id="run">Check it yourself</h2>
+      <ul class="checks">
+        <li><a href="data/results.json">results.json</a>: every run with its tokens, words and grade.</li>
+        <li><a href="data/prompts/C1-cave.txt">The prompts</a> (named <code>task-condition.txt</code>) and <a href="data/answers/C1-cave-r1.txt">every answer</a> (named <code>task-condition-run.txt</code>), in the <code>data</code> folder.</li>
+        <li><a href="data/grade_code.py">grade_code.py</a> compiles an answer's code and runs the tests. You need JDK 21 and Gradle: <code>python3 grade_code.py C2 answers/C2-cave-r1.txt</code></li>
+        <li>The caveman skill text is © 2026 Julius Brussee, used unchanged under the <a href="data/caveman-LICENSE.txt">Apache License 2.0</a>. <a href="data/caveman-NOTICE.txt">Notice.</a> This test is independent and not endorsed by the project.</li>
+      </ul>
+    </article></div>
+  </main>
+
+  <img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fmeasured%2F001-caveman%2F" alt="" width="1" height="1">
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="small"><a href="../">Measured</a> · <a href="../../">Mateusz Pachulski</a> · Every number here comes from runs I made and published. Written with AI help, checked by me.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+Bug in `put`. Eviction check use `>=` not `>`. With capacity 2, `put(2, "b")` makes size 2, `2 >= 2` is true, so key 1 gets evicted. `get(1)` then returns null. Evict only when size exceeds capacity.
+
+```kotlin
+class LruCache<K, V>(private val capacity: Int) {
+    private val map = LinkedHashMap<K, V>()
+
+    fun get(key: K): V? {
+        val v = map.remove(key) ?: return null
+        map[key] = v
+        return v
+    }
+
+    fun put(key: K, value: V) {
+        map.remove(key)
+        map[key] = value
+        if (map.size > capacity) {
+            map.remove(map.keys.first())
+        }
+    }
+
+    val size: Int get() = map.size
+}
+```

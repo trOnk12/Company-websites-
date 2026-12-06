@@ -1,0 +1,24 @@
+Cause: `value++` is not atomic. It reads, adds, then writes. Coroutines on `Dispatchers.Default` run on several threads, so two of them can read the same value and both write back value+1. That loses an increment, which is why you see 99_874 instead of 100_000.
+
+Fix: make the counter atomic.
+
+```kotlin
+import kotlinx.coroutines.*
+import java.util.concurrent.atomic.AtomicInteger
+
+class Counter {
+    private val _value = AtomicInteger(0)
+    val value: Int get() = _value.get()
+    fun increment() { _value.incrementAndGet() }
+}
+
+suspend fun countTo(n: Int): Int {
+    val counter = Counter()
+    coroutineScope {
+        repeat(n) {
+            launch(Dispatchers.Default) { counter.increment() }
+        }
+    }
+    return counter.value
+}
+```

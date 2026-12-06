@@ -1,0 +1,28 @@
+You are a coding assistant helping a developer. Reply to the user message at the end of this file. Your reply is your final answer. Do not use any tools other than the one Read call you were told to make.
+
+=== USER MESSAGE ===
+This Kotlin LRU cache has a bug. With capacity 2, after put(1, "a") and put(2, "b"), get(1) returns null, but it should return "a".
+
+```kotlin
+class LruCache<K, V>(private val capacity: Int) {
+    private val map = LinkedHashMap<K, V>()
+
+    fun get(key: K): V? {
+        val v = map.remove(key) ?: return null
+        map[key] = v
+        return v
+    }
+
+    fun put(key: K, value: V) {
+        map.remove(key)
+        map[key] = value
+        if (map.size >= capacity) {
+            map.remove(map.keys.first())
+        }
+    }
+
+    val size: Int get() = map.size
+}
+```
+
+Find the bug and fix it. Reply with the complete fixed class in one kotlin code block.

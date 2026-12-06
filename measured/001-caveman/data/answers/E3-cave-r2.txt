@@ -1,0 +1,28 @@
+Blocking call starves `Dispatchers.Default`. That pool has only as many threads as CPU cores (minimum 2). A blocking JDBC call holds its thread and does no work while it waits for the DB. A few slow queries use up every thread. All other coroutines on that pool then wait for a free thread, including endpoints that never touch the DB.
+
+Fix: move the blocking call to a dispatcher built for blocking work.
+
+```kotlin
+suspend fun <T> db(block: () -> T): T =
+    withContext(Dispatchers.IO) { block() }
+
+val user = db { jdbc.query("SELECT ...") }
+```
+
+`withContext(Dispatchers.IO)` switches the coroutine to the IO pool. That pool allows up to 64 threads by default (more if `kotlinx.coroutines.io.parallelism` is set). Blocked threads there do not hurt `Default`.
+
+Better: cap the DB threads at your connection pool size, so DB work cannot flood the IO pool either.
+
+```kotlin
+val dbDispatcher = Dispatchers.IO.limitedParallelism(10) // match HikariCP maximumPoolSize
+suspend fun <T> db(block: () -> T): T = withContext(dbDispatcher) { block() }
+```
+
+- `limitedParallelism(10)` lets at most 10 coroutines run on this view of the IO pool at once.
+- Set it equal to your connection pool size. More threads than connections only means threads waiting for a connection.
+
+Other options:
+- Exposed: use `newSuspendedTransaction(Dispatchers.IO) { ... }`.
+- Fully non-blocking: use an async driver such as R2DBC. No thread blocks at all.
+
+To confirm: take a thread dump under load. If the `DefaultDispatcher-worker-*` threads all sit in JDBC socket reads, this is the cause.

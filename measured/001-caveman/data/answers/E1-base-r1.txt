@@ -1,0 +1,32 @@
+Short answer: a ViewModel only survives things that keep your app's process alive. Rotation does. Android killing your app while it sits in the background does not.
+
+The core principle: an object lives only as long as something holds it in memory, and all memory belongs to the app's process.
+
+Analogy: the process is a workshop. The ViewModel is a tool on the workshop's shelf.
+- Rotation: the Activity (the room you look at) is torn down and rebuilt, but the workshop stays open. The ViewModel sits on a shelf that is kept outside that room (in the ViewModelStore), so the new room finds it again. Data is kept.
+- Background for a while: Android needs memory for other apps, so it closes the whole workshop (this is called process death). The shelf and every tool on it are gone. Nothing can be held by something that no longer exists.
+
+When you come back, Android starts a new process, rebuilds your Activity, and creates a brand-new, empty ViewModel. It looks like the app "forgot" everything, but really the old ViewModel was destroyed.
+
+Two look-alike things to keep apart:
+- Configuration change (rotation, dark mode, language): the Activity is recreated, the process lives. ViewModel survives.
+- Process death: the whole process is killed. ViewModel does not survive.
+
+What to do. Pick by what kind of data it is:
+1. Small UI state (a text field, selected tab, an item id, scroll position): use SavedStateHandle inside the ViewModel. Android saves this small bundle outside your process before it can kill you, and hands it back when the app is recreated.
+2. Real data (lists, user content, anything large or important): store it on disk, in Room (a local database) or DataStore (small key-value settings), and reload it when the ViewModel starts. Or re-fetch it from the server.
+
+Simplified sketch:
+
+class MyViewModel(private val state: SavedStateHandle) : ViewModel() {
+    // survives rotation AND process death
+    var query: String
+        get() = state["query"] ?: ""
+        set(value) { state["query"] = value }
+}
+
+Line by line: SavedStateHandle is a small saved box that Android gives your ViewModel. Reading state["query"] takes the saved value, or "" if none exists. Writing state["query"] = value puts the new value in the box, and Android keeps that box safe even if the process dies. Keep it small, because it has a size limit (around 1 MB shared across the app), so do not put lists or images in it. Store ids and simple values, then load the big data from Room or the network.
+
+How to test it: turn on "Don't keep activities" in Developer options, or run `adb shell am kill your.package.name` while the app is in the background (adb is the command-line tool that talks to your phone, `am kill` kills only a backgrounded app's process, and the last part is your app's package name). Then reopen the app and see what comes back.
+
+Quick check: does the ViewModel keep data when the process itself is killed? No. That is why the data needs to be saved outside the process.

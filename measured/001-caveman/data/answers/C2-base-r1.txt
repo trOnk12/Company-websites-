@@ -1,0 +1,23 @@
+The bug is in `put`. It evicts when `map.size >= capacity`, so the second `put` makes the size 2, which is already `>= 2`, and it evicts key 1 too early. The check should be `>`, so eviction only happens when the cache goes over capacity.
+
+```kotlin
+class LruCache<K, V>(private val capacity: Int) {
+    private val map = LinkedHashMap<K, V>()
+
+    fun get(key: K): V? {
+        val v = map.remove(key) ?: return null
+        map[key] = v
+        return v
+    }
+
+    fun put(key: K, value: V) {
+        map.remove(key)
+        map[key] = value
+        if (map.size > capacity) {
+            map.remove(map.keys.first())
+        }
+    }
+
+    val size: Int get() = map.size
+}
+```

@@ -1,0 +1,43 @@
+**Problems, most serious first**
+
+1. **The ViewModel can't be created, so the app crashes on start.**
+   - `ProfileViewModel` needs a `ProfileRepository` in its constructor. `by viewModels()` with no factory can only build a ViewModel that has an empty constructor.
+   - At runtime you get a "Cannot create an instance of ProfileViewModel" exception.
+   - Fix: give `viewModels` a factory, for example `by viewModels { ProfileViewModelFactory(repo) }`. With Hilt, add `@HiltViewModel`, `@Inject constructor`, and `@AndroidEntryPoint` on the Activity.
+
+2. **`GlobalScope.launch` ties the work to the whole app, not to the screen.**
+   - It keeps collecting after the Activity is destroyed. The lambda holds the Activity through `findViewById`, so the Activity can't be garbage collected (a memory leak). It also keeps running while the app is in the background.
+   - Fix: use `lifecycleScope` instead of `GlobalScope`.
+
+3. **The view is updated from a background thread, which can crash.**
+   - `GlobalScope.launch` runs on `Dispatchers.Default`, a background thread. Setting `.text` on a view from there can throw `CalledFromWrongThreadException`.
+   - `lifecycleScope` runs on the main thread, so it fixes this too.
+
+4. **Collecting is not tied to the visible state of the screen.**
+   - Even with `lifecycleScope`, collection continues while the screen is stopped, which wastes work.
+   - Fix:
+     ```kotlin
+     lifecycleScope.launch {
+         repeatOnLifecycle(Lifecycle.State.STARTED) {
+             viewModel.profile.collect { p -> nameView.text = p.name }
+         }
+     }
+     ```
+   - `repeatOnLifecycle(STARTED)` starts collecting when the screen becomes visible. It cancels collecting when the screen is hidden.
+
+5. **A failed load crashes the app.**
+   - If `repo.load()` throws (no network, for example), the exception is uncaught inside `viewModelScope.launch`. The app crashes.
+   - Fix: wrap the call in `try/catch`, or use `runCatching`. Expose a state with Loading, Success, and Error cases, so the screen can show a message.
+
+6. **The state is exposed as a writable `MutableStateFlow`.**
+   - Anyone, including the Activity, can set `viewModel.profile.value`. That breaks the rule that only the ViewModel changes its own state.
+   - Fix:
+     ```kotlin
+     private val _profile = MutableStateFlow(Profile.EMPTY)
+     val profile: StateFlow<Profile> = _profile.asStateFlow()
+     ```
+
+7. **Smaller issues.**
+   - `Profile.EMPTY` shows a blank name until the load finishes. A Loading state would be clearer.
+   - `findViewById` runs on every emission. Look the view up once, or use ViewBinding.
+   - The load only runs in `init`, so there's no way to retry it. Move it into a `load()` function that `init` calls and a retry button can call again.

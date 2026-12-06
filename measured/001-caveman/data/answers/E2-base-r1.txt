@@ -1,0 +1,78 @@
+Short answer: for a one-off "show a snackbar" event, don't use StateFlow. SharedFlow can work but has a catch. The safest simple choice is a Channel exposed as a Flow. Google's current guidance is to keep the event as part of the state and clear it once it has been shown.
+
+**The core idea**
+- State is something that is always true right now, like "the screen is loading" or "the user's name is Anna". A new screen that appears should immediately see it.
+- An event is something that happens once, like "show this snackbar". A new screen that appears later should NOT see it again.
+
+**StateFlow**
+- It always holds exactly one current value, and you must give it an initial value.
+- Anyone who starts collecting gets the latest value straight away.
+- If you set a value equal to the current one, nothing is sent. It skips duplicates.
+- That is great for state. It is bad for events, for two reasons:
+  1. Two identical snackbars in a row ("Error", then "Error" again) would be swallowed, because the value did not change.
+  2. When the screen rotates, the new screen collects again and gets the old value again. The snackbar shows a second time.
+
+**SharedFlow**
+- It broadcasts values to whoever is collecting right now. It has no initial value, and it does not skip duplicates.
+- How many old values a new collector receives is set by `replay`.
+  - `replay = 0` means new collectors get nothing old. This is the right setting for events.
+  - But with `replay = 0`, if nobody is collecting at that moment (for example, the app is in the background or the screen is mid-rotation), the event is lost.
+  - With `replay = 1`, you get the same "shows again after rotation" problem as StateFlow.
+
+**Option A: Channel as a Flow (simple, and nothing gets lost)**
+A Channel is like a mailbox. The ViewModel puts a message in, and exactly one collector takes it out. If nobody is there yet, the message waits.
+
+```kotlin
+class MyViewModel : ViewModel() {
+    // Mailbox for one-off events. BUFFERED lets messages wait if no one is listening yet.
+    private val _events = Channel<UiEvent>(Channel.BUFFERED)
+    // Expose it as a Flow so the screen can only read, not send.
+    val events = _events.receiveAsFlow()
+
+    fun onSaveFailed() {
+        // trySend puts a message in the mailbox without suspending.
+        _events.trySend(UiEvent.ShowSnackbar("Save failed"))
+    }
+}
+
+sealed interface UiEvent {
+    data class ShowSnackbar(val message: String) : UiEvent
+}
+```
+
+In the screen, collect it only while the screen is visible:
+
+```kotlin
+LaunchedEffect(Unit) {
+    viewModel.events.collect { event ->
+        when (event) {
+            is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+        }
+    }
+}
+```
+
+(In the old View system, use `repeatOnLifecycle(Lifecycle.State.STARTED)` around `collect`.)
+
+One limit: with a Channel, only one collector receives each event. That is normally what you want for a snackbar.
+
+**Option B: put it in the state (Google's recommended way)**
+Treat "there is a message to show" as state. The screen shows it, then tells the ViewModel it was shown, and the ViewModel clears it.
+
+```kotlin
+data class UiState(val snackbarMessage: String? = null)
+
+private val _state = MutableStateFlow(UiState())
+val state = _state.asStateFlow()
+
+fun onSaveFailed() { _state.update { it.copy(snackbarMessage = "Save failed") } }
+fun onSnackbarShown() { _state.update { it.copy(snackbarMessage = null) } }
+```
+
+Nothing can be lost or shown twice, because the message stays until the screen confirms it was shown. The cost is a little more code.
+
+**Which one to pick**
+- Current screen data (loading, list, text): StateFlow.
+- One-off event, simple code: Channel with `receiveAsFlow()`.
+- One-off event that must never be missed: Option B, the state with a "shown" call. Use this one if losing the event would be a real bug.
+- SharedFlow with `replay = 0` is fine for events that are only useful to whoever is listening at that moment. Don't use it for a snackbar the user must see.

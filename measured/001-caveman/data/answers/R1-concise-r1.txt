@@ -1,0 +1,31 @@
+Problems, most serious first:
+
+1. **`GlobalScope.launch` leaks the activity.** The coroutine isn't tied to the lifecycle. It keeps collecting after the activity is destroyed and holds a reference to it through `findViewById`. This causes leaks and possible crashes. The collection also runs on a background dispatcher, and views must be touched on the main thread.
+   Fix: use `lifecycleScope` with `repeatOnLifecycle`:
+   ```kotlin
+   lifecycleScope.launch {
+       repeatOnLifecycle(Lifecycle.State.STARTED) {
+           viewModel.profile.collect { p ->
+               findViewById<TextView>(R.id.name).text = p.name
+           }
+       }
+   }
+   ```
+
+2. **`ProfileViewModel` has a constructor parameter but `by viewModels()` has no factory.** The default factory can't build it, so the app crashes at runtime with "Cannot create an instance of ProfileViewModel".
+   Fix: pass a `ViewModelProvider.Factory`, or use Hilt (`@HiltViewModel` + `@AndroidEntryPoint`).
+
+3. **`MutableStateFlow` is public.** Any caller can change the state.
+   Fix: keep it private and expose a read-only flow:
+   ```kotlin
+   private val _profile = MutableStateFlow(Profile.EMPTY)
+   val profile: StateFlow<Profile> = _profile.asStateFlow()
+   ```
+
+4. **`repo.load()` has no error handling.** An exception in `viewModelScope.launch` crashes the app.
+   Fix: wrap it in `try/catch`, and model loading and error states, for example with a sealed `UiState`.
+
+5. **The UI starts with `Profile.EMPTY`.** The user sees blank or placeholder data until the load finishes.
+   Fix: use a loading state instead of fake data.
+
+6. **Minor: `findViewById` runs on every emission.** Fix: cache the view, or use ViewBinding.

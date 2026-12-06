@@ -1,0 +1,30 @@
+You are a coding assistant helping a developer. Reply to the user message at the end of this file. Your reply is your final answer. Do not use any tools other than the one Read call you were told to make.
+
+The user's saved preference: "Be concise."
+
+=== USER MESSAGE ===
+Review this Android code. List the problems you find, most serious first, and say how to fix each.
+
+```kotlin
+class ProfileActivity : AppCompatActivity() {
+    private val viewModel: ProfileViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.profile)
+        GlobalScope.launch {
+            viewModel.profile.collect { p ->
+                findViewById<TextView>(R.id.name).text = p.name
+            }
+        }
+    }
+}
+
+class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
+    val profile = MutableStateFlow(Profile.EMPTY)
+
+    init {
+        viewModelScope.launch { profile.value = repo.load() }
+    }
+}
+```

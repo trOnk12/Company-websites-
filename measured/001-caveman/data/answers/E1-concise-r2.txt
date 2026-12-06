@@ -1,0 +1,20 @@
+Rotation and backgrounding are different events.
+
+- **Rotation:** the Activity is destroyed and recreated, but Android keeps the ViewModel alive in memory, so the data survives.
+- **Long time in the background:** Android can kill your whole app process to free memory. The ViewModel lives inside that process, so it is destroyed too. When you return, the app starts fresh and the ViewModel is empty.
+
+What to do:
+
+1. **UI state that must survive process death** (current screen, form input, selected item ID): use `SavedStateHandle` in the ViewModel. It saves small values to a Bundle that Android restores after the process is killed.
+
+```kotlin
+class MyViewModel(private val state: SavedStateHandle) : ViewModel() {
+    var query: String
+        get() = state["query"] ?: ""
+        set(v) { state["query"] = v }
+}
+```
+
+2. **Real data** (lists, user content): store it in a Room database or DataStore, and reload it in the ViewModel when it starts. Keep only small things, like IDs, in `SavedStateHandle`. The Bundle is limited to about 1 MB.
+
+3. **To test it:** enable "Don't keep activities" in Developer Options, or run `adb shell am kill <your.package>` while the app is in the background. Then reopen the app.

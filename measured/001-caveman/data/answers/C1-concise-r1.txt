@@ -1,0 +1,20 @@
+```kotlin
+fun parseDuration(s: String): Long {
+    val match = Regex("""(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?""").matchEntire(s)
+        ?: throw IllegalArgumentException("Invalid duration: '$s'")
+    val (h, m, sec) = match.destructured
+    if (h.isEmpty() && m.isEmpty() && sec.isEmpty()) {
+        throw IllegalArgumentException("Invalid duration: '$s'")
+    }
+    fun part(v: String, unit: Long): Long {
+        if (v.isEmpty()) return 0L
+        val n = v.toLongOrNull() ?: throw IllegalArgumentException("Number too large: '$v'")
+        return Math.multiplyExact(n, unit)
+    }
+    return try {
+        Math.addExact(Math.addExact(part(h, 3600L), part(m, 60L)), part(sec, 1L))
+    } catch (e: ArithmeticException) {
+        throw IllegalArgumentException("Duration overflow: '$s'", e)
+    }
+}
+```

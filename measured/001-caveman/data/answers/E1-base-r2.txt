@@ -1,0 +1,35 @@
+**Short answer:** rotation and process death are two different events. A ViewModel survives only the first one.
+
+**Core principle:** an object lives only as long as something holds it, and everything in memory is held by the app's process.
+
+**Rotation:** Android destroys and rebuilds the Activity, but your app's process keeps running. The ViewModel is held in a store that is kept alive across that rebuild, so the new Activity gets the same ViewModel back with the data still in it.
+
+**Coming back after a while:** while your app is in the background, Android can kill the whole process to free memory. This is called process death. The ViewModel lived inside that process, so it is gone. When you return, Android starts a new process and recreates your screen. The new ViewModel is empty.
+
+Think of the ViewModel as a notebook in your pocket. Rotation is like changing your shirt, and the notebook stays in your pocket. Process death is like losing the pocket and everything in it.
+
+**What to do:** keep the data somewhere that survives the process dying. Which place depends on the kind of data.
+
+1. **Small UI state** (a search text, a selected tab, a scroll position): use `SavedStateHandle` in the ViewModel. Android saves it before the process can die and gives it back afterwards.
+
+```kotlin
+class MyViewModel(private val state: SavedStateHandle) : ViewModel() {
+    // survives rotation AND process death
+    var query: String
+        get() = state["query"] ?: ""
+        set(value) { state["query"] = value }
+}
+```
+
+2. **Real data** (user content, lists from the server, anything large or important): save it on disk with Room (a database) or DataStore (small key-value settings). When the ViewModel starts, it loads from there again. Large data doesn't belong in `SavedStateHandle`, which only holds small values.
+
+3. **In Compose:** `rememberSaveable` does the same job as `SavedStateHandle` for state kept inside a screen.
+
+**How to test it.** Don't rely on the "Don't keep activities" option. It destroys the Activity but not the process, so it doesn't reproduce your bug. Use these steps:
+
+1. Run your app and press Home to send it to the background.
+2. Run `adb shell am kill your.package.name` in a terminal.
+   - `adb` is the tool that talks to your phone from your computer.
+   - `shell` runs a command on the phone.
+   - `am kill` kills the app's process, but only if the app is in the background.
+3. Reopen the app from the recents screen. If your data is gone, you have reproduced the bug. After you apply the fix, it should come back.

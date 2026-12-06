@@ -1,0 +1,22 @@
+`value++` is not atomic. It reads, adds, then writes. Your 100,000 coroutines run in parallel on `Dispatchers.Default` threads, so two can read the same value and one increment is lost. That is why you saw 99_874. Making the field atomic fixes it.
+
+```kotlin
+import kotlinx.coroutines.*
+import java.util.concurrent.atomic.AtomicInteger
+
+class Counter {
+    private val _value = AtomicInteger(0)
+    val value: Int get() = _value.get()
+    fun increment() { _value.incrementAndGet() }
+}
+
+suspend fun countTo(n: Int): Int {
+    val counter = Counter()
+    coroutineScope {
+        repeat(n) {
+            launch(Dispatchers.Default) { counter.increment() }
+        }
+    }
+    return counter.value
+}
+```

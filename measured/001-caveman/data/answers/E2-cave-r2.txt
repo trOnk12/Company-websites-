@@ -1,0 +1,28 @@
+Use `SharedFlow` for one-off UI events like "show a snackbar". Not `StateFlow`.
+
+Difference:
+- `StateFlow` holds current state. It always has a value. New collector gets that latest value at once. It skips repeated equal values.
+- `SharedFlow` holds no state by default. It sends each emitted value to current collectors. With `replay = 0`, a new collector gets nothing old.
+
+Why `StateFlow` is wrong for events: a snackbar is an event, not state. Screen rotates, UI collects again, `StateFlow` replays the last value, snackbar shows twice. Emit the same message twice, `StateFlow` drops the second one because it equals the first.
+
+ViewModel setup:
+
+```kotlin
+private val _events = MutableSharedFlow<UiEvent>()
+val events: SharedFlow<UiEvent> = _events.asSharedFlow()
+
+fun onSaveClicked() {
+    viewModelScope.launch { _events.emit(UiEvent.ShowSnackbar("Saved")) }
+}
+```
+
+Catch: with `replay = 0` and no buffer, an event emitted while no one collects (for example UI stopped in background) is lost. Fix options:
+- Use a `Channel` with `receiveAsFlow()`. It holds events until someone collects, and each event goes to one collector only.
+- Or `MutableSharedFlow(extraBufferCapacity = 1)`. This does not hold events with no collector. It only stops `emit` from suspending.
+
+Safer default for must-not-miss events: `Channel<UiEvent>(Channel.BUFFERED)` plus `receiveAsFlow()`.
+
+Collect in the UI with lifecycle awareness, for example `repeatOnLifecycle(Lifecycle.State.STARTED)`.
+
+Rule: state that screen shows = `StateFlow`. Things that happen once = `SharedFlow` or `Channel`. Many teams also now put "snackbar message" into `StateFlow` state and clear it after UI shows it. That avoids lost events but needs an explicit "message consumed" call.

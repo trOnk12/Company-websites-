@@ -1,0 +1,9 @@
+**Why:** Dispatchers.Default has only as many threads as CPU cores (minimum 2). A blocking JDBC call holds a thread for its whole duration without yielding. Under load, those blocked calls use up all the threads. Every other coroutine on Default then has to wait, including endpoints that never touch the database. Ktor's request handling runs on the same pool, so the whole server slows down.
+
+**Fix:**
+1. Wrap the JDBC call in `withContext(Dispatchers.IO) { ... }`. IO is a larger pool meant for blocking work, and it shares threads with Default, so Default stays free.
+2. Use a bounded dispatcher for the database. For example, `Dispatchers.IO.limitedParallelism(poolSize)` where `poolSize` matches your connection pool size (such as HikariCP's `maximumPoolSize`). Otherwise, many waiting queries can still tie up IO threads.
+3. Make sure the connection pool is sized sensibly and has a connection timeout, so requests fail fast instead of piling up.
+4. Optionally, move to a non-blocking driver (R2DBC) or use Exposed's `newSuspendedTransaction`. These avoid blocking threads altogether.
+
+Rule of thumb: Default is for CPU-bound work, IO is for blocking calls.

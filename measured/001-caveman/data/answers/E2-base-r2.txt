@@ -1,0 +1,68 @@
+**Short answer: use a SharedFlow (or a Channel) for one-off events like "show a snackbar". Don't use StateFlow for that.**
+
+**StateFlow**
+- It always holds one current value, so it needs an initial value.
+- A new collector immediately gets the latest value.
+- It skips repeats: setting the same value twice does nothing.
+- It fits "what is on screen right now", for example a loading flag or a list of items.
+
+**SharedFlow**
+- It has no current value and no initial value.
+- It only sends values to whoever is collecting at that moment.
+- By default it keeps no history (`replay = 0`), so a late collector gets nothing from the past.
+- It does not skip repeats, so you can send the same event twice.
+- It fits things that happen once, like a snackbar, navigation or a toast.
+
+**Why StateFlow is wrong for a snackbar**
+- It remembers the last value. After you rotate the screen, the new collector gets the old "show snackbar" value again, and the snackbar appears a second time.
+- If you send the same message twice, the second one is skipped because it is equal to the first.
+
+**What to use**
+
+Option 1: a SharedFlow.
+```kotlin
+class MyViewModel : ViewModel() {
+    private val _events = MutableSharedFlow<UiEvent>()
+    val events: SharedFlow<UiEvent> = _events
+
+    fun onSaveClicked() {
+        viewModelScope.launch {
+            _events.emit(UiEvent.ShowSnackbar("Saved"))
+        }
+    }
+}
+
+sealed interface UiEvent {
+    data class ShowSnackbar(val message: String) : UiEvent
+}
+```
+
+Weakness: if nothing is collecting when you emit, for example while the app is in the background, the event is lost.
+
+Option 2: a Channel exposed as a Flow. This is the safer choice.
+```kotlin
+private val _events = Channel<UiEvent>(Channel.BUFFERED)
+val events = _events.receiveAsFlow()
+
+fun onSaveClicked() {
+    viewModelScope.launch {
+        _events.send(UiEvent.ShowSnackbar("Saved"))
+    }
+}
+```
+
+A Channel holds the event until someone collects it, so nothing is lost. Each event is delivered to only one collector, which is what you want for a snackbar.
+
+**Collect it in the UI**
+```kotlin
+LaunchedEffect(Unit) {
+    viewModel.events.collect { event ->
+        when (event) {
+            is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+        }
+    }
+}
+```
+In the old View system, collect inside `repeatOnLifecycle(Lifecycle.State.STARTED)`.
+
+**Rule of thumb:** use StateFlow for state ("what the screen looks like") and a Channel or SharedFlow for events ("something happened once"). The other common approach is to put the message into the state, then clear it after the UI has shown it. That also works, but it takes more code.

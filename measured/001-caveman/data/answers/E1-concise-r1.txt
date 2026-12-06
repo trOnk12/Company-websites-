@@ -1,0 +1,11 @@
+Rotation and backgrounding destroy the ViewModel differently.
+
+- **Rotation:** the Activity is recreated, but the ViewModel is kept in a store that survives that. Your data stays.
+- **Background:** while your app is in the background, Android can kill the whole process to free memory. Everything in memory is lost, including the ViewModel. When you return, the app starts fresh, so the data is gone.
+
+**What to do:**
+1. Save small UI state (an ID, a search text, a scroll position, a selected tab) with `SavedStateHandle` in the ViewModel. It survives process death.
+2. Save real data (lists, user content) in a Room database, DataStore, or on the server. Reload it when the ViewModel is created.
+3. Don't rely on the ViewModel alone for anything you can't afford to lose.
+
+**To test it:** turn on "Don't keep activities" in Developer options, or run `adb shell am kill <your.package>` while the app is in the background. Then reopen the app.

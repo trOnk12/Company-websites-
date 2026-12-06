@@ -1,0 +1,22 @@
+This function sometimes returns less than n. For countTo(100_000) I've seen 99_874.
+
+```kotlin
+import kotlinx.coroutines.*
+
+class Counter {
+    var value = 0
+    fun increment() { value++ }
+}
+
+suspend fun countTo(n: Int): Int {
+    val counter = Counter()
+    coroutineScope {
+        repeat(n) {
+            launch(Dispatchers.Default) { counter.increment() }
+        }
+    }
+    return counter.value
+}
+```
+
+Why does this happen, and how do I fix it? Keep `countTo`'s signature. Reply with the complete fixed code (imports, Counter and countTo) in one kotlin code block.

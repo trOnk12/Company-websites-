@@ -1,0 +1,40 @@
+Four real problems, one nit. Most serious first.
+
+1. `GlobalScope.launch` in the Activity. Three bugs in one line.
+- Coroutine runs on `Dispatchers.Default`, not main. Setting `.text` there throws `CalledFromWrongThreadException`. Likely crash.
+- `GlobalScope` ignores the lifecycle. Collection never stops after the Activity is destroyed. The lambda captures `this`, so the Activity leaks.
+- Collection keeps running while the app is in the background.
+Fix:
+```kotlin
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.profile.collect { p ->
+            findViewById<TextView>(R.id.name).text = p.name
+        }
+    }
+}
+```
+`lifecycleScope` uses `Dispatchers.Main.immediate`. `repeatOnLifecycle` stops collecting below STARTED and restarts on return.
+
+2. `ProfileViewModel` takes `repo` in its constructor, but `by viewModels()` has no factory. Default factory needs a no-arg constructor. Runtime crash on first access: "Cannot create an instance of class ProfileViewModel".
+Fix: pass a `ViewModelProvider.Factory` to `viewModels { ... }`, or use Hilt (`@HiltViewModel`, `@Inject constructor`, `@AndroidEntryPoint` on the Activity).
+
+3. `repo.load()` has no error handling. An exception inside `viewModelScope.launch` is uncaught and crashes the app. No loading or error state either. UI shows `Profile.EMPTY` as if it were real data.
+Fix: model state explicitly.
+```kotlin
+sealed interface ProfileUiState {
+    object Loading : ProfileUiState
+    data class Success(val profile: Profile) : ProfileUiState
+    data class Error(val message: String) : ProfileUiState
+}
+```
+Wrap the load in `try/catch`, and rethrow `CancellationException`. Also check `repo.load()` is main-safe: use `withContext(Dispatchers.IO)` inside the repo if it does blocking work.
+
+4. Public `MutableStateFlow`. Any caller can write `viewModel.profile.value = ...`. Breaks one-way data flow.
+Fix:
+```kotlin
+private val _profile = MutableStateFlow<ProfileUiState>(ProfileUiState.Loading)
+val profile: StateFlow<ProfileUiState> = _profile.asStateFlow()
+```
+
+5. Nit: `findViewById` runs on every emission. Use ViewBinding, or look up the view once before collecting.

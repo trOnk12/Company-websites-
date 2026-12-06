@@ -1,0 +1,40 @@
+Use **SharedFlow** for one-off UI events like "show a snackbar". Use **StateFlow** for state.
+
+**StateFlow**
+- It always holds a current value, and you must give it an initial one.
+- It replays that latest value to every new collector.
+- It skips a new value that equals the old one.
+- That makes it right for screen state, such as a loading flag or a list.
+- It is bad for events. After a rotation, the new collector gets the old value again, so the snackbar shows twice. Setting the same event twice in a row is also dropped.
+
+**SharedFlow**
+- It has no initial value and no replay by default (`replay = 0`).
+- It emits every value, including duplicates.
+- Collectors only see events emitted while they are collecting.
+- That is the right behavior for one-shot events.
+
+**Pattern**
+```kotlin
+class MyViewModel : ViewModel() {
+    private val _events = MutableSharedFlow<UiEvent>()
+    val events: SharedFlow<UiEvent> = _events.asSharedFlow()
+
+    fun onSaveClicked() {
+        viewModelScope.launch { _events.emit(UiEvent.ShowSnackbar("Saved")) }
+    }
+}
+
+// In the UI, collect only while it is visible:
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.events.collect { /* show snackbar */ }
+    }
+}
+```
+
+**Caveat:** with `replay = 0`, an event emitted while nobody is collecting (for example, the app is in the background) is lost. If you can't lose events, use a `Channel` instead:
+```kotlin
+private val _events = Channel<UiEvent>(Channel.BUFFERED)
+val events = _events.receiveAsFlow()
+```
+A `Channel` holds the event until one collector takes it. Google's current guidance is to model events as state that the UI consumes and then clears. For a simple snackbar, `SharedFlow` or `Channel` is fine.
