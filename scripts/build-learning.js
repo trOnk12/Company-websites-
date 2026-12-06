@@ -305,6 +305,10 @@ function sitemap(cards) {
     { loc: `${SITE}/learning/`, freq: 'weekly', prio: '0.8' },
     { loc: `${SITE}/korepetycje/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/automatyzacja/`, freq: 'monthly', prio: '0.9' },
+    { loc: `${SITE}/ai-lab/`, freq: 'weekly', prio: '0.7' },
+    ...fs.readdirSync(path.join(ROOT, 'ai-lab'), { withFileTypes: true })
+      .filter(d => d.isDirectory() && fs.existsSync(path.join(ROOT, 'ai-lab', d.name, 'index.html')))
+      .map(d => d.name).sort().reverse().map(name => ({ loc: `${SITE}/ai-lab/${name}/`, freq: 'monthly', prio: '0.6' })),
     ...cards.map(c => ({ loc: `${SITE}/learning/${c.slug}`, freq: 'monthly', prio: '0.6', mod: c.meta.date })),
     ...require('./build-course').courseUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.7' })),
     ...require('./build-music').musicUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.5' })),
