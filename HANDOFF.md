@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## Measured #004 rewritten as an article (6 December 2026)
+
+Mateusz found Measured posts too broad: tables and files, no explanation of how the techniques work. #004 is now one story: the real `indexOf` bug in kotlin-semver, the agent's test that locks it in, why mutation testing (the bug-locking test killed the `+1 -> -1` mutant), property tests (`n > v` holds on the bug) and coverage missed it, and the spec paragraph that fixed it. The criteria for every Measured article are in AGREEMENTS.md ("Measured: what every article must be"). #005 (measured Claude Code configurations: hooks, CLAUDE.md) must follow them.
+
 ## 6 December 2026: Measured #004, AI-written tests
 
 - `measured/004-ai-written-tests/`: Sonnet 5.5 agents wrote unit tests for kotlin-semver 3.1.0 (plain, property, coverage, mutation; spec added as exploratory). 15 runs graded: 118/120 planted bugs caught; mutation-guided suites killed the most mutants. 7 of 8 non-spec V suites lock in the library's real `PreRelease.increment()` bug; both spec runs reported it plus other SemVer violations (11 failing tests, verified).

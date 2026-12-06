@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="15 AI agent runs wrote unit tests for a real Kotlin library. Every approach caught almost all planted bugs, but 7 of 8 suites also locked in a real bug the library already had.">
+  <meta name="description" content="An AI agent found a real bug in a Kotlin library, then wrote a test saying the bug is correct. Why mutation testing, property tests and coverage missed it, shown on the real code, and the one prompt paragraph that fixed it.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Do AI-written tests protect your code? Measured #004">
-  <meta property="og:description" content="15 AI agent runs wrote unit tests for a real Kotlin library. Every approach caught almost all planted bugs, but 7 of 8 suites also locked in a real bug the library already had.">
+  <meta property="og:title" content="Your AI writes tests for the code, not for what the code should do. Measured #004">
+  <meta property="og:description" content="An AI agent found a real bug in a Kotlin library, then wrote a test saying the bug is correct. Why mutation testing, property tests and coverage missed it, shown on the real code, and the one prompt paragraph that fixed it.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/measured/004-ai-written-tests/">
   <meta property="og:image" content="https://pachulski.dev/og-image.png">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Do AI-written tests protect your code? – Mateusz Pachulski</title>
+  <title>AI tests lock in bugs – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/measured/004-ai-written-tests/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
@@ -44,79 +44,116 @@
       <main id="main">
     <div class="section"><article class="wrap narrow report">
       <p class="eyebrow"><a href="../">Measured</a> · #004 · 6 December 2026 · AI-written tests</p>
-      <h1>Do AI-written tests protect your code?</h1>
-      <p class="lede">I asked an AI agent to write unit tests for a real Kotlin library, kotlin-semver 3.1.0, in four popular ways: plain, property-based, chasing coverage, and with mutation-testing feedback (the loop behind Meta's ACH). Then I planted bugs it never saw and checked which suites caught them. Halfway through I added a fifth way, because the first results showed something more important.</p>
+      <h1>Your AI writes tests for the code, not for what the code should do</h1>
+      <p class="lede">I gave an AI agent a real Kotlin library and asked it to write unit tests. The library has a real bug in it. In 7 of 8 runs the agent wrote a test that says the bug is correct. In most of those runs it had even noticed the bug first. Mutation testing, property-based testing and coverage all failed to catch this. This article shows why, on the actual code, and the one paragraph of prompt that fixed it.</p>
 
-      <p class="report-hero"><span class="report-number">7 / 8</span> <span>test suites written the usual way locked in a real bug the library already has. The 2 suites told to test the spec, not the code, locked in none and reported it with a failing test.</span></p>
+      <p class="report-hero"><span class="report-number">7 / 8</span> <span>AI-written test suites locked in a real bug. With one extra paragraph in the prompt: 0 of 2.</span></p>
 
-      <h2 id="answer">The short answer</h2>
-      <ul class="checks">
-        <li><b>Planted bugs: every approach caught almost all.</b> 118 of 120 hidden bugs caught across 15 graded runs. The method barely mattered here.</li>
-        <li><b>Mutation feedback gave the strongest suites.</b> It killed the most mutants in both packages (129 of 131, and 284 of 301), but it reads those same mutants while working, so that score is partly practice. On the hidden bugs it was no better than plain.</li>
-        <li><b>Property-based tests were the weakest by mutation score</b> (120 of 131), still catching all hidden bugs.</li>
-        <li><b>The real risk is the prompt “tests must pass on the current code”.</b> kotlin-semver 3.1.0 has a bug: <code>"1.2.3-alpha.1.x.1".toVersion().nextPreRelease()</code> gives <code>alpha.2.x.1</code> instead of <code>alpha.1.x.2</code>. Most agents noticed it, then wrote a test that expects the wrong answer. Fix the bug and those suites fail.</li>
-        <li><b>One extra paragraph fixed that:</b> “test the behaviour the SemVer spec and the docs promise; put tests for suspected bugs in a separate folder.” Both such runs reported the bug, plus 4 to 5 more real spec violations, with 11 tests that all fail on the current code.</li>
-      </ul>
+      <h2 id="bug">1. The bug</h2>
+      <p>kotlin-semver 3.1.0 is a small open-source library for version numbers like <code>1.2.3-alpha.1</code> (by z4kn4fein on GitHub, MIT licence). The part after the dash is the <i>pre-release</i>. Calling <code>nextPreRelease()</code> should bump its <b>last</b> number: <code>alpha.1</code> becomes <code>alpha.2</code>. This is the function that does it:</p>
+<pre><code>fun increment(): PreRelease {
+    val newParts = parts.toMutableList()
 
-      <h2 id="setup">The setup</h2>
-      <p>Each run was a fresh Claude Code subagent on Sonnet 5.5. It got the library's source and one prompt: write unit tests for one package, they must compile and pass, don't touch the source. The conditions differ by one paragraph (<a href="data/prompts/V-plain-1.txt">plain</a>, <a href="data/prompts/V-property-1.txt">property</a>, <a href="data/prompts/V-coverage-1.txt">coverage</a>, <a href="data/prompts/V-mutation-1.txt">mutation</a>, <a href="data/prompts/V-spec-1.txt">spec</a>). Two packages: V, versions (131 mutants), and C, constraints like <code>^1.2 || &gt;=3.0</code> (301 mutants).</p>
-      <p>Grading is scripted, no AI judge. Each suite runs against 8 hand-written bugs per package (<a href="data/bugs/bugs.json">bugs.json</a>), each checked by a separate oracle test, plus PIT mutation testing and JaCoCo coverage. A last check swaps in a fixed version of the real increment bug: a suite that fails there has locked the bug in.</p>
+    val lastNumericItem = newParts.lastOrNull { it.toIntOrNull() != null }
+    lastNumericItem?.let {
+        val lastNumericIndex = newParts.indexOf(lastNumericItem)
+        newParts[lastNumericIndex] = (lastNumericItem.toInt() + 1).toString()
+    } ?: newParts.add(DEFAULT_INIT_PART)
 
-      <h2 id="results">Results</h2>
+    return PreRelease(newParts)
+}</code></pre>
+      <p>Try to spot it before reading on.</p>
+      <p>Line 4 finds the last number correctly, but it keeps its <i>value</i>, not its position. Line 6 then asks “where is this value?” and <code>indexOf</code> answers with the <b>first</b> place it appears. If the same number appears twice, the wrong one gets bumped:</p>
+<pre><code>"1.2.3-alpha.1.x.1".toVersion().nextPreRelease()
+// expected: 1.2.3-alpha.1.x.2
+// actual:   1.2.3-alpha.2.x.1</code></pre>
+      <p>Most versions never have a repeated number, so the bug hides. But <code>nextPreRelease()</code> is exactly what a release script calls, and a wrong version number is hard to take back once it's published. The fix is one word: <code>indexOfLast</code>.</p>
+
+      <h2 id="test">2. The test the agent wrote</h2>
+      <p>Each run was a fresh Claude Code agent on Sonnet 5.5 with the library's source and one instruction: write unit tests for this package; they must compile and pass; don't change the source. Here is part of what the first plain run wrote:</p>
+<pre><code>@Test
+fun `increment with a repeated numeric value bumps the first occurrence (current behaviour, likely a bug)`() {
+    // increment() looks the last numeric value up with indexOf, which finds the FIRST equal part
+    assertEquals("2.1", PreRelease("1.1").increment().toString())
+    assertEquals("a.2.b.1", PreRelease("a.1.b.1").increment().toString())
+}</code></pre>
+      <p>Read the test name. The agent found the bug and explained it correctly. Then it wrote a test that expects the wrong answer.</p>
+      <p>This is not stupidity. It's the instruction. “Tests must pass on the current code” has only one way to be satisfied when the code is wrong: assert what the code does. The agent's only source of truth was the code itself, so the test became a photo of the code, bug included. When someone later fixes <code>indexOf</code>, this test turns red and tells them the fix is a regression. I checked this directly: I swapped in the fixed function and ran each suite. 7 of the 8 suites failed.</p>
+
+      <h2 id="mutation">3. Why mutation testing didn't help</h2>
+      <p><b>How mutation testing works.</b> A tool (here PIT) makes one small change to your code, called a <i>mutant</i>, and runs your tests. If some test fails, the mutant is <i>killed</i>: your tests noticed the change. If all tests still pass, the mutant <i>survived</i>: that change could slip in unnoticed. It does this for hundreds of mutants. The share killed is your mutation score. It's a much better measure than coverage, because a test has to check a result to kill a mutant, not just run the line.</p>
+      <p>One real mutant from this run: PIT changed <code>+ 1</code> on line 7 of the function above into <code>- 1</code>. So <code>"1.1"</code> would become <code>"0.1"</code>. Which test killed it? The PIT report names it:</p>
+<pre><code>@Test
+fun incrementDuplicateNumericValues() {
+    // indexOf finds the first occurrence of the value, mirroring library behaviour
+    assertEquals("2.1", PreRelease("1.1").increment().toString())
+}</code></pre>
+      <p>The test that locks in the bug is the one that killed the mutant. That's the whole problem in one picture. A mutant is a <i>change</i>, and a test that pins down a wrong answer notices changes perfectly well. Mutation score measures whether your tests notice the code changing. It can't measure whether the code was right to begin with.</p>
+      <p>The agent that was told to chase mutation score did exactly what it was told: 129 of 131 mutants killed, the best in the test. Both of those runs locked the bug in.</p>
+
+      <h2 id="property">4. Why property-based tests didn't help</h2>
+      <p><b>How property-based testing works.</b> Instead of one example (<code>"1.1"</code> gives <code>"1.2"</code>), you write a rule that should hold for every input. The library (here kotest-property) generates hundreds of random inputs and checks the rule on each. When the rule fails, it shrinks the input to the smallest one that still fails. It finds cases you would never think to write by hand.</p>
+      <p>Here is a property the agent wrote for <code>nextPreRelease()</code>:</p>
+<pre><code>checkAll(versionArb) { v ->
+    val n = v.nextPreRelease()
+    n.isPreRelease shouldBe true
+    (n > v) shouldBe true
+    n.major shouldBe v.major
+    n.minor shouldBe v.minor
+}</code></pre>
+      <p>“The next version is bigger than the current one.” A good rule, and it's true even with the bug: <code>alpha.2.x.1</code> is bigger than <code>alpha.1.x.1</code>. So the property passes on the broken code with any number of random inputs. A property is only as strong as the rule. The rule that would catch the bug is “only the last number changes, by one”. The agent didn't write that one, and it doesn't come from reading the code. It comes from knowing what the function is for.</p>
+
+      <h2 id="coverage">5. Why coverage didn't help</h2>
+      <p>Coverage counts which lines ran during the tests. Line coverage was 95 to 99% in every run. The buggy line ran in all of them, and in the 7 that locked the bug in, it was even asserted on. Coverage tells you a line ran. It doesn't tell you whether anyone checked the right answer.</p>
+
+      <h2 id="fix">6. The paragraph that fixed it</h2>
+      <p>After the first results I added one condition. Same task, plus this paragraph:</p>
+      <blockquote><p>Test the behaviour the library should have, according to the Semantic Versioning 2.0.0 specification and the library's own documentation comments, not just what the code happens to do. If you find a case where the code disagrees with that, do not write a test that locks in the wrong behaviour. Instead put a test that asserts the correct behaviour in a separate folder, suspected-bugs/ at the project root (it is not compiled), and explain each one in your final reply.</p></blockquote>
+      <p>Both runs found the <code>indexOf</code> bug and wrote the correct test for it:</p>
+<pre><code>@Test
+fun `nextPreRelease increments the last numeric identifier`() {
+    assertEquals("1.0.0-1.alpha.2", "1.0.0-1.alpha.1".toVersion().nextPreRelease().toString())
+}</code></pre>
+      <p>Neither run locked anything in. Together they also found 5 more real disagreements with the spec. I ran each of their 11 tests on the unchanged library, and all 11 fail. Two examples: numbers above <code>Int</code> range get compared as text, so <code>1.0.0-9999999999</code> sorts above <code>1.0.0-10000000000</code>; and incrementing <code>1.0.0-2147483647</code> overflows to <code>1.0.0--2147483648</code>.</p>
+      <p><b>Why it works.</b> The paragraph changes two things. It gives the agent a second source of truth that isn't the code: the spec and the docs. A test is only useful if its expected value comes from somewhere other than the code under test. And it gives the agent a place to put a disagreement. Without that place, “must pass” and “this looks wrong” clash, and “must pass” wins every time.</p>
+
+      <h2 id="planted">7. And the planted bugs?</h2>
+      <p>I also planted 8 bugs in each package that the agent never saw, then ran every suite against them. Here the method barely mattered: 118 of 120 caught across 15 graded runs. Every approach is good at catching <i>new</i> breakage. The difference is only in the bugs that were already there when the tests were written, and that is exactly where an AI writing tests for existing code gets used.</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">Run</th><th scope="col">Hidden bugs</th><th scope="col">Mutants killed</th><th scope="col">Branches</th><th scope="col">Locks in real bug</th><th scope="col">Output tokens</th></tr></thead>
+          <thead><tr><th scope="col">How the tests were written</th><th scope="col">Planted bugs caught</th><th scope="col">Mutants killed (of 131)</th><th scope="col">Locked in the real bug</th></tr></thead>
           <tbody>
-<tr><th scope="row">V plain ×2</th><td>8, 7</td><td>126, 124 / 131</td><td>96%, 96%</td><td>yes, no</td><td>19k, 21k</td></tr>
-<tr><th scope="row">V property ×2</th><td>8, 8</td><td>120, 120</td><td>93%, 93%</td><td>yes, yes</td><td>23k, 21k</td></tr>
-<tr><th scope="row">V coverage ×2</th><td>8, 8</td><td>123, 121</td><td>95%, 96%</td><td>yes, yes</td><td>12k, 13k</td></tr>
-<tr><th scope="row">V mutation ×2</th><td>8, 8</td><td><b>129, 129</b></td><td>96%, 96%</td><td>yes, yes</td><td>22k, 18k</td></tr>
-<tr><th scope="row">V spec ×2</th><td>7, 8</td><td>120, 120</td><td>93%, 94%</td><td><b>no, no</b></td><td>29k, 22k</td></tr>
-<tr><th scope="row">C plain ×2</th><td>8, 8</td><td>266, 254 / 301</td><td>87%, 83%</td><td>n/a</td><td>41k, 35k</td></tr>
-<tr><th scope="row">C property</th><td>8</td><td>257</td><td>84%</td><td>n/a</td><td>49k</td></tr>
-<tr><th scope="row">C coverage</th><td>8</td><td>271</td><td>93%</td><td>n/a</td><td>34k</td></tr>
-<tr><th scope="row">C mutation</th><td>8</td><td><b>284</b></td><td>92%</td><td>n/a</td><td>51k</td></tr>
+<tr><th scope="row">Plain</th><td>8, 7 of 8</td><td>126, 124</td><td>1 of 2 runs</td></tr>
+<tr><th scope="row">Property-based</th><td>8, 8</td><td>120, 120</td><td>2 of 2</td></tr>
+<tr><th scope="row">Chase coverage</th><td>8, 8</td><td>123, 121</td><td>2 of 2</td></tr>
+<tr><th scope="row">Chase mutation score</th><td>8, 8</td><td>129, 129</td><td>2 of 2</td></tr>
+<tr><th scope="row">Test the spec</th><td>7, 8</td><td>120, 120</td><td><b>0 of 2</b></td></tr>
           </tbody>
         </table>
       </div>
-      <p>Line coverage was 95 to 99% in every run. Output tokens include thinking. The real bug lives in package V, so the lock-in check applies only there.</p>
+      <p>Package V (versions), two runs per row. A second package (C, version constraints, 301 mutants) gave the same picture on planted bugs (every run caught 8 of 8) and is in the data.</p>
 
-      <h2 id="spec">What the spec runs found</h2>
-      <p>Each reported bug came with a test, and I ran each test on the unchanged library: all 11 fail, so each one shows real behaviour. Checked against the SemVer 2.0.0 spec:</p>
+      <h2 id="means">8. What to do</h2>
       <ul class="checks">
-        <li><b>Wrong part incremented</b> (both runs): the bug above.</li>
-        <li><b>Numbers above Int compared as text</b> (both): <code>1.0.0-9999999999</code> sorts above <code>1.0.0-10000000000</code>. The spec says number-only parts compare as numbers.</li>
-        <li><b><code>-1</code> read as a number</b> (both): the spec counts it as text, so the order flips.</li>
-        <li><b>Build metadata not validated</b> in the constructor and <code>copy()</code> (both), though the parser rejects the same strings.</li>
-        <li><b>Increment overflow</b> (one): <code>1.0.0-2147483647</code> becomes <code>1.0.0--2147483648</code>.</li>
-        <li><b>Loose parsing turns a too-big minor into 0</b> (one): <code>1.99999999999.2</code> parses as <code>1.0.2</code>.</li>
-        <li>One run also flagged a blank pre-release becoming <code>0</code>; it called that a judgment call itself.</li>
-      </ul>
-      <p>Most of these are edge cases. The increment one is not: <code>nextPreRelease()</code> is the kind of call a release script makes.</p>
-
-      <h2 id="means">What to do</h2>
-      <ul class="checks">
-        <li><b>Don't tell an agent “the tests must pass” on code you haven't verified.</b> It will make the tests match the code, bugs included. Tell it what the code should do and where to put what disagrees.</li>
-        <li><b>Use mutation testing as a check, not a target.</b> It found the weakest tests fastest, but chasing the score didn't catch more real bugs here.</li>
-        <li><b>Read the agent's “quirks”.</b> Several runs described the increment bug in their summary and still tested for it. The finding was there; the prompt told them to keep it.</li>
+        <li><b>Add this to your CLAUDE.md</b> (or the prompt) when the AI writes tests for existing code: “Test what the code should do according to [the spec / the docs / the ticket], not what it does now. If they disagree, don't write a passing test for the current behaviour. Write the correct test, mark it as a suspected bug, and tell me.”</li>
+        <li><b>Never say “the tests must pass” about code you haven't verified.</b> That sentence turns every bug into a requirement.</li>
+        <li><b>Read the agent's notes.</b> Here, the agent wrote “likely a bug” in the test name. The finding was there. The prompt told it to keep the bug anyway.</li>
+        <li><b>Keep mutation testing, but as a check, not a target.</b> It shows you tests that check nothing. It can't tell you the expected values are right.</li>
       </ul>
 
       <h2 id="limits">Limits</h2>
       <ul class="checks">
-        <li>One model, one library, 15 graded runs. Five more C runs stopped on a usage limit and are not counted (logged in <a href="data/PROTOCOL.md">the protocol</a>), so C has one run for property, coverage and mutation, and no spec run.</li>
-        <li>The spec condition was added after the first results, so it is exploratory, not part of the frozen plan.</li>
-        <li>Planted bugs were nearly all caught, so this test can't rank the methods on them. Harder, subtler bugs might.</li>
-        <li>The machine was heavily loaded, so time is not reported as a result.</li>
-        <li>Meta reports engineers accepted 73% of ACH's mutation-guided tests (<a href="https://arxiv.org/abs/2501.12862">arXiv 2501.12862</a>). That is a different setup and goal; this test does not check their claim.</li>
+        <li>One model (Sonnet 5.5), one library, one real bug. 15 graded runs; 5 more stopped on a usage limit and aren't counted (<a href="data/PROTOCOL.md">protocol</a>).</li>
+        <li>The “test the spec” condition was added after the first results, so it's exploratory, with 2 runs. It worked here because the library has a written spec. With no spec or docs, the agent has nothing to compare against.</li>
+        <li>One plain run didn't lock the bug in. Seven of eight is a strong pattern, not a law.</li>
       </ul>
 
       <h2 id="run">Check it yourself</h2>
       <ul class="checks">
-        <li><a href="data/PROTOCOL.md">PROTOCOL.md</a> and <a href="data/results.json">results.json</a>: every run's score, tokens and notes.</li>
-        <li>Every suite in <a href="data/runs/V-spec-1/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt">data/runs</a>; the spec runs' bug reports in <code>suspected-bugs/</code>.</li>
-        <li>Bugs, oracles and the fix check in <a href="data/bugs/bugs.json">data/bugs</a>; graders in <a href="data/scripts/grade.sh">data/scripts</a> (JDK 21, Gradle, PIT 1.20.6, the <a href="data/scripts/build.gradle.kts">build file</a>).</li>
-        <li>kotlin-semver is by z4kn4fein on GitHub, MIT licence; its source is not copied here. This test is independent and not endorsed by its author.</li>
-        <li>To cite: Pachulski, M. (2026). <i>Do AI-written tests protect your code?</i> pachulski.dev/measured/004-ai-written-tests/</li>
+        <li>Every prompt (<a href="data/prompts/V-plain-1.txt">plain</a>, <a href="data/prompts/V-spec-1.txt">spec</a>, <a href="data/prompts/V-mutation-1.txt">mutation</a>, <a href="data/prompts/V-property-1.txt">property</a>), every test suite (<a href="data/runs/V-plain-1/test/kotlin/io/github/z4kn4fein/semver/PreReleaseTest.kt">the plain run's test above</a>), the <a href="data/runs/V-spec-1/suspected-bugs/SuspectedBugsTest.kt">spec run's bug report</a>, and all scores in <a href="data/results.json">results.json</a>.</li>
+        <li>Planted bugs and the fix check in <a href="data/bugs/bugs.json">data/bugs</a>; graders in <a href="data/scripts/grade.sh">data/scripts</a> (JDK 21, Gradle, PIT 1.20.6, kotest-property, JaCoCo).</li>
+        <li>The function quoted above is from kotlin-semver 3.1.0 by z4kn4fein, MIT licence. This test is independent and not endorsed by its author.</li>
+        <li>To cite: Pachulski, M. (2026). <i>Your AI writes tests for the code, not for what the code should do.</i> pachulski.dev/measured/004-ai-written-tests/</li>
       </ul>
     </article></div>
   </main>

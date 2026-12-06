@@ -110,3 +110,14 @@ Mateusz: make everything perfect, and the texts natural, "human to human". The m
 6. **Measure in the real world when possible**: questions parents actually ask, messages per visit, tests that catch hidden bugs. A reader's score is a proxy.
 
 Writing rules for Polish pages are in `TUTORING.md` ("Jak piszemy"); for course text in `.claude/skills/course-author`.
+
+## Measured: what every article must be (6 December 2026)
+
+Direction: we test on real code what actually works when working with AI, and explain why. The reader is a good engineer who wants to understand the mechanism, not download files.
+
+- One question per article, one a developer actually asks.
+- The mechanism first, on one real example: the real code, the real bug, the real test the agent wrote. Explain every technique used (what a mutant is, what a property is) on that example.
+- The number, then why it came out that way.
+- One thing to do tomorrow, with the reason it works.
+- Data only at the bottom, for checking. The article must stand without it.
+- No guides: anything the official docs already explain is out. Configurations (hooks, CLAUDE.md, settings) are in only when measured.
