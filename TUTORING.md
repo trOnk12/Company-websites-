@@ -1,7 +1,7 @@
 # Korepetycje: jak zdobyć pierwszych uczniów
 
 Strona: https://pachulski.dev/korepetycje/ (po polsku, dla rodziców i uczniów z okolicy). Oferta: matematyka od 4 klasy do matury, online
-albo na miejscu w okolicy Wschowy: 50 zł (klasy 4–8, egzamin ósmoklasisty) i 60 zł (liceum, technikum, matura
+albo na miejscu (Lgiń, Wschowa, Sława i okolice do ok. 20 km): 50 zł (klasy 4–8, egzamin ósmoklasisty) i 60 zł (liceum, technikum, matura
 podstawowa) za 60 minut; pierwsze 20 minut za darmo. Uzasadnienie ceny: sekcja „Cena (6 grudnia 2026)”. Zmiany na stronie nie mogą psuć wyglądu, który Mateusz zaakceptował.
 
 ## Zrobione na stronie (24 listopada 2026)
@@ -155,7 +155,7 @@ miejscu; matura podstawowa w regionie kosztuje 60–100 zł/h. Cena 60 zł / 45 
 Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po egzaminie; opisywać tylko sposób pracy.
 ## Do ustalenia
 - Przetestować przycisk SMS w aplikacji Facebook na iPhonie i na Androidzie.
-- Miejscowości, do których Mateusz dojeżdża, i ewentualna opłata za dojazd.
+- Dalej niż ok. 20 km od Lginia: dopłata za dojazd albo lekcje online (do ustalenia przy pierwszym takim zapytaniu).
 - Potwierdzenie numeru WhatsApp +48 789 174 023; opcjonalnie nazwa m.me do Messengera.
 - Program do lekcji online, wymagania dotyczące kamery i liczba lekcji tygodniowo.
 - Sprawdzenie kwestii JDG przed pierwszą płatną lekcją.
