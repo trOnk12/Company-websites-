@@ -7,7 +7,7 @@ takeaway: A lambda passed to an ordinary function becomes a function object, bui
 
 ## The problem
 
-Kotlin code is full of lambdas: list.forEach { ... }, a click listener, a coroutine builder. The JVM from puzzle 7 has no "lambda" anywhere; it only knows objects and method calls. So when you pass { println(step) } to a function, what exists while the program runs? And why does Kotlin tell you to mark some functions inline?
+Kotlin code is full of lambdas: list.forEach { ... }, a click listener, launch { } for a coroutine. The JVM from puzzle 7 has no "lambda" anywhere; it only knows objects and method calls. So when you pass { println(step) } to a function, what exists while the program runs? And why does Kotlin tell you to mark some functions inline?
 
 ```kotlin
 fun runLater(action: () -> Unit) {
@@ -65,7 +65,7 @@ public static final void main();
 
 ### runLater gets a function object (offsets 3 to 9)
 
-A lambda that runLater can keep, store or call later must exist as something the JVM can pass around, so it becomes a **function object**: an object with one method, invoke(), whose class implements Kotlin's interface `Function0` (a function with zero parameters). `iload_0` pushes step, and `invokedynamic` takes it and leaves a function object on the stack; its descriptor reads "take an int, return a `Function0`". The captured value 7 travels inside the object. `invokestatic` then passes the object to runLater, and runLater's own bytecode calls it (offsets 0 to 5 are the null check from puzzle 8):
+A lambda that runLater can keep, store or call later must exist as something the JVM can pass around, so it becomes a **function object**: an object with one method, invoke(), whose class implements Kotlin's interface `Function0` (a function with zero parameters). `iload_0` pushes step, and `invokedynamic` takes it and leaves a function object on the stack; its descriptor reads "take an int, return a `Function0`". The captured value 7 travels inside the object. `invokestatic` then passes the object to runLater, and runLater's own bytecode calls it (offsets 0 to 5 check that action isn't null):
 
 ```text
 6: aload_0
@@ -78,7 +78,7 @@ Quick check: does the value 7 reach the lambda's body as an argument of runLater
 
 ### The object's class is made the first time
 
-There is no class file for the object's class on disk. `invokedynamic` #46 points to a bootstrap method (puzzle 7), here `LambdaMetafactory`, part of the JDK. The first time offset 4 runs, the JVM calls it. It creates a **hidden class** for the lambda while the program runs: a class with no class file, which no other code can name in its bytecode. So not every class comes from a class file a compiler wrote. Then it links this one **call site** (the place in the code where the call is written, here offset 4 of main): it records that from now on this call site runs a factory, a small piece of code that makes a new object of that class each time. From then on, each run of offset 4 just produces an object; the bootstrap method doesn't run again.
+There is no class file for the object's class on disk. `invokedynamic` #46 points to a bootstrap method (puzzle 7), here `LambdaMetafactory`, part of the JDK. The first time offset 4 runs, the JVM calls it. It creates a **hidden class** for the lambda while the program runs: a class with no class file, which no other code can name in its bytecode. So not every class comes from a class file a compiler wrote. Then it links this one **call site** (the place in the code where the call is written, here offset 4 of main). That means the JVM remembers, at that spot, which code to run from now on: here a factory, a small piece of code that makes a new object of that class each time. From then on, each run of offset 4 just produces an object; the bootstrap method doesn't run again.
 
 Quick check: in a loop that calls runLater three times from one line, are there three hidden classes? No. One class, three objects; the second Go deeper section shows the run.
 
@@ -94,7 +94,7 @@ Quick check: is there an `invokedynamic` for runNow's lambda? No. Nothing needs 
 | --- | --- | --- |
 | What main contains | `invokedynamic`, then a call to runLater | the lambda's code itself |
 | Objects created | one function object per call | none |
-| Calls at run time | runLater, then invoke(), then main$lambda$0 | println only |
+| Calls at run time | runLater, then invoke(), then main$lambda$0, then println | println only |
 | Size of main | same for any lambda | grows with every copy |
 
 That's why the Kotlin docs say functions that take lambdas impose "runtime penalties" (an object and extra calls), and why the standard library's forEach is inline. It's also why inline is for small functions: each call site gets a full copy.

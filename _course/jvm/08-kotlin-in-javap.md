@@ -60,7 +60,7 @@ public final class Bookmark {
 
 ### A property is a field plus methods
 
-Each property became a private field plus a **getter**, a method that returns the field: `getUrl()`, `getVisits()`. The var also got a **setter**, `setVisits(int)`, a method that stores its argument in the field. Code outside the class calls these methods; it never reads the field. These two lines from visit show it (the full listing is in the first Go deeper section):
+Each property became a private field plus a **getter**, a method that returns the field: `getUrl()`, `getVisits()`. The var also got a **setter**, `setVisits(int)`, a method that stores its argument in the field. Code outside the class calls these methods; it never reads the field. (javap shows them as final: Kotlin members can't be overridden unless marked open.) These two lines from visit show it (the full listing is in the first Go deeper section):
 
 ```text
  8: invokevirtual #21     // Method Bookmark.getVisits:()I
@@ -99,7 +99,7 @@ The JVM has no default values: every call must push every argument. So kotlinc g
 13: invokestatic  #48     // Method visit$default:(LBookmark;IILjava/lang/Object;)V
 ```
 
-The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads. In the descriptor, V means the method returns nothing.
+The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads (kotlinc reserves it; you can ignore it). In the descriptor, V means the method returns nothing.
 
 The 2 is the **mask**: one number that says which arguments were left out. Each argument has its own value, doubling by position: argument 0 counts 1, argument 1 counts 2, argument 2 counts 4, argument 3 counts 8. The mask adds up the values of the arguments that were left out. Here only times, argument 1, is missing, so the mask is 2. (These doubling values are the bits of the number, which is why each argument gets one.) visit$default tests that bit, puts the default 1 into times, and calls the real visit(b, 1). The second Go deeper section traces those instructions.
 

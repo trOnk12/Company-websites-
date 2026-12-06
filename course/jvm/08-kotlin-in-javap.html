@@ -125,7 +125,7 @@ fun main() {
 <li><p>var visits gets a field, a getter and a <b>setter</b>, setVisits(int), which stores its argument in the field. b.visits = 6 in Kotlin compiles to a setter call.</p><div class="stepnav"><label for="st-kotlin-javap-1">← Back</label><span class="count">Step 2 of 5</span><label class="next" for="st-kotlin-javap-3">Next →</label></div></li>
 <li><p>The companion object is a separate class, Bookmark$Companion, and Bookmark gets a static field, Companion, holding its one instance.</p><div class="stepnav"><label for="st-kotlin-javap-2">← Back</label><span class="count">Step 3 of 5</span><label class="next" for="st-kotlin-javap-4">Next →</label></div></li>
 <li><p>visit(b) leaves out times. The class file has no default values. <i>Predict: what does this call compile to?</i></p><div class="stepnav"><label for="st-kotlin-javap-3">← Back</label><span class="count">Step 4 of 5</span><label class="next" for="st-kotlin-javap-5">Next →</label></div></li>
-<li><p>A call to visit$default with an extra int, the <b>mask</b>: bit 1 (value 2) means "the second argument was left out". It puts 1 in, then calls visit.</p><div class="stepnav"><label for="st-kotlin-javap-4">← Back</label><span class="count">Step 5 of 5</span><label for="st-kotlin-javap-1">↺ Again</label></div></li>
+<li><p>A call to visit$default with an extra int, the <b>mask</b>: the value 2 means "argument 1, times, was left out". visit$default puts 1 in, then calls visit.</p><div class="stepnav"><label for="st-kotlin-javap-4">← Back</label><span class="count">Step 5 of 5</span><label for="st-kotlin-javap-1">↺ Again</label></div></li>
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-kotlin-javap-1" title="Step 1"></label><label for="st-kotlin-javap-2" title="Step 2"></label><label for="st-kotlin-javap-3" title="Step 3"></label><label for="st-kotlin-javap-4" title="Step 4"></label><label for="st-kotlin-javap-5" title="Step 5"></label></div>
 </figure>
@@ -150,7 +150,7 @@ fun main() {
   static {};
 }</code></pre>
 <h3>A property is a field plus methods</h3>
-<p>Each property became a private field plus a <b>getter</b>, a method that returns the field: <code>getUrl()</code>, <code>getVisits()</code>. The var also got a <b>setter</b>, <code>setVisits(int)</code>, a method that stores its argument in the field. Code outside the class calls these methods; it never reads the field. These two lines from visit show it (the full listing is in the first Go deeper section):</p>
+<p>Each property became a private field plus a <b>getter</b>, a method that returns the field: <code>getUrl()</code>, <code>getVisits()</code>. The var also got a <b>setter</b>, <code>setVisits(int)</code>, a method that stores its argument in the field. Code outside the class calls these methods; it never reads the field. (javap shows them as final: Kotlin members can't be overridden unless marked open.) These two lines from visit show it (the full listing is in the first Go deeper section):</p>
 <pre><code class="language-text"> 8: invokevirtual #21     // Method Bookmark.getVisits:()I
 13: invokevirtual #25     // Method Bookmark.setVisits:(I)V</code></pre>
 <p>So b.visits = b.visits + times is two method calls, not two field accesses.</p>
@@ -170,7 +170,7 @@ fun main() {
 11: iconst_2
 12: aconst_null
 13: invokestatic  #48     // Method visit$default:(LBookmark;IILjava/lang/Object;)V</code></pre>
-<p>The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads. In the descriptor, V means the method returns nothing.</p>
+<p>The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads (kotlinc reserves it; you can ignore it). In the descriptor, V means the method returns nothing.</p>
 <p>The 2 is the <b>mask</b>: one number that says which arguments were left out. Each argument has its own value, doubling by position: argument 0 counts 1, argument 1 counts 2, argument 2 counts 4, argument 3 counts 8. The mask adds up the values of the arguments that were left out. Here only times, argument 1, is missing, so the mask is 2. (These doubling values are the bits of the number, which is why each argument gets one.) visit$default tests that bit, puts the default 1 into times, and calls the real visit(b, 1). The second Go deeper section traces those instructions.</p>
 <p>You ask the front desk for &quot;visit, the usual amount&quot;. The office has no form for &quot;the usual&quot;. So the desk fills in a standard form with a box ticked: &quot;amount not given&quot;. The clerk who receives it sees the tick, writes in the usual amount, and passes the completed form on. The person you asked never saw your shorthand.</p>
 <p>Quick check: does visit(b, 5) go through visit$default? No. No argument is missing, so it compiles straight to <code>invokestatic</code> visit, with no mask at all.</p>
