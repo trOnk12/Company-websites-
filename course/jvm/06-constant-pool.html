@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Puzzle 5's instructions carried small numbers inside themselves. Now score reads a field and multiplies by 100000. Follow the number after the instruction to the table where names and big numbers live.">
+  <meta name="description" content="Puzzle 5's instructions carried small numbers inside themselves. Now score reads a field. An instruction can't hold the field's name or its address, so what does it hold? One table answers it.">
   <meta name="author" content="Mateusz Pachulski">
   <meta property="og:title" content="What does #7 point to? – JVM internals for Kotlin and Android developers – Mateusz Pachulski">
-  <meta property="og:description" content="Puzzle 5's instructions carried small numbers inside themselves. Now score reads a field and multiplies by 100000. Follow the number after the instruction to the table where names and big numbers live.">
+  <meta property="og:description" content="Puzzle 5's instructions carried small numbers inside themselves. Now score reads a field. An instruction can't hold the field's name or its address, so what does it hold? One table answers it.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/jvm/06-constant-pool">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -53,7 +53,7 @@
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 6 · 7 of 27</p>
         <h1>What does #7 point to?</h1>
-        <p class="lede">Puzzle 5's instructions carried small numbers inside themselves. Now score reads a field and multiplies by 100000. Follow the number after the instruction to the table where names and big numbers live.</p>
+        <p class="lede">Puzzle 5's instructions carried small numbers inside themselves. Now score reads a field. An instruction can't hold the field's name or its address, so what does it hold? One table answers it.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
@@ -62,6 +62,7 @@
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
+        <a href="#go-deeper-how-do-descriptors-write-other-types">Go deeper</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-6">
@@ -71,7 +72,7 @@
       </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../kmp/00-one-kotlin-many-machines.html"><b>JVM</b></a> <span class="small">Kotlin Multiplatform, from the compiler up, puzzle 0: One Kotlin function, two ways to run it</span></li><li><a href="../kmp/00-one-kotlin-many-machines.html"><b>compiler</b></a> <span class="small">Kotlin Multiplatform, from the compiler up, puzzle 0: One Kotlin function, two ways to run it</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>Puzzle 5 ended with a number too big to travel inside an instruction. Here is a second problem: score now reads its weight from a field, and a field belongs to a class that might be compiled at another time, by another build.</p>
+<p>Puzzle 5 ended with a number too big to travel inside an instruction. Now score also reads its weight from a field:</p>
 <pre><code class="language-java">public class Score {
     static int weight = 2;
 
@@ -79,7 +80,7 @@
         return visits * weight + stars * 100000;
     }
 }</code></pre>
-<p>An instruction is only a few bytes long. It can't hold the text &quot;weight&quot;, and it can't hold a memory address, because nobody knows where weight will be in memory until the program runs. So what does the instruction that reads weight carry?</p>
+<p>An instruction is only a few bytes long. It can't hold the text &quot;weight&quot;. It can't hold weight's memory address either, because nobody knows where weight will be in memory until the program runs. So what does the instruction that reads weight carry?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -137,8 +138,14 @@
 <div class="dots" aria-hidden="true"><label for="st-constant-pool-1" title="Step 1"></label><label for="st-constant-pool-2" title="Step 2"></label><label for="st-constant-pool-3" title="Step 3"></label><label for="st-constant-pool-4" title="Step 4"></label><label for="st-constant-pool-5" title="Step 5"></label><label for="st-constant-pool-6" title="Step 6"></label></div>
 </figure>
       </section>
+      <section aria-labelledby="the-analogy">
+        <h2 id="the-analogy">The analogy</h2>
+<p>An order slip in an office doesn't say &quot;the records room on floor three&quot;. It says &quot;see entry 7&quot;. The front page of the folder lists entry 7: records room, Novak, a file. The clerk who carries out the order looks up where the records room is today. A slip with a room number written on it would break the first time the office moved.</p>
+<p>The slip is an instruction. The front page is the class file's <b>constant pool</b>: a numbered table of the names, texts and numbers its code refers to.</p>
+      </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
+<p>The one rule: an instruction that needs a name or a big number carries only an entry number. The entry describes what's needed by name, never by address.</p>
 <p>This is what javap prints for score:</p>
 <pre><code class="language-text">static int score(int, int);
   Code:
@@ -150,8 +157,9 @@
      8: imul
      9: iadd
     10: ireturn</code></pre>
-<p>Two new instructions. <code>getstatic</code> reads a static field (one that belongs to the class, not to an object) and pushes its value. <code>ldc</code> pushes a constant. Look at the offsets: <code>getstatic</code> starts at 1 and the next instruction at 4, so it is three bytes long, the opcode plus two bytes holding one number, 7. The text after // is not in the class file. javap adds it to help you, and you are about to see where it gets it.</p>
-<p>Near the start of every class file, right after a magic number and the version, is its <b>constant pool</b>: a numbered table of the names, texts and numbers its code refers to. 7 is an index into that table. The verbose option of javap prints it (this is part of the real output for Score):</p>
+<p>Two new instructions. <code>getstatic</code> reads a static field (one that belongs to the class, not to an object) and pushes its value. <code>ldc</code> pushes a constant. The #7 and #13 after them are entry numbers. The text after // is not in the class file: javap adds it to help you, and you are about to see where it gets it.</p>
+<h3>Following #7</h3>
+<p>The verbose option of javap prints the pool. This is part of the real output for Score:</p>
 <pre><code class="language-text">Constant pool:
    #7 = Fieldref           #8.#9          // Score.weight:I
    #8 = Class              #10            // Score
@@ -159,16 +167,43 @@
   #10 = Utf8               Score
   #11 = Utf8               weight
   #12 = Utf8               I
-  #13 = Integer            100000
-  ...
-  #16 = Utf8               score
+  #13 = Integer            100000</code></pre>
+<p>Follow #7 the way the diagram does:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Entry</th><th scope="col">Kind</th><th scope="col">What it says</th></tr></thead><tbody><tr><th scope="row">#7</th><td>Fieldref</td><td>a field: its class is #8, its name and type are #9</td></tr><tr><th scope="row">#8</th><td>Class</td><td>a class, named by the text in #10: Score</td></tr><tr><th scope="row">#9</th><td>NameAndType</td><td>the name in #11 (weight) and the type in #12 (I)</td></tr><tr><th scope="row">#10 to #12</th><td>Utf8</td><td>pieces of text: Score, weight, I</td></tr></tbody></table></div>
+<p>The I is a <b>descriptor</b>: a type written in a short code. I means int; the first Go deeper section shows the other letters.</p>
+<p>So <code>getstatic</code> #7 says &quot;read the field named weight, of type int, in class Score&quot;.</p>
+<h3>Why a name and not an address</h3>
+<p>That's a <b>symbolic reference</b>: it names the field instead of giving its address. Each class file is compiled on its own, so the compiler can't know where any field will sit in memory, not even a field of its own class. The JVM looks the name up while the program runs. Puzzle 11 shows when and how.</p>
+<h3>Where the big number went</h3>
+<p><code>ldc</code> #13 works the same way. Entry #13 holds the number 100000 itself, so <code>ldc</code> just pushes it. That's where puzzle 5's too-big number lives.</p>
+<p>Quick check: you rename weight to factor and recompile. Does #7 change? No. #7 still says &quot;the field described by #8 and #9&quot;. Only the text in #11 changes.</p>
+<p>That's the whole idea. The sections below are optional: open one when you want to know more about the table.</p>
+      </section>
+      <details class="depth-puzzle" id="go-deeper-how-do-descriptors-write-other-types">
+        <summary><span class="depth-label">Go deeper</span>How do descriptors write other types?</summary>
+        <div class="depth-content">
+<p>J is long. A reference to an object is L, then the class name with slashes, then a semicolon: Ljava/lang/String; is a String.</p>
+<p>A method's descriptor lists the parameter types in brackets, then the return type. The pool for Score also holds the method's own name and descriptor:</p>
+<pre><code class="language-text">  #16 = Utf8               score
   #17 = Utf8               (II)I</code></pre>
-<p>Follow #7 the way the diagram does. It's a Fieldref: a field, described by two other entries. #8 is a Class entry that points to the text Score (Utf8 means a piece of text). #9 pairs a name, weight, with a <b>descriptor</b>, I. A descriptor is the type written in a short code: I is int, J is long, and a reference to an object of a class is L, the class name with slashes, and a semicolon, such as Ljava/lang/String; for a String. A method's descriptor lists the parameter types in brackets, then the return type: score's own descriptor is entry #17 in the listing above: two I letters in brackets, then I, so two ints in and an int out.</p>
-<p>So the instruction says &quot;read the field named weight, of type int, in class Score&quot;. That's a <b>symbolic reference</b>: it names the field instead of giving its address. Each class file is compiled on its own, so the compiler can't know where another class's field, or even its own, will sit in memory. The JVM looks the name up while the program runs. Module 3 shows when and how it does (puzzle 11).</p>
-<p>Big numbers live in the pool too. <code>ldc</code> #13 points at an entry that holds 100000 itself, so <code>ldc</code> just pushes it. <code>ldc</code> has a one-byte index (it starts at 6, the next instruction at 8); for an entry past number 255 the compiler emits <code>ldc_w</code>, which carries a two-byte index.</p>
-<p>Why a table rather than text inside each instruction? Instructions stay small (an index takes one or two bytes, however long the name), and a name used in twenty places is stored once. The pool is also where the class names itself, its methods and its parent class.</p>
-<h3>The edges</h3>
-<ul><li><em>A long or double takes two entries.</em> In puzzle 5's big method the long 100000 was #7, and the next entry was #9: #8 doesn't exist. The JVM specification itself calls this &quot;a poor choice&quot;, kept for compatibility.</li><li><em>The table has a limit.</em> The class file stores the entry count in two bytes, so a class can have at most 65,534 usable entries. Huge generated classes (big lookup tables written as code) can hit it, and the compiler then refuses to compile them.</li><li><em>A constant can be copied into the caller.</em> A static final field with a constant value in Java, or a const val in Kotlin, is not looked up by name at all: the compiler writes its value into every class that uses it. This run shows the trap, with a class Config declaring two fields, a constant and a plain static field, and a second Score whose fixed method multiplies by base and whose live method multiplies by weight:</li></ul>
+<p>Two I letters in brackets, then I: two ints in, an int out.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-why-a-table-and-how-big-can-it-get">
+        <summary><span class="depth-label">Go deeper</span>Why a table, and how big can it get?</summary>
+        <div class="depth-content">
+<p>Instructions stay small: an index takes one or two bytes, however long the name, and a name used in twenty places is stored once. The pool is also where the class names itself, its methods and its parent class. It sits near the start of the class file, right after a magic number and the version.</p>
+<p>Look at the offsets in score. <code>getstatic</code> starts at 1 and the next instruction at 4, so it is three bytes long: the opcode plus two bytes holding one number, 7. <code>ldc</code> has a one-byte index (it starts at 6, the next instruction at 8). For an entry past number 255 the compiler emits <code>ldc_w</code>, which carries a two-byte index.</p>
+<p>A long or double takes two entries. In puzzle 5's big method the long 100000 was #7, and the next entry was #9: #8 doesn't exist. The JVM specification itself calls this &quot;a poor choice&quot;, kept for compatibility.</p>
+<p>The table has a limit. The class file stores the entry count in two bytes, so a class can have at most 65,534 usable entries. Huge generated classes (big lookup tables written as code) can hit it, and the compiler then refuses to compile them.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-why-didn-t-my-changed-constant-show-up">
+        <summary><span class="depth-label">Go deeper</span>Why didn't my changed constant show up?</summary>
+        <div class="depth-content">
+<p>A static final field with a constant value in Java, or a const val in Kotlin, is not looked up by name at all: the compiler writes its value into every class that uses it. This run shows the trap, with a class Config declaring two fields, a constant and a plain static field, and a second Score whose fixed method multiplies by base and whose live method multiplies by weight:</p>
 <pre><code class="language-java">public class Config {
     static final int base = 2;
     static int weight = 2;
@@ -185,18 +220,17 @@ public class Score {
   2: imul                         4: imul
   3: ireturn                      5: ireturn</code></pre>
 <p>Both print 6 for 3 visits. Change both values in Config to 5 and recompile only Config: the program prints 6 and 15. fixed still multiplies by 2, because the 2 is inside Score's own bytecode, exactly the stale-output problem of puzzle 0. Recompile every class that uses a constant when you change it, which a full build does and a hand-copied class file doesn't.</p>
-      </section>
-      <section aria-labelledby="the-analogy">
-        <h2 id="the-analogy">The analogy</h2>
-<p>A clerk's order slip doesn't say &quot;the drawer with Mrs Novak's file in the records room on floor three&quot;. It says &quot;see entry 7&quot; and the front page of the folder lists entry 7: records room, Novak, type: file. The clerk who carries out the order looks up where the records room is today. If the slip had a room number written on it, it would break the first time the office moved.</p>
-      </section>
+<details class="recall"><summary>A library's Kotlin const val limit = 10 changes to 20. Your app's classes aren't recompiled. Which value do they use?</summary><p>10. The compiler copied it into your app's own bytecode, so nothing looks it up by name.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the Score class from the top of this page as Score.java, then:</p>
 <pre><code class="language-sh">javac -d out Score.java
 javap -classpath out -v Score</code></pre>
-<p>For the constant trap, put Config.java and the second Score.java in a new folder and run javac -d out Config.java Score.java, then java -cp out Score. Change both 2s in Config to 5, run javac -d out Config.java only, and run Score again. Predict both numbers before each run.</p>
 <p>Find the line for <code>getstatic</code> in score, then follow its index through the constant pool by hand before reading javap's comment.</p>
+<p>For the constant trap in the last Go deeper section, put Config.java and the second Score.java in a new folder and run javac -d out Config.java Score.java, then java -cp out Score. Change both 2s in Config to 5, run javac -d out Config.java only, and run Score again. Predict both numbers before each run.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
@@ -219,13 +253,13 @@ javap -classpath out -v Score</code></pre>
 <p class="fb no opt-3"><b>Not quite.</b> Even a short address couldn't be known when the class was compiled. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>A library's Kotlin const val limit = 10 changes to 20. Your app's classes aren't recompiled. What do they use?</legend>
-<input type="radio" name="q-06-constant-pool-3" id="q-06-constant-pool-3-1" data-ok><label for="q-06-constant-pool-3-1"><span>10, copied into their own bytecode</span></label>
-<input type="radio" name="q-06-constant-pool-3" id="q-06-constant-pool-3-2"><label for="q-06-constant-pool-3-2"><span>Whichever value the library's class file holds</span></label>
-<input type="radio" name="q-06-constant-pool-3" id="q-06-constant-pool-3-3"><label for="q-06-constant-pool-3-3"><span>20, looked up through the constant pool when they run</span></label>
-<p class="fb ok opt-1"><b>Right.</b> Recompile everything that uses a changed constant.</p>
-<p class="fb no opt-2"><b>Not quite.</b> The user's class never reads the library's field for a constant. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb no opt-3"><b>Not quite.</b> A constant's value is copied into the user's class, not looked up. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<legend><code>ldc</code> #13 runs in score. What does it push?</legend>
+<input type="radio" name="q-06-constant-pool-3" id="q-06-constant-pool-3-1" data-ok><label for="q-06-constant-pool-3-1"><span>100000, the number stored in entry 13</span></label>
+<input type="radio" name="q-06-constant-pool-3" id="q-06-constant-pool-3-2"><label for="q-06-constant-pool-3-2"><span>The memory address where 100000 is kept</span></label>
+<input type="radio" name="q-06-constant-pool-3" id="q-06-constant-pool-3-3"><label for="q-06-constant-pool-3-3"><span>The number 13</span></label>
+<p class="fb ok opt-1"><b>Right.</b> The number after <code>ldc</code> is an entry number, not the value.</p>
+<p class="fb no opt-2"><b>Not quite.</b> The pool holds the number itself, and instructions never carry addresses. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<p class="fb no opt-3"><b>Not quite.</b> 13 is only the entry's position in the pool. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.4">JVM specification, 4.4 The Constant Pool</a> (&quot;Java Virtual Machine instructions do not rely on the run-time layout of classes, interfaces, class instances, or arrays. Instead, instructions refer to symbolic information in the constant_pool table.&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.1">JVM specification, 4.1 The ClassFile Structure</a> (&quot;u4 magic; u2 minor_version; u2 major_version; u2 constant_pool_count;&quot;; &quot;The value of the constant_pool_count item is equal to the number of entries in the constant_pool table plus one.&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.4.5">JVM specification, 4.4.5 CONSTANT_Long_info and CONSTANT_Double_info</a> (&quot;All 8-byte constants take up two entries in the constant_pool table of the class file.&quot;; &quot;In retrospect, making 8-byte constants take two constant pool entries was a poor choice.&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.3">JVM specification, 4.3 Descriptors</a> (&quot;I int integer J long long integer L ClassName ; reference an instance of class ClassName&quot;; &quot;A method descriptor contains zero or more parameter descriptors, representing the types of parameters that the method takes, and a return descriptor&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.6.3">JVM specification, 2.6.3 Dynamic Linking</a> (&quot;The class file code for a method refers to methods to be invoked and variables to be accessed via symbolic references.&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html#jvms-6.5.ldc">JVM specification, 6.5 getstatic and ldc</a> (getstatic: &quot;Get static field from class&quot;; ldc: &quot;The index is an unsigned byte that must be a valid index into the run-time constant pool of the current class&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-13.html#jls-13.4.9">Java language specification, 13.4.9 final Fields and static Constant Variables</a> (&quot;they will not see any new value for a usage of the field unless they are recompiled&quot;)</li><li><a href="https://kotlinlang.org/docs/properties.html">Kotlin docs: Properties, compile-time constants</a> (&quot;Compile-time constants are inlined at compile time, so each reference is replaced with its actual value.&quot;)</li><li>The listings and the 6 6 / 6 15 run were produced in this session with OpenJDK 21.0.12 (javac, java, javap).</li></ul></details>

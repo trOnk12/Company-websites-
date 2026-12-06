@@ -1,7 +1,7 @@
 ---
 title: Which method does a call run?
 short: Five ways to call a method
-summary: Puzzles 5 and 6 read arithmetic and fields. Now the instructions that call methods. There are five, and the compiler picks one for every call by asking a few questions about it.
+summary: Puzzles 5 and 6 read arithmetic and fields. Now the instructions that call methods. There are five, but one question sorts them: does the call run exactly the named method, or does the object choose?
 takeaway: Every call compiles to one of five invoke instructions. invokestatic and invokespecial always run exactly the method the constant pool names; invokevirtual and invokeinterface pick the method from the receiver's class while the program runs; invokedynamic asks a bootstrap method, once, what the call should do.
 ---
 
@@ -14,9 +14,17 @@ Puzzle 6 showed that an instruction names a method through the constant pool, by
 ```diagram invoke-kinds
 ```
 
+## The analogy
+
+An order slip names a clerk in one of two ways. "Ask clerk Nowak in room 4" always goes to that clerk. "Ask whoever handles this type of file" goes to whoever the file in your hand says: the file decides who answers.
+
+Method calls work the same way. Some calls run exactly the method the constant pool names. The others let the object choose its own version while the program runs.
+
 ## The building block
 
-Here is a Java program with one call of each kind, and the bytecode javac 21 produced for its main method (the lambda line comes back in puzzle 9):
+The one rule: the compiler picks the call instruction from what it knows when it compiles, the method and the declared type you call through. Two instructions always run exactly the named method; two let the object choose while the program runs; one is special.
+
+Here is a Java program with one call of each kind, and the bytecode javac 21 produced for its main method. Don't read it all yet: the sections below go through it one call at a time.
 
 ```java
 import java.util.ArrayList;
@@ -72,9 +80,41 @@ public class Calls {
 56: invokedynamic #32,  0  // InvokeDynamic #0:getAsInt:(LCalls$Counter;)Ljava/util/function/IntSupplier;
 ```
 
-Every call works the same way on the stack: push the inputs, run the invoke, find the result (if any) on top. `invokestatic` #7 takes the 7 that `bipush` pushed and leaves increment's result, which `istore_1` saves. The constant pool comment tells you the method and its descriptor: (I)I is one int in, one int out.
+### Every call uses the stack
 
-A call on an object needs the object too. The object a method is called on is its **receiver**, and its reference is pushed first, below the arguments. `aload_2` pushes c (a for reference, the type letter from puzzle 5), then `invokevirtual` calls next() on it. Inside the called method the receiver arrives in local slot 0: that's why the compiled next() starts with `aload_0`, then `getfield`, which reads a field of the object whose reference is on top:
+Every call works the same way on the stack: push the inputs, run the invoke, find the result (if any) on top. At offset 2, `invokestatic` #7 takes the 7 that `bipush` pushed and leaves increment's result, which `istore_1` saves. The constant pool comment tells you the method and its descriptor: (I)I is one int in, one int out.
+
+A call on an object needs the object too. The object a method is called on is its **receiver**, and its reference is pushed first, below the arguments. At offset 16, `aload_2` pushes c (a for reference, the type letter from puzzle 5), then `invokevirtual` calls next() on it.
+
+### Exact, or chosen by the object
+
+| Instruction | When the compiler uses it | Which code runs |
+| --- | --- | --- |
+| `invokestatic` | a static method: no receiver | exactly the named method |
+| `invokespecial` | a constructor, a super call, and (in Kotlin) a private method | exactly the named method |
+| `invokevirtual` | a call through a class type | the version in the receiver's class |
+| `invokeinterface` | a call through an interface type | the version in the receiver's class |
+| `invokedynamic` | a lambda, and some other language features | decided the first time it runs (puzzle 9) |
+
+`invokevirtual` and `invokeinterface` look at the receiver while the program runs. Here c holds a plain Counter, so Counter.next() runs. If c held a subclass that overrides next(), the same instruction would run the subclass's version.
+
+`invokespecial` never asks the receiver. A constructor must run exactly the one written for that class, never a subclass's. And super.next() inside a subclass compiles to `invokespecial` too, so it runs the parent's next() even though the object's own class overrides it.
+
+### Class type or interface type
+
+The difference between `invokevirtual` and `invokeinterface` is the declared type you call through, not the object. all is declared as List, an interface, so all.add(c) is `invokeinterface` at offset 33, even though the object is an ArrayList. al is declared as ArrayList<Counter>, so the same add compiles to `invokevirtual` java/util/ArrayList.add at offset 51.
+
+Quick check: a method takes c: Counter and calls c.next(), and you pass it a subclass. Which instruction does the compiler write? `invokevirtual` Counter.next, because the compiler only sees the declared type. The subclass's next() is chosen while the program runs.
+
+That's the whole idea. The sections below are optional: open one when you want to read the rest of the listing.
+
+## Go deeper: Why does a constructor take three instructions?
+
+Creating an object takes three instructions. new makes an empty Counter and pushes its reference, dup copies that reference, and `invokespecial` runs the constructor, which the class file calls `<init>`, on one copy. The other copy stays on the stack and `astore_2` saves it as c.
+
+## Go deeper: Where does the receiver end up?
+
+Inside the called method the receiver arrives in local slot 0. That's why the compiled next() starts with `aload_0`, then `getfield`, which reads a field of the object whose reference is on top:
 
 ```text
 int next();
@@ -86,32 +126,21 @@ int next();
      6: ireturn
 ```
 
-The compiler picks the instruction by asking the questions in the diagram:
+In the listing for main, the 2 after #25 counts the stack slots of the arguments, receiver included (a long or double counts as 2). pop throws away add's true or false result, which main never uses.
 
-| Instruction | When the compiler uses it | Which code runs |
-| --- | --- | --- |
-| `invokestatic` | a static method: no receiver | exactly the named method |
-| `invokespecial` | a constructor, a super call, and (in Kotlin) a private method | exactly the named method |
-| `invokevirtual` | a call through a class type | the version in the receiver's class |
-| `invokeinterface` | a call through an interface type | the version in the receiver's class |
-| `invokedynamic` | a lambda, and some other language features | whatever its bootstrap method decides |
+## Go deeper: What makes invokedynamic different?
 
-A constructor is the clearest `invokespecial`. Creating an object takes three instructions: new makes an empty Counter and pushes its reference, dup copies that reference, and `invokespecial` runs the constructor, which the class file calls `<init>`, on one copy. The other copy stays on the stack and `astore_2` saves it as c. A constructor must run exactly the one written for that class, never a subclass's, so it isn't looked up through the receiver. super.next() inside a subclass compiles to `invokespecial` too, so it runs the parent's next() even though the object's own class overrides it.
+Its constant pool entry names a **bootstrap method**: a method the JVM runs the first time this particular instruction executes, to decide what it will do from then on. For a lambda, that decision is "build an object that runs the lambda's code". Puzzle 9 follows it.
 
-`invokevirtual` and `invokeinterface` both look at the receiver while the program runs. Here c holds a plain Counter, so Counter.next() runs; if c held a subclass that overrides next(), the same instruction would run the subclass's version. The difference between the two is the declared type you call through, not where the method was written: all is declared as List, an interface, so the call is `invokeinterface` even though the object is an ArrayList. Declare it as ArrayList<Counter> and the same add compiles to `invokevirtual` java/util/ArrayList.add, as al.add(c) does at offset 51. The 2 after #25 counts the stack slots of the arguments, receiver included (a long or double counts as 2), and pop throws away add's true or false result, which main never uses.
+## Go deeper: Private methods, interfaces and Kotlin
 
-`invokedynamic` is the odd one. Its constant pool entry names a **bootstrap method**: a method the JVM runs the first time this particular instruction executes, to decide what it will do from then on. For a lambda, that decision is "build an object that runs the lambda's code". Puzzle 9 follows it.
+Private methods differ by compiler. kotlinc 2.2.21 compiles a call to a private fun with `invokespecial`. javac 21 compiles the same call in Java with `invokevirtual`, a change made in JDK 11 so that nested classes can call each other's private methods. The result is the same: for a private method the JVM runs that exact method.
 
-### The edges
+Interface methods have their own cases. A Java interface can hold private methods, and a call to one from the interface's own code compiles to `invokeinterface` (JEP 181 lists "invokeinterface for private interface, nestmate instance methods"). A default method is a method with a body written inside an interface. Greet.super.hi(), which calls Greet's default hi() from a class that overrides it, compiles to `invokespecial` with an InterfaceMethod reference. And kotlinc 2.2 compiles a method body written in a Kotlin interface to such a default method, and also emits a class Greet$DefaultImpls that forwards to it, for older callers.
 
-- *Private methods differ by compiler.* kotlinc 2.2.21 compiles a call to a private fun with `invokespecial`. javac 21 compiles the same call in Java with `invokevirtual`, a change made in JDK 11 so that nested classes can call each other's private methods. The result is the same: for a private method the JVM runs that exact method.
-- *Interface methods have their own cases.* A Java interface can hold private methods, and a call to one from the interface's own code compiles to `invokeinterface` (JEP 181 lists "invokeinterface for private interface, nestmate instance methods"). A default method is a method with a body written inside an interface. Greet.super.hi(), which calls Greet's default hi() from a class that overrides it, compiles to `invokespecial` with an InterfaceMethod reference. And kotlinc 2.2 compiles a method body written in a Kotlin interface to such a default method, and also emits a class Greet$DefaultImpls that forwards to it, for older callers.
-- *javap hides private members* unless you ask: add -p to see private helpers, such as the method that holds a lambda's code (puzzle 9).
-- *A Kotlin property read is a call.* c.value in Java was a `getfield`; in Kotlin, reading a property of another class compiles to a call of a method kotlinc generated, with `invokevirtual`. Puzzle 8 shows it.
+javap hides private members unless you ask: add -p to see private helpers, such as the method that holds a lambda's code (puzzle 9).
 
-## The analogy
-
-Five kinds of order slip. "Ask clerk Nowak in room 4": always that clerk (static). "Ask exactly the clerk named on the slip, even if this file's department has its own": special. "Ask whoever handles this file's type": the file decides who answers (virtual). "Ask whoever offers the passport service for this file": the file decides, but the service is listed by what it offers, not by department (interface). And a blank slip with "first time, ask the coordinator what to write here": dynamic.
+A Kotlin property read is a call. c.value in Java was a `getfield`; in Kotlin, reading a property of another class compiles to a call of a method kotlinc generated, with `invokevirtual`. Puzzle 8 shows it.
 
 ## Run it yourself
 
