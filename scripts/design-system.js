@@ -22,6 +22,7 @@ const components = {
           <li><a href="${esc(base)}#work">Portfolio</a></li>
           <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
           <li><a href="${esc(base)}automatyzacja/" hreflang="pl">Business automation (PL)</a></li>
+          <li><a href="${esc(base)}measured/">Measured: Kotlin experiments</a></li>
           <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
           <li><a href="${esc(base)}#contact">Contact</a></li>`}
         </ul>

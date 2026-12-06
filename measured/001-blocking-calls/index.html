@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="One blocking call pattern on Dispatchers.Default stalled unrelated work for 22.7 seconds. Measured with Kotlin coroutines on JDK 21, with every fix compared.">
+  <meta name="author" content="Mateusz Pachulski">
+  <meta property="og:title" content="Measured #001: What one blocking call does to your coroutines">
+  <meta property="og:description" content="2,000 blocking calls on Dispatchers.Default: 25 s, and unrelated work stalled for 22.7 s. IO, limitedParallelism and virtual threads compared, with the code.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pachulski.dev/measured/001-blocking-calls/">
+  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pachulski.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <title>Measured #001: What one blocking call does to your coroutines – Mateusz Pachulski</title>
+  <link rel="canonical" href="https://pachulski.dev/measured/001-blocking-calls/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=measured-1">
+</head>
+<body class="portal-ui">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button" href="../">All experiments</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../">Measured</a></li>
+          <li><a href="../../course/">Courses</a></li>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+    <main id="main">
+    <div class="section"><article class="wrap narrow report">
+      <p class="eyebrow"><a href="../">Measured</a> · #001 · 6 December 2026</p>
+      <h1>What one blocking call does to your coroutines</h1>
+      <p class="lede">A database query or a file read inside a coroutine looks harmless. It isn't. I measured what happens when 2,000 such calls run on the wrong dispatcher, and what each common fix actually buys you.</p>
+
+      <p class="report-hero"><span class="report-number">22.7 s</span> <span>An unrelated piece of work that wanted to run every 16 ms waited this long, because 4 threads were busy sleeping.</span></p>
+
+      <h2 id="answer">The short answer</h2>
+      <ul class="checks">
+        <li><b>Blocking on <code>Dispatchers.Default</code> stalls everything else on it.</b> 2,000 calls of 50 ms each took 25 seconds, and unrelated work on the same dispatcher didn't run for the whole time. On Android, that's the kind of stall that shows up as frozen work; on a server, as requests that time out.</li>
+        <li><b><code>Dispatchers.IO</code> fixes the stall, but it has a ceiling:</b> 64 threads. The same 2,000 calls took 1.6 seconds.</li>
+        <li><b>Raising the ceiling with <code>Dispatchers.IO.limitedParallelism(500)</code></b> brought it to 0.2 seconds. <b>Virtual threads</b> (JDK 21, server only) and <b>real suspending calls</b> both finished in about 60 ms.</li>
+      </ul>
+
+      <h2 id="setup">The setup</h2>
+      <p>Each “request” blocks its thread for 50 ms with <code>Thread.sleep</code>, which stands in for a JDBC query, a file read or any library call that isn't a suspending function. I launch them all at once, on a different dispatcher each time, and measure how long until all of them finish.</p>
+      <p>At the same time, a <b>heartbeat</b> coroutine runs on <code>Dispatchers.Default</code>, the way ordinary app code does. It wants to run every 16 ms, the length of one frame at 60 fps. I record how late it is. A late heartbeat means any other work on that dispatcher is waiting too.</p>
+      <pre><code class="language-kotlin">repeat(requests) {
+    launch(dispatcher) {
+        Thread.sleep(50)   // the blocking call
+    }
+}
+
+// meanwhile, on Dispatchers.Default:
+while (isActive) {
+    val planned = System.nanoTime() + 16_000_000
+    delay(16)
+    lateness += (System.nanoTime() - planned) / 1_000_000
+}</code></pre>
+      <p>Every case ran 5 times after a warm-up round. The numbers below are the median. The 5 runs of a case never differed by more than 42 ms. The machine had 4 CPU cores, OpenJDK 21.0.13 and kotlinx.coroutines 1.9.0. <a href="#run">Run it yourself.</a></p>
+
+      <h2 id="results">Results</h2>
+      <figure class="bar-chart" aria-labelledby="chart-title">
+        <figcaption id="chart-title"><b>Time to finish 2,000 blocking calls of 50 ms each</b> (shorter is better)</figcaption>
+        <ul>
+          <li class="bar-row is-bug"><span class="bar-label"><code>Default + Thread.sleep</code> <b>25.1 s</b></span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100.0" height="2"/></svg></li>
+          <li class="bar-row"><span class="bar-label"><code>IO + Thread.sleep</code> <b>1.6 s</b></span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="6.4" height="2"/></svg></li>
+          <li class="bar-row"><span class="bar-label"><code>IO.limitedParallelism(500) + Thread.sleep</code> <b>205 ms</b></span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="0.82" height="2"/></svg></li>
+          <li class="bar-row"><span class="bar-label"><code>Virtual threads + Thread.sleep</code> <b>56 ms</b></span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="0.6" height="2"/></svg></li>
+          <li class="bar-row"><span class="bar-label"><code>Default + delay (no blocking)</code> <b>64 ms</b></span><svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="0.6" height="2"/></svg></li>
+        </ul>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Dispatcher + call</th><th scope="col">200 calls: total</th><th scope="col">200 calls: heartbeat late by</th><th scope="col">2,000 calls: total</th><th scope="col">2,000 calls: heartbeat late by</th></tr></thead>
+          <tbody>
+<tr><th scope="row"><code>Default + Thread.sleep</code></th><td>2.5 s</td><td>2.5 s</td><td>25.1 s</td><td>22.7 s</td></tr>
+<tr><th scope="row"><code>IO + Thread.sleep</code></th><td>200 ms</td><td>on time</td><td>1.6 s</td><td>on time</td></tr>
+<tr><th scope="row"><code>IO.limitedParallelism(500) + Thread.sleep</code></th><td>53 ms</td><td>on time</td><td>205 ms</td><td>on time</td></tr>
+<tr><th scope="row"><code>Virtual threads + Thread.sleep</code></th><td>52 ms</td><td>on time</td><td>56 ms</td><td>on time</td></tr>
+<tr><th scope="row"><code>Default + delay (no blocking)</code></th><td>52 ms</td><td>on time</td><td>64 ms</td><td>4 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">“On time” means 0 ms late. “Heartbeat late by” is the worst delay in the median run.</p>
+
+      <h2 id="why">Why it happens</h2>
+      <p><b>A blocked thread can't do anything else.</b> <code>Thread.sleep</code>, like a JDBC call, holds its thread until it returns. A coroutine only frees its thread when it suspends, and a blocking call never suspends.</p>
+      <p><b><code>Dispatchers.Default</code> has as many threads as CPU cores</b> (at least two). Here that's 4. So the 2,000 calls run 4 at a time: 2,000 ÷ 4 × 50 ms = 25 seconds. I measured 25.07. The heartbeat's next turn waits in the same queue, behind the calls still waiting. It ran again only after they all finished.</p>
+      <p><b><code>Dispatchers.IO</code> has 64 threads</b>, built for this kind of waiting. 2,000 ÷ 64 is 32 rounds of 50 ms, so 1.6 seconds. IO's thread limit is counted separately from Default's, so Default kept its 4 threads free and the heartbeat stayed on time.</p>
+      <p><b><code>limitedParallelism(500)</code> on IO</b> creates a view that may use up to 500 threads, and IO's views aren't bound by its 64-thread cap. That's 4 rounds, so 0.2 seconds. Use it to match the real limit, such as the size of your database connection pool.</p>
+      <p><b>A virtual thread releases its carrier thread when it sleeps</b>, so 2,000 sleeping calls cost almost nothing. They finished as fast as real suspending code.</p>
+
+      <h2 id="do">What to do</h2>
+      <ul class="checks">
+        <li><b>On Android:</b> wrap any blocking call in <code>withContext(Dispatchers.IO) { … }</code>. Room's suspend functions and Retrofit's suspend calls already leave your thread, so this is for everything else: file access, <code>SharedPreferences.commit()</code>, older SDKs. Virtual threads aren't available on Android.</li>
+        <li><b>On a Kotlin backend:</b> give blocking database calls their own <code>Dispatchers.IO.limitedParallelism(n)</code>, with <i>n</i> equal to the connection pool size. More threads than connections only moves the queue. On JDK 21, virtual threads are the other option.</li>
+        <li><b>Best of all:</b> use a library that suspends rather than blocks, for example Ktor's client or R2DBC. In this test, suspending code (<code>delay</code>) finished as fast as virtual threads, with no thread held per call.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul class="checks">
+        <li><code>Thread.sleep</code> only waits. A real database also has a connection pool, network time and CPU work, so real numbers are higher. The shape of the result is the same.</li>
+        <li>A 4-core cloud machine. A phone with 8 cores gives Default 8 threads: the stall would take half as long, and it would still be a stall.</li>
+        <li>The heartbeat stands in for “other work on Default”. On Android the main thread is separate, so this stalls background work, not drawing, unless your main-thread code waits on it.</li>
+      </ul>
+
+      <h2 id="run">Run it yourself</h2>
+      <p>The whole benchmark is one Kotlin file: <a href="code/src/main/kotlin/BlockingCalls.kt">BlockingCalls.kt</a>, with <a href="code/build.gradle.kts">build.gradle.kts</a> and <a href="code/settings.gradle.kts">settings.gradle.kts</a>. You need JDK 21 and Gradle. In the code folder, run:</p>
+      <pre><code class="language-sh">gradle run --args=5</code></pre>
+      <p>The argument is the number of runs per case. Before you run it, predict the Default number for your machine: requests ÷ CPU cores × 50 ms. <a href="results.txt">My raw output.</a></p>
+    </article></div>
+  </main>
+
+  <img class="gc" src="https://pachulski.goatcounter.com/count?p=%2Fmeasured%2F001-blocking-calls%2F" alt="" width="1" height="1">
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="small"><a href="../">Measured</a> · <a href="../../">Mateusz Pachulski</a> · Every number here comes from code I ran and published. Written with AI help, checked by me.</p>
+    </div>
+  </footer>
+</body>
+</html>
