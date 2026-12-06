@@ -155,7 +155,7 @@ miejscu; matura podstawowa w regionie kosztuje 60–100 zł/h. Cena 60 zł / 45 
 Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po egzaminie; opisywać tylko sposób pracy.
 ## Ustalone 6 grudnia 2026 (Mateusz: „podejmij najlepsze decyzje”)
 
-- Dojazd: Lgiń, Wschowa, Sława i okolice do ok. 20 km (Mateusz ma auto).
+- Dojazd: Lgiń, Wschowa, Sława i okolice do ok. 20 km (Mateusz ma auto), w cenie lekcji.
 - Lekcje online: Google Meet (rozmowa we dwoje bez limitu czasu na darmowym koncie; Zoom za darmo kończy po 40 min), tablica Excalidraw („Live collaboration”, bez konta; zapisać jako obrazek przed zamknięciem karty), GeoGebra do wykresów i geometrii. Uczeń pisze w zeszycie i pokazuje do kamery albo wysyła zdjęcie. Plan B: telefon + zdjęcia na WhatsAppie. Tablet graficzny (XP-Pen Deco / Wacom One S) kupić przy pierwszym uczniu online.
 - Po każdej lekcji: zdjęcie notatki i jedno zdanie do rodzica (co poszło dobrze, co poćwiczyć). Obiecane na stronie w „Jak wygląda lekcja…”, więc trzeba to robić albo usunąć zdanie.
 
@@ -168,3 +168,17 @@ Zasada: nie pisać o wynikach matur ani zdawalności, dopóki nie ma uczniów po
 - Matura rozszerzona dopiero po samodzielnym rozwiązaniu dwóch ostatnich arkuszy CKE.
 - Autentyczna opinia rodzica po pierwszych uczniach matematyki.
 - Opcjonalny licznik bez cookies wyłącznie za zgodą Mateusza.
+
+## Jak piszemy (6 grudnia 2026)
+
+Sprawdzone na prawdziwych ogłoszeniach korepetytorów (e-korepetycje.net, OLX) i dwóch świeżych czytelnikach: „mamie szóstoklasisty spod Wschowy” i polskim redaktorze.
+
+- Pierwsza osoba, bez zwracania się do czytelnika na „Ty”: „Prowadzę…”, „Dojeżdżam…”, „proszę o SMS”. Strona jest dla rodziców, często starszych; „Ty” brzmi poufale, „Państwo” w każdym zdaniu urzędowo.
+- Zwykłe zdania zamiast „Etykieta. Treść” i „X: Y” (brzmią jak instrukcja albo tekst z AI).
+- Bez kalk: „indywidualnie”, nie „jeden na jeden”; „wystawili opinie”, nie „zostawili”; „na e-korepetycje.net”.
+- Bez frazesów: „bez stresu i na luzie”, „profesjonalnie”, „skuteczne przygotowanie”.
+- Konkret zamiast przymiotników: paski papieru, zdjęcie notatek po lekcji.
+- Uczciwie o braku opinii z matematyki: „dopiero zbieram opinie”. Po pierwszych lekcjach poprosić rodzica o 1–2 zdania.
+- Każdą większą zmianę tekstu dać do przeczytania świeżemu czytelnikowi w roli rodzica i zapytać: co brzmi nienaturalnie, czego brakuje, czy napisałbyś SMS.
+
+Pytania rodzica, na które strona jeszcze nie odpowiada (do uzupełnienia przez Mateusza, nie zmyślać): czy uczył już matematyki dzieci z podstawówki, stałe wolne terminy (popołudnia, soboty), czy da się chodzić co tydzień o stałej porze.
