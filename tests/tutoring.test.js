@@ -52,7 +52,7 @@ test('each share text includes the phone and copies the same text as WhatsApp', 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/korepetycje/udostepnij/');
   const variants = page.locator('.tabs button');
-  await expect(variants).toHaveCount(3);
+  await expect(variants).toHaveCount(4);
   for (const variant of await variants.all()) {
     await variant.click();
     const post = await page.locator('#post').innerText();
@@ -63,4 +63,12 @@ test('each share text includes the phone and copies the same text as WhatsApp', 
     await page.locator('#copy').click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(post);
   }
+});
+
+test('a Facebook link to the puzzle opens its solution card, and phones get a ready SMS', async ({ page }) => {
+  await page.goto('/korepetycje/#procenty');
+  await expect(page.locator('#procenty')).toHaveJSProperty('open', true);
+  await expect(page.locator('#procenty')).toContainText('192');
+  expect(await page.locator('.cta-touch').getAttribute('href')).toMatch(/^sms:\+48789174023\?&body=Dzie/);
+  expect((await page.request.get('/korepetycje/fb/zagadka.jpg')).status()).toBe(200);
 });

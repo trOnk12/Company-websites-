@@ -16,7 +16,7 @@ h1{font:700 1.6rem/1.2 Georgia,serif;margin:.4rem 0 1rem}
 </style></head><body><main>
 <h1>Udostępnij ofertę</h1>
 <p class="tip">Wybierz tekst, potem jedno dotknięcie. Na Facebooku wybierz „Udostępnij w grupie” i grupę; tekst masz już skopiowany, wystarczy go wkleić.</p>
-<div class="tabs" role="group" aria-label="Wersja tekstu"><button data-i="0" aria-pressed="true">1</button><button data-i="1" aria-pressed="false">2</button><button data-i="2" aria-pressed="false">3</button></div>
+<div class="tabs" role="group" aria-label="Wersja tekstu"><button data-i="0" aria-pressed="true">1</button><button data-i="1" aria-pressed="false">2</button><button data-i="2" aria-pressed="false">3</button><button data-i="3" aria-pressed="false">Zagadka</button></div>
 <div class="post" id="post"></div>
 <a class="go" id="fb" href="#">Facebook: udostępnij w grupie</a>
 <a class="go alt" id="wa" href="#">WhatsApp</a>
@@ -24,23 +24,26 @@ h1{font:700 1.6rem/1.2 Georgia,serif;margin:.4rem 0 1rem}
 <button class="go ghost" id="copy">Kopiuj tekst z linkiem</button>
 <a class="go ghost" href="https://www.olx.pl/adding/">OLX: dodaj ogłoszenie (tekst skopiowany)</a>
 <p id="ok" aria-live="polite"></p>
+<p class="tip">Obrazki do postu (zapisz w telefonie i dodaj jako zdjęcie): <a href="../fb/oferta.jpg" download>oferta</a> · <a href="../fb/zagadka.jpg" download>zagadka z kurtką</a>. Jeśli grupa nie pozwala na linki, usuń link z tekstu: zdjęcie i numer telefonu wystarczą.</p>
 <p class="tip">Zasady grup: publikuj tam, gdzie ogłoszenia są dozwolone, najwyżej raz na dwa tygodnie.</p>
 </main>
 <script>
 const URL_ = 'https://pachulski.dev/korepetycje/';
+const LINKS = [URL_, URL_, URL_, URL_ + '#procenty'];
 const POSTS = [
  'Dzień dobry! Mam na imię Mateusz, mieszkam w Lginiu koło Wschowy. Prowadzę indywidualne korepetycje z matematyki od 4 klasy do matury, online albo na miejscu w okolicy Wschowy, od 45 zł za 45 minut. Pierwsze 20 minut za darmo. Na pierwszą lekcję wystarczy jedno zadanie z zeszytu, z którym jest kłopot: rozrysujemy je razem krok po kroku.',
  'Ułamki, procenty, zadania tekstowe? Uczę matematyki od 4 klasy do matury, online albo na miejscu, jeden na jeden, od 45 zł za 45 minut. Także egzamin ósmoklasisty i matura. Najpierw rysujemy, potem liczymy. Na stronie można wypróbować przykładowe zadanie z ułamków i zaproponować termin.',
- 'Szukasz korepetycji z matematyki od 4 klasy, przed egzaminem ósmoklasisty albo przed maturą? Prowadzę lekcje online i na miejscu w okolicy Wschowy (Lgiń), od 45 zł za 45 minut. Proszę napisać, z czym jest trudność, a zaproponuję termin.'];
+ 'Szukasz korepetycji z matematyki od 4 klasy, przed egzaminem ósmoklasisty albo przed maturą? Prowadzę lekcje online i na miejscu w okolicy Wschowy (Lgiń), od 45 zł za 45 minut. Proszę napisać, z czym jest trudność, a zaproponuję termin.',
+ 'Zagadka dla ósmoklasisty (i rodzica): kurtka kosztowała 200 zł. Najpierw potaniała o 20%, potem podrożała o 20%. Ile kosztuje teraz? A) 200 zł, B) 192 zł, C) 208 zł. Piszcie w komentarzach! Rozwiązanie krok po kroku jest na mojej stronie. Uczę matematyki od 4 klasy do matury, online i na miejscu w okolicy Wschowy, pierwsze 20 minut za darmo.'];
 let i = 0;
-const text = () => POSTS[i] + '\nTel. +48 789 174 023\n\n' + URL_;
+const text = () => POSTS[i] + '\nTel. +48 789 174 023\n\n' + LINKS[i];
 const ok = m => { document.getElementById('ok').textContent = m; };
 const copy = async () => { try { await navigator.clipboard.writeText(text()); ok('Skopiowano. Wklej w poście.'); } catch { ok('Zaznacz tekst powyżej i skopiuj.'); } };
 const show = () => {
   document.getElementById('post').textContent = text();
-  document.getElementById('fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(URL_);
+  document.getElementById('fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(LINKS[i]);
   document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(text());
-  document.getElementById('mess').href = 'fb-messenger://share/?link=' + encodeURIComponent(URL_);
+  document.getElementById('mess').href = 'fb-messenger://share/?link=' + encodeURIComponent(LINKS[i]);
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
 };
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { i = +b.dataset.i; show(); }));

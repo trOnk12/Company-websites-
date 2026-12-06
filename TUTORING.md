@@ -55,6 +55,34 @@ Settings → Secrets and variables → Actions). Bez `--send` skrypt tylko pokaz
      po pierwszym ogłoszeniu `OLX_ADVERT_ID`. Pierwsze uruchomienie zrób ręcznie (Actions → Run workflow)
      i sprawdź ogłoszenie na OLX; format zapytania o token sprawdzimy wtedy na żywo.
 
+## Start w grupach na Facebooku (plan z 6 grudnia 2026)
+
+Strona jest gotowa na ruch z Facebooka:
+- **Na telefonie główny przycisk to SMS z gotowym tekstem**, bo w przeglądarce wbudowanej w Facebooka link do poczty bywa zawodny. Na komputerze nadal jest e-mail.
+- **Są przykłady dla każdego poziomu:** ułamki (klasy 4–6), procenty z kurtką (klasa 8, link `#procenty` otwiera to zadanie) i suma 1 + 2 + … + 100 (liceum).
+- **Obrazki do postów są w `korepetycje/fb/`:** `oferta.jpg` (zdjęcie, ceny, telefon) i `zagadka.jpg` (zadanie z kurtką). Na stronie `udostepnij/` są do pobrania jednym dotknięciem.
+- **Wersja „Zagadka” na stronie `udostepnij/`** ma tekst pod obrazek z zagadką.
+
+### Raz, przed pierwszym postem (ok. 30 minut)
+1. Profil na Facebooku: wyraźne zdjęcie twarzy, a w „Informacjach” praca „Korepetycje z matematyki” i miejscowość. Rodzic najpierw kliknie w profil.
+2. Na swoim telefonie kliknij „Napisz SMS” na stronie i sprawdź, czy otwiera się wiadomość z gotowym tekstem.
+3. Znajdź grupy. Wpisz w wyszukiwarkę grup: Wschowa, Sława, Szlichtyngowa, Lgiń, a do tego „ogłoszenia”, „mamy”, „rodzice”. Do lekcji online przydadzą się też grupy z Leszna i Głogowa. W każdej przeczytaj zasady: wiele grup pozwala na ogłoszenia tylko w wybrany dzień albo w przypiętym wątku.
+
+### Pierwsze dwa tygodnie
+1. **Dzień 1: oferta.** Dodaj `oferta.jpg` i tekst 1 w 2–3 największych grupach, które pozwalają na ogłoszenia. Dobra pora to wieczór w tygodniu albo niedziela wieczorem, kiedy rodzice planują tydzień (to zasada z doświadczenia, nie pomiar).
+2. **Dzień 3–4: zagadka.** Dodaj `zagadka.jpg` z tekstem „Zagadka” tam, gdzie wolno publikować takie posty. Na komentarze odpowiadaj krótko i życzliwie, a po dniu dopisz rozwiązanie w komentarzu z linkiem do `#procenty`. W komentarzach nie sprzedawaj.
+3. **Odpisuj w ciągu godziny**, bo tak obiecuje strona. Rodzic, który czeka do jutra, pisze do kogoś innego.
+4. **Zapisuj, skąd są kontakty:** grupa, data, wiadomość, czy była lekcja. Wystarczy notatka w telefonie. Po dwóch tygodniach widać, która grupa działa.
+5. **Co 2 tygodnie nowy post**, inny niż poprzedni (inna zagadka albo inny tekst). Ten sam post wklejany często grupy traktują jak spam.
+
+### Dobry moment
+W grudniu i styczniu szkoły robią próbne egzaminy ósmoklasisty i próbne matury, a przed feriami rodzice zaczynają szukać pomocy. To dobry czas na pierwszy post.
+
+### Po pierwszych uczniach
+- Poproś rodzica o krótką opinię w wizytówce Google. Opinie o matematyce to dziś największa luka na stronie.
+- Prawdziwą opinię dopisz na stronę (zasada niżej: tylko prawdziwe, z podpisem).
+- Następne zagadki do postów: zadania, z którymi przychodzą uczniowie. To najlepszy materiał, bo dotyczy tego, czego właśnie uczą się dzieci w okolicy.
+
 ## Gotowy post do grup
 
 > Dzień dobry! Mam na imię Mateusz, mieszkam w Lginiu. Prowadzę indywidualne korepetycje z matematyki od 4 klasy
