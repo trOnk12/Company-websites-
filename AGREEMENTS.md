@@ -134,7 +134,7 @@ A piece ships only if all of these hold. Check them before the runs, not after.
 4. **One headline sentence that stops a senior engineer**, with a number, for example "the agent locked in a real bug in 7 of 8 runs". If it can't be written, it isn't ready.
 5. **The mechanism on one real example.** Use the real code, the agent's actual output and the technique explained on that example. The reader learns why.
 6. **One thing to change tomorrow**, and why it works.
-7. **New.** Search first. If someone has already measured it, link them and test what they didn't.
+7. **New, or newly useful.** Search research (arXiv) and blogs first. If the finding is already known, say so on the page and cite it. Publish only if we add what they lack: the mechanism shown on real Kotlin or Android code, and a concrete setting with a measured before and after. If research already answers the practical question as well (as ImpossibleBench does for agents cheating to make tests pass, including that a one-line instruction stops most of it), don't run it.
 8. **Checkable and honest.** Data and scripts go at the bottom; the article stands without them. Limits, stopped runs and exploratory parts are named.
 
 Applied on 7 December: #001 and #004 pass and stay. #002 and #003 had every condition pass every test (point 3), so they were removed. Once GoatCounter is verified, check reads per article after two weeks and keep what people actually read.
