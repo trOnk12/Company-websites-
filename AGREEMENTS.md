@@ -139,6 +139,8 @@ A piece ships only if all of these hold. Check them before the runs, not after.
 
 Applied on 7 December: #001 and #004 pass and stay. #002 and #003 had every condition pass every test (point 3), so they were removed. Once GoatCounter is verified, check reads per article after two weeks and keep what people actually read.
 
+Every conclusion, from Measured or from a course experiment, also gets a card on `measured/findings/` (Mateusz, 7 December: "a page of conclusions I can open and check"). Research findings we only cite are marked "research", not "measured here".
+
 ### Courses: the depth test
 
 Courses must go deep: the place an engineer goes when the docs and tutorials stop explaining. On top of the clarity bar (course-clarity: a fresh learner scores at least 8/10), each puzzle must pass all of these:
