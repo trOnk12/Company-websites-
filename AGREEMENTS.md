@@ -120,7 +120,11 @@ The site grew into nine sections for five audiences. Decision: pachulski.dev has
 
 Everything else supports these or stays separate. The learning log holds small notes that feed the two pillars. The home page is the CV. Tutoring and business automation are separate Polish pages outside the main flow. Music is a separate side. **Guides were removed** (7 December): the official docs already cover that, so configurations come back only as measured results.
 
-## What we publish: the significance test (7 December 2026)
+## What we publish (7 December 2026)
+
+Mateusz: "not just any content; it has to be good." Every type of page has its own bar, and nothing ships below it. When existing content falls below its bar, fix it or remove it.
+
+### Measured: the significance test
 
 A piece ships only if all of these hold. Check them before the runs, not after.
 
@@ -134,3 +138,21 @@ A piece ships only if all of these hold. Check them before the runs, not after.
 8. **Checkable and honest.** Data and scripts go at the bottom; the article stands without them. Limits, stopped runs and exploratory parts are named.
 
 Applied on 7 December: #001 and #004 pass and stay. #002 and #003 had every condition pass every test (point 3), so they were removed. Once GoatCounter is verified, check reads per article after two weeks and keep what people actually read.
+
+### Courses: the depth test
+
+Courses must go deep: the place an engineer goes when the docs and tutorials stop explaining. On top of the clarity bar (course-clarity: a fresh learner scores at least 8/10), each puzzle must pass all of these:
+
+1. **Deeper than the docs.** It answers a "why" that the official docs and the usual tutorials don't, for example why `remember` survives recomposition, or why a Flow loses its type in Swift. If the docs page already says it all, link the docs instead of writing a puzzle.
+2. **One layer down.** It shows the mechanism one layer below the API the reader calls (the slot table under `remember`, the state machine under `suspend`, the Binder transaction under `startActivity`). Each layer goes in its own puzzle.
+3. **Traced to the real thing.** The mechanism is checked against source code, a spec or a run in this session, with a pinned version (refs.json), not retold from a blog.
+4. **Predict, don't memorise.** At least one check changes a condition the page didn't show and asks what happens. A learner who only memorised the text gets it wrong.
+5. **The production failure.** It says what goes wrong with this mechanism in real apps, how it shows up (crash, log, profiler) and how to confirm it.
+6. **On the path to expert.** It has its place in the course ROADMAP.md, which leads to shipping and maintaining the topic in production.
+
+### Learning notes and labs
+
+- **Learning note:** one thing Mateusz learned, checked by running it (the note says how), with the "click": the sentence that made it make sense. Notes feed courses and Measured.
+- **Lab:** something you run that shows what reading can't (a race, a deadlock, a deleted file still taking space), linked from the puzzle it belongs to.
+
+Applied on 7 December: all 6 learning notes and all 16 labs meet their bar. Every note was checked by a run, and every lab is linked from a puzzle. The courses have not been audited against the depth test yet. That audit goes course by course, starting with KMP (priority 1).
