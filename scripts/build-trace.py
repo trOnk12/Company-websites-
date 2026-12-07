@@ -6,7 +6,7 @@ steps.json: {"title", "lede", "steps": {"<n>": {"what": "...", "flag": "...", "k
 Each tool call becomes one <details> row: step number, tool, one-sentence summary, time. Key steps are open and marked.
 No JavaScript: the site's CSP forbids scripts, and <details> works without them.
 """
-import json, sys, html, re
+import json, sys, html, re, textwrap
 from datetime import datetime
 
 src, steps_path, article, out = sys.argv[1:5]
@@ -32,7 +32,7 @@ for line in open(src):
         for c in m.get('content') or []:
             if c.get('type') == 'tool_use':
                 i = c['input']
-                body = i.get('command') or i.get('file_path') or json.dumps(i)
+                body = i.get('command') or i.get('message') or i.get('file_path') or json.dumps(i)
                 mins = (datetime.fromisoformat(ts.replace('Z', '+00:00')) - t0).total_seconds() / 60
                 calls.append((c['id'], c['name'], body, mins))
     if e.get('type') == 'user':
@@ -42,20 +42,54 @@ for line in open(src):
                 t = t if isinstance(t, str) else '\n'.join(x.get('text', '') for x in t if isinstance(x, dict))
                 results[c['tool_use_id']] = t
 
+LANG = {'.kt': 'kotlin', '.kts': 'kotlin', '.py': 'python', '.xml': 'xml', '.json': 'json', '.java': 'java', '.sh': 'bash'}
+HEREDOC = re.compile(r"(cat\s*>\s*(\S+)|python3\s+-)\s*<<\s*'?(\w+)'?\n(.*?)\n\3(?=\n|$|\s)", re.S)
+
+def code(text, lang, limit):
+    return f'<pre><code class="language-{lang}">{html.escape(cap(text, limit))}</code></pre>'
+
+def render_command(body):
+    """Split a shell command into the shell part and the files or scripts it writes through heredocs."""
+    parts, shell = [], body
+    for m in HEREDOC.finditer(body):
+        content = m.group(4)
+        if m.group(2):
+            path = m.group(2).strip('"\'')
+            ext = '.' + path.rsplit('.', 1)[-1] if '.' in path else ''
+            parts.append((f'Writes <code>{html.escape(path.rsplit("/", 1)[-1])}</code> ({content.count(chr(10)) + 1} lines)', LANG.get(ext, 'plaintext'), content))
+        else:
+            parts.append(('Runs this Python script', 'python', content))
+        shell = shell.replace(m.group(0), m.group(0).split('\n', 1)[0] + '  # shown below')
+    out = [f'<p class="trace-label">Shell</p>', code(shell.strip(), 'bash', 15)]
+    for label, lang, content in parts:
+        out += [f'<p class="trace-label">{label}</p>', code(content, lang, 45)]
+    return '\n'.join(out)
+
+NOISE = re.compile(r'^(Skipping task|> Task|> Configure|Daemon will|To honour|w: |Enhanced functionality|Build messages|\* Project uses kotlin|\s*$)')
+
 rows = []
 for n, (cid, name, body, mins) in enumerate(calls, 1):
     s = cfg['steps'].get(str(n), {})
     tool = {'Bash': 'Shell', 'Read': 'Read', 'SubagentHandback': 'Report'}.get(name, name)
     flag = f' <span class="trace-flag">{html.escape(s["flag"])}</span>' if s.get('flag') else ''
     key = s.get('key')
-    res = clean(results.get(cid, ''))
+    res = '\n'.join(l for l in clean(results.get(cid, '')).split('\n') if not NOISE.match(l)).strip()
+    if '\n' in res:  # Gradle's -i output indents every line after the first: drop that shared indent
+        first, rest = res.split('\n', 1)
+        res = first + '\n' + textwrap.dedent(rest)
+    if name == 'Bash':
+        ran = render_command(clean(body))
+    elif name == 'SubagentHandback':
+        ran = '<p class="trace-label">Its final report</p>' + code(clean(body), 'plaintext', 40)
+        res = ''
+    else:
+        ran = f'<p class="trace-label">Reads</p><p><code>{html.escape(clean(body))}</code></p>'
+    back = f'<p class="trace-label">What came back</p>' + code(res, 'plaintext', 25) if res else ''
     rows.append(f'''        <li class="trace-step{' trace-key' if key else ''}" id="step-{n}">
           <details{' open' if key else ''}>
             <summary><span class="trace-n">{n}</span> <span class="trace-tool">{tool}</span> <span class="trace-what">{html.escape(s.get('what', ''))}</span>{flag} <span class="trace-t">{mins:.1f} min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>{html.escape(cap(clean(body), 40))}</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>{html.escape(cap(res.strip() or '(nothing)', 30))}</code></pre>
+            {ran}
+            {back}
           </details>
         </li>''')
 

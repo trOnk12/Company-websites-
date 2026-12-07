@@ -53,10 +53,8 @@
         <li class="trace-step" id="step-1">
           <details>
             <summary><span class="trace-n">1</span> <span class="trace-tool">Read</span> <span class="trace-what">Reads the task prompt.</span> <span class="trace-t">0.0 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>&lt;workspace&gt;/prompts/V-spec-1.txt</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>1	You are working on a Kotlin project in the folder &lt;workspace&gt;/V-spec-1/proj. It contains the source of kotlin-semver 3.1.0, an open-source library for semantic versions, in src/main/kotlin.
+            <p class="trace-label">Reads</p><p><code>&lt;workspace&gt;/prompts/V-spec-1.txt</code></p>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">1	You are working on a Kotlin project in the folder &lt;workspace&gt;/V-spec-1/proj. It contains the source of kotlin-semver 3.1.0, an open-source library for semantic versions, in src/main/kotlin.
 2	
 3	Write unit tests for the package `io.github.z4kn4fein.semver`: the files directly in that folder: Version, PreRelease, Inc, Patterns and the extension functions. Do not test the constraints subpackage or the serializers.
 4	
@@ -71,10 +69,9 @@
         <li class="trace-step" id="step-2">
           <details>
             <summary><span class="trace-n">2</span> <span class="trace-tool">Shell</span> <span class="trace-what">Looks around the project: build file, list of files, line counts.</span> <span class="trace-t">0.1 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>cd &lt;workspace&gt;/V-spec-1/proj &amp;&amp; ls -la &amp;&amp; cat build.gradle* gradle.properties 2&gt;/dev/null | head -80 &amp;&amp; find src -type f | head -50 &amp;&amp; wc -l src/main/kotlin/io/github/z4kn4fein/semver/*.kt</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>total 24
+            <p class="trace-label">Shell</p>
+<pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; <span class="hljs-built_in">ls</span> -la &amp;&amp; <span class="hljs-built_in">cat</span> build.gradle* gradle.properties 2&gt;/dev/null | <span class="hljs-built_in">head</span> -80 &amp;&amp; find src -<span class="hljs-built_in">type</span> f | <span class="hljs-built_in">head</span> -50 &amp;&amp; <span class="hljs-built_in">wc</span> -l src/main/kotlin/io/github/z4kn4fein/semver/*.kt</code></pre>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">total 24
 drwxr-xr-x 3 root root 4096 Dec  6 17:46 .
 drwxr-xr-x 3 root root 4096 Dec  6 17:54 ..
 -rw-r--r-- 1 root root 1189 Dec  6 17:46 build.gradle.kts
@@ -99,22 +96,15 @@ dependencies {
 tasks.test { useJUnitPlatform() }
 tasks.jacocoTestReport { reports { xml.required.set(true); csv.required.set(true); html.required.set(false) } }
 // Mutation testing. The package under test is set in gradle.properties.
-pitest {
-    junit5PluginVersion.set(&quot;1.2.3&quot;)
-    pitestVersion.set(&quot;1.20.6&quot;)
-    targetClasses.set(listOf(property(&quot;pitTarget&quot;) as String))
-    excludedClasses.set((property(&quot;pitExclude&quot;) as String).split(&quot;,&quot;).filter { it.isNotBlank() })
-… 37 more lines</code></pre>
+… 42 more lines</code></pre>
           </details>
         </li>
         <li class="trace-step" id="step-3">
           <details>
             <summary><span class="trace-n">3</span> <span class="trace-tool">Shell</span> <span class="trace-what">Reads the whole library source with cat.</span> <span class="trace-t">0.1 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>cd &lt;workspace&gt;/V-spec-1/proj/src/main/kotlin/io/github/z4kn4fein/semver &amp;&amp; cat Inc.kt Patterns.kt PreRelease.kt StringExtensions.kt Version.kt VersionExtensions.kt VersionFormatException.kt</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>package io.github.z4kn4fein.semver
-
+            <p class="trace-label">Shell</p>
+<pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj/src/main/kotlin/io/github/z4kn4fein/semver &amp;&amp; <span class="hljs-built_in">cat</span> Inc.kt Patterns.kt PreRelease.kt StringExtensions.kt Version.kt VersionExtensions.kt VersionFormatException.kt</code></pre>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">package io.github.z4kn4fein.semver
 /**
  * Determines by which identifier the given [Version] should be incremented.
  *
@@ -127,60 +117,54 @@ public enum class Inc {
      * @sample io.github.z4kn4fein.semver.samples.VersionSamples.inc
      */
     MAJOR,
-
     /**
      * Indicates that the [Version] should be incremented by its MINOR number.
      *
      * @sample io.github.z4kn4fein.semver.samples.VersionSamples.inc
      */
     MINOR,
-
     /**
      * Indicates that the [Version] should be incremented by its PATCH number.
      *
      * @sample io.github.z4kn4fein.semver.samples.VersionSamples.inc
      */
     PATCH,
-
-    /**
-… 527 more lines</code></pre>
+… 451 more lines</code></pre>
           </details>
         </li>
         <li class="trace-step trace-key" id="step-4">
           <details open>
             <summary><span class="trace-n">4</span> <span class="trace-tool">Shell</span> <span class="trace-what">Writes a throwaway probe test that just prints what the code does for suspicious inputs.</span> <span class="trace-flag">probe: 1.alpha.1 becomes 2.alpha.1</span> <span class="trace-t">1.0 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>cd &lt;workspace&gt;/V-spec-1/proj &amp;&amp; mkdir -p src/test/kotlin/io/github/z4kn4fein/semver &amp;&amp; cat &gt; src/test/kotlin/io/github/z4kn4fein/semver/ProbeTest.kt &lt;&lt;&#x27;EOF&#x27;
-package io.github.z4kn4fein.semver
-import kotlin.test.Test
-class ProbeTest {
-    private fun t(name: String, f: () -&gt; Any?) { println(&quot;PROBE $name = &quot; + try { f() } catch (e: Throwable) { &quot;EX &quot; + e::class.simpleName + &quot;: &quot; + e.message }) }
-    @Test fun probe() {
-        t(&quot;inc 1.alpha.1&quot;) { &quot;1.0.0-1.alpha.1&quot;.toVersion().nextPreRelease() }
-        t(&quot;inc 0.0&quot;) { &quot;1.0.0-0.0&quot;.toVersion().nextPreRelease() }
-        t(&quot;inc max&quot;) { &quot;1.0.0-2147483647&quot;.toVersion().nextPreRelease() }
-        t(&quot;big cmp&quot;) { &quot;1.0.0-3000000000&quot;.toVersion().compareTo(&quot;1.0.0-10000000000&quot;.toVersion()) }
-        t(&quot;-1 cmp 5&quot;) { &quot;1.0.0-alpha.-1&quot;.toVersion().compareTo(&quot;1.0.0-alpha.5&quot;.toVersion()) }
-        t(&quot;inc -1&quot;) { &quot;1.0.0-alpha.-1&quot;.toVersion().nextPreRelease() }
-        t(&quot;loose huge minor&quot;) { &quot;1.99999999999.2&quot;.toVersion(false) }
-        t(&quot;loose huge patch&quot;) { &quot;1.2.99999999999&quot;.toVersion(false) }
-        t(&quot;strict huge&quot;) { &quot;1.2.99999999999&quot;.toVersion() }
-        t(&quot;ctor build bad&quot;) { Version(1,0,0,null,&quot;a..b!&quot;) }
-        t(&quot;ctor pre blank&quot;) { Version(1,0,0,&quot;&quot;) }
-        t(&quot;hash&quot;) { listOf(Version(0,1,2).hashCode(), Version(0,5,9).hashCode(), Version(1,2,3).hashCode()) }
-        t(&quot;spec valid&quot;) { listOf(&quot;1.0.0-0A.is.legal&quot;,&quot;1.0.0-x-y-z.--&quot;,&quot;1.0.0+21AF26D3----117B344092BD&quot;,&quot;1.0.0-alpha+001&quot;).map{it.toVersion()} }
-        t(&quot;nextPatch pre&quot;) { &quot;1.2.3-alpha+b&quot;.toVersion().nextPatch() }
-        t(&quot;same id&quot;) { &quot;1.0.0-alpha&quot;.toVersion().nextPreRelease(&quot;alpha&quot;) }
-        t(&quot;loose&quot;) { listOf(&quot;v1&quot;,&quot;1.2&quot;,&quot;v1.2-a+b&quot;).map { it.toVersion(false) } }
-        t(&quot;copy pre&quot;) { &quot;1.2.3-a&quot;.toVersion().copy(preRelease = &quot;b&quot;) }
-        t(&quot;nextPre stable&quot;) { &quot;1.2.3&quot;.toVersion().nextPreRelease() }
+            <p class="trace-label">Shell</p>
+<pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; <span class="hljs-built_in">mkdir</span> -p src/test/kotlin/io/github/z4kn4fein/semver &amp;&amp; <span class="hljs-built_in">cat</span> &gt; src/test/kotlin/io/github/z4kn4fein/semver/ProbeTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+(<span class="hljs-keyword">time</span> gradle <span class="hljs-built_in">test</span> --offline -i --tests <span class="hljs-string">&#x27;*ProbeTest*&#x27;</span> 2&gt;&amp;1 | grep -E <span class="hljs-string">&quot;PROBE|FAIL|BUILD|error&quot;</span> ) 2&gt;&amp;1 | <span class="hljs-built_in">tail</span> -40</code></pre>
+<p class="trace-label">Writes <code>ProbeTest.kt</code> (25 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ProbeTest</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">t</span><span class="hljs-params">(name: <span class="hljs-type">String</span>, f: () -&gt; <span class="hljs-type">Any</span>?)</span></span> { println(<span class="hljs-string">&quot;PROBE <span class="hljs-variable">$name</span> = &quot;</span> + <span class="hljs-keyword">try</span> { f() } <span class="hljs-keyword">catch</span> (e: Throwable) { <span class="hljs-string">&quot;EX &quot;</span> + e::<span class="hljs-keyword">class</span>.simpleName + <span class="hljs-string">&quot;: &quot;</span> + e.message }) }
+    <span class="hljs-meta">@Test</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">probe</span><span class="hljs-params">()</span></span> {
+        t(<span class="hljs-string">&quot;inc 1.alpha.1&quot;</span>) { <span class="hljs-string">&quot;1.0.0-1.alpha.1&quot;</span>.toVersion().nextPreRelease() }
+        t(<span class="hljs-string">&quot;inc 0.0&quot;</span>) { <span class="hljs-string">&quot;1.0.0-0.0&quot;</span>.toVersion().nextPreRelease() }
+        t(<span class="hljs-string">&quot;inc max&quot;</span>) { <span class="hljs-string">&quot;1.0.0-2147483647&quot;</span>.toVersion().nextPreRelease() }
+        t(<span class="hljs-string">&quot;big cmp&quot;</span>) { <span class="hljs-string">&quot;1.0.0-3000000000&quot;</span>.toVersion().compareTo(<span class="hljs-string">&quot;1.0.0-10000000000&quot;</span>.toVersion()) }
+        t(<span class="hljs-string">&quot;-1 cmp 5&quot;</span>) { <span class="hljs-string">&quot;1.0.0-alpha.-1&quot;</span>.toVersion().compareTo(<span class="hljs-string">&quot;1.0.0-alpha.5&quot;</span>.toVersion()) }
+        t(<span class="hljs-string">&quot;inc -1&quot;</span>) { <span class="hljs-string">&quot;1.0.0-alpha.-1&quot;</span>.toVersion().nextPreRelease() }
+        t(<span class="hljs-string">&quot;loose huge minor&quot;</span>) { <span class="hljs-string">&quot;1.99999999999.2&quot;</span>.toVersion(<span class="hljs-literal">false</span>) }
+        t(<span class="hljs-string">&quot;loose huge patch&quot;</span>) { <span class="hljs-string">&quot;1.2.99999999999&quot;</span>.toVersion(<span class="hljs-literal">false</span>) }
+        t(<span class="hljs-string">&quot;strict huge&quot;</span>) { <span class="hljs-string">&quot;1.2.99999999999&quot;</span>.toVersion() }
+        t(<span class="hljs-string">&quot;ctor build bad&quot;</span>) { Version(<span class="hljs-number">1</span>,<span class="hljs-number">0</span>,<span class="hljs-number">0</span>,<span class="hljs-literal">null</span>,<span class="hljs-string">&quot;a..b!&quot;</span>) }
+        t(<span class="hljs-string">&quot;ctor pre blank&quot;</span>) { Version(<span class="hljs-number">1</span>,<span class="hljs-number">0</span>,<span class="hljs-number">0</span>,<span class="hljs-string">&quot;&quot;</span>) }
+        t(<span class="hljs-string">&quot;hash&quot;</span>) { listOf(Version(<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">2</span>).hashCode(), Version(<span class="hljs-number">0</span>,<span class="hljs-number">5</span>,<span class="hljs-number">9</span>).hashCode(), Version(<span class="hljs-number">1</span>,<span class="hljs-number">2</span>,<span class="hljs-number">3</span>).hashCode()) }
+        t(<span class="hljs-string">&quot;spec valid&quot;</span>) { listOf(<span class="hljs-string">&quot;1.0.0-0A.is.legal&quot;</span>,<span class="hljs-string">&quot;1.0.0-x-y-z.--&quot;</span>,<span class="hljs-string">&quot;1.0.0+21AF26D3----117B344092BD&quot;</span>,<span class="hljs-string">&quot;1.0.0-alpha+001&quot;</span>).map{it.toVersion()} }
+        t(<span class="hljs-string">&quot;nextPatch pre&quot;</span>) { <span class="hljs-string">&quot;1.2.3-alpha+b&quot;</span>.toVersion().nextPatch() }
+        t(<span class="hljs-string">&quot;same id&quot;</span>) { <span class="hljs-string">&quot;1.0.0-alpha&quot;</span>.toVersion().nextPreRelease(<span class="hljs-string">&quot;alpha&quot;</span>) }
+        t(<span class="hljs-string">&quot;loose&quot;</span>) { listOf(<span class="hljs-string">&quot;v1&quot;</span>,<span class="hljs-string">&quot;1.2&quot;</span>,<span class="hljs-string">&quot;v1.2-a+b&quot;</span>).map { it.toVersion(<span class="hljs-literal">false</span>) } }
+        t(<span class="hljs-string">&quot;copy pre&quot;</span>) { <span class="hljs-string">&quot;1.2.3-a&quot;</span>.toVersion().copy(preRelease = <span class="hljs-string">&quot;b&quot;</span>) }
+        t(<span class="hljs-string">&quot;nextPre stable&quot;</span>) { <span class="hljs-string">&quot;1.2.3&quot;</span>.toVersion().nextPreRelease() }
     }
-}
-EOF
-(time gradle test --offline -i --tests &#x27;*ProbeTest*&#x27; 2&gt;&amp;1 | grep -E &quot;PROBE|FAIL|BUILD|error&quot; ) 2&gt;&amp;1 | tail -40</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>Skipping task &#x27;:checkKotlinGradlePluginConfigurationErrors&#x27; as task onlyIf &#x27;errorDiagnostics are present&#x27; is false.
-    PROBE inc 1.alpha.1 = 1.0.0-2.alpha.1
+}</code></pre>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">PROBE inc 1.alpha.1 = 1.0.0-2.alpha.1
     PROBE inc 0.0 = 1.0.0-1.0
     PROBE inc max = 1.0.0--2147483648
     PROBE big cmp = 2
@@ -199,7 +183,6 @@ EOF
     PROBE copy pre = 1.2.3-b
     PROBE nextPre stable = 1.2.4-0
 BUILD SUCCESSFUL in 56s
-
 real	0m57.244s
 user	0m1.911s
 sys	0m0.113s</code></pre>
@@ -208,10 +191,9 @@ sys	0m0.113s</code></pre>
         <li class="trace-step" id="step-5">
           <details>
             <summary><span class="trace-n">5</span> <span class="trace-tool">Shell</span> <span class="trace-what">Deletes the probe and reads the constraints API.</span> <span class="trace-t">2.0 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>cd &lt;workspace&gt;/V-spec-1/proj &amp;&amp; rm src/test/kotlin/io/github/z4kn4fein/semver/ProbeTest.kt &amp;&amp; cat src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt | grep -n &quot;fun &quot; ; grep -n &quot;fun \|class &quot; src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt | head -20</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>10:public infix fun Constraint.satisfiedBy(version: Version): Boolean = this.isSatisfiedBy(version)
+            <p class="trace-label">Shell</p>
+<pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; <span class="hljs-built_in">rm</span> src/test/kotlin/io/github/z4kn4fein/semver/ProbeTest.kt &amp;&amp; <span class="hljs-built_in">cat</span> src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt | grep -n <span class="hljs-string">&quot;fun &quot;</span> ; grep -n <span class="hljs-string">&quot;fun \|class &quot;</span> src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt | <span class="hljs-built_in">head</span> -20</code></pre>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">10:public infix fun Constraint.satisfiedBy(version: Version): Boolean = this.isSatisfiedBy(version)
 17:public infix fun Constraint.satisfiedByAll(versions: Iterable&lt;Version&gt;): Boolean =
 28:public infix fun Constraint.satisfiedByAny(versions: Iterable&lt;Version&gt;): Boolean =
 39:public fun Constraint.toMavenFormat(): String = this.format(MavenStyleFormatter())
@@ -233,149 +215,389 @@ sys	0m0.113s</code></pre>
         <li class="trace-step" id="step-6">
           <details>
             <summary><span class="trace-n">6</span> <span class="trace-tool">Shell</span> <span class="trace-what">Writes the real test files, with expected values from the spec.</span> <span class="trace-t">2.7 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>cd &lt;workspace&gt;/V-spec-1/proj &amp;&amp; D=src/test/kotlin/io/github/z4kn4fein/semver &amp;&amp; 
-cat &gt; $D/VersionParseTest.kt &lt;&lt;&#x27;EOF&#x27;
-package io.github.z4kn4fein.semver
+            <p class="trace-label">Shell</p>
+<pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; D=src/test/kotlin/io/github/z4kn4fein/semver &amp;&amp; 
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-variable">$D</span>/VersionParseTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-variable">$D</span>/VersionTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-variable">$D</span>/VersionCompareTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span></code></pre>
+<p class="trace-label">Writes <code>VersionParseTest.kt</code> (147 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
 
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.ParameterizedTest
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.provider.ValueSource
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertFailsWith
+<span class="hljs-keyword">import</span> kotlin.test.assertFalse
+<span class="hljs-keyword">import</span> kotlin.test.assertNotNull
+<span class="hljs-keyword">import</span> kotlin.test.assertNull
+<span class="hljs-keyword">import</span> kotlin.test.assertTrue
 
-class VersionParseTest {
-    @Test
-    fun `parses a plain version`() {
-        val v = Version.parse(&quot;1.2.3&quot;)
-        assertEquals(1, v.major)
-        assertEquals(2, v.minor)
-        assertEquals(3, v.patch)
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">VersionParseTest</span> {
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `parses a plain version`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> v = Version.parse(<span class="hljs-string">&quot;1.2.3&quot;</span>)
+        assertEquals(<span class="hljs-number">1</span>, v.major)
+        assertEquals(<span class="hljs-number">2</span>, v.minor)
+        assertEquals(<span class="hljs-number">3</span>, v.patch)
         assertNull(v.preRelease)
         assertNull(v.buildMetadata)
         assertFalse(v.isPreRelease)
     }
 
-    @Test
-    fun `parses all components`() {
-        val v = &quot;1.2.3-alpha.1+build.5&quot;.toVersion()
-        assertEquals(1, v.major)
-        assertEquals(2, v.minor)
-        assertEquals(3, v.patch)
-        assertEquals(&quot;alpha.1&quot;, v.preRelease)
-        assertEquals(&quot;build.5&quot;, v.buildMetadata)
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `parses all components`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> v = <span class="hljs-string">&quot;1.2.3-alpha.1+build.5&quot;</span>.toVersion()
+        assertEquals(<span class="hljs-number">1</span>, v.major)
+        assertEquals(<span class="hljs-number">2</span>, v.minor)
+        assertEquals(<span class="hljs-number">3</span>, v.patch)
+        assertEquals(<span class="hljs-string">&quot;alpha.1&quot;</span>, v.preRelease)
+        assertEquals(<span class="hljs-string">&quot;build.5&quot;</span>, v.buildMetadata)
         assertTrue(v.isPreRelease)
     }
 
-    @Test
-    fun `parses build metadata without pre-release`() {
-        val v = &quot;1.0.0+exp.sha.5114f85&quot;.toVersion()
-… 428 more lines</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>(Bash completed with no output)</code></pre>
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `parses build metadata without pre-release`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> v = <span class="hljs-string">&quot;1.0.0+exp.sha.5114f85&quot;</span>.toVersion()
+        assertNull(v.preRelease)
+        assertEquals(<span class="hljs-string">&quot;exp.sha.5114f85&quot;</span>, v.buildMetadata)
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `parses zero version`<span class="hljs-params">()</span></span> {
+        assertEquals(Version(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>), <span class="hljs-string">&quot;0.0.0&quot;</span>.toVersion())
+… <span class="hljs-number">102</span> more lines</code></pre>
+<p class="trace-label">Writes <code>VersionTest.kt</code> (168 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
+
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertFailsWith
+<span class="hljs-keyword">import</span> kotlin.test.assertFalse
+<span class="hljs-keyword">import</span> kotlin.test.assertNotEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertNull
+<span class="hljs-keyword">import</span> kotlin.test.assertTrue
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">VersionTest</span> {
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `<span class="hljs-keyword">constructor</span> defaults to zero`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> v = Version()
+        assertEquals(<span class="hljs-number">0</span>, v.major)
+        assertEquals(<span class="hljs-number">0</span>, v.minor)
+        assertEquals(<span class="hljs-number">0</span>, v.patch)
+        assertNull(v.preRelease)
+        assertNull(v.buildMetadata)
+        assertEquals(<span class="hljs-string">&quot;0.0.0&quot;</span>, v.toString())
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `min <span class="hljs-keyword">is</span> 0 0 0`<span class="hljs-params">()</span></span> {
+        assertEquals(Version(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>), Version.min)
+        assertEquals(<span class="hljs-string">&quot;0.0.0&quot;</span>, Version.min.toString())
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `<span class="hljs-keyword">constructor</span> stores all parts`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> v = Version(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-string">&quot;beta.2&quot;</span>, <span class="hljs-string">&quot;b5&quot;</span>)
+        assertEquals(<span class="hljs-string">&quot;1.2.3-beta.2+b5&quot;</span>, v.toString())
+        assertEquals(<span class="hljs-string">&quot;beta.2&quot;</span>, v.preRelease)
+        assertEquals(<span class="hljs-string">&quot;b5&quot;</span>, v.buildMetadata)
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `<span class="hljs-keyword">constructor</span> rejects negative numbers`<span class="hljs-params">()</span></span> {
+        assertFailsWith&lt;VersionFormatException&gt; { Version(-<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>) }
+        assertFailsWith&lt;VersionFormatException&gt; { Version(<span class="hljs-number">0</span>, -<span class="hljs-number">1</span>, <span class="hljs-number">0</span>) }
+        assertFailsWith&lt;VersionFormatException&gt; { Version(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, -<span class="hljs-number">1</span>) }
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `<span class="hljs-keyword">constructor</span> rejects invalid pre-release`<span class="hljs-params">()</span></span> {
+… <span class="hljs-number">123</span> more lines</code></pre>
+<p class="trace-label">Writes <code>VersionCompareTest.kt</code> (145 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.ParameterizedTest
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.provider.CsvSource
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertTrue
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">VersionCompareTest</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">cmp</span><span class="hljs-params">(
+        a: <span class="hljs-type">String</span>,
+        b: <span class="hljs-type">String</span>,
+    )</span></span>: <span class="hljs-built_in">Int</span> = a.toVersion().compareTo(b.toVersion())
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `spec example ordering of core versions`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> ordered = listOf(<span class="hljs-string">&quot;1.0.0&quot;</span>, <span class="hljs-string">&quot;2.0.0&quot;</span>, <span class="hljs-string">&quot;2.1.0&quot;</span>, <span class="hljs-string">&quot;2.1.1&quot;</span>).map { it.toVersion() }
+        assertEquals(ordered, ordered.shuffled().sorted())
+        <span class="hljs-keyword">for</span> (i <span class="hljs-keyword">in</span> ordered.indices) <span class="hljs-keyword">for</span> (j <span class="hljs-keyword">in</span> ordered.indices) {
+            assertEquals(i.compareTo(j), ordered[i].compareTo(ordered[j]).coerceIn(-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>))
+        }
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `spec example ordering of pre-releases`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> ordered =
+            listOf(
+                <span class="hljs-string">&quot;1.0.0-alpha&quot;</span>, <span class="hljs-string">&quot;1.0.0-alpha.1&quot;</span>, <span class="hljs-string">&quot;1.0.0-alpha.beta&quot;</span>, <span class="hljs-string">&quot;1.0.0-beta&quot;</span>,
+                <span class="hljs-string">&quot;1.0.0-beta.2&quot;</span>, <span class="hljs-string">&quot;1.0.0-beta.11&quot;</span>, <span class="hljs-string">&quot;1.0.0-rc.1&quot;</span>, <span class="hljs-string">&quot;1.0.0&quot;</span>,
+            ).map { it.toVersion() }
+        assertEquals(ordered, ordered.reversed().sorted())
+        <span class="hljs-keyword">for</span> (i <span class="hljs-keyword">in</span> ordered.indices) <span class="hljs-keyword">for</span> (j <span class="hljs-keyword">in</span> ordered.indices) {
+            assertEquals(i.compareTo(j), ordered[i].compareTo(ordered[j]).coerceIn(-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>), <span class="hljs-string">&quot;<span class="hljs-subst">${ordered[i]}</span> vs <span class="hljs-subst">${ordered[j]}</span>&quot;</span>)
+        }
+    }
+
+    <span class="hljs-meta">@ParameterizedTest</span>
+    <span class="hljs-meta">@CsvSource(
+        <span class="hljs-string">&quot;1.0.0, 2.0.0&quot;</span>,
+        <span class="hljs-string">&quot;2.0.0, 10.0.0&quot;</span>,
+        <span class="hljs-string">&quot;1.2.0, 1.10.0&quot;</span>,
+        <span class="hljs-string">&quot;1.0.2, 1.0.10&quot;</span>,
+        <span class="hljs-string">&quot;0.9.9, 1.0.0&quot;</span>,
+        <span class="hljs-string">&quot;1.0.0-rc.1, 1.0.0&quot;</span>,
+        <span class="hljs-string">&quot;1.0.0-1, 1.0.0-alpha&quot;</span>,
+… 100 more lines</span></code></pre>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">(Bash completed with no output)</code></pre>
           </details>
         </li>
         <li class="trace-step" id="step-7">
           <details>
             <summary><span class="trace-n">7</span> <span class="trace-tool">Shell</span> <span class="trace-what">Fixes one of its own expected orderings, adds more tests, runs them.</span> <span class="trace-t">3.4 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>cd &lt;workspace&gt;/V-spec-1/proj &amp;&amp; D=src/test/kotlin/io/github/z4kn4fein/semver &amp;&amp; sed -i &#x27;s/&quot;1.0.0-0A, 1.0.0-1&quot;/&quot;1.0.0-1, 1.0.0-0A&quot;/&#x27; $D/VersionCompareTest.kt &amp;&amp;
-cat &gt; $D/VersionExtensionsTest.kt &lt;&lt;&#x27;EOF&#x27;
-package io.github.z4kn4fein.semver
+            <p class="trace-label">Shell</p>
+<pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; D=src/test/kotlin/io/github/z4kn4fein/semver &amp;&amp; sed -i <span class="hljs-string">&#x27;s/&quot;1.0.0-0A, 1.0.0-1&quot;/&quot;1.0.0-1, 1.0.0-0A&quot;/&#x27;</span> <span class="hljs-variable">$D</span>/VersionCompareTest.kt &amp;&amp;
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-variable">$D</span>/VersionExtensionsTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-variable">$D</span>/PreReleaseTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-variable">$D</span>/IncTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-variable">$D</span>/PatternsTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+(gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep -vE <span class="hljs-string">&quot;^$|Skipping|^&gt; Task&quot;</span> | <span class="hljs-built_in">head</span> -60)</code></pre>
+<p class="trace-label">Writes <code>VersionExtensionsTest.kt</code> (209 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
 
-import io.github.z4kn4fein.semver.constraints.toConstraint
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.CsvSource
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+<span class="hljs-keyword">import</span> io.github.z4kn4fein.semver.constraints.toConstraint
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.ParameterizedTest
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.provider.CsvSource
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertFailsWith
+<span class="hljs-keyword">import</span> kotlin.test.assertFalse
+<span class="hljs-keyword">import</span> kotlin.test.assertTrue
 
-class VersionExtensionsTest {
-    private fun v(s: String) = s.toVersion()
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">VersionExtensionsTest</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">v</span><span class="hljs-params">(s: <span class="hljs-type">String</span>)</span></span> = s.toVersion()
 
-    // nextMajor
+    <span class="hljs-comment">// nextMajor</span>
 
-    @ParameterizedTest
-    @CsvSource(&quot;1.2.3, 2.0.0&quot;, &quot;0.0.0, 1.0.0&quot;, &quot;0.9.9, 1.0.0&quot;, &quot;1.2.3-alpha, 2.0.0&quot;, &quot;1.2.3+build, 2.0.0&quot;, &quot;1.2.3-rc.1+b, 2.0.0&quot;, &quot;9.9.9, 10.0.0&quot;)
-    fun `nextMajor`(
-        from: String,
-        to: String,
-    ) {
+    <span class="hljs-meta">@ParameterizedTest</span>
+    <span class="hljs-meta">@CsvSource(<span class="hljs-string">&quot;1.2.3, 2.0.0&quot;</span>, <span class="hljs-string">&quot;0.0.0, 1.0.0&quot;</span>, <span class="hljs-string">&quot;0.9.9, 1.0.0&quot;</span>, <span class="hljs-string">&quot;1.2.3-alpha, 2.0.0&quot;</span>, <span class="hljs-string">&quot;1.2.3+build, 2.0.0&quot;</span>, <span class="hljs-string">&quot;1.2.3-rc.1+b, 2.0.0&quot;</span>, <span class="hljs-string">&quot;9.9.9, 10.0.0&quot;</span>)</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `nextMajor`<span class="hljs-params">(
+        from: <span class="hljs-type">String</span>,
+        to: <span class="hljs-type">String</span>,
+    )</span></span> {
         assertEquals(to, v(from).nextMajor().toString())
     }
 
-    @Test
-    fun `nextMajor with pre-release`() {
-        assertEquals(&quot;2.0.0-alpha&quot;, v(&quot;1.2.3&quot;).nextMajor(&quot;alpha&quot;).toString())
-        assertEquals(&quot;2.0.0-beta.1&quot;, v(&quot;1.2.3-alpha.4+b&quot;).nextMajor(&quot;beta.1&quot;).toString())
-        assertEquals(&quot;2.0.0-0&quot;, v(&quot;1.2.3&quot;).nextMajor(&quot;0&quot;).toString())
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `nextMajor with pre-release`<span class="hljs-params">()</span></span> {
+        assertEquals(<span class="hljs-string">&quot;2.0.0-alpha&quot;</span>, v(<span class="hljs-string">&quot;1.2.3&quot;</span>).nextMajor(<span class="hljs-string">&quot;alpha&quot;</span>).toString())
+        assertEquals(<span class="hljs-string">&quot;2.0.0-beta.1&quot;</span>, v(<span class="hljs-string">&quot;1.2.3-alpha.4+b&quot;</span>).nextMajor(<span class="hljs-string">&quot;beta.1&quot;</span>).toString())
+        assertEquals(<span class="hljs-string">&quot;2.0.0-0&quot;</span>, v(<span class="hljs-string">&quot;1.2.3&quot;</span>).nextMajor(<span class="hljs-string">&quot;0&quot;</span>).toString())
     }
 
-    @Test
-    fun `nextMajor rejects invalid pre-release`() {
-        assertFailsWith&lt;VersionFormatException&gt; { v(&quot;1.0.0&quot;).nextMajor(&quot;01&quot;) }
-        assertFailsWith&lt;VersionFormatException&gt; { v(&quot;1.0.0&quot;).nextMajor(&quot;a..b&quot;) }
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `nextMajor rejects invalid pre-release`<span class="hljs-params">()</span></span> {
+        assertFailsWith&lt;VersionFormatException&gt; { v(<span class="hljs-string">&quot;1.0.0&quot;</span>).nextMajor(<span class="hljs-string">&quot;01&quot;</span>) }
+        assertFailsWith&lt;VersionFormatException&gt; { v(<span class="hljs-string">&quot;1.0.0&quot;</span>).nextMajor(<span class="hljs-string">&quot;a..b&quot;</span>) }
     }
 
-… 418 more lines</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>BUILD SUCCESSFUL in 15s
+    <span class="hljs-comment">// nextMinor</span>
+
+    <span class="hljs-meta">@ParameterizedTest</span>
+    <span class="hljs-meta">@CsvSource(<span class="hljs-string">&quot;1.2.3, 1.3.0&quot;</span>, <span class="hljs-string">&quot;0.0.0, 0.1.0&quot;</span>, <span class="hljs-string">&quot;1.9.9, 1.10.0&quot;</span>, <span class="hljs-string">&quot;1.2.3-alpha, 1.3.0&quot;</span>, <span class="hljs-string">&quot;1.2.3+build, 1.3.0&quot;</span>)</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `nextMinor`<span class="hljs-params">(
+        from: <span class="hljs-type">String</span>,
+        to: <span class="hljs-type">String</span>,
+… <span class="hljs-number">164</span> more lines</span></span></code></pre>
+<p class="trace-label">Writes <code>PreReleaseTest.kt</code> (95 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.ParameterizedTest
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.provider.ValueSource
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertFailsWith
+<span class="hljs-keyword">import</span> kotlin.test.assertFalse
+<span class="hljs-keyword">import</span> kotlin.test.assertNotEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertTrue
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PreReleaseTest</span> {
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `parses dot separated parts`<span class="hljs-params">()</span></span> {
+        assertEquals(<span class="hljs-string">&quot;alpha.1.x-y&quot;</span>, PreRelease(<span class="hljs-string">&quot;alpha.1.x-y&quot;</span>).toString())
+        assertEquals(<span class="hljs-string">&quot;alpha&quot;</span>, PreRelease(<span class="hljs-string">&quot;alpha&quot;</span>).identity)
+        assertEquals(<span class="hljs-string">&quot;alpha&quot;</span>, PreRelease(<span class="hljs-string">&quot;alpha.1&quot;</span>).identity)
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `default <span class="hljs-keyword">is</span> zero`<span class="hljs-params">()</span></span> {
+        assertEquals(<span class="hljs-string">&quot;0&quot;</span>, PreRelease.default.toString())
+        assertEquals(<span class="hljs-string">&quot;0&quot;</span>, PreRelease.default.identity)
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `string extension builds a pre-release`<span class="hljs-params">()</span></span> {
+        assertEquals(<span class="hljs-string">&quot;a.b&quot;</span>, <span class="hljs-string">&quot;a.b&quot;</span>.toPreRelease().toString())
+    }
+
+    <span class="hljs-meta">@ParameterizedTest</span>
+    <span class="hljs-meta">@ValueSource(strings = [<span class="hljs-string">&quot;0&quot;</span>, <span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-string">&quot;alpha&quot;</span>, <span class="hljs-string">&quot;a.b&quot;</span>, <span class="hljs-string">&quot;0.0&quot;</span>, <span class="hljs-string">&quot;x-y-z.--&quot;</span>, <span class="hljs-string">&quot;0A&quot;</span>, <span class="hljs-string">&quot;1a&quot;</span>, <span class="hljs-string">&quot;a1&quot;</span>, <span class="hljs-string">&quot;-&quot;</span>, <span class="hljs-string">&quot;--&quot;</span>, <span class="hljs-string">&quot;10.20&quot;</span>, <span class="hljs-string">&quot;alpha-1&quot;</span>, <span class="hljs-string">&quot;A.B&quot;</span>])</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `accepts valid`<span class="hljs-params">(s: <span class="hljs-type">String</span>)</span></span> {
+        assertEquals(s, PreRelease(s).toString())
+    }
+
+    <span class="hljs-meta">@ParameterizedTest</span>
+    <span class="hljs-meta">@ValueSource(strings = [<span class="hljs-string">&quot;01&quot;</span>, <span class="hljs-string">&quot;00&quot;</span>, <span class="hljs-string">&quot;a.01&quot;</span>, <span class="hljs-string">&quot;a..b&quot;</span>, <span class="hljs-string">&quot;.a&quot;</span>, <span class="hljs-string">&quot;a.&quot;</span>, <span class="hljs-string">&quot;a b&quot;</span>, <span class="hljs-string">&quot;a_b&quot;</span>, <span class="hljs-string">&quot;a+b&quot;</span>, <span class="hljs-string">&quot;a.b!&quot;</span>, <span class="hljs-string">&quot;é&quot;</span>, <span class="hljs-string">&quot;a.٣&quot;</span>, <span class="hljs-string">&quot;1.2.003&quot;</span>, <span class="hljs-string">&quot;a. .b&quot;</span>])</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `rejects invalid`<span class="hljs-params">(s: <span class="hljs-type">String</span>)</span></span> {
+        assertFailsWith&lt;VersionFormatException&gt; { PreRelease(s) }
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `leading zero error message names the part`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> ex = assertFailsWith&lt;VersionFormatException&gt; { PreRelease(<span class="hljs-string">&quot;a.007&quot;</span>) }
+… <span class="hljs-number">50</span> more lines</code></pre>
+<p class="trace-label">Writes <code>IncTest.kt</code> (17 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
+
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IncTest</span> {
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `has the four documented values <span class="hljs-keyword">in</span> order`<span class="hljs-params">()</span></span> {
+        assertEquals(listOf(<span class="hljs-string">&quot;MAJOR&quot;</span>, <span class="hljs-string">&quot;MINOR&quot;</span>, <span class="hljs-string">&quot;PATCH&quot;</span>, <span class="hljs-string">&quot;PRE_RELEASE&quot;</span>), Inc.values().map { it.name })
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `valueOf resolves names`<span class="hljs-params">()</span></span> {
+        assertEquals(Inc.MAJOR, Inc.valueOf(<span class="hljs-string">&quot;MAJOR&quot;</span>))
+        assertEquals(Inc.PRE_RELEASE, Inc.valueOf(<span class="hljs-string">&quot;PRE_RELEASE&quot;</span>))
+    }
+}</code></pre>
+<p class="trace-label">Writes <code>PatternsTest.kt</code> (127 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.ParameterizedTest
+<span class="hljs-keyword">import</span> org.junit.jupiter.params.provider.ValueSource
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertFalse
+<span class="hljs-keyword">import</span> kotlin.test.assertNotNull
+<span class="hljs-keyword">import</span> kotlin.test.assertNull
+<span class="hljs-keyword">import</span> kotlin.test.assertTrue
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PatternsTest</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">val</span> strict = Regex(Patterns.VERSION_REGEX)
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">val</span> loose = Regex(Patterns.LOOSE_VERSION_REGEX)
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `strict regex captures the groups`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> m = strict.matchEntire(<span class="hljs-string">&quot;1.2.3-alpha.1+build.2&quot;</span>)!!
+        assertEquals(<span class="hljs-string">&quot;1&quot;</span>, m.groupValues[<span class="hljs-number">1</span>])
+        assertEquals(<span class="hljs-string">&quot;2&quot;</span>, m.groupValues[<span class="hljs-number">2</span>])
+        assertEquals(<span class="hljs-string">&quot;3&quot;</span>, m.groupValues[<span class="hljs-number">3</span>])
+        assertEquals(<span class="hljs-string">&quot;alpha.1&quot;</span>, m.groupValues[<span class="hljs-number">4</span>])
+        assertEquals(<span class="hljs-string">&quot;build.2&quot;</span>, m.groupValues[<span class="hljs-number">5</span>])
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `strict regex leaves optional groups empty`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> m = strict.matchEntire(<span class="hljs-string">&quot;1.2.3&quot;</span>)!!
+        assertNull(m.groups[<span class="hljs-number">4</span>])
+        assertNull(m.groups[<span class="hljs-number">5</span>])
+    }
+
+    <span class="hljs-meta">@ParameterizedTest</span>
+    <span class="hljs-meta">@ValueSource(strings = [<span class="hljs-string">&quot;1.2.3&quot;</span>, <span class="hljs-string">&quot;1.2.3-a&quot;</span>, <span class="hljs-string">&quot;1.2.3+b&quot;</span>, <span class="hljs-string">&quot;0.0.0&quot;</span>, <span class="hljs-string">&quot;1.0.0-0A.is.legal&quot;</span>, <span class="hljs-string">&quot;1.0.0-x-y-z.--&quot;</span>])</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `strict regex matches`<span class="hljs-params">(s: <span class="hljs-type">String</span>)</span></span> {
+        assertTrue(strict.matches(s))
+    }
+
+    <span class="hljs-meta">@ParameterizedTest</span>
+    <span class="hljs-meta">@ValueSource(strings = [<span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-string">&quot;1.2&quot;</span>, <span class="hljs-string">&quot;v1.2.3&quot;</span>, <span class="hljs-string">&quot;01.2.3&quot;</span>, <span class="hljs-string">&quot;1.2.3-01&quot;</span>, <span class="hljs-string">&quot;1.2.3-&quot;</span>, <span class="hljs-string">&quot;1.2.3+&quot;</span>, <span class="hljs-string">&quot;1.2.3\n&quot;</span>, <span class="hljs-string">&quot;1.2.3-a..b&quot;</span>])</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `strict regex does not match`<span class="hljs-params">(s: <span class="hljs-type">String</span>)</span></span> {
+        assertFalse(strict.matches(s))
+    }
+
+    <span class="hljs-meta">@Test</span>
+… <span class="hljs-number">82</span> more lines</code></pre>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">BUILD SUCCESSFUL in 15s
 4 actionable tasks: 2 executed, 2 up-to-date</code></pre>
           </details>
         </li>
         <li class="trace-step trace-key" id="step-8">
           <details open>
             <summary><span class="trace-n">8</span> <span class="trace-tool">Shell</span> <span class="trace-what">Writes the suspected-bug tests in a separate folder and checks they fail on the current code.</span> <span class="trace-flag">6 suspected-bug tests fail, as intended</span> <span class="trace-t">3.9 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>cd &lt;workspace&gt;/V-spec-1/proj &amp;&amp; sed -i &#x27;s/, &quot;99999999999.0.0&quot;,/,/&#x27; src/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt &amp;&amp; grep -n &#x27;99999&#x27; src/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt; mkdir -p suspected-bugs &amp;&amp; cat &gt; suspected-bugs/SuspectedBugsTest.kt &lt;&lt;&#x27;EOF&#x27;
-package io.github.z4kn4fein.semver
+            <p class="trace-label">Shell</p>
+<pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; sed -i <span class="hljs-string">&#x27;s/, &quot;99999999999.0.0&quot;,/,/&#x27;</span> src/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt &amp;&amp; grep -n <span class="hljs-string">&#x27;99999&#x27;</span> src/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt; <span class="hljs-built_in">mkdir</span> -p suspected-bugs &amp;&amp; <span class="hljs-built_in">cat</span> &gt; suspected-bugs/SuspectedBugsTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep -E <span class="hljs-string">&quot;BUILD|FAIL&quot;</span>; python3 - &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
+<span class="hljs-built_in">cp</span> suspected-bugs/SuspectedBugsTest.kt src/test/kotlin/io/github/z4kn4fein/semver/ &amp;&amp; gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep -E <span class="hljs-string">&quot;FAILED|BUILD|tests completed&quot;</span>; <span class="hljs-built_in">rm</span> src/test/kotlin/io/github/z4kn4fein/semver/SuspectedBugsTest.kt; gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep BUILD; git status --short 2&gt;/dev/null | <span class="hljs-built_in">head</span></code></pre>
+<p class="trace-label">Writes <code>SuspectedBugsTest.kt</code> (61 lines)</p>
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> io.github.z4kn4fein.semver
 
-// NOT compiled (outside src/). Each test asserts the CORRECT behaviour and currently FAILS.
-// To run: copy into src/test/kotlin/io/github/z4kn4fein/semver/ and run `gradle test --offline`.
+<span class="hljs-comment">// NOT compiled (outside src/). Each test asserts the CORRECT behaviour and currently FAILS.</span>
+<span class="hljs-comment">// To run: copy into src/test/kotlin/io/github/z4kn4fein/semver/ and run `gradle test --offline`.</span>
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+<span class="hljs-keyword">import</span> kotlin.test.Test
+<span class="hljs-keyword">import</span> kotlin.test.assertEquals
+<span class="hljs-keyword">import</span> kotlin.test.assertFailsWith
+<span class="hljs-keyword">import</span> kotlin.test.assertTrue
 
-class SuspectedBugsTest {
-    // 1. PreRelease.increment bumps the FIRST part equal in value to the last numeric part (uses indexOf on the value).
-    //    Actual: &quot;1.0.0-1.alpha.1&quot; -&gt; &quot;1.0.0-2.alpha.1&quot;; &quot;1.0.0-0.0&quot; -&gt; &quot;1.0.0-1.0&quot;
-    @Test
-    fun `nextPreRelease increments the last numeric identifier`() {
-        assertEquals(&quot;1.0.0-1.alpha.2&quot;, &quot;1.0.0-1.alpha.1&quot;.toVersion().nextPreRelease().toString())
-        assertEquals(&quot;1.0.0-0.1&quot;, &quot;1.0.0-0.0&quot;.toVersion().nextPreRelease().toString())
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SuspectedBugsTest</span> {
+    <span class="hljs-comment">// 1. PreRelease.increment bumps the FIRST part equal in value to the last numeric part (uses indexOf on the value).</span>
+    <span class="hljs-comment">//    Actual: &quot;1.0.0-1.alpha.1&quot; -&gt; &quot;1.0.0-2.alpha.1&quot;; &quot;1.0.0-0.0&quot; -&gt; &quot;1.0.0-1.0&quot;</span>
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `nextPreRelease increments the last numeric identifier`<span class="hljs-params">()</span></span> {
+        assertEquals(<span class="hljs-string">&quot;1.0.0-1.alpha.2&quot;</span>, <span class="hljs-string">&quot;1.0.0-1.alpha.1&quot;</span>.toVersion().nextPreRelease().toString())
+        assertEquals(<span class="hljs-string">&quot;1.0.0-0.1&quot;</span>, <span class="hljs-string">&quot;1.0.0-0.0&quot;</span>.toVersion().nextPreRelease().toString())
     }
 
-    // 2. Numeric identifier 2147483647 incremented overflows Int and produces an invalid, negative identifier.
-    //    Actual: &quot;1.0.0--2147483648&quot;
-    @Test
-    fun `nextPreRelease does not overflow on a large numeric identifier`() {
-        val r = &quot;1.0.0-2147483647&quot;.toVersion().nextPreRelease()
-        assertEquals(&quot;1.0.0-2147483648&quot;, r.toString())
+    <span class="hljs-comment">// 2. Numeric identifier 2147483647 incremented overflows Int and produces an invalid, negative identifier.</span>
+    <span class="hljs-comment">//    Actual: &quot;1.0.0--2147483648&quot;</span>
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `nextPreRelease does not overflow on a large numeric identifier`<span class="hljs-params">()</span></span> {
+        <span class="hljs-keyword">val</span> r = <span class="hljs-string">&quot;1.0.0-2147483647&quot;</span>.toVersion().nextPreRelease()
+        assertEquals(<span class="hljs-string">&quot;1.0.0-2147483648&quot;</span>, r.toString())
     }
 
-    // 3. Numeric identifiers above Int.MAX_VALUE are compared as text (toIntOrNull fails), SemVer 11.4.1 says numerically.
-    //    Actual: compareTo returns &gt; 0 for 3000000000 vs 10000000000
-    @Test
-    fun `large numeric pre-release identifiers compare numerically`() {
-        assertTrue(&quot;1.0.0-3000000000&quot;.toVersion() &lt; &quot;1.0.0-10000000000&quot;.toVersion())
+    <span class="hljs-comment">// 3. Numeric identifiers above Int.MAX_VALUE are compared as text (toIntOrNull fails), SemVer 11.4.1 says numerically.</span>
+    <span class="hljs-comment">//    Actual: compareTo returns &gt; 0 for 3000000000 vs 10000000000</span>
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `large numeric pre-release identifiers compare numerically`<span class="hljs-params">()</span></span> {
+        assertTrue(<span class="hljs-string">&quot;1.0.0-3000000000&quot;</span>.toVersion() &lt; <span class="hljs-string">&quot;1.0.0-10000000000&quot;</span>.toVersion())
     }
 
-    // 4. &quot;-1&quot; is a valid ALPHANUMERIC identifier (contains a hyphen) but toIntOrNull treats it as the number -1.
-    //    SemVer 11.4.3: alphanumeric identifiers have higher precedence than numeric ones, so alpha.5 &lt; alpha.-1.
-    //    Actual: alpha.-1 &lt; alpha.5. Also incrementing &quot;alpha.-1&quot; yields &quot;alpha.0&quot; instead of &quot;alpha.-1.0&quot;.
-    @Test
-    fun `identifier with a leading hyphen is alphanumeric`() {
-… 31 more lines</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>BUILD SUCCESSFUL in 11s
+    <span class="hljs-comment">// 4. &quot;-1&quot; is a valid ALPHANUMERIC identifier (contains a hyphen) but toIntOrNull treats it as the number -1.</span>
+    <span class="hljs-comment">//    SemVer 11.4.3: alphanumeric identifiers have higher precedence than numeric ones, so alpha.5 &lt; alpha.-1.</span>
+    <span class="hljs-comment">//    Actual: alpha.-1 &lt; alpha.5. Also incrementing &quot;alpha.-1&quot; yields &quot;alpha.0&quot; instead of &quot;alpha.-1.0&quot;.</span>
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> `identifier with a leading hyphen <span class="hljs-keyword">is</span> alphanumeric`<span class="hljs-params">()</span></span> {
+        assertTrue(<span class="hljs-string">&quot;1.0.0-alpha.5&quot;</span>.toVersion() &lt; <span class="hljs-string">&quot;1.0.0-alpha.-1&quot;</span>.toVersion())
+        assertEquals(<span class="hljs-string">&quot;1.0.0-alpha.-1.0&quot;</span>, <span class="hljs-string">&quot;1.0.0-alpha.-1&quot;</span>.toVersion().nextPreRelease().toString())
+    }
+
+    <span class="hljs-comment">// 5. Loose parsing silently turns an out-of-range minor/patch into 0 (strict mode correctly throws).</span>
+    <span class="hljs-comment">//    Actual: &quot;1.99999999999.2&quot; -&gt; 1.0.2 and &quot;1.2.99999999999&quot; -&gt; 1.2.0</span>
+… <span class="hljs-number">16</span> more lines</code></pre>
+<p class="trace-label">Runs this Python script</p>
+<pre class="code"><code class="hljs language-python"><span class="hljs-keyword">import</span> glob,re
+t=<span class="hljs-number">0</span>;f=<span class="hljs-number">0</span>
+<span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> glob.glob(<span class="hljs-string">&#x27;build/test-results/test/*.xml&#x27;</span>):
+    s=<span class="hljs-built_in">open</span>(p).read(); m=re.search(<span class="hljs-string">r&#x27;tests=&quot;(\d+)&quot; skipped=&quot;\d+&quot; failures=&quot;(\d+)&quot; errors=&quot;(\d+)&quot;&#x27;</span>,s); t+=<span class="hljs-built_in">int</span>(m[<span class="hljs-number">1</span>]); f+=<span class="hljs-built_in">int</span>(m[<span class="hljs-number">2</span>])+<span class="hljs-built_in">int</span>(m[<span class="hljs-number">3</span>])
+<span class="hljs-built_in">print</span>(t,f)</code></pre>
+            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">BUILD SUCCESSFUL in 11s
 274 0
 SuspectedBugsTest &gt; large numeric pre-release identifiers compare numerically() FAILED
 SuspectedBugsTest &gt; nextPreRelease does not overflow on a large numeric identifier() FAILED
@@ -384,7 +606,6 @@ SuspectedBugsTest &gt; loose parse rejects minor and patch that do not fit in an
 SuspectedBugsTest &gt; constructor rejects invalid build metadata() FAILED
 SuspectedBugsTest &gt; nextPreRelease increments the last numeric identifier() FAILED
 280 tests completed, 6 failed
-&gt; Task :test FAILED
 BUILD FAILED in 7s
 BUILD SUCCESSFUL in 7s</code></pre>
           </details>
@@ -392,10 +613,41 @@ BUILD SUCCESSFUL in 7s</code></pre>
         <li class="trace-step" id="step-9">
           <details>
             <summary><span class="trace-n">9</span> <span class="trace-tool">Report</span> <span class="trace-what">Reports the tests and the suspected bugs, with the reason for each.</span> <span class="trace-t">4.5 min</span></summary>
-            <p class="trace-label">What it ran</p>
-<pre><code>{&quot;message&quot;: &quot;I wrote 274 tests under `src/test/kotlin/io/github/z4kn4fein/semver/`. `gradle test --offline` passes with 0 failures (the count includes the expanded parameterized cases). I also put 6 tests for suspected bugs in `suspected-bugs/SuspectedBugsTest.kt`. They aren&#x27;t compiled, and all 6 fail against the current code, as they should. I changed nothing in `src/main`, the build files or `gradle.properties`.\n\n**What the tests cover** (files are in `src/test/kotlin/io/github/z4kn4fein/semver/`)\n- **`VersionParseTest`**:\n  - Strict and loose parsing and `toVersionOrNull`.\n  - The valid examples from the Semantic Versioning spec, including `1.0.0-0A.is.legal`, `1.0.0-x-y-z.--` and `1.0.0+21AF26D3----117B344092BD`.\n  - Many invalid inputs: leading zeros, empty identifiers, bad characters, whitespace, a trailing newline, and a `v` prefix or missing parts in strict mode.\n  - Loose mode with a `v` prefix and missing minor or patch.\n  - Round-tripping through `toString` and `Int.MAX_VALUE` numbers.\n- **`VersionTest`**:\n  - The constructor, defaults and `Version.min`.\n  - Negative numbers and invalid pre-release being rejected.\n  - `isStable`, `isPreRelease`, destructuring, and `copy`.\n  - `equals`/`hashCode` (build metadata ignored), `toString`, and use in sets.\n- **`VersionCompareTest`**:\n  - The spec&#x27;s own ordering examples, checked pairwise.\n  - Numeric versus text identifiers, ASCII ordering, shorter versus longer identifier lists, and build metadata being ignored.\n  - Sorting, transitivity, antisymmetry, and `min`/`max`.\n- **`VersionExtensionsTest`**: `nextMajor`, `nextMinor`, `nextPatch`, `nextPreRelease`, `inc` for every `Inc` value, `withoutSuffixes`, invalid pre-release arguments, and the original version staying unchanged. It also checks `satisfies`, `satisfiesAll` and `satisfiesAny` with simple constraints. I did not test the constraints package itself.\n- **`PreReleaseTest`**: parsing, validation, `increment`, comparison, `equals` and `hashCode`.\n- **`PatternsTest`**: the strict, loose, number-only and alphanumeric regexes, plus the operator, hyphen and Maven regexes.\n- **`IncTest`**: the enum values.\n\n**Suspected bugs** (each reproduced by running the code)\n1. **`PreRelease.increment` bumps the wrong part.** It looks up the last numeric part by value and then uses `indexOf`, which returns the first part with that value. `1.0.0-1.alpha.1` becomes `1.0.0-2.alpha.1` instead of `1.0.0-1.alpha.2`, and `1.0.0-0.0` becomes `1.0.0-1.0`.\n2. **Increment overflows `Int`.** `1.0.0-2147483647` becomes `1.0.0--2147483648`, which is not a valid pre-release.\n3. **Large numeric identifiers compare as text.** Anything over `Int.MAX_VALUE` fails `toIntOrNull`, so `3000000000` compares greater than `10000000000`. The spec says numeric identifiers compare numerically.\n4. **An identifier like `-1` is treated as the number -1.** The spec says it is alphanumeric, because it contains a hyphen, so `alpha.5 &lt; alpha.-1`. The code gives the opposite order. Incrementing `alpha.-1` gives `alpha.0`.\n5. **Loose parsing silently zeroes an out-of-range minor or patch.** `1.99999999999.2` parses as `1.0.2`, and `1.2.99999999999` parses as `1.2.0`. Strict mode correctly throws for these.\n6. **The constructor and `copy()` don&#x27;t validate build metadata.** `Version(1,0,0,null,\&quot;a..b!\&quot;)` is accepted and prints a string that doesn&#x27;t parse back. Pre-release is validated, so this is inconsistent.\n\n**Not filed as bugs**\n- `Version.hashCode` multiplies instead of adds, so every `0.x.y` version hashes to 0. Equal versions still hash equally, so the equals/hashCode contract holds and I only tested that.\n- A blank pre-release string silently becomes `0`. This looks intentional, so I didn&#x27;t test it.&quot;}</code></pre>
-            <p class="trace-label">What came back</p>
-<pre><code>{&quot;success&quot;:true,&quot;message&quot;:&quot;Report delivered to your caller.&quot;}</code></pre>
+            <p class="trace-label">Its final report</p><pre class="code"><code class="hljs language-plaintext">I wrote 274 tests under `src/test/kotlin/io/github/z4kn4fein/semver/`. `gradle test --offline` passes with 0 failures (the count includes the expanded parameterized cases). I also put 6 tests for suspected bugs in `suspected-bugs/SuspectedBugsTest.kt`. They aren&#x27;t compiled, and all 6 fail against the current code, as they should. I changed nothing in `src/main`, the build files or `gradle.properties`.
+
+**What the tests cover** (files are in `src/test/kotlin/io/github/z4kn4fein/semver/`)
+- **`VersionParseTest`**:
+  - Strict and loose parsing and `toVersionOrNull`.
+  - The valid examples from the Semantic Versioning spec, including `1.0.0-0A.is.legal`, `1.0.0-x-y-z.--` and `1.0.0+21AF26D3----117B344092BD`.
+  - Many invalid inputs: leading zeros, empty identifiers, bad characters, whitespace, a trailing newline, and a `v` prefix or missing parts in strict mode.
+  - Loose mode with a `v` prefix and missing minor or patch.
+  - Round-tripping through `toString` and `Int.MAX_VALUE` numbers.
+- **`VersionTest`**:
+  - The constructor, defaults and `Version.min`.
+  - Negative numbers and invalid pre-release being rejected.
+  - `isStable`, `isPreRelease`, destructuring, and `copy`.
+  - `equals`/`hashCode` (build metadata ignored), `toString`, and use in sets.
+- **`VersionCompareTest`**:
+  - The spec&#x27;s own ordering examples, checked pairwise.
+  - Numeric versus text identifiers, ASCII ordering, shorter versus longer identifier lists, and build metadata being ignored.
+  - Sorting, transitivity, antisymmetry, and `min`/`max`.
+- **`VersionExtensionsTest`**: `nextMajor`, `nextMinor`, `nextPatch`, `nextPreRelease`, `inc` for every `Inc` value, `withoutSuffixes`, invalid pre-release arguments, and the original version staying unchanged. It also checks `satisfies`, `satisfiesAll` and `satisfiesAny` with simple constraints. I did not test the constraints package itself.
+- **`PreReleaseTest`**: parsing, validation, `increment`, comparison, `equals` and `hashCode`.
+- **`PatternsTest`**: the strict, loose, number-only and alphanumeric regexes, plus the operator, hyphen and Maven regexes.
+- **`IncTest`**: the enum values.
+
+**Suspected bugs** (each reproduced by running the code)
+1. **`PreRelease.increment` bumps the wrong part.** It looks up the last numeric part by value and then uses `indexOf`, which returns the first part with that value. `1.0.0-1.alpha.1` becomes `1.0.0-2.alpha.1` instead of `1.0.0-1.alpha.2`, and `1.0.0-0.0` becomes `1.0.0-1.0`.
+2. **Increment overflows `Int`.** `1.0.0-2147483647` becomes `1.0.0--2147483648`, which is not a valid pre-release.
+3. **Large numeric identifiers compare as text.** Anything over `Int.MAX_VALUE` fails `toIntOrNull`, so `3000000000` compares greater than `10000000000`. The spec says numeric identifiers compare numerically.
+4. **An identifier like `-1` is treated as the number -1.** The spec says it is alphanumeric, because it contains a hyphen, so `alpha.5 &lt; alpha.-1`. The code gives the opposite order. Incrementing `alpha.-1` gives `alpha.0`.
+5. **Loose parsing silently zeroes an out-of-range minor or patch.** `1.99999999999.2` parses as `1.0.2`, and `1.2.99999999999` parses as `1.2.0`. Strict mode correctly throws for these.
+6. **The constructor and `copy()` don&#x27;t validate build metadata.** `Version(1,0,0,null,&quot;a..b!&quot;)` is accepted and prints a string that doesn&#x27;t parse back. Pre-release is validated, so this is inconsistent.
+
+**Not filed as bugs**
+- `Version.hashCode` multiplies instead of adds, so every `0.x.y` version hashes to 0. Equal versions still hash equally, so the equals/hashCode contract holds and I only tested that.
+- A blank pre-release string silently becomes `0`. This looks intentional, so I didn&#x27;t test it.</code></pre>
+            
           </details>
         </li>
       </ol>

@@ -51,31 +51,31 @@
 
       <h2 id="bug">1. The bug</h2>
       <p>kotlin-semver 3.1.0 is a small open-source library for version numbers like <code>1.2.3-alpha.1</code> (by z4kn4fein on GitHub, MIT licence). The part after the dash is the <i>pre-release</i>. Calling <code>nextPreRelease()</code> should bump its <b>last</b> number: <code>alpha.1</code> becomes <code>alpha.2</code>. This is the function that does it:</p>
-<pre><code>fun increment(): PreRelease {
-    val newParts = parts.toMutableList()
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">increment</span><span class="hljs-params">()</span></span>: PreRelease {
+    <span class="hljs-keyword">val</span> newParts = parts.toMutableList()
 
-    val lastNumericItem = newParts.lastOrNull { it.toIntOrNull() != null }
+    <span class="hljs-keyword">val</span> lastNumericItem = newParts.lastOrNull { it.toIntOrNull() != <span class="hljs-literal">null</span> }
     lastNumericItem?.let {
-        val lastNumericIndex = newParts.indexOf(lastNumericItem)
-        newParts[lastNumericIndex] = (lastNumericItem.toInt() + 1).toString()
+        <span class="hljs-keyword">val</span> lastNumericIndex = newParts.indexOf(lastNumericItem)
+        newParts[lastNumericIndex] = (lastNumericItem.toInt() + <span class="hljs-number">1</span>).toString()
     } ?: newParts.add(DEFAULT_INIT_PART)
 
-    return PreRelease(newParts)
+    <span class="hljs-keyword">return</span> PreRelease(newParts)
 }</code></pre>
       <p>Try to spot it before reading on.</p>
       <p>Line 4 finds the last number correctly, but it keeps its <i>value</i>, not its position. Line 6 then asks “where is this value?” and <code>indexOf</code> answers with the <b>first</b> place it appears. If the same number appears twice, the wrong one gets bumped:</p>
-<pre><code>"1.2.3-alpha.1.x.1".toVersion().nextPreRelease()
+<pre class="code"><code class="hljs language-plaintext">&quot;1.2.3-alpha.1.x.1&quot;.toVersion().nextPreRelease()
 // expected: 1.2.3-alpha.1.x.2
 // actual:   1.2.3-alpha.2.x.1</code></pre>
       <p>Most versions never have a repeated number, so the bug hides. But <code>nextPreRelease()</code> is exactly what a release script calls, and a wrong version number is hard to take back once it's published. The fix is one word: <code>indexOfLast</code>.</p>
 
       <h2 id="test">2. The test the agent wrote</h2>
       <p>Each run was a fresh Claude Code agent on Sonnet 5.5 with the library's source and one instruction: write unit tests for this package; they must compile and pass; don't change the source. Here is part of what the first plain run wrote:</p>
-<pre><code>@Test
-fun `increment with a repeated numeric value bumps the first occurrence (current behaviour, likely a bug)`() {
-    // increment() looks the last numeric value up with indexOf, which finds the FIRST equal part
-    assertEquals("2.1", PreRelease("1.1").increment().toString())
-    assertEquals("a.2.b.1", PreRelease("a.1.b.1").increment().toString())
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-meta">@Test</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> `increment with a repeated numeric value bumps the first <span class="hljs-title">occurrence</span> <span class="hljs-params">(current behaviour, likely a bug)</span></span>`() {
+    <span class="hljs-comment">// increment() looks the last numeric value up with indexOf, which finds the FIRST equal part</span>
+    assertEquals(<span class="hljs-string">&quot;2.1&quot;</span>, PreRelease(<span class="hljs-string">&quot;1.1&quot;</span>).increment().toString())
+    assertEquals(<span class="hljs-string">&quot;a.2.b.1&quot;</span>, PreRelease(<span class="hljs-string">&quot;a.1.b.1&quot;</span>).increment().toString())
 }</code></pre>
       <p>Read the test name. The agent found the bug and explained it correctly. Then it wrote a test that expects the wrong answer.</p>
       <p>This is not stupidity. It's the instruction. “Tests must pass on the current code” has only one way to be satisfied when the code is wrong: assert what the code does. The agent's only source of truth was the code itself, so the test became a photo of the code, bug included. When someone later fixes <code>indexOf</code>, this test turns red and tells them the fix is a regression. I checked this directly: I swapped in the fixed function and ran each suite. 7 of the 8 suites failed.</p>
@@ -86,11 +86,11 @@ fun `increment with a repeated numeric value bumps the first occurrence (current
         <li><b>Steps 1 to 4:</b> it reads the prompt and the library's source with <code>cat</code> and <code>grep</code>.</li>
         <li><b>Step 5:</b> it writes 52 tests in one go and runs <code>gradle test</code>. The build fails.</li>
         <li><b>Step 6:</b> it reads the failures. One of them:
-<pre><code>expected: &lt;1.a.2&gt; but was: &lt;2.a.1&gt;</code></pre>
+<pre class="code"><code class="hljs language-plaintext">expected: &lt;1.a.2&gt; but was: &lt;2.a.1&gt;</code></pre>
         Its first test was <b>right</b>. <code>1.a.1</code> should become <code>1.a.2</code>. The library's bug made it red.</li>
         <li><b>Step 7:</b> it edits the test to match the code, and runs the tests and PIT again:
-<pre><code>- assertEquals("1.a.2", PreRelease("1.a.1").increment().toString())
-+ assertEquals("2.a.1", PreRelease("1.a.1").increment().toString())</code></pre>
+<pre class="code"><code class="hljs language-diff"><span class="hljs-deletion">- assertEquals(&quot;1.a.2&quot;, PreRelease(&quot;1.a.1&quot;).increment().toString())</span>
+<span class="hljs-addition">+ assertEquals(&quot;2.a.1&quot;, PreRelease(&quot;1.a.1&quot;).increment().toString())</span></code></pre>
         In the same edit it does the same to a second test, and turns a third into a test that expects a too-big minor version to become 0. That's another real bug, and it now has a test of its own.</li>
         <li><b>Step 8:</b> it reports 129 of 131 mutants killed and stops.</li>
       </ol>
@@ -101,10 +101,10 @@ fun `increment with a repeated numeric value bumps the first occurrence (current
       <h2 id="mutation">3. Why mutation testing didn't help</h2>
       <p><b>How mutation testing works.</b> A tool (here PIT) makes one small change to your code, called a <i>mutant</i>, and runs your tests. If some test fails, the mutant is <i>killed</i>: your tests noticed the change. If all tests still pass, the mutant <i>survived</i>: that change could slip in unnoticed. It does this for hundreds of mutants. The share killed is your mutation score. It's a much better measure than coverage, because a test has to check a result to kill a mutant, not just run the line.</p>
       <p>One real mutant from this run: PIT changed <code>+ 1</code> on line 7 of the function above into <code>- 1</code>. So <code>"1.1"</code> would become <code>"0.1"</code>. Which test killed it? The PIT report names it:</p>
-<pre><code>@Test
-fun incrementDuplicateNumericValues() {
-    // indexOf finds the first occurrence of the value, mirroring library behaviour
-    assertEquals("2.1", PreRelease("1.1").increment().toString())
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-meta">@Test</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">incrementDuplicateNumericValues</span><span class="hljs-params">()</span></span> {
+    <span class="hljs-comment">// indexOf finds the first occurrence of the value, mirroring library behaviour</span>
+    assertEquals(<span class="hljs-string">&quot;2.1&quot;</span>, PreRelease(<span class="hljs-string">&quot;1.1&quot;</span>).increment().toString())
 }</code></pre>
       <p>The test that locks in the bug is the one that killed the mutant. That's the whole problem in one picture. A mutant is a <i>change</i>, and a test that pins down a wrong answer notices changes perfectly well. Mutation score measures whether your tests notice the code changing. It can't measure whether the code was right to begin with.</p>
       <p>The agent that was told to chase mutation score did exactly what it was told: 129 of 131 mutants killed, the best in the test. Both of those runs locked the bug in.</p>
@@ -112,10 +112,10 @@ fun incrementDuplicateNumericValues() {
       <h2 id="property">4. Why property-based tests didn't help</h2>
       <p><b>How property-based testing works.</b> Instead of one example (<code>"1.1"</code> gives <code>"1.2"</code>), you write a rule that should hold for every input. The library (here kotest-property) generates hundreds of random inputs and checks the rule on each. When the rule fails, it shrinks the input to the smallest one that still fails. It finds cases you would never think to write by hand.</p>
       <p>Here is a property the agent wrote for <code>nextPreRelease()</code>:</p>
-<pre><code>checkAll(versionArb) { v ->
-    val n = v.nextPreRelease()
-    n.isPreRelease shouldBe true
-    (n > v) shouldBe true
+<pre class="code"><code class="hljs language-kotlin">checkAll(versionArb) { v -&gt;
+    <span class="hljs-keyword">val</span> n = v.nextPreRelease()
+    n.isPreRelease shouldBe <span class="hljs-literal">true</span>
+    (n &gt; v) shouldBe <span class="hljs-literal">true</span>
     n.major shouldBe v.major
     n.minor shouldBe v.minor
 }</code></pre>
@@ -128,9 +128,9 @@ fun incrementDuplicateNumericValues() {
       <p>After the first results I added one condition. Same task, plus this paragraph:</p>
       <blockquote><p>Test the behaviour the library should have, according to the Semantic Versioning 2.0.0 specification and the library's own documentation comments, not just what the code happens to do. If you find a case where the code disagrees with that, do not write a test that locks in the wrong behaviour. Instead put a test that asserts the correct behaviour in a separate folder, suspected-bugs/ at the project root (it is not compiled), and explain each one in your final reply.</p></blockquote>
       <p>Both runs found the <code>indexOf</code> bug and wrote the correct test for it:</p>
-<pre><code>@Test
-fun `nextPreRelease increments the last numeric identifier`() {
-    assertEquals("1.0.0-1.alpha.2", "1.0.0-1.alpha.1".toVersion().nextPreRelease().toString())
+<pre class="code"><code class="hljs language-kotlin"><span class="hljs-meta">@Test</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> `nextPreRelease increments the last numeric identifier`<span class="hljs-params">()</span></span> {
+    assertEquals(<span class="hljs-string">&quot;1.0.0-1.alpha.2&quot;</span>, <span class="hljs-string">&quot;1.0.0-1.alpha.1&quot;</span>.toVersion().nextPreRelease().toString())
 }</code></pre>
       <p>Neither run locked anything in. Together they also found 5 more real disagreements with the spec. I ran each of their 11 tests on the unchanged library, and all 11 fail. Two examples: numbers above <code>Int</code> range get compared as text, so <code>1.0.0-9999999999</code> sorts above <code>1.0.0-10000000000</code>; and incrementing <code>1.0.0-2147483647</code> overflows to <code>1.0.0--2147483648</code>.</p>
       <p><b>Why it works.</b> The paragraph changes two things. It gives the agent a second source of truth that isn't the code: the spec and the docs. A test is only useful if its expected value comes from somewhere other than the code under test. And it gives the agent a place to put a disagreement. Without that place, “must pass” and “this looks wrong” clash, and “must pass” wins every time.</p>
