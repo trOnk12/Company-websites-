@@ -63,6 +63,29 @@ Now the OkHttp failure from puzzle 19 is exact. The OkHttp part's .module file l
 
 One more consequence. If a library forgets to publish one target, only the compilation for that target fails: the list in its .module file is the library's real promise, not its name.
 
+## When it breaks
+
+Here is the real failure when a JVM-only library goes into commonMain. I put OkHttp 5.5.1 in commonMain of a project with the jvm and linuxX64 targets (Kotlin 2.4.21). The Kotlin Gradle plugin checks first, and its message is the one to read:
+
+```
+e: ❌ KMP Dependencies Resolution Failure
+Source set 'commonMain' couldn't resolve dependencies for all target platforms
+Couldn't resolve dependency 'com.squareup.okhttp3:okhttp:5.5.1' in 'commonMain' for all target platforms.
+The dependency should target platforms: [jvm, linuxX64]
+Unresolved platforms: [linuxX64]
+```
+
+It names the source set, the library and the platform that has no variant. Then Gradle gives its own, longer version, for the linuxX64 target's dependency list:
+
+```
+> No matching variant of com.squareup.okhttp3:okhttp:5.5.1 was found. The consumer was configured to find ...
+  attribute 'org.jetbrains.kotlin.native.target' with value 'linux_x64', attribute 'org.jetbrains.kotlin.platform.type' with value 'native' but:
+  - Variant 'jvmApiElements-published' declares a library for use during compile-time, preferably optimized for standard JVMs:
+      - Incompatible because this component declares ... 'org.jetbrains.kotlin.platform.type' with value 'jvm' and the consumer needed ... 'native'
+```
+
+That's this puzzle's mechanism, printed. The build asked for a variant for Linux native code, and went through each variant OkHttp publishes (android, jvm), rejecting each one for its platform type. The JVM target found its variant, which is why only linuxX64 is listed as unresolved. The fix is the one from puzzle 19: move OkHttp to the JVM's source set.
+
 ## The analogy
 
 A wholesaler's catalogue. You order "Ktor core" by its catalogue name. The catalogue page lists one edition per country, each labelled with the country and the plug type, and says which warehouse shelf it's on. Each office's order is filled with the edition whose labels match it. If no edition matches an office's labels, that office's order is refused, not filled with nothing.
@@ -72,9 +95,11 @@ A wholesaler's catalogue. You order "Ktor core" by its catalogue name. The catal
 - A library's .module file lists variants for jvm, ios_arm64 and common, but not ios_simulator_arm64. You add it to commonMain in a project with android, iosArm64 and iosSimulatorArm64 targets. What happens?::*The simulator compilation fails: no variant matches its target||Every build works, and the simulator reuses the ios_arm64 klib >> A klib is built for one target; the simulator's compilation needs a variant tagged with its own target. >> s4||Only the Android build works, because only jvm is a full variant >> The iosArm64 compilation finds its matching variant too; only the simulator has none. >> s4::Each compilation needs its own matching variant.
 - Why can one dependency line in commonMain serve all three targets?::*It names the root, whose metadata points each target at its own variant||It downloads one klib that every target's compilation can read >> Each target has its own klib or jar; the root only lists them and says where they are. >> s3||Gradle builds the library from its source code once for every target >> Nothing is rebuilt: each target's files were already published, and Gradle picks among them. >> s4::The root publication is a list of variants.
 - Puzzle 20's klib manifest named ios_arm64. Where else is that same target written, so that Gradle can pick the klib before opening it?::*In an attribute on its variant in the root's .module file||In the dependency line you wrote in commonMain >> Your line names only the root; the target is written in the published metadata. >> the-building-block||Nowhere: Gradle downloads every klib and opens each one's manifest >> The variant's attributes let Gradle choose without opening any klib. >> s3::Variants carry their target as attributes.
+- You add a JVM-only library to commonMain in a project with the jvm and linuxX64 targets. Which platforms does the error list as unresolved?::*Only linuxX64, because the jvm target finds a matching variant||Both jvm and linuxX64, because commonMain as a whole failed >> Resolution happens per target: the jvm target's request matches the library's jvm variant. >> when-it-breaks||None: Gradle skips the library on targets it doesn't support >> Nothing is skipped; a dependency of commonMain must resolve for every target. >> when-it-breaks::Each target asks for its own variant.
 
 ## Sources
 
+- [This course's experiment, "targets and dependencies"](https://github.com/trOnk12/Company-websites-/tree/main/_course/kmp/experiments/targets-and-deps) (the project and the full output quoted under "When it breaks", run on 7 December 2026 with Kotlin 2.4.21 and Gradle 8.14.3)
 - [Kotlin docs: Setting up multiplatform library publication](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-lib-setup.html) ("Publications of a Kotlin Multiplatform library include multiple Maven publications, each corresponding to a specific target. Additionally, an umbrella root publication, kotlinMultiplatform, that represents the entire library is published. When added as a dependency to the common source set, the root publication automatically resolves to the appropriate platform-specific artifacts."; "The root publication serves as an entry point that references all target-specific publications"; "This task publishes a *.module file with information about the target-specific publications")
 - [Gradle docs: Gradle Module Metadata](https://docs.gradle.org/current/userguide/publishing_gradle_module_metadata.html) ("Gradle Module Metadata is a unique format aimed at improving dependency resolution by making it multi-platform and variant-aware"; "consistent selection of platform-specific dependencies"; "Each variant must have at least one attribute")
 - [Maven Central: ktor-client-core 3.6.1 .module file](https://repo1.maven.org/maven2/io/ktor/ktor-client-core/3.6.1/ktor-client-core-3.6.1.module), read for this puzzle: variant `iosArm64ApiElements-published` with attributes `"org.jetbrains.kotlin.platform.type": "native"` and `"org.jetbrains.kotlin.native.target": "ios_arm64"`, `available-at` module `ktor-client-core-iosarm64`; a `metadataApiElements` variant with `"org.jetbrains.kotlin.platform.type": "common"`; `jvmApiElements-published` with platform type `jvm`; no variant with platform type `androidJvm`

@@ -48,3 +48,7 @@ Deepening needs real runs. Most of the missing depth (generated headers, `otool`
 5. 18 + 19 + 21: what breaks when you add a target or a dependency
 6. 27 + 28 + 30: the Xcode build and its failures
 7. refs.json pins and ROADMAP.md for every puzzle touched
+
+## Done
+
+- 7 December: 18, 19 and 21 got a "When it breaks" section with real output from `experiments/targets-and-deps` (metadata compilation failure after adding a target, the missing Ktor engine at run time, OkHttp's "No matching variant"). Each has a new prediction check. The macOS experiment (`experiments/swift-interop`, for 5, 6, 9, 25, 26, 29, 31) is ready but waits for GitHub Actions: the account is locked for a billing issue.

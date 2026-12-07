@@ -1,0 +1,84 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+w: ⚠️ Deprecated Gradle Version
+The used Gradle version (Gradle 8.14.3) is deprecated and will not be supported in future Kotlin Gradle Plugin releases.
+The minimum supported Gradle version will become Gradle 8.14.4 in Kotlin 2.5.0.
+
+This warning can be suppressed in 'gradle.properties':
+    kotlin.suppressGradlePluginWarnings=DeprecatedGradleVersionWarning
+Solution: Please update the Gradle version to at least Gradle 8.14.4.
+
+e: ❌ KMP Dependencies Resolution Failure
+Source set 'commonMain' couldn't resolve dependencies for all target platforms
+Couldn't resolve dependency 'com.squareup.okhttp3:okhttp:5.5.1' in 'commonMain' for all target platforms.
+The dependency should target platforms: [jvm, linuxX64]
+Unresolved platforms: [linuxX64]
+
+
+Run the build with '--info' for more details.
+Solution: Make sure you are using a dependency that targets all required platforms or move your dependency and relevant code to a more applicable source set: https://kotl.in/57b2-source-set-dependencies
+
+
+[Incubating] Problems report is available at: file:///home/user/Company-websites-/_course/kmp/experiments/targets-and-deps/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':compileKotlinLinuxX64'.
+> Could not resolve all dependencies for configuration ':linuxX64CompileKlibraries'.
+   > Could not resolve com.squareup.okhttp3:okhttp:5.5.1.
+     Required by:
+         root project :
+      > No matching variant of com.squareup.okhttp3:okhttp:5.5.1 was found. The consumer was configured to find a library for use during 'kotlin-api', preferably optimized for non-jvm, as well as attribute 'org.jetbrains.kotlin.klib.packaging' with value 'non-packed', attribute 'org.jetbrains.kotlin.native.target' with value 'linux_x64', attribute 'org.jetbrains.kotlin.platform.type' with value 'native' but:
+          - Variant 'androidApiElements-published' declares a library for use during compile-time, preferably optimized for Android:
+              - Incompatible because this component declares a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'androidJvm' and the consumer needed a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+          - Variant 'androidRuntimeElements-published' declares a library for use during runtime, preferably optimized for Android:
+              - Incompatible because this component declares a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'androidJvm' and the consumer needed a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+          - Variant 'androidSourcesElements-published' declares a component for use during runtime, preferably optimized for Android:
+              - Incompatible because this component declares documentation, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'androidJvm' and the consumer needed a library, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+          - Variant 'jvmApiElements-published' declares a library for use during compile-time, preferably optimized for standard JVMs:
+              - Incompatible because this component declares a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'jvm' and the consumer needed a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+          - Variant 'jvmRuntimeElements-published' declares a library for use during runtime, preferably optimized for standard JVMs:
+              - Incompatible because this component declares a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'jvm' and the consumer needed a component, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+          - Variant 'jvmSourcesElements-published' declares a component for use during runtime, preferably optimized for standard JVMs:
+              - Incompatible because this component declares documentation, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'jvm' and the consumer needed a library, as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+          - Variant 'metadataApiElements' declares a library, preferably optimized for non-jvm:
+              - Incompatible because this component declares a component for use during 'kotlin-metadata', as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'common' and the consumer needed a component for use during 'kotlin-api', as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+          - Variant 'metadataSourcesElements' declares a component, preferably optimized for non-jvm:
+              - Incompatible because this component declares documentation for use during 'kotlin-runtime', as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'common' and the consumer needed a library for use during 'kotlin-api', as well as attribute 'org.jetbrains.kotlin.platform.type' with value 'native'
+              - Other compatible attributes:
+                  - Doesn't say anything about org.jetbrains.kotlin.klib.packaging (required 'non-packed')
+                  - Doesn't say anything about org.jetbrains.kotlin.native.target (required 'linux_x64')
+
+* Try:
+> No matching variant errors are explained in more detail at https://docs.gradle.org/8.14.3/userguide/variant_model.html#sub:variant-no-match.
+> Review the variant matching algorithm at https://docs.gradle.org/8.14.3/userguide/variant_attributes.html#sec:abm_algorithm.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8s
