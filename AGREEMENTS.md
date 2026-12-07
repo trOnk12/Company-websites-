@@ -133,4 +133,4 @@ A piece ships only if all of these hold. Check them before the runs, not after.
 7. **New.** Search first. If someone has already measured it, link them and test what they didn't.
 8. **Checkable and honest.** Data and scripts go at the bottom; the article stands without them. Limits, stopped runs and exploratory parts are named.
 
-The existing posts against this test: #001 passes (thinking tokens). #003 fails points 3 and 4: it is an honest ceiling result, don't repeat it. #004 passes since the rewrite. Once GoatCounter is verified, check reads per article after two weeks and keep what people actually read.
+Applied on 7 December: #001 and #004 pass and stay. #002 and #003 had every condition pass every test (point 3), so they were removed. Once GoatCounter is verified, check reads per article after two weeks and keep what people actually read.
