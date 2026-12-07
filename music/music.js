@@ -6,7 +6,7 @@
     if (!/(^|\.)pachulski\.dev$/.test(location.hostname)) return;
     const q = new URLSearchParams({ p, t: title || document.title, r: event ? '' : document.referrer, rnd: String(Math.random()).slice(2, 8) });
     if (event) q.set('e', 'true');
-    new Image().src = `https://pachulski.goatcounter.com/count?${q}`;
+    new Image().src = `https://tronk12.goatcounter.com/count?${q}`;
   };
   count(location.pathname);
   // Give a keyboard user a scroll target only while the diagram extends beyond its frame.
@@ -76,7 +76,7 @@
     if (counted || !/(^|\.)pachulski\.dev$/.test(location.hostname)) return;
     counted = true;
     const q = new URLSearchParams({ p: `fm play ${location.pathname}`, t: 'Played an FM box', e: 'true', rnd: String(Math.random()).slice(2, 8) });
-    new Image().src = `https://pachulski.goatcounter.com/count?${q}`;
+    new Image().src = `https://tronk12.goatcounter.com/count?${q}`;
   };
   const stopAll = () => { if (voice) { voice.stop(); voice = null; } toys.forEach(t => t.dispatchEvent(new Event('fm:stopped'))); };
 

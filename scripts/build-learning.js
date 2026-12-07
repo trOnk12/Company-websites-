@@ -16,7 +16,7 @@ const SRC = path.join(ROOT, '_learning');
 const OUT = path.join(ROOT, 'learning');
 const SITE = 'https://pachulski.dev';
 // Anonymous, cookie-free visit counts (goatcounter.com). The no-JS pages load a 1×1 image; course.js sends its own.
-const GOATCOUNTER = 'https://pachulski.goatcounter.com';
+const GOATCOUNTER = 'https://tronk12.goatcounter.com';
 const STATUSES = ['seedling', 'budding', 'evergreen'];
 const REQUIRED = ['The gap', 'The click', 'How I checked it', 'Check yourself', 'Sources'];
 

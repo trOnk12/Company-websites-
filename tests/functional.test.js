@@ -155,7 +155,7 @@ test.describe('Contact and privacy', () => {
       if (!['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http')) external.push(u.hostname + u.pathname);
     });
     await page.goto('/', { waitUntil: 'load' });
-    expect(external).toEqual(['pachulski.goatcounter.com/count']);
+    expect(external).toEqual(['tronk12.goatcounter.com/count']);
     await expect(page.locator('script')).toHaveCount(0);
     await expect(page.locator('footer')).toContainText('counted anonymously with GoatCounter');
   });

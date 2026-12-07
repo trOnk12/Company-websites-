@@ -125,8 +125,8 @@ test.describe('Course', () => {
       page.on('request', req => { const u = new URL(req.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname)) hosts.add(u.hostname); });
       await page.goto(p);
       const html = await page.content();
-      expect(html, p).toContain('pachulski.goatcounter.com/count?p=');
-      for (const h of hosts) expect(h, p).toBe('pachulski.goatcounter.com');
+      expect(html, p).toContain('tronk12.goatcounter.com/count?p=');
+      for (const h of hosts) expect(h, p).toBe('tronk12.goatcounter.com');
       page.removeAllListeners('request');
     }
   });

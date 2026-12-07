@@ -15,7 +15,7 @@
     if (event) q.set('e', 'true');
     const pixel = new Image();
     pixel.referrerPolicy = 'no-referrer';
-    pixel.src = `https://pachulski.goatcounter.com/count?${q}`;
+    pixel.src = `https://tronk12.goatcounter.com/count?${q}`;
   };
   count(location.pathname);
 
