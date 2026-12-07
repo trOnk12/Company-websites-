@@ -1,13 +1,13 @@
 <!-- label: Property-based testing: a rule checked on many generated inputs, with the failing one shrunk -->
-<svg viewBox="0 0 640 380" role="img" aria-labelledby="pr-t"><title id="pr-t">A rule sheet says only the last number goes up. A generator machine makes many random versions; each goes through the code and is checked against the rule. Most pass. One with a repeated number fails. Shrinking turns it into the smallest failing version.</title>
-<x-sheet class="step s1" x="40" y="30" w="180" h="80" lines="3" label="rule: only the last number goes up"/>
+<svg viewBox="0 0 640 380" role="img" aria-labelledby="pr-t"><title id="pr-t">A rule sheet says only the last number goes up by one. A generator machine makes many random versions; each goes through the code and is checked against the rule. Most pass. One with a repeated number fails. Shrinking turns it into the smallest failing version.</title>
+<x-sheet class="step s1" x="40" y="30" w="180" h="80" lines="3" label="rule: only the last number, +1"/>
 <x-machine class="step s2" x="40" y="200" w="140" label="generator"/>
 <x-machine class="step s2" x="270" y="200" w="190" label="nextPreRelease()"/>
 <g class="step s2"><x-arrow tone="ink" d="M184,227 L266,227"/><x-arrow tone="ink" d="M464,227 L500,227"/></g>
 <x-letter class="step only-3" data-move="3:510,150" x="0" y="0" w="90" h="36" label="beta.8"/>
 <x-letter class="step only-3" data-move="3:510,280" x="0" y="0" w="90" h="36" label="x.4.y"/>
 <g class="step only-3"><text class="d-b" x="555" y="262" text-anchor="middle">rule holds</text></g>
-<x-letter class="step s4" data-move="4:490,130" x="0" y="0" w="140" h="40" tone="bad" label="q.13.zz.4.12"/>
+<x-letter class="step s4" data-move="4:490,130" x="0" y="0" w="140" h="40" tone="bad" label="q.12.zz.4.12"/>
 <g class="step s4"><text class="d-rt" x="560" y="120" text-anchor="middle">rule fails</text></g>
 <g class="step s5" data-pulse="5"><x-arrow tone="acc" d="M560,174 L560,296"/><x-letter x="505" y="300" w="110" h="40" tone="hl" label="a.0.b.0"/><text class="d-a" x="495" y="325" text-anchor="end">smallest that fails</text></g>
 </svg>
@@ -15,6 +15,6 @@
 <li><p>You write a <b>property</b>: a rule that should hold for every input.</p></li>
 <li><p>A <b>generator</b> makes random versions and feeds each one to the code.</p></li>
 <li><p>The library checks the rule on every output, hundreds of times. <i>Predict: what happens on a version with a repeated number?</i></p></li>
-<li><p>On one output the rule fails: the first 12 went up, not the last. The input behind it is random and long.</p></li>
+<li><p>On one input the rule fails: it has 12 twice, and the first 12 went up, not the last. The input is random and long.</p></li>
 <li><p><b>Shrinking</b> tries smaller inputs until the smallest one that still fails is left.</p></li>
 </ol>

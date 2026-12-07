@@ -7,9 +7,11 @@ takeaway: Every test compares the code's output with an expected value, and the 
 
 ## The problem
 
-A small Kotlin library for version numbers has a function, `nextPreRelease()`, that should bump the last number of a version's pre-release part: `1.0.0-alpha.1` becomes `1.0.0-alpha.2`. It has a bug. When the same number appears twice, as in `alpha.1.x.1`, it bumps the first one and returns `alpha.2.x.1` instead of `alpha.1.x.2`.
+A small Kotlin library handles version numbers like `1.0.0-alpha.1`. The three numbers before the dash are the version itself. The part after the dash is the pre-release part: a few pieces separated by dots, each one a word (`alpha`, `x`, `a`) or a number. Here, `alpha.1` is two pieces, a word and a number.
 
-An AI agent was asked to write tests for this library that pass. Every test it wrote is green, and one of them says a pre-release with a repeated number, `a.1.b.1`, must become `a.2.b.1`: the first number bumped. The suite passes, and it protects the bug. How can a passing test be wrong?
+The library's function `nextPreRelease()` should add one to the **last** number in the pre-release part: `alpha.1` becomes `alpha.2`, and `alpha.1.x.1` should become `alpha.1.x.2`. It has a bug. When the same number appears twice, it adds one to the first one instead, and `alpha.1.x.1` comes out as `alpha.2.x.1`.
+
+An AI agent was asked to write tests for this library, all of which must pass. Every test it wrote passes, and two of them protect the bug: one says the pre-release `a.1.b.1` must become `a.2.b.1`, the other says `1.1` must become `2.1`. In both, the first number went up instead of the last. How can a passing test be wrong?
 
 ## See it
 
@@ -18,12 +20,12 @@ An AI agent was asked to write tests for this library that pass. Every test it w
 
 ## The building block
 
-Every test does the same two things: it runs the code on an input, and it compares the output with an **expected value**, the answer the code should give. If they differ, the test fails.
+A useful test does two things: it runs the code on an input, and it compares the output with an **expected value**, the answer the code should give. If they differ, the test fails. (Puzzle 2 shows tests that compare against a rule instead of one value; the question of where the right answer comes from stays the same.)
 
 The test runs the code itself. The expected value has to come from somewhere else. Whatever tells you the right answer is called the **oracle** (testers say "test oracle"). For a function that bumps a version, good oracles are:
 
 - a **spec**: a written description of what the code must do. Version numbers have one, called Semantic Versioning;
-- the library's own documentation: "increments the last numeric part";
+- the library's own documentation, which says the function increments the last number;
 - a person who knows the rule, or a second, simpler program that does the same job.
 
 The code under test is not an oracle for itself. If you run `nextPreRelease()` on `alpha.1.x.1`, see `alpha.2.x.1`, and paste that into the test, the test now says "the code does what the code does". It passes today. It will pass as long as nobody touches the code. And when someone replaces `indexOf` (which finds the *first* matching number) with `indexOfLast` (the *last* one), the test turns red and reports the fix as a break. That is a **locked-in bug**: a bug a test asserts as correct.

@@ -9,7 +9,7 @@ takeaway: Mutation testing makes many small broken copies of your code, mutants,
 
 The previous puzzle showed a test can pass and still be wrong, because its expected value came from the code. There's an older, simpler problem underneath: a test can pass and check nothing at all.
 
-The usual measure of a test suite is **coverage**: the share of your code's lines that ran at least once during the tests. 95% coverage sounds safe. But a line counts as covered the moment it runs. A test that calls `nextPreRelease()` and never looks at the result covers every line of it and would pass with any bug in it. Coverage tells you which lines ran, not whether any test checked what they did.
+The usual measure of a test suite is **coverage**: the share of your code's lines that ran at least once during the tests. 95% coverage sounds safe. But a line counts as covered the moment it runs. Puzzle 0 said a useful test compares the output with an expected value. Tests that skip the compare step are common: they call `nextPreRelease()` to see that nothing crashes and never look at the result. Such a test covers every line of the function and would pass with any bug in it. Coverage tells you which lines ran, not whether any test checked what they did.
 
 ## See it
 
@@ -27,12 +27,12 @@ A tool, here PIT (the usual one for Kotlin and Java), makes a **mutant**: a copy
 
 PIT does this for every place it knows how to change, often hundreds of mutants. The share it killed is your **mutation score**. A survivor points at an exact line and an exact change your tests miss, which is more useful than a coverage percentage: you can read it and write the missing check.
 
-Here is one real mutant from the version library. PIT turned the `+ 1` in `nextPreRelease()` into `- 1`. Now a pre-release `1.1` comes out as `0.1`. Any test that checks the result for `1.1` fails on it, so the mutant is killed.
+Here is one real mutant from the version library. The line in `nextPreRelease()` that adds one to the number does it with `+ 1`. PIT turned it into `- 1`. Now the pre-release `1.1` (two number pieces, both 1) comes out as `0.1`. Any test that checks the result for `1.1` fails on it, so the mutant is killed.
 
 Two limits, each with its reason:
 
-- Some mutants can't be killed. An **equivalent mutant** behaves exactly like the original (a change in code whose result is never used, for example), so no test can tell them apart. A survivor isn't always a missing test; read it before writing one.
-- It can't tell you the expected values are right. A mutant is a *change*. In the experiment from the previous puzzle, the test that killed the `- 1` mutant was the agent's locked-in test. It asserted that `1.1` becomes `2.1` (the bug: both numbers are 1, so the first one gets bumped; the right answer is `1.2`). On the mutant the output is `0.1`, the test fails, and the mutant counts as killed. A test that locks in a bug kills mutants as well as a correct test does. Mutation score measures whether your tests notice the code changing, not whether the code was right to begin with.
+- Some mutants can't be killed. An **equivalent mutant** behaves exactly like the original, so no test can tell them apart. Separate two kinds of survivor here. If the changed result is never used by the code at all, the mutant is equivalent: nothing to fix. If the result is used but no test checks it, that's a missing check: write the test. Read a survivor before deciding which it is.
+- It can't tell you the expected values are right. A mutant is a *change*. In the experiment from the previous puzzle, the test that killed the `- 1` mutant was one of the agent's two locked-in tests: the one asserting that `1.1` becomes `2.1` (the bug: both numbers are 1, so the first one goes up; the right answer is `1.2`). On the mutant the output is `0.1`, the test fails, and the mutant counts as killed. A test that locks in a bug kills mutants as well as a correct test does. Mutation score measures whether your tests notice the code changing, not whether the code was right to begin with.
 
 ## The analogy
 
@@ -41,8 +41,8 @@ A fire drill. You set off the alarm on purpose to check people react. It tells y
 ## Check yourself
 
 - A test calls a function and never checks the result. PIT changes `+ 1` to `- 1` in that function. What happens?::*The mutant survives: no test fails, so the change goes unnoticed||The mutant is killed, because the line ran during the test >> Running a line is coverage; killing needs a test to fail on the change. >> s3||PIT reports an error, because the test has no expected value >> PIT only looks at whether tests pass or fail on the mutant. >> s2::It survives.
-- Why is a high mutation score not proof the code is right?::*A wrong expected value still fails on a change||PIT only changes lines that have no tests >> PIT changes covered lines too; that's where it's most useful. >> the-building-block||Killed mutants are changes the tests missed >> Killed means a test noticed; survivors are the missed ones. >> s3::It measures noticing change, not being right.
-- Coverage is 98%, but 40 of 300 mutants survive. What does that tell you, putting both together?::*Those lines ran, but no test checked those 40 changes||The coverage number must be miscounted by the tool >> Both numbers can be right: lines can run without being checked. >> the-problem||The code has 40 bugs that tests should catch >> A survivor is a change your tests miss, not a bug in the code. >> s4::Run, but not checked.
+- Why is a high mutation score not proof the code is right?::*A test with a wrong expected value still fails when the output changes||PIT only changes lines that no test runs at all >> PIT changes covered lines too; that's where it's most useful. >> the-building-block||Killed mutants are the changes that the tests missed >> Killed means a test noticed; survivors are the missed ones. >> s3::It measures noticing change, not being right.
+- Coverage is 98%, but 40 of 300 mutants survive. What does that tell you, putting both together?::*Those lines ran, but no test noticed those 40 changes||The coverage number must be miscounted by the tool >> Both numbers can be right: lines can run without being checked. >> the-problem||The code has 40 bugs that tests should catch >> A survivor is a change your tests miss, not a bug in the code. >> s4::Run, but not checked.
 
 ## Sources
 

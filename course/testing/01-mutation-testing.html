@@ -72,7 +72,7 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>The previous puzzle showed a test can pass and still be wrong, because its expected value came from the code. There's an older, simpler problem underneath: a test can pass and check nothing at all.</p>
-<p>The usual measure of a test suite is <b>coverage</b>: the share of your code's lines that ran at least once during the tests. 95% coverage sounds safe. But a line counts as covered the moment it runs. A test that calls <code>nextPreRelease()</code> and never looks at the result covers every line of it and would pass with any bug in it. Coverage tells you which lines ran, not whether any test checked what they did.</p>
+<p>The usual measure of a test suite is <b>coverage</b>: the share of your code's lines that ran at least once during the tests. 95% coverage sounds safe. But a line counts as covered the moment it runs. Puzzle 0 said a useful test compares the output with an expected value. Tests that skip the compare step are common: they call <code>nextPreRelease()</code> to see that nothing crashes and never look at the result. Such a test covers every line of the function and would pass with any bug in it. Coverage tells you which lines ran, not whether any test checked what they did.</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -88,8 +88,8 @@
 </svg></div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
-<li><p>The tests run the code and pass. Every line ran, so <b>coverage</b> is high.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 5</span><label class="next" for="st-mutation-2">Next →</label></div></li>
-<li><p>PIT copies the code and changes one thing: a <b>mutant</b>. <i>Predict: what should the tests do?</i></p><div class="stepnav"><label for="st-mutation-1">← Back</label><span class="count">Step 2 of 5</span><label class="next" for="st-mutation-3">Next →</label></div></li>
+<li><p>The code has a line that adds one with + 1. The tests run it and pass. Every line ran, so <b>coverage</b> is high.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 5</span><label class="next" for="st-mutation-2">Next →</label></div></li>
+<li><p>PIT, a mutation testing tool, copies the code and changes one thing, + 1 to - 1: a <b>mutant</b>. <i>Predict: what should the tests do?</i></p><div class="stepnav"><label for="st-mutation-1">← Back</label><span class="count">Step 2 of 5</span><label class="next" for="st-mutation-3">Next →</label></div></li>
 <li><p>A test that checks the result fails on the change. The mutant is <b>killed</b>.</p><div class="stepnav"><label for="st-mutation-2">← Back</label><span class="count">Step 3 of 5</span><label class="next" for="st-mutation-4">Next →</label></div></li>
 <li><p>Another mutant deletes a call whose result no test checks. Every test passes: it <b>survived</b>.</p><div class="stepnav"><label for="st-mutation-3">← Back</label><span class="count">Step 4 of 5</span><label class="next" for="st-mutation-5">Next →</label></div></li>
 <li><p>The share of mutants killed is the <b>mutation score</b>. Each survivor names a change your tests miss.</p><div class="stepnav"><label for="st-mutation-4">← Back</label><span class="count">Step 5 of 5</span><label for="st-mutation-1">↺ Again</label></div></li>
@@ -103,9 +103,9 @@
 <p>A tool, here PIT (the usual one for Kotlin and Java), makes a <b>mutant</b>: a copy of your code with one small change. It turns <code>+ 1</code> into <code>- 1</code>, <code>&gt;</code> into <code>&gt;=</code>, <code>true</code> into <code>false</code>, or deletes a call. Then it runs your tests against the mutant.</p>
 <ul><li>If at least one test fails, the mutant is <b>killed</b>: your tests noticed the change.</li><li>If every test still passes, the mutant <b>survived</b>: that change could slip into your code and no test would tell you.</li></ul>
 <p>PIT does this for every place it knows how to change, often hundreds of mutants. The share it killed is your <b>mutation score</b>. A survivor points at an exact line and an exact change your tests miss, which is more useful than a coverage percentage: you can read it and write the missing check.</p>
-<p>Here is one real mutant from the version library. PIT turned the <code>+ 1</code> in <code>nextPreRelease()</code> into <code>- 1</code>. Now a pre-release <code>1.1</code> comes out as <code>0.1</code>. Any test that checks the result for <code>1.1</code> fails on it, so the mutant is killed.</p>
+<p>Here is one real mutant from the version library. The line in <code>nextPreRelease()</code> that adds one to the number does it with <code>+ 1</code>. PIT turned it into <code>- 1</code>. Now the pre-release <code>1.1</code> (two number pieces, both 1) comes out as <code>0.1</code>. Any test that checks the result for <code>1.1</code> fails on it, so the mutant is killed.</p>
 <p>Two limits, each with its reason:</p>
-<ul><li>Some mutants can't be killed. An <b>equivalent mutant</b> behaves exactly like the original (a change in code whose result is never used, for example), so no test can tell them apart. A survivor isn't always a missing test; read it before writing one.</li><li>It can't tell you the expected values are right. A mutant is a <em>change</em>. In the experiment from the previous puzzle, the test that killed the <code>- 1</code> mutant was the agent's locked-in test. It asserted that <code>1.1</code> becomes <code>2.1</code> (the bug: both numbers are 1, so the first one gets bumped; the right answer is <code>1.2</code>). On the mutant the output is <code>0.1</code>, the test fails, and the mutant counts as killed. A test that locks in a bug kills mutants as well as a correct test does. Mutation score measures whether your tests notice the code changing, not whether the code was right to begin with.</li></ul>
+<ul><li>Some mutants can't be killed. An <b>equivalent mutant</b> behaves exactly like the original, so no test can tell them apart. Separate two kinds of survivor here. If the changed result is never used by the code at all, the mutant is equivalent: nothing to fix. If the result is used but no test checks it, that's a missing check: write the test. Read a survivor before deciding which it is.</li><li>It can't tell you the expected values are right. A mutant is a <em>change</em>. In the experiment from the previous puzzle, the test that killed the <code>- 1</code> mutant was one of the agent's two locked-in tests: the one asserting that <code>1.1</code> becomes <code>2.1</code> (the bug: both numbers are 1, so the first one goes up; the right answer is <code>1.2</code>). On the mutant the output is <code>0.1</code>, the test fails, and the mutant counts as killed. A test that locks in a bug kills mutants as well as a correct test does. Mutation score measures whether your tests notice the code changing, not whether the code was right to begin with.</li></ul>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>
@@ -124,9 +124,9 @@
 </fieldset>
 <fieldset class="quiz">
 <legend>Why is a high mutation score not proof the code is right?</legend>
-<input type="radio" name="q-01-mutation-testing-2" id="q-01-mutation-testing-2-1"><label for="q-01-mutation-testing-2-1"><span>PIT only changes lines that have no tests</span></label>
-<input type="radio" name="q-01-mutation-testing-2" id="q-01-mutation-testing-2-2" data-ok><label for="q-01-mutation-testing-2-2"><span>A wrong expected value still fails on a change</span></label>
-<input type="radio" name="q-01-mutation-testing-2" id="q-01-mutation-testing-2-3"><label for="q-01-mutation-testing-2-3"><span>Killed mutants are changes the tests missed</span></label>
+<input type="radio" name="q-01-mutation-testing-2" id="q-01-mutation-testing-2-1"><label for="q-01-mutation-testing-2-1"><span>PIT only changes lines that no test runs at all</span></label>
+<input type="radio" name="q-01-mutation-testing-2" id="q-01-mutation-testing-2-2" data-ok><label for="q-01-mutation-testing-2-2"><span>A test with a wrong expected value still fails when the output changes</span></label>
+<input type="radio" name="q-01-mutation-testing-2" id="q-01-mutation-testing-2-3"><label for="q-01-mutation-testing-2-3"><span>Killed mutants are the changes that the tests missed</span></label>
 <p class="fb no opt-1"><b>Not quite.</b> PIT changes covered lines too; that's where it's most useful. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 <p class="fb ok opt-2"><b>Right.</b> It measures noticing change, not being right.</p>
 <p class="fb no opt-3"><b>Not quite.</b> Killed means a test noticed; survivors are the missed ones. <label class="show-me" for="st-mutation-3" data-goto="st-mutation">Show me step 3 again ↑</label></p>
@@ -135,7 +135,7 @@
 <legend>Coverage is 98%, but 40 of 300 mutants survive. What does that tell you, putting both together?</legend>
 <input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-1"><label for="q-01-mutation-testing-3-1"><span>The code has 40 bugs that tests should catch</span></label>
 <input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-2"><label for="q-01-mutation-testing-3-2"><span>The coverage number must be miscounted by the tool</span></label>
-<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-3" data-ok><label for="q-01-mutation-testing-3-3"><span>Those lines ran, but no test checked those 40 changes</span></label>
+<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-3" data-ok><label for="q-01-mutation-testing-3-3"><span>Those lines ran, but no test noticed those 40 changes</span></label>
 <p class="fb no opt-1"><b>Not quite.</b> A survivor is a change your tests miss, not a bug in the code. <label class="show-me" for="st-mutation-4" data-goto="st-mutation">Show me step 4 again ↑</label></p>
 <p class="fb no opt-2"><b>Not quite.</b> Both numbers can be right: lines can run without being checked. <a class="show-me" href="#the-problem">Re-read that part ↑</a></p>
 <p class="fb ok opt-3"><b>Right.</b> Run, but not checked.</p>

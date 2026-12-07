@@ -29,15 +29,24 @@ checkAll(versionGenerator) { v ->
 }
 ```
 
-When one input breaks the rule, the first failing input is usually large and messy. So the library does **shrinking**: it tries smaller and simpler versions of that input (drop a part, halve a number) and keeps the smallest one that still fails. You get `alpha.0.x.0` instead of a random 30-character version, and the bug is easy to read.
+Read it as: for every version `v` the generator makes, bump it, and check that the result is bigger. `versionGenerator` is a generator you write once, out of random words and numbers. `shouldBe` is kotest's way of writing `assertEquals`. The library defines `>` for versions: `alpha.2` is bigger than `alpha.1`, as it comes later.
 
-The limit is the rule itself. The property above, "the next version is bigger", is true and useful, and it passes on the bug: `alpha.2.x.1` is bigger than `alpha.1.x.1`. This is the exact property an AI agent wrote in the experiment from puzzle 0, and it passed with the bug in place. A property only catches what it says. The rule that catches this bug is a sharper one: "only the last number changes, and it goes up by one; every other part stays the same". On `alpha.1.x.1` the second part changed, so the rule fails.
+When one input breaks the rule, the first failing input is usually large and messy. So the library does **shrinking**: it tries smaller and simpler versions of that input (drop a piece, halve a number) and keeps the smallest one that still fails. You get `a.0.b.0` instead of a random 30-character version, and the bug is easy to read.
+
+The limit is the rule itself. The property above, "the next version is bigger", is true and useful, and it passes on the bug: `alpha.2.x.1` is bigger than `alpha.1.x.1`. This is the exact property an AI agent wrote in the experiment from puzzle 0, and it passed with the bug in place. A property only catches what it says. The rule that catches this bug is a sharper one: "only the last number changes, and it goes up by one". On `alpha.1.x.1` the second piece changed, so the rule fails. The diagram above checks this sharper rule; the code shows the weaker one the agent wrote.
+
+```kotlin
+checkAll(versionGenerator) { v ->
+    val next = v.nextPreRelease()
+    next shouldBe v.withLastNumberPlusOne()  // a helper you write from the spec
+}
+```
 
 That sharper rule doesn't come from reading the code. It comes from knowing what the function is for: the same oracle question as puzzle 0, asked about a rule instead of a single answer.
 
 ## The analogy
 
-Instead of checking a lock with the three keys you own, you write down "only the right key opens it" and hand a machine a bag of thousands of random keys. It finds the odd key that opens it, then files it down to the simplest shape that still does. But if your rule had been "the lock turns", every key that turns it passes, including the wrong ones.
+Instead of checking a lock with the three keys you own, you write down the rule "only my key opens it" and hand a machine a bag of thousands of random keys. If a wrong key opens it, the rule is broken: that's a failure. The machine then files that key down to the simplest shape that still opens the lock, so you can see what's wrong. But if your rule had been "the lock turns", a wrong key that turns it passes, and nothing is reported.
 
 ## Check yourself
 
