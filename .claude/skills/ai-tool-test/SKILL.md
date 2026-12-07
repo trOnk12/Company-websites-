@@ -26,6 +26,8 @@ Every experiment must meet all of these. If one can't be met, say so on the page
 9. **The mechanism, not just the score.** Explain *why* (for #001: hidden thinking tokens). Label estimates as estimates.
 10. **Shareable.** A one-sentence headline with a number, a TL;DR a reader can quote, and a ready-to-paste post (below).
 
+Before anything else, apply "What we publish: the significance test" in AGREEMENTS.md. An experiment that fails it is not run.
+
 ## 1. Find the tool
 
 Run these searches in one turn (extended mode):

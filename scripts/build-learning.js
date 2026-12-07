@@ -309,10 +309,6 @@ function sitemap(cards) {
     ...fs.readdirSync(path.join(ROOT, 'measured'), { withFileTypes: true })
       .filter(d => d.isDirectory() && fs.existsSync(path.join(ROOT, 'measured', d.name, 'index.html')))
       .map(d => d.name).sort().reverse().map(name => ({ loc: `${SITE}/measured/${name}/`, freq: 'monthly', prio: '0.7' })),
-    { loc: `${SITE}/guides/`, freq: 'monthly', prio: '0.8' },
-    ...fs.readdirSync(path.join(ROOT, 'guides'), { withFileTypes: true })
-      .filter(d => d.isDirectory() && fs.existsSync(path.join(ROOT, 'guides', d.name, 'index.html')))
-      .map(d => d.name).sort().map(name => ({ loc: `${SITE}/guides/${name}/`, freq: 'monthly', prio: '0.7' })),
     ...cards.map(c => ({ loc: `${SITE}/learning/${c.slug}`, freq: 'monthly', prio: '0.6', mod: c.meta.date })),
     ...require('./build-course').courseUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.7' })),
     ...require('./build-music').musicUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.5' })),

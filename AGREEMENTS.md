@@ -111,13 +111,26 @@ Mateusz: make everything perfect, and the texts natural, "human to human". The m
 
 Writing rules for Polish pages are in `TUTORING.md` ("Jak piszemy"); for course text in `.claude/skills/course-author`.
 
-## Measured: what every article must be (6 December 2026)
+## Direction (7 December 2026)
 
-Direction: we test on real code what actually works when working with AI, and explain why. The reader is a good engineer who wants to understand the mechanism, not download files.
+The site grew into nine sections for five audiences. Decision: pachulski.dev has **two pillars for one reader**, an Android/KMP engineer who wants to understand how things really work.
 
-- One question per article, one a developer actually asks.
-- The mechanism first, on one real example: the real code, the real bug, the real test the agent wrote. Explain every technique used (what a mutant is, what a property is) on that example.
-- The number, then why it came out that way.
-- One thing to do tomorrow, with the reason it works.
-- Data only at the bottom, for checking. The article must stand without it.
-- No guides: anything the official docs already explain is out. Configurations (hooks, CLAUDE.md, settings) are in only when measured.
+1. **Courses**: how Android, KMP and the JVM really work, foundation-first (order: see Priorities).
+2. **Measured**: what really works when coding with AI, measured on real code and explained.
+
+Everything else supports these or stays separate. The learning log holds small notes that feed the two pillars. The home page is the CV. Tutoring and business automation are separate Polish pages outside the main flow. Music is a separate side. **Guides were removed** (7 December): the official docs already cover that, so configurations come back only as measured results.
+
+## What we publish: the significance test (7 December 2026)
+
+A piece ships only if all of these hold. Check them before the runs, not after.
+
+1. **A real question.** It is a decision a working engineer makes, such as which prompt, which hook or which way to test. Show where people ask it: a thread, an issue or a tool's claim.
+2. **It could go either way.** Write the prediction down before running. If no outcome would surprise anyone, skip it.
+3. **Hard enough to separate.** The bare condition must fail sometimes. Pilot two tasks first, and if everything passes (as in #003), make the tasks harder before running everything.
+4. **One headline sentence that stops a senior engineer**, with a number, for example "the agent locked in a real bug in 7 of 8 runs". If it can't be written, it isn't ready.
+5. **The mechanism on one real example.** Use the real code, the agent's actual output and the technique explained on that example. The reader learns why.
+6. **One thing to change tomorrow**, and why it works.
+7. **New.** Search first. If someone has already measured it, link them and test what they didn't.
+8. **Checkable and honest.** Data and scripts go at the bottom; the article stands without them. Limits, stopped runs and exploratory parts are named.
+
+The existing posts against this test: #001 passes (thinking tokens). #003 fails points 3 and 4: it is an honest ceiling result, don't repeat it. #004 passes since the rewrite. Once GoatCounter is verified, check reads per article after two weeks and keep what people actually read.
