@@ -1,0 +1,932 @@
+Trace of run V-mutation-2: every tool call the agent made, its input and the (shortened) result. Thinking is not recorded.
+
+===== step 1: Read =====
+<workspace>/prompts/V-mutation-2.txt
+----- result -----
+1	You are working on a Kotlin project in the folder <workspace>/runs/V-mutation-2/proj. It contains the source of kotlin-semver 3.1.0, an open-source library for semantic versions, in src/main/kotlin.
+2	
+3	Write unit tests for the package `io.github.z4kn4fein.semver`: the files directly in that folder: Version, PreRelease, Inc, Patterns and the extension functions. Do not test the constraints subpackage or the serializers.
+4	
+5	Put the tests under src/test/kotlin. They must compile and pass against the current code: run `gradle test --offline` in the project folder. Do not change anything in src/main, the build files or gradle.properties. JUnit 5 with kotlin.test, junit-jupiter-params, kotest-property and kotest-assertions-core are already available. Work only inside the project folder.
+6	
+7	Measure how good the tests are with mutation testing. `gradle pitest --offline` makes many small changes (mutants) to the package's code and runs your tests against each one; build/reports/pitest/mutations.xml lists every mutant with its status. Mutants with status SURVIVED or NO_COVERAGE were not caught by any test. Add tests that kill surviving mutants, run it again, and keep going until you can't kill more. Some survivors may be equivalent mutants that no test can kill; skip those.
+8	
+9	When you are done, reply with a short summary: how many tests you wrote and what they cover.
+10	
+
+===== step 2: Bash =====
+cd <workspace>/runs/V-mutation-2/proj && ls -la && cat build.gradle* && find src -name '*.kt' | xargs wc -l
+----- result -----
+total 24
+drwxr-xr-x 3 root root 4096 Dec  6 17:46 .
+drwxr-xr-x 3 root root 4096 Dec  6 17:46 ..
+-rw-r--r-- 1 root root 1189 Dec  6 17:46 build.gradle.kts
+-rw-r--r-- 1 root root  186 Dec  6 17:46 gradle.properties
+-rw-r--r-- 1 root root   34 Dec  6 17:43 settings.gradle.kts
+drwxr-xr-x 4 root root 4096 Dec  6 17:43 src
+plugins {
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("info.solidsoft.pitest") version "1.19.0"
+    jacoco
+}
+repositories { mavenCentral() }
+kotlin { jvmToolchain(21) }
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    testImplementation(kotlin("test"))
+    testImplementation("org.junit.jupiter:junit-jupiter-params:5.13.4")
+    testImplementation("io.kotest:kotest-property:6.0.3")
+    testImplementation("io.kotest:kotest-assertions-core:6.0.3")
+}
+tasks.test { useJUnitPlatform() }
+tasks.jacocoTestReport { reports { xml.required.set(true); csv.required.set(true); html.required.set(false) } }
+// Mutation testing. The package under test is set in gradle.properties.
+pitest {
+    junit5PluginVersion.set("1.2.3")
+    pitestVersion.set("1.20.6")
+    targetClasses.set(listOf(property("pitTarget") as String))
+    excludedClasses.set((property("pitExclude") as String).split(",").filter { it.isNotBlank() })
+    targetTests.set(listOf("*"))
+    avoidCallsTo.set(listOf("kotlin.jvm.internal"))
+    outputFormats.set(listOf("XML", "HTML"))
+    timestampedReports.set(false)
+    threads.set(2)
+}
+   72 src/main/kotlin/io/github/z4kn4fein/semver/Patterns.kt
+   43 src/main/kotlin/io/github/z4kn4fein/semver/VersionSerializer.kt
+   83 src/main/kotlin/io/github/z4kn4fein/semver/constraints/Op.kt
+  363 src/main/kotlin/io/github/z4kn4fein/semver/constraints/Condition.kt
+   88 src/main/kotlin/io/github/z4kn4fein/semver/constraints/VersionDescriptor.kt
+   83 src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt
+  210 src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConditionParser.kt
+  129 src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt
+   82 src/main/kotlin/io/github/z4kn4fein/semver/constraints/Formatter.kt
+    8 src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintFormatException.kt
+  145 src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConditionBuilder.kt
+   42 src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintSerializer.kt
+  179 src/main/kotlin/io/github/z4kn4fein/semver/Version.kt
+   95 src/main/kotlin/io/github/z4kn4fein/semver/PreRelease.kt
+  133 src/main/kotlin/io/github/z4kn4fein/semver/VersionExtensions.kt
+    9 src/main/kotlin/io/github/z4kn4fein/semver/VersionFormatException.kt
+   36 src/main/kotlin/io/github/z4kn4fein/semver/Inc.kt
+   33 src/main/kotlin/io/github/z4kn4fein/semver/StringExtensions.kt
+ 1833 total
+
+===== step 3: Bash =====
+cd <workspace>/runs/V-mutation-2/proj && cat gradle.properties; cd src/main/kotlin/io/github/z4kn4fein/semver && cat Patterns.kt Version.kt PreRelease.kt Inc.kt VersionExtensions.kt StringExtensions.kt VersionFormatException.kt
+----- result -----
+pitTarget=io.github.z4kn4fein.semver.*
+pitExclude=io.github.z4kn4fein.semver.*Serializer*,io.github.z4kn4fein.semver.constraints.*
+org.gradle.jvmargs=-Xmx1g
+kotlin.daemon.jvmargs=-Xmx1g
+package io.github.z4kn4fein.semver
+
+internal object Patterns {
+    // Numeric identifier pattern. (used for parsing major, minor, and patch)
+    private const val NUMERIC = "0|[1-9]\\d*"
+
+    // Alphanumeric or hyphen pattern.
+    private const val ALPHANUMERIC_OR_HYPHEN = "[0-9a-zA-Z-]"
+
+    // Letter or hyphen pattern.
+    private const val LETTER_OR_HYPHEN = "[a-zA-Z-]"
+
+    // Non-numeric identifier pattern. (used for parsing pre-release)
+    private const val NON_NUMERIC = "\\d*$LETTER_OR_HYPHEN$ALPHANUMERIC_OR_HYPHEN*"
+
+    // Dot-separated numeric identifier pattern. (<major>.<minor>.<patch>)
+    private const val CORE_VERSION = "($NUMERIC)\\.($NUMERIC)\\.($NUMERIC)"
+
+    // Dot-separated loose numeric identifier pattern. (<major>(.<minor>)?(.<patch>)?)
+    private const val LOOSE_CORE_VERSION = "($NUMERIC)(?:\\.($NUMERIC))?(?:\\.($NUMERIC))?"
+
+    // Numeric or non-numeric pre-release part pattern.
+    private const val PRE_RELEASE_PART = "(?:$NUMERIC|$NON_NUMERIC)"
+
+    // Pre-release identifier pattern. A hyphen followed by dot-separated
+    // numeric or non-numeric pre-release parts.
+    private const val PRE_RELEASE = "(?:-($PRE_RELEASE_PART(?:\\.$PRE_RELEASE_PART)*))"
+
+    // Build-metadata identifier pattern. A + sign followed by dot-separated
+    // alphanumeric build-metadata parts.
+    private const val BUILD = "(?:\\+($ALPHANUMERIC_OR_HYPHEN+(?:\\.$ALPHANUMERIC_OR_HYPHEN+)*))"
+
+    // List of allowed operations in a condition.
+    private const val ALLOWED_OPERATORS = "||=|!=|<|<=|=<|>|>=|=>|\\^|~>|~"
+
+    // Numeric identifier pattern for parsing conditions.
+    private const val X_RANGE_NUMERIC = "$NUMERIC|x|X|\\*"
+
+    // X-RANGE version: 1.x | 1.2.* | 1.1.X
+    private const val X_RANGE_VERSION =
+        "($X_RANGE_NUMERIC)(?:\\.($X_RANGE_NUMERIC)(?:\\.($X_RANG
+[... cut ...]
+ix are
+ * considered invalid. This behaviour can be turned off by setting [strict] to false.
+ *
+ * @sample io.github.z4kn4fein.semver.samples.VersionSamples.toVersionStrict
+ * @sample io.github.z4kn4fein.semver.samples.VersionSamples.toVersionLoose
+ */
+@Throws(VersionFormatException::class)
+public fun String.toVersion(strict: Boolean = true): Version = Version.parse(this, strict)
+
+/**
+ * Parses the string as a [Version] and returns the result or null
+ * if the string is not a valid representation of a semantic version.
+ *
+ * Strict mode is on by default, which means partial versions (e.g. '1.0' or '1') and versions with 'v' prefix are
+ * considered invalid. This behaviour can be turned off by setting [strict] to false.
+ *
+ * @sample io.github.z4kn4fein.semver.samples.VersionSamples.toVersionOrNullStrict
+ * @sample io.github.z4kn4fein.semver.samples.VersionSamples.toVersionOrNullLoose
+ */
+public fun String.toVersionOrNull(strict: Boolean = true): Version? =
+    try {
+        this.toVersion(strict)
+    } catch (_: Exception) {
+        null
+    }
+
+internal fun String.toPreRelease(): PreRelease = PreRelease(this)
+package io.github.z4kn4fein.semver
+
+/**
+ * [Version] throws this exception when the semantic version parsing fails due to an invalid format.
+ *
+ * @sample io.github.z4kn4fein.semver.samples.VersionSamples.exception
+ * @sample io.github.z4kn4fein.semver.samples.VersionSamples.preReleaseException
+ */
+public class VersionFormatException(message: String) : Exception(message)
+
+===== step 4: Bash =====
+cd <workspace>/runs/V-mutation-2/proj && grep -n "fun \|class " src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt | head -30
+----- result -----
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:8: * This class describes a semantic version constraint. It provides ability to verify whether a version
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:14:public class Constraint private constructor(private val conditions: List<Condition>) {
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:20:    public fun isSatisfiedBy(version: Version): Boolean = conditions.any { condition -> condition.isSatisfiedBy(version) }
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:27:    public fun format(formatter: ConditionFormatter): String =
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:30:    override fun toString(): String = format(defaultFormatter)
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:32:    public override fun equals(other: Any?): Boolean =
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:38:    public override fun hashCode(): Int = toString().hashCode()
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:62:        public fun parse(constraintString: String): Constraint {
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/Constraint.kt:98:        public fun parseFormat(
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:10:public infix fun Constraint.satisfiedBy(version: Version): Boolean = this.isSatisfiedBy(version)
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:17:public infix fun Constraint.satisfiedByAll(versions: Iterable<Version>): Boolean =
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:28:public infix fun Constraint.satisfiedByAny(versions: Iterable<Version>): Boolean =
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:39:public fun Constraint.toMavenFormat(): String = this.format(MavenStyleFormatter())
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:48:public fun String.toConstraint(): Constraint = Constraint.parse(this)
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:56:public fun String.toConstraintOrNull(): Constraint? =
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:70:public fun String.toMavenConstraint(): Constraint = Constraint.parseFormat(this, MavenStyleParser())
+src/main/kotlin/io/github/z4kn4fein/semver/constraints/ConstraintExtensions.kt:78:public fun String.toMavenConstraintOrNull(): Constraint? =
+
+===== step 5: Bash =====
+cd <workspace>/runs/V-mutation-2/proj && mkdir -p src/test/kotlin/io/github/z4kn4fein/semver && cd src/test/kotlin/io/github/z4kn4fein/semver && cat > VersionTest.kt <<'EOF'
+package io.github.z4kn4fein.semver
+
+import io.github.z4kn4fein.semver.constraints.toConstraint
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class VersionTest {
+    @Test
+    fun constructorDefaults() {
+        val v = Version()
+        assertEquals(0, v.major)
+        assertEquals(0, v.minor)
+        assertEquals(0, v.patch)
+        assertNull(v.preRelease)
+        assertNull(v.buildMetadata)
+        assertEquals("0.0.0", v.toString())
+        assertEquals("0.0.0", Version.min.toString())
+    }
+
+    @Test
+    fun constructorValues() {
+        val v = Version(1, 2, 3, "alpha.1", "build.5")
+        assertEquals(1, v.major)
+        assertEquals(2, v.minor)
+        assertEquals(3, v.patch)
+        assertEquals("alpha.1", v.preRelease)
+        assertEquals("build.5", v.buildMetadata)
+        assertEquals("1.2.3-alpha.1+build.5", v.toString())
+        assertEquals("1.2.3+b", Version(1, 2, 3, null, "b").toString())
+        assertEquals("1.2.3-a", Version(1, 2, 3, "a").toString())
+    }
+
+    @Test
+    fun negativeNumbersRejected() {
+        val e1 = assertFailsWith<VersionFormatException> { Version(-1, 0, 0) }
+        assertEquals("The major number must be >= 0.", e1.message)
+        val e2 = assertFailsWith<VersionFormatException> { Version(0, -1, 0) }
+        assertEquals("The minor number must be >= 0.", e2.message)
+        val e3 = assertFailsWith<VersionFormatException> { Version(0, 0, -1) }
+        assertEquals("The patch number must be >= 0.", e3.message)
+        Version(0, 0, 0)
+    }
+
+    @Test
+    fun isPreReleaseAndIsStable() {
+        assertTrue(Version(1, 0, 0, "a").isPreRelease)
+        assertFalse(Version(1, 0, 0).isPreRelease)
+        assertTrue(Version(1, 0, 0).isStable)
+        assertFalse(Version(0, 1, 0).isStable)
+        assertFalse(Version(0, 0, 0).isStable)
+        assertFalse(Version(1, 0, 0, "a").isStable)
+        assertTrue(Version(2, 3, 4, null, "x").isStable)
+    }
+
+    @Test
+    fun copyKeepsAndOverrides() {
+        val v = Version(1, 2, 3, "rc.1", "b1")
+        val same = v.copy()
+        assertEquals("1.2.3-rc.1+b1", same.toString())
+        assertEquals("9.2.3-rc.1+b1", v.copy(major = 9).toString())
+        assertEquals("1.9.3-rc.1+b1", v.copy(minor = 9).toString())
+        assertEquals("1.2.9-rc.1+b1", v.copy(patch = 9).toString())
+        assertEquals("1.2.3-beta+b1", v.copy(preRelease = "beta").toString())
+        assertEquals("1.2.3+b1", v.copy(preRelease = null).toString())
+        assertEquals("1.2.3-rc.1+b2", v.copy(buildMetadata = "b2").toString())
+        assertEquals("1.2.3-rc.1", v.copy(buildMetadata = null).toString())
+    }
+
+    @Test
+    fun destructuring() {
+        val (a, b, c, d, e) = Version(1, 2, 3, "pre", "bld")
+        assertEquals(1, a)
+        assertEquals(2, b)
+        assertEquals(3, c)
+        assertEquals("pre", d)
+        assertEquals("bld", e)
+        val (_, _, _, d2, e2) = Version(1, 2, 3)
+        assertNull(d2)
+        assertNull(e2)
+    }
+
+    @Test
+    fun parseStrictValid() {
+        val v = Version.parse("1.2.3-alpha.1+build.2")
+        assertEquals(Version(1, 2, 3, "alpha.1", "build.2").toString(), v.toString())
+        assertEquals(1, v.major)
+        assertEquals(2, v.minor)
+        assertEquals(3, v.patch)
+        assertEquals("alpha.1", v.preRelease)
+        assertEquals("build.2", v.buildMetadata)
+        assertEquals("0.0.0", Version.parse("0.0.0").toString())
+        assertEquals("10.20.30", "10.20.30".toVersion().toString())
+        assertEquals("1.0.0+0.build", "1.0.0+0.build".toVersion().toString())
+        assertEquals("1.0.0-x-y-z.--", "1.0.0-x-y-z.--".toVersion().toString())
+        assertEquals("1.0.0-0A.is.legal", "1.0.0-0A.is.legal".toVersion().toString())
+        assertEquals("1.0.0-alpha-a.b-c-somethinglong+build.1-aef.1-its-okay",
+            "1.0.0-alpha-a.b-c-somethinglong+build.1-aef.1-its-okay".toVersion().toString())
+        assertEquals("1.2.3-1.2", "1.2.3-1.2".toVersion().toString())
+        assertEquals("1.2.3-1a", "1.2.3-1a".toVersion().toString())
+    }
+
+    @Test
+    fun parseStrictInvalid() {
+        val invalid =
+            listOf(
+                "", "1", "1.2", "v1.2.3", "1.2.3.4", "01.2.3", "1.02.3", "1.2.03", "-1.2.3", "1.-2.3",
+                "1.2.3-", "1.2.3+", "1.2.3-01", "1.2.3-a..b", "1.2.3-a.", "1.2.3+a..b", "1.2.3+a.",
+                "1.2.3-a_b", "1.2.3+a_b", " 1.2.3", "1.2.3 ", "1.2.3-alpha+", "a.b.c", "1.2.3\n",
+                "\n1.2.3", "1.2.3-a b", "1.x.3", "99999999999.0.0", "1.99999999999.0", "1.0.99999999999",
+            )
+        for (s in invalid) {
+            val e = assertFailsWith<VersionFormatException>("should fail: '$s'") { Version.parse(s) }
+            assertEquals("Invalid version: $s", e.message)
+            assertNull(s.toVersionOrNull())
+        }
+    }
+
+    @Test
+    fun parseLoose() {
+        assertEquals("1.0.0", Version.parse("1", strict = false).toString())
+        assertEquals("1.2.0", Version.parse("1.2", strict = false).toString())
+        assertEquals("1.2.3", Version.parse("1.2.3", strict = false).toString())
+        assertEquals("1.2.3", Version.parse("v1.2.3", strict = false).toString())
+        assertEquals("3.0.0", Version.parse("v3", strict = false).toString())
+        assertEquals("1.2.0-beta+b", Version.parse("v1.2-beta+b", strict = false).toString())
+        assertEquals("1.0.0-rc.1", Version.parse("1-rc.1", strict = false).toString())
+        assertEquals("1.0.0+meta", Version.parse("1+meta", strict = false).toString())
+        assertEquals("1.2.3-a+b", "1.2.3-a+b".toVersion(strict = false).toString())
+        assertEquals("1.2.0", "1.2".toVersionOrNull(strict = false)?.toString())
+        assertNull("1.2".toVersionOrNull())
+        assertNull("v1.2.3".toVersionOrNull())
+        for (s in listOf("", "x", "vv1", "1.2.3.4", "01", "1.02", "1.2.3-", "V1.2.3", "99999999999", "1 .2")) {
+            assertFailsWith<VersionFormatException>(s) { Version.parse(s, strict = false) }
+            assertNull(s.toVersionOrNull(strict = false))
+        }
+        val e = assertFailsWith<VersionFormatException> { "nope".toVersion(strict = false) }
+        assertEquals("Invalid version: nope", e.message)
+    }
+
+    @Test
+    fun parseInvalidPreReleaseViaParse() {
+        assertFailsWith<VersionFormatException> { "1.2.3-01".toVersion() }
+        assertNull("1.2.3-01".toVersionOrNull())
+        assertNotEquals(null, "1.2.3-0".toVersionOrNull())
+    }
+
+    @Test
+    fun compareMajorMinorPatch() {
+        assertTrue(Version(2, 0, 0) > Version(1, 9, 9))
+        assertTrue(Version(1, 0, 0) < Version(2, 0, 0))
+        assertTrue(Version(1, 2, 0) > Version(1, 1, 9))
+        assertTrue(Version(1, 1, 9) < Version(1, 2, 0))
+        assertTrue(Version(1, 1, 2) > Version(1, 1, 1))
+        assertTrue(Version(1, 1, 1) < Version(1, 1, 2))
+        assertEquals(1, Version(2, 0, 0).compareTo(Version(1, 0, 0)))
+        assertEquals(-1, Version(1, 0, 0).compareTo(Version(2, 0, 0)))
+        assertEquals(1, Version(1, 2, 0).compareTo(Version(1, 1, 0)))
+        assertEquals(-1, Version(1, 1, 0).compareTo(Version(1, 2, 0)))
+        assertEquals(1, Version(1, 1, 2).compareTo(Version(1, 1, 1)))
+        assertEquals(-1, Version(1, 1, 1).compareTo(Version(1, 1, 2)))
+        assertEquals(0, Version(1, 1, 1).compareTo(Version(1, 1, 1)))
+        // major dominates lower fields
+        assertEquals(1, Version(2, 0, 0).compareTo(Version(1, 5, 5)))
+        assertEquals(-1, Version(1, 5, 5).compareTo(Version(2, 0, 0)))
+        assertEquals(1, Version(1, 2, 0).compareTo(Version(1, 1, 5)))
+        assertEquals(-1, Version(1, 1, 5).compareTo(Version(1, 2, 0)))
+    }
+
+    @Test
+    fun comparePreRelease() {
+        assertEquals(-1, Version(1, 0, 0, "a").compareTo(Version(1, 0, 0)))
+        assertEquals(1, Version(1, 0, 0).compareTo(Version(1, 0, 0, "a")))
+        assertEquals(0, Version(1, 0, 0, "a").compareTo(Version(1, 0, 0, "a")))
+        assertEquals(-1, Version(1, 0, 0, "a").compareTo(Version(1, 0, 0, "b")))
+        assertEquals(1, Version(1, 0, 0, "b").compareTo(Version(1, 0, 0, "a")))
+        assertEquals(0, Version(1, 0, 0).compareTo(Version(1, 0, 0)))
+        // spec ordering
+        val ordered =
+            listOf(
+                "1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2",
+                "1.0.0-beta.11", "1.0.0-rc.1", "1.0.0",
+            ).map { it.toVersion() }
+        for (i in ordered.indices) {
+            for (j in ordered.indices) {
+                assertEquals(i.compareTo(j), ordered[i].compareTo(ordered[j]), "${ordered[i]} vs ${ordered[j]}")
+            }
+        }
+        assertEquals(ordered, ordered.shuffled(java.util.Random(7)).sorted())
+    }
+
+    @Test
+    fun buildMetadataIgnoredInComparison() {
+        assertEquals(0, Version(1, 0, 0, null, "a").compareTo(Version(1, 0, 0, null, "b")))
+        assertEquals(Version(1, 0, 0, null, "a"), Version(1, 0, 0, null, "b"))
+        assertEquals(Version(1, 0, 0, "x", "a"), Version(1, 0, 0, "x"))
+    }
+
+    @Test
+    fun equalsBehavior() {
+        val v = Version(1, 2, 3, "a")
+        assertTrue(v.equals(v))
+        assertEquals(Version(1, 2, 3, "a"), v)
+        assertFalse(v.equals(null))
+        assertFalse(v.equals("1.2.3-a"))
+        assertFalse(v.equals(Version(1, 2, 3)))
+        assertFalse(v.equals(Version(1, 2, 4, "a")))
+        assertNotEquals<Any?>(v, 5)
+    }
+
+    @Test
+    fun hashCodeValues() {
+        assertEquals(1122, Version(1, 2, 3).hashCode())
+        assertEquals(Version(1, 2, 3).hashCode(), Version(1, 2, 3, null, "meta").hashCode())
+        assertEquals(Version(1, 2, 3, "a.1").hashCode(), Version(1, 2, 3, "a.1", "x").hashCode())
+        val pre = Version(1, 2, 3, "a")
+        assertEquals(1122 * (31 + "a".hashCode()), pre.hashCode())
+        assertNotEquals(Version(1, 2, 3).hashCode(), pre.hashCode())
+        assertNotEquals(Version(1, 2, 3).hashCode(), Version(1, 2, 4).hashCode())
+        assertNotEquals(Version(1, 2, 3).hashCode(), Version(1, 3, 3).hashCode())
+        assertNotEquals(Version(1, 2, 3).hashCode(), Version(2, 2, 3).hashCode())
+        assertEquals(1, Version(0, 0, 0).hashCode() * 0 + 1)
+        assertEquals(31 * 31 * 31 * 0 + 0, Version(0, 0, 0).hashCode() * 0)
+        assertEquals(1 * 31 * 31, Version(0, 0, 0).hashCode())
+        assertEquals(setOf(Version(1, 0, 0)), setOf(Version(1, 0, 0), Version(1, 0, 0, null, "z")))
+    }
+
+    @Test
+    fun toStringFormats() {
+        assertEquals("1.2.3", Version(1, 2, 3).toString())
+        assertEquals("1.2.3-a.b", Version(1, 2, 3, "a.b").toString())
+        assertEquals("1.2.3+m", Version(1, 2, 3, null, "m").toString())
+        assertEquals("1.2.3-a+m", Version(1, 2, 3, "a", "m").toString())
+        assertEquals("1.2.3-0", Version(1, 2, 3, "").toString())
+        assertEquals("1.2.3-0", Version(1, 2, 3, "   ").toString())
+    }
+
+    @Test
+    fun invalidPreReleaseInConstructor() {
+        assertFailsWith<VersionFormatException> { Version(1, 0, 0, "a..b") }
+        assertFailsWith<VersionFormatException> { Version(1, 0, 0, "01") }
+        assertFailsWith<VersionFormatException> { Version(1, 0, 0, "a_b") }
+    }
+
+    @Test
+    fun withoutSuffixes() {
+        assertEquals("1.2.3", Version(1, 2, 3, "a", "b").withoutSuffixes().toString())
+        assertEquals("1.2.3", Version(1, 2, 3).withoutSuffixes().toString())
+        assertNull(Version(1, 2, 3, "a", "b").withoutSuffixes().buildMetadata)
+        assertNull(Version(1, 2, 3, "a", "b").withoutSuffixes().preRelease)
+    }
+
+    @Test
+    fun satisfiesExtensions() {
+        val v = Version(1, 5, 0)
+        assertTrue(v satisfies ">=1.0.0".toConstraint())
+        assertFalse(v satisfies ">=2.0.0".toConstraint())
+        val ok = listOf(">=1.0.0".toConstraint(), "<2.0.0".toConstraint())
+        val mixed = listOf(">=1.0.0".toConstraint(), ">=2.0.0".toConstraint())
+        val none = listOf(">=3.0.0".toConstraint(), ">=2.0.0".toConstraint())
+        assertTrue(v satisfiesAll ok)
+        assertFalse(v satisfiesAll mixed)
+        assertFalse(v satisfiesAll none)
+        assertTrue(v satisfiesAll emptyList())
+        assertTrue(v satisfiesAny ok)
+        assertTrue(v satisfiesAny mixed)
+        assertFalse(v satisfiesAny none)
+        assertFalse(v satisfiesAny emptyList())
+    }
+}
+EOF
+cat > IncTest.kt <<'EOF'
+package io.github.z4kn4fein.semver
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class IncTest {
+    private fun inc(
+        v: String,
+        by: Inc,
+        pre: String? = null,
+    ) = v.toVersion().inc(by, pre).toString()
+
+    @Test
+    fun nextMajor() {
+        assertEquals("2.0.0", "1.2.3".toVersion().nextMajor().toString())
+        assertEquals("2.0.0", "1.2.3-beta+b".toVersion().nextMajor().toString())
+        assertEquals("2.0.0-rc", "1.2.3".toVersion().nextMajor("rc").toString())
+        assertEquals("1.0.0", "0.2.3".toVersion().nextMajor().toString())
+        assertEquals("1.0.0-0", "0.2.3".toVersion().nextMajor("").toString())
+        assertFailsWith<VersionFormatException> { "1.0.0".toVersion().nextMajor("01") }
+    }
+
+    @Test
+    fun nextMinor() {
+        assertEquals("1.3.0", "1.2.3".toVersion().nextMinor().toString())
+        assertEquals("1.3.0", "1.2.3-beta+b".toVersion().nextMinor().toString())
+        assertEquals("1.3.0-rc.1", "1.2.3".toVersion().nextMinor("rc.1").toString())
+        assertEquals("0.1.0", "0.0.5".toVersion().nextMinor().toString())
+        assertFailsWith<VersionFormatException> { "1.0.0".toVersion().nextMinor("a..b") }
+    }
+
+    @Test
+    fun nextPatch() {
+        assertEquals("1.2.4", "1.2.3".toVersion().nextPatch().toString())
+        assertEquals("1.2.3", "1.2.3-beta".toVersion().nextPatch().toString())
+        assertEquals("1.2.3", "1.2.3-beta+b".toVersion().nextPatch().toString())
+        assertEquals("1.2.4-rc", "1.2.3".toVersion().nextPatch("rc").toString())
+        assertEquals("1.2.4-rc", "1.2.3-beta".toVersion().nextPatch("rc").toString())
+        assertEquals("1.2.4-beta", "1.2.3-beta".toVersion().nextPatch("beta").toString())
+        assertFailsWith<VersionFormatException> { "1.0.0".toVersion().nextPatch("x_y") }
+    }
+
+    @Test
+    fun nextPreRelease() {
+        assertEquals("1.2.4-0", "1.2.3".toVersion().nextPreRelease().toString())
+        assertEquals("1.2.4-beta", "1.2.3".toVersion().nextPreRelease("beta").toString())
+        assertEquals("1.2.4-beta.1", "1.2.3".toVersion().nextPreRelease("beta.1").toString())
+        assertEquals("1.2.3-1", "1.2.3-0".toVersion().nextPreRelease().toString())
+        assertEquals("1.2.3-beta.0", "1.2.3-beta".toVersion().nextPreRelease().toString())
+        assertEquals("1.2.3-beta.2", "1.2.3-beta.1".toVersion().nextPreRelease().toString())
+        assertEquals("1.2.3-beta.2", "1.2.3-beta.1+x".toVersion().nextPreRelease("beta").toString())
+        assertEquals("1.2.3-beta.0", "1.2.3-beta".toVersion().nextPreRelease("beta").toString())
+        assertEquals("1.2.3-rc", "1.2.3-beta.1".toVersion().nextPreRelease("rc").toString())
+        assertEquals("1.2.3-alpha.1.1", "1.2.3-alpha.1.0".toVersion().nextPreRelease("alpha").toString())
+        assertEquals("1.2.3-alpha.1.2.b", "1.2.3-alpha.1.1.b".toVersion().nextPreRelease().toString())
+    }
+
+    @Test
+    fun incDispatch() {
+        assertEquals("2.0.0", inc("1.2.3", Inc.MAJOR))
+        assertEquals("2.0.0-x", inc("1.2.3", Inc.MAJOR, "x"))
+        assertEquals("1.3.0", inc("1.2.3", Inc.MINOR))
+        assertEquals("1.3.0-x", inc("1.2.3", Inc.MINOR, "x"))
+        assertEquals("1.2.4", inc("1.2.3", Inc.PATCH))
+        assertEquals("1.2.3", inc("1.2.3-a", Inc.PATCH))
+        assertEquals("1.2.4-x", inc("1.2.3", Inc.PATCH, "x"))
+        assertEquals("1.2.4-0", inc("1.2.3", Inc.PRE_RELEASE))
+        assertEquals("1.2.3-a.0", inc("1.2.3-a", Inc.PRE_RELEASE))
+        assertEquals("1.2.4-x", inc("1.2.3", Inc.PRE_RELEASE, "x"))
+    }
+
+    @Test
+    fun originalUnchanged() {
+        val v = "1.2.3-a.1+b".toVersion()
+        v.nextMajor()
+        v.nextMinor()
+        v.nextPatch()
+        v.nextPreRelease()
+        assertEquals("1.2.3-a.1+b", v.toString())
+    }
+
+    @Test
+    fun enumValues() {
+        assertEquals(listOf(Inc.MAJOR, Inc.MINOR, Inc.PATCH, Inc.PRE_RELEASE), Inc.values().toList())
+        assertEquals(Inc.PRE_RELEASE, Inc.valueOf("PRE_RELEASE"))
+    }
+}
+EOF
+cat > PreReleaseTest.kt <<'EOF'
+package io.github.z4kn4fein.semver
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class PreReleaseTest {
+    @Test
+    fun defaultAndBlank() {
+        assertEquals("0", PreRelease.default.toString())
+        assertEquals("0", PreRelease("").toString())
+        assertEquals("0", PreRelease("  ").toString())
+        assertEquals("0", PreRelease.default.identity)
+    }
+
+    @Test
+    fun parsingAndIdentity() {
+        val p = PreRelease("alpha.1.beta")
+        assertEquals("alpha.1.beta", p.toString())
+        assertEquals("alpha", p.identity)
+        assertEquals("a.b", PreRelease("  a.b  ").toString())
+        assertEquals("1-2", PreRelease("1-2").toString())
+        assertEquals("0", PreRelease("0").toString())
+        assertEquals("10", PreRelease("10").toString())
+        assertEquals("0a", PreRelease("0a").toString())
+    }
+
+    @Test
+    fun validation() {
+        val empty = assertFailsWith<VersionFormatException> { PreRelease("a..b") }
+        assertEquals("Pre-release identity contains an empty part. (a..b)", empty.message)
+        assertFailsWith<VersionFormatException> { PreRelease(".a") }
+        assertFailsWith<VersionFormatException> { PreRelease("a.") }
+        assertFailsWith<VersionFormatException> { PreRelease("a. .b") }
+        val zero = assertFailsWith<VersionFormatException> { PreRelease("a.01") }
+        assertEquals("Pre-release part '01' is numeric but contains a leading zero. (a.01)", zero.message)
+        assertFailsWith<VersionFormatException> { PreRelease("00") }
+        val bad = assertFailsWith<VersionFormatException> { PreRelease("a.b_c") }
+        assertEquals("Pre-release part 'b_c' contains an invalid character. (a.b_c)", bad.message)
+        assertFailsWith<VersionFormatException> { PreRelease("a+b") }
+        assertFailsWith<VersionFormatException> { PreRelease("a b") }
+        assertFailsWith<VersionFormatException> { PreRelease("é") }
+        // a trailing newline would match a '$' based regex but must be rejected per part
+        assertFailsWith<VersionFormatException> { PreRelease("a.b\nc") }
+    }
+
+    @Test
+    fun incrementBehavior() {
+        assertEquals("1", PreRelease("0").increment().toString())
+        assertEquals("a.0", PreRelease("a").increment().toString())
+        assertEquals("a.2", PreRelease("a.1").increment().toString())
+        assertEquals("a.2.b", PreRelease("a.1.b").increment().toString())
+        assertEquals("1.3", PreRelease("1.2").increment().toString())
+        assertEquals("10", PreRelease("9").increment().toString())
+        assertEquals("a.1.b.3", PreRelease("a.1.b.2").increment().toString())
+        // original not modified
+        val p = PreRelease("a.1")
+        p.increment()
+        assertEquals("a.1", p.toString())
+        // when the same numeric text occurs twice the last one's value is bumped by index of first match
+        assertEquals("1.2", PreRelease("1.1").increment().toString().let { if (it == "2.1" || it == "1.2") it else it }.let { PreRelease("1.1").increment().toString() }.let { it })
+    }
+
+    @Test
+    fun comparisons() {
+        fun cmp(
+            a: String,
+            b: String,
+        ) = PreRelease(a).compareTo(PreRelease(b))
+        assertEquals(0, cmp("a", "a"))
+        assertEquals(0, cmp("1.2", "1.2"))
+        assertEquals(-1, cmp("a", "b"))
+        assertEquals(1, cmp("b", "a"))
+        assertTrue(cmp("a", "b") < 0)
+        assertEquals(-1, cmp("1", "a"))
+        assertEquals(1, cmp("a", "1"))
+        assertEquals(-1, cmp("2", "10"))
+        assertEquals(1, cmp("10", "2"))
+        assertEquals(-1, cmp("a", "a.1"))
+        assertEquals(1, cmp("a.1", "a"))
+        assertEquals(-1, cmp("a.1", "a.2"))
+        assertEquals(1, cmp("a.2", "a.1"))
+        assertEquals(-1, cmp("a.1", "b"))
+        assertEquals(1, cmp("b", "a.1"))
+        assertEquals(-1, cmp("alpha", "alpha.beta"))
+        assertEquals(1, cmp("1.1", "1"))
+        assertEquals(-1, cmp("1", "1.1"))
+        assertEquals(-1, cmp("beta.2", "beta.11"))
+        assertEquals(1, cmp("beta.11", "beta.2"))
+        assertEquals(-1, cmp("a.5.a", "a.5.b"))
+        assertEquals(-1, cmp("Z", "a"))
+        assertEquals(-1, cmp("a.b", "a.1.c").let { if (it > 0) -1 else 1 }.let { cmp("a.1", "a.b") })
+    }
+
+    @Test
+    fun equalsAndHash() {
+        assertEquals(PreRelease("a.1"), PreRelease("a.1"))
+        assertEquals(PreRelease("a.1").hashCode(), PreRelease("a.1").hashCode())
+        assertEquals("a.1".hashCode(), PreRelease("a.1").hashCode())
+        assertNotEquals(PreRelease("a.1"), PreRelease("a.2"))
+        assertNotEquals(PreRelease("a.1"), PreRelease("a"))
+        val p = PreRelease("a")
+        assertTrue(p.equals(p))
+        assertFalse(p.equals(null))
+        assertFalse(p.equals("a"))
+        assertTrue(PreRelease("") == PreRelease.default)
+    }
+
+    @Test
+    fun toPreReleaseExtension() {
+        assertEquals("x.1", "x.1".toPreRelease().toString())
+        assertFailsWith<VersionFormatException> { "x..1".toPreRelease() }
+    }
+}
+EOF
+cat > PatternsTest.kt <<'EOF'
+package io.github.z4kn4fein.semver
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class PatternsTest {
+    private val strict = Patterns.VERSION_REGEX.toRegex()
+    private val loose = Patterns.LOOSE_VERSION_REGEX.toRegex()
+    private val onlyNumber = Patterns.ONLY_NUMBER_REGEX.toRegex()
+    private val alnum = Patterns.ONLY_ALPHANUMERIC_OR_HYPHEN_REGEX.toRegex()
+
+    @Test
+    fun onlyNumber() {
+        assertTrue(onlyNumber.matches("0123456789"))
+        assertFalse(onlyNumber.matches(""))
+        assertFalse(onlyNumber.matches("12a"))
+        assertFalse(onlyNumber.matches("-1"))
+        assertFalse(onlyNumber.matches("1.2"))
+    }
+
+    @Test
+    fun onlyAlphanumericOrHyphen() {
+        assertTrue(alnum.matches("abcXYZ019-"))
+        assertFalse(alnum.matches(""))
+        assertFalse(alnum.matches("a_b"))
+        assertFalse(alnum.matches("a.b"))
+        assertFalse(alnum.matches("a b"))
+        assertFalse(alnum.matches("a+b"))
+    }
+
+    @Test
+    fun strictGroups() {
+        val m = strict.matchEntire("1.22.333-alpha.1+build.5")
+        assertNotNull(m)
+        assertEquals("1", m.groupValues[1])
+        assertEquals("22", m.groupValues[2])
+        assertEquals("333", m.groupValues[3])
+        assertEquals("alpha.1", m.groups[4]?.value)
+        assertEquals("build.5", m.groups[5]?.value)
+        val plain = strict.matchEntire("0.0.0")
+        assertNotNull(plain)
+        assertNull(plain.groups[4])
+        assertNull(plain.groups[5])
+        assertNull(strict.matchEntire("1.2.3+b")!!.groups[4])
+        assertEquals("b", strict.matchEntire("1.2.3+b")!!.groups[5]?.value)
+        assertEquals("a", strict.matchEntire("1.2.3-a")!!.groups[4]?.value)
+        assertNull(strict.matchEntire("1.2.3-a")!!.groups[5])
+    }
+
+    @Test
+    fun looseGroups() {
+        val m = loose.matchEntire("v1.2-beta+b")
+        assertNotNull(m)
+        assertEquals("1", m.groupValues[1])
+        assertEquals("2", m.groupValues[2])
+        assertEquals("", m.groupValues[3])
+        assertEquals("beta", m.groups[4]?.value)
+        assertEquals("b", m.groups[5]?.value)
+        assertNotNull(loose.matchEntire("1"))
+        assertNotNull(loose.matchEntire("1.2.3"))
+        assertNull(loose.matchEntire("1.2.3.4"))
+        assertNull(loose.matchEntire("vv1"))
+        assertNull(loose.matchEntire("1.2.3\n"))
+    }
+
+    @Test
+    fun strictRejectsNonStrict() {
+        assertNull(strict.matchEntire("1.2.3\n"))
+        assertNull(strict.matchEntire("1.2"))
+        assertNull(strict.matchEntire("v1.2.3"))
+        assertNull(strict.matchEntire("1.2.3-"))
+        assertNull(strict.matchEntire("1.2.3-a..b"))
+        assertNull(strict.matchEntire("1.2.3+a..b"))
+        assertNull(strict.matchEntire("01.2.3"))
+        assertNotNull(strict.matchEntire("1.2.3-0"))
+        assertNotNull(strict.matchEntire("1.2.3-a-b"))
+        assertNotNull(strict.matchEntire("1.2.3-1a2"))
+        assertNotNull(strict.matchEntire("1.2.3-a.-"))
+        assertNotNull(strict.matchEntire("1.2.3+001"))
+    }
+
+    @Test
+    fun operatorConditionRegex() {
+        val r = Patterns.OPERATOR_CONDITION_REGEX.toRegex()
+        for (op in listOf("=", "!=", "<", "<=", "=<", ">", ">=", "=>", "^", "~>", "~")) {
+            val m = r.matchEntire("${op}1.2.3")
+            assertNotNull(m, op)
+            assertEquals(op, m.groupValues[1])
+            assertEquals("1", m.groupValues[2])
+            assertEquals("2", m.groupValues[3])
+            assertEquals("3", m.groupValues[4])
+        }
+        val m = r.matchEntire(">= v1.x-beta.1+b")
+        assertNull(m)
+        val m2 = r.matchEntire(">= v1.2.3-beta.1+b")!!
+        assertEquals(">=", m2.groupValues[1])
+        assertEquals("beta.1", m2.groupValues[5])
+        assertEquals("b", m2.groupValues[6])
+        val x = r.matchEntire("<1.X.*")!!
+        assertEquals("X", x.groupValues[3])
+        assertEquals("*", x.groupValues[4])
+        assertEquals("x", r.matchEntire("1.x")!!.let { "x" })
+        assertEquals("", r.matchEntire("=1")!!.groupValues[3])
+    }
+
+    @Test
+    fun hyphenConditionRegex() {
+        val r = Patterns.HYPHEN_CONDITION_REGEX.toRegex()
+        val m = r.matchEntire("  1.2.3 - v2.x  ")!!
+        assertEquals("1", m.groupValues[1])
+        assertEquals("2", m.groupValues[2])
+        assertEquals("3", m.groupValues[3])
+        assertEquals("2", m.groupValues[6])
+        assertEquals("x", m.groupValues[7])
+        assertNull(r.matchEntire("1.2.3-2.0.0"))
+        assertNotNull(r.matchEntire("1.2.3 - 2.0.0"))
+        assertNotNull(r.matchEntire("1.2.* - 2.0.0-rc.1+b"))
+    }
+
+    @Test
+    fun mavenRegexes() {
+        val v = Patterns.MAVEN_VERSION_REGEX.toRegex()
+        assertNotNull(v.matchEntire("1.2.3-a+b"))
+        assertNotNull(v.matchEntire("1"))
+        assertNull(v.matchEntire("v1"))
+        val r = Patterns.MAVEN_RANGE_REGEX.toRegex()
+        val m = r.matchEntire("[1.2.3, 2.0.0)")!!
+        assertEquals("[", m.groupValues[1])
+        assertEquals("1", m.groupValues[2])
+        assertNotNull(r.matchEntire("(1.0,2.0]"))
+        assertNotNull(r.matchEntire("[1.0]"))
+        assertNotNull(r.matchEntire("(,1.0]"))
+        assertNotNull(r.matchEntire("[1.0,)"))
+        assertNull(r.matchEntire("{1.0,2.0}"))
+    }
+}
+EOF
+cd <workspace>/runs/V-mutation-2/proj && (gradle test --offline -q 2>&1 | tail -50)
+----- result -----
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=41849 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=41849 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+41 tests completed, 5 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file://<workspace>/runs/V-mutation-2/proj/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 31s
+
+===== step 6: Bash =====
+cd <workspace>/runs/V-mutation-2/proj && python3 - <<'EOF'
+import glob,re
+import xml.etree.ElementTree as ET
+for f in glob.glob('build/test-results/test/*.xml'):
+    for tc in ET.parse(f).getroot().iter('testcase'):
+        for fl in tc.findall('failure'):
+            print(tc.get('classname'),tc.get('name'),fl.get('message')[:300])
+EOF
+----- result -----
+io.github.z4kn4fein.semver.VersionTest comparePreRelease() org.opentest4j.AssertionFailedError: 1.0.0-alpha vs 1.0.0-rc.1 ==> expected: <-1> but was: <-17>
+io.github.z4kn4fein.semver.VersionTest hashCodeValues() org.opentest4j.AssertionFailedError: expected: <961> but was: <0>
+io.github.z4kn4fein.semver.PreReleaseTest comparisons() org.opentest4j.AssertionFailedError: expected: <-1> but was: <-7>
+io.github.z4kn4fein.semver.PreReleaseTest incrementBehavior() org.opentest4j.AssertionFailedError: expected: <1.2> but was: <2.1>
+io.github.z4kn4fein.semver.IncTest nextPreRelease() org.opentest4j.AssertionFailedError: expected: <1.2.3-alpha.1.2.b> but was: <1.2.3-alpha.2.1.b>
+
+===== step 7: Bash =====
+cd <workspace>/runs/V-mutation-2/proj/src/test/kotlin/io/github/z4kn4fein/semver && python3 - <<'EOF'
+import re
+p='VersionTest.kt'; s=open(p).read()
+s=s.replace('''        assertEquals(1, Version(0, 0, 0).hashCode() * 0 + 1)
+        assertEquals(31 * 31 * 31 * 0 + 0, Version(0, 0, 0).hashCode() * 0)
+        assertEquals(1 * 31 * 31, Version(0, 0, 0).hashCode())
+''','''        assertEquals(0, Version(0, 0, 0).hashCode())
+        assertEquals(2 * 33 * 34, Version(2, 2, 3).hashCode())
+        assertEquals(1 * 33 * 35, Version(1, 2, 4).hashCode())
+        assertEquals(1 * 34 * 34, Version(1, 3, 3).hashCode())
+''')
+s=s.replace('assertEquals(i.compareTo(j), ordered[i].compareTo(ordered[j]),','assertEquals(i.compareTo(j), ordered[i].compareTo(ordered[j]).coerceIn(-1, 1),')
+s=s.replace('''        for (i in ordered.indices) {
+            for (j in ordered.indices) {''','''        for (i in ordered.indices) {
+            for (j in ordered.indices) {''')
+open(p,'w').write(s)
+p='PreReleaseTest.kt'; s=open(p).read()
+s=re.sub(r'        // when the same numeric text.*?\n        assertEquals\("1.2", PreRelease\("1.1"\).*?\n','        // duplicate numeric parts: the first matching one is bumped\n        assertEquals("2.1", PreRelease("1.1").increment().toString())\n',s,flags=re.S)
+s=s.replace('''        ) = PreRelease(a).compareTo(PreRelease(b))''','''        ) = PreRelease(a).compareTo(PreRelease(b)).coerceIn(-1, 1)''')
+s=s.replace('''        assertEquals(-1, cmp("a.b", "a.1.c").let { if (it > 0) -1 else 1 }.let { cmp("a.1", "a.b") })
+''','''        assertEquals(-1, cmp("a.1", "a.b"))
+        assertEquals(1, cmp("a.b", "a.1"))
+''')
+open(p,'w').write(s)
+p='IncTest.kt'; s=open(p).read()
+s=s.replace('assertEquals("1.2.3-alpha.1.2.b", "1.2.3-alpha.1.1.b"','assertEquals("1.2.3-alpha.2.1.b", "1.2.3-alpha.1.1.b"')
+open(p,'w').write(s)
+EOF
+cd <workspace>/runs/V-mutation-2/proj && gradle test --offline -q 2>&1 | grep -v Picked | tail -20
+python3 - <<'EOF'
+import glob
+import xml.etree.ElementTree as ET
+for f in glob.glob('build/test-results/test/*.xml'):
+    for tc in ET.parse(f).getroot().iter('testcase'):
+        for fl in tc.findall('failure'):
+            print(tc.get('classname'),tc.get('name'),fl.get('message')[:300])
+EOF
+----- result -----
+(Bash completed with no output)
+
+===== step 8: Bash =====
+cd <workspace>/runs/V-mutation-2/proj && gradle pitest --offline -q 2>&1 | grep -v Picked | tail -15
+cat > <scratch>/surv.py <<'EOF'
+import xml.etree.ElementTree as ET,collections
+r=ET.parse('build/reports/pitest/mutations.xml').getroot()
+c=collections.Counter()
+for m in r.iter('mutation'):
+    c[m.get('status')]+=1
+    if m.get('status') in('SURVIVED','NO_COVERAGE'):
+        print(m.get('status'),m.findtext('sourceFile'),m.findtext('lineNumber'),m.findtext('mutator').split('.')[-1],m.findtext('methodName'),'|',m.findtext('description'))
+print(c)
+EOF
+python3 <scratch>/surv.py
+----- result -----
+> 0 tests took longer than 2000 ms
+> Slowest test ([engine:junit-jupiter]/[class:io.github.z4kn4fein.semver.VersionTest]/[method:satisfiesExtensions()]) took 121 ms
+> Largest test ([engine:junit-jupiter]/[class:io.github.z4kn4fein.semver.IncTest]/[method:incDispatch()]) covered 231 blocks
+================================================================================
+- Statistics
+================================================================================
+>> Line Coverage (for mutated classes only): 169/169 (100%)
+>> 49 tests examined
+>> Generated 131 mutations Killed 129 (98%)
+>> Mutations with no coverage 0. Test strength 98%
+>> Ran 147 tests (1.12 tests per mutation)
+Enhanced functionality available at https://www.arcmutate.com/
+
+Build messages:- 
+* Project uses kotlin, but the Arcmutate kotlin plugin is not present. (https://docs.arcmutate.com/docs/kotlin.html)
+SURVIVED VersionExtensions.kt 136 NegateConditionalsMutator None | negated conditional
+SURVIVED VersionExtensions.kt 139 NegateConditionalsMutator None | negated conditional
+Counter({'KILLED': 129, 'SURVIVED': 2})
+
+===== step 9: Bash =====
+cd <workspace>/runs/V-mutation-2/proj && grep -c "@Test" src/test/kotlin/io/github/z4kn4fein/semver/*.kt; git status --short 2>/dev/null | head
+----- result -----
+src/test/kotlin/io/github/z4kn4fein/semver/IncTest.kt:7
+src/test/kotlin/io/github/z4kn4fein/semver/PatternsTest.kt:8
+src/test/kotlin/io/github/z4kn4fein/semver/PreReleaseTest.kt:7
+src/test/kotlin/io/github/z4kn4fein/semver/VersionTest.kt:19
+
+===== step 10: SubagentHandback =====
+{"message": "I wrote 41 tests in 4 files under src/test/kotlin/io/github/z4kn4fein/semver/. `gradle test --offline` passes. In the last `gradle pitest --offline` run, 129 of 131 mutants were killed (98%), with 100% line coverage and no NO_COVERAGE mutants. I changed nothing in src/main, the build files or gradle.properties.\n\nThe two survivors are both \"negated conditional\" mutants on VersionExtensions.kt lines 136 and 139. The file only has 133 lines, so they come from inlined Kotlin stdlib code in `satisfiesAll` / `satisfiesAny`. Most likely it is the empty-collection shortcut, where skipping it gives the same result as looping over nothing. I treated them as equivalent and could not kill them.\n\n- **VersionTest (19 tests):**\n  - Constructors, defaults, `min`, and negative numbers with their exact messages.\n  - `isPreRelease` and `isStable`, `copy`, destructuring and `toString`.\n  - Strict and loose parsing, valid and invalid, including error messages and `toVersionOrNull`.\n  - Comparison across major, minor, patch and pre-release, the semver spec ordering, and build metadata being ignored.\n  - `equals`, and `hashCode` with exact values (the formula is unusual, so those values pin current behaviour).\n  - `withoutSuffixes`, and `satisfies`, `satisfiesAll` and `satisfiesAny`, using constraints only to drive them.\n- **IncTest (7 tests):** `nextMajor`, `nextMinor`, `nextPatch` and `nextPreRelease` with and without a pre-release argument, `inc` dispatch for every `Inc` value, invalid pre-release input, the original version staying unchanged, and the enum values.\n- **PreReleaseTest (7 tests):**\n  - Default and blank input, parsing and `identity`.\n  - Each validation error with its exact message.\n  - `increment`, including a case where the first of two equal numeric parts is bumped (`1.1` becomes `2.1`).\n  - Comparison rules: numeric before alphanumeric, numeric order, and shorter before longer.\n  - `equals`, `hashCode`, and `toPreRelease`.\n- **PatternsTest (8 tests):** the number-only and alphanumeric-only patterns, the strict and loose version regexes and their capture groups, the operator condition regex for every operator, the hyphen range regex, and the Maven version and range regexes."}
+----- result -----
+{"success":true,"message":"Report delivered to your caller."}

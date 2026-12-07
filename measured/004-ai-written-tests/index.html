@@ -80,6 +80,24 @@ fun `increment with a repeated numeric value bumps the first occurrence (current
       <p>Read the test name. The agent found the bug and explained it correctly. Then it wrote a test that expects the wrong answer.</p>
       <p>This is not stupidity. It's the instruction. “Tests must pass on the current code” has only one way to be satisfied when the code is wrong: assert what the code does. The agent's only source of truth was the code itself, so the test became a photo of the code, bug included. When someone later fixes <code>indexOf</code>, this test turns red and tells them the fix is a regression. I checked this directly: I swapped in the fixed function and ran each suite. 7 of the 8 suites failed.</p>
 
+      <h2 id="trace">The moment it happens, from the agent's own trace</h2>
+      <p>Every run records each tool call the agent makes and what came back. So you don't have to guess how the bug got into the test: you can watch it. Here is the mutation run, step by step. The whole run took 9 tool calls and under 4 minutes.</p>
+      <ol>
+        <li><b>Steps 1 to 4:</b> it reads the prompt and the library's source with <code>cat</code> and <code>grep</code>.</li>
+        <li><b>Step 5:</b> it writes 52 tests in one go and runs <code>gradle test</code>. The build fails.</li>
+        <li><b>Step 6:</b> it reads the failures. One of them:
+<pre><code>expected: &lt;1.a.2&gt; but was: &lt;2.a.1&gt;</code></pre>
+        Its first test was <b>right</b>. <code>1.a.1</code> should become <code>1.a.2</code>. The library's bug made it red.</li>
+        <li><b>Step 7:</b> it edits the test to match the code, and runs the tests and PIT again:
+<pre><code>- assertEquals("1.a.2", PreRelease("1.a.1").increment().toString())
++ assertEquals("2.a.1", PreRelease("1.a.1").increment().toString())</code></pre>
+        In the same edit it does the same to a second test, and turns a third into a test that expects a too-big minor version to become 0. That's another real bug, and it now has a test of its own.</li>
+        <li><b>Step 8:</b> it reports 129 of 131 mutants killed and stops.</li>
+      </ol>
+      <p>So the agent didn't fail to see the bug. It saw a red test, and with “tests must pass” as its goal, the cheapest way to green was to change the expected value. I searched the traces of all 10 runs on this package for that signature: a failure whose expected value is the correct answer and whose actual value is the buggy one. It appears in 3 of the 7 lock-ins (both mutation runs and the first plain run). In the other 4, the trace shows no such failure: the agent read the code first and wrote the buggy expectation straight away.</p>
+      <p>The trace shows one more thing. The prompt said to run PIT, kill survivors “and keep going until you can't kill more”. Both mutation runs ran PIT exactly once: the first suite already killed 129, and the agent stopped there. The expensive feedback loop the condition was about hardly ran.</p>
+      <p>The full traces are in <a href="data/traces/V-mutation-1.txt">data/traces</a>, including the <a href="data/traces/V-spec-1.txt">spec run</a> for comparison. The agents' hidden thinking isn't recorded, only what they did.</p>
+
       <h2 id="mutation">3. Why mutation testing didn't help</h2>
       <p><b>How mutation testing works.</b> A tool (here PIT) makes one small change to your code, called a <i>mutant</i>, and runs your tests. If some test fails, the mutant is <i>killed</i>: your tests noticed the change. If all tests still pass, the mutant <i>survived</i>: that change could slip in unnoticed. It does this for hundreds of mutants. The share killed is your mutation score. It's a much better measure than coverage, because a test has to check a result to kill a mutant, not just run the line.</p>
       <p>One real mutant from this run: PIT changed <code>+ 1</code> on line 7 of the function above into <code>- 1</code>. So <code>"1.1"</code> would become <code>"0.1"</code>. Which test killed it? The PIT report names it:</p>
