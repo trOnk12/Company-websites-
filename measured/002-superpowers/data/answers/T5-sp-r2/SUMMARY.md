@@ -1,7 +1,0 @@
-I added `nextRun(expression: String, after: LocalDateTime): LocalDateTime` in `src/main/kotlin/Cron.kt`, and `gradle test -q --offline` passes (26 tests, 0 failures). I wrote the tests first (`src/test/kotlin/CronTest.kt`) and saw them fail to compile before writing the implementation. I also read the TDD skill file, but not the other Superpowers skills.
-
-- **Parsing:** Fields must be separated by single spaces. Each field takes `*`, a number, `a-b`, comma lists, and `/n` after `*` or a range. It rejects an empty list item, a bare number with a step (`1/5`), `*/0`, and backwards ranges (`5-1`). Names like `JAN` and `@daily` are rejected too, since they weren't asked for.
-- **Day of week:** Both 0 and 7 mean Sunday, so `5-7` and `0-7` work.
-- **Day of month and day of week:** This follows Vixie cron. If both fields are restricted (neither starts with `*`), a day matches when either one matches. If either starts with `*` (including `*/2`), both must match. So `0 0 31 2 1` is valid and fires on Mondays in February.
-- **Result:** It returns the first matching minute strictly after `after`, with seconds and nanoseconds set to 0.
-- **Never-matching expressions:** The search runs up to 400 years ahead, which covers a full Gregorian cycle, and then throws `IllegalArgumentException`. So `0 0 30 2 *` and `0 0 31 4 *` throw, while Feb 29 expressions still work across the 2100 gap (tested 2096 to 2104).

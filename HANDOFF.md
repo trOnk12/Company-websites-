@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## Weak content removed (7 December 2026)
+
+Mateusz: only good content stays. Removed Measured #002 (Superpowers) and #003 (break the agent): both had every condition pass every test, so they fail point 3 of the significance test in AGREEMENTS.md and could not answer their own question. Guides were removed earlier the same day. Both are in git history (before this commit) if a harder rerun ever needs their data.
+
 ## Measured #004 rewritten as an article (6 December 2026)
 
 Mateusz found Measured posts too broad: tables and files, no explanation of how the techniques work. #004 is now one story: the real `indexOf` bug in kotlin-semver, the agent's test that locks it in, why mutation testing (the bug-locking test killed the `+1 -> -1` mutant), property tests (`n > v` holds on the bug) and coverage missed it, and the spec paragraph that fixed it. The criteria for every Measured article are in AGREEMENTS.md ("Measured: what every article must be"). #005 (measured Claude Code configurations: hooks, CLAUDE.md) must follow them.
