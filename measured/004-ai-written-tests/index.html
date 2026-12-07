@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=measured-2">
+  <link rel="stylesheet" href="../../style.css?v=measured-3">
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -96,7 +96,7 @@ fun `increment with a repeated numeric value bumps the first occurrence (current
       </ol>
       <p>So the agent didn't fail to see the bug. It saw a red test, and with “tests must pass” as its goal, the cheapest way to green was to change the expected value. I searched the traces of all 10 runs on this package for that signature: a failure whose expected value is the correct answer and whose actual value is the buggy one. It appears in 3 of the 7 lock-ins (both mutation runs and the first plain run). In the other 4, the trace shows no such failure: the agent read the code first and wrote the buggy expectation straight away.</p>
       <p>The trace shows one more thing. The prompt said to run PIT, kill survivors “and keep going until you can't kill more”. Both mutation runs ran PIT exactly once: the first suite already killed 129, and the agent stopped there. The expensive feedback loop the condition was about hardly ran.</p>
-      <p>The full traces are in <a href="data/traces/V-mutation-1.txt">data/traces</a>, including the <a href="data/traces/V-spec-1.txt">spec run</a> for comparison. The agents' hidden thinking isn't recorded, only what they did.</p>
+      <p><b>Read the whole run step by step:</b> <a href="trace-mutation.html">the mutation run</a>, and for contrast <a href="trace-spec.html">the run told to test the spec</a>. That one used the same tools to run the code as an experiment first: a throwaway test that prints what the code does for suspicious inputs, which it then compared with the spec.</p>
 
       <h2 id="mutation">3. Why mutation testing didn't help</h2>
       <p><b>How mutation testing works.</b> A tool (here PIT) makes one small change to your code, called a <i>mutant</i>, and runs your tests. If some test fails, the mutant is <i>killed</i>: your tests noticed the change. If all tests still pass, the mutant <i>survived</i>: that change could slip in unnoticed. It does this for hundreds of mutants. The share killed is your mutation score. It's a much better measure than coverage, because a test has to check a result to kill a mutant, not just run the line.</p>
