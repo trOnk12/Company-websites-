@@ -29,7 +29,7 @@ checkAll(versionGenerator) { v ->
 }
 ```
 
-Read it as: for every version `v` the generator makes, bump it, and check that the result is bigger. `versionGenerator` is a generator you write once, out of random words and numbers. `shouldBe` is kotest's way of writing `assertEquals`. The library defines `>` for versions: `alpha.2` is bigger than `alpha.1`, as it comes later.
+Read it as: for every version `v` the generator makes, call `nextPreRelease()` on it, and check that the result is bigger. (The generator makes whole versions like `1.0.0-alpha.1.x.1`; the examples on this page show only the pre-release part, because that's where the bug is.) `versionGenerator` is a generator you write once, out of random words and numbers. `shouldBe` is kotest's way of writing `assertEquals`. The library defines `>` for versions: pieces are compared left to right, and the first piece that differs decides. So `alpha.2` is bigger than `alpha.1`, and `alpha.2.x.1` is bigger than `alpha.1.x.1` (the second piece decides).
 
 When one input breaks the rule, the first failing input is usually large and messy. So the library does **shrinking**: it tries smaller and simpler versions of that input (drop a piece, halve a number) and keeps the smallest one that still fails. You get `a.0.b.0` instead of a random 30-character version, and the bug is easy to read.
 
@@ -41,6 +41,8 @@ checkAll(versionGenerator) { v ->
     next shouldBe v.withLastNumberPlusOne()  // a helper you write from the spec
 }
 ```
+
+The helper is puzzle 0's "second, simpler program" oracle. It doesn't search for a value the way the buggy code does: it takes the last number piece by its position and adds one. Being short and written from the spec, it is easy to check by reading, and it doesn't share the bug.
 
 That sharper rule doesn't come from reading the code. It comes from knowing what the function is for: the same oracle question as puzzle 0, asked about a rule instead of a single answer.
 

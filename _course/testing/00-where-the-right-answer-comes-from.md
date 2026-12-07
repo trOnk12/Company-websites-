@@ -22,13 +22,13 @@ An AI agent was asked to write tests for this library, all of which must pass. E
 
 A useful test does two things: it runs the code on an input, and it compares the output with an **expected value**, the answer the code should give. If they differ, the test fails. (Puzzle 2 shows tests that compare against a rule instead of one value; the question of where the right answer comes from stays the same.)
 
-The test runs the code itself. The expected value has to come from somewhere else. Whatever tells you the right answer is called the **oracle** (testers say "test oracle"). For a function that bumps a version, good oracles are:
+The test runs the code itself. The expected value has to come from somewhere else. Whatever tells you the right answer is called the **oracle** (testers say "test oracle"). For a function that adds one to a version's last number, good oracles are:
 
 - a **spec**: a written description of what the code must do. Version numbers have one, called Semantic Versioning;
 - the library's own documentation, which says the function increments the last number;
 - a person who knows the rule, or a second, simpler program that does the same job.
 
-The code under test is not an oracle for itself. If you run `nextPreRelease()` on `alpha.1.x.1`, see `alpha.2.x.1`, and paste that into the test, the test now says "the code does what the code does". It passes today. It will pass as long as nobody touches the code. And when someone replaces `indexOf` (which finds the *first* matching number) with `indexOfLast` (the *last* one), the test turns red and reports the fix as a break. That is a **locked-in bug**: a bug a test asserts as correct.
+The code under test is not an oracle for itself. If you run `nextPreRelease()` on `alpha.1.x.1`, see `alpha.2.x.1`, and paste that into the test, the test now says "the code does what the code does". It passes today. It will pass as long as nobody touches the code. (The same agent also wrote a broader check, "the next version is bigger"; puzzle 2 shows why that one passed too.) And when someone replaces `indexOf` (which finds the *first* matching number) with `indexOfLast` (the *last* one), the test turns red and reports the fix as a break. That is a **locked-in bug**: a bug a test asserts as correct.
 
 This is why the agent's instruction mattered. "The tests must pass on the current code" can only be met one way when the code is wrong: copy what the code does. The agent's only oracle was the code. In the experiment this course comes from, agents given the spec and a place to report disagreements wrote the correct test instead.
 

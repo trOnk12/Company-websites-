@@ -108,13 +108,14 @@
     val next = v.nextPreRelease()
     (next &gt; v) shouldBe true
 }</code></pre>
-<p>Read it as: for every version <code>v</code> the generator makes, bump it, and check that the result is bigger. <code>versionGenerator</code> is a generator you write once, out of random words and numbers. <code>shouldBe</code> is kotest's way of writing <code>assertEquals</code>. The library defines <code>&gt;</code> for versions: <code>alpha.2</code> is bigger than <code>alpha.1</code>, as it comes later.</p>
+<p>Read it as: for every version <code>v</code> the generator makes, call <code>nextPreRelease()</code> on it, and check that the result is bigger. (The generator makes whole versions like <code>1.0.0-alpha.1.x.1</code>; the examples on this page show only the pre-release part, because that's where the bug is.) <code>versionGenerator</code> is a generator you write once, out of random words and numbers. <code>shouldBe</code> is kotest's way of writing <code>assertEquals</code>. The library defines <code>&gt;</code> for versions: pieces are compared left to right, and the first piece that differs decides. So <code>alpha.2</code> is bigger than <code>alpha.1</code>, and <code>alpha.2.x.1</code> is bigger than <code>alpha.1.x.1</code> (the second piece decides).</p>
 <p>When one input breaks the rule, the first failing input is usually large and messy. So the library does <b>shrinking</b>: it tries smaller and simpler versions of that input (drop a piece, halve a number) and keeps the smallest one that still fails. You get <code>a.0.b.0</code> instead of a random 30-character version, and the bug is easy to read.</p>
 <p>The limit is the rule itself. The property above, &quot;the next version is bigger&quot;, is true and useful, and it passes on the bug: <code>alpha.2.x.1</code> is bigger than <code>alpha.1.x.1</code>. This is the exact property an AI agent wrote in the experiment from puzzle 0, and it passed with the bug in place. A property only catches what it says. The rule that catches this bug is a sharper one: &quot;only the last number changes, and it goes up by one&quot;. On <code>alpha.1.x.1</code> the second piece changed, so the rule fails. The diagram above checks this sharper rule; the code shows the weaker one the agent wrote.</p>
 <pre><code class="language-kotlin">checkAll(versionGenerator) { v -&gt;
     val next = v.nextPreRelease()
     next shouldBe v.withLastNumberPlusOne()  // a helper you write from the spec
 }</code></pre>
+<p>The helper is puzzle 0's &quot;second, simpler program&quot; oracle. It doesn't search for a value the way the buggy code does: it takes the last number piece by its position and adds one. Being short and written from the spec, it is easy to check by reading, and it doesn't share the bug.</p>
 <p>That sharper rule doesn't come from reading the code. It comes from knowing what the function is for: the same oracle question as puzzle 0, asked about a rule instead of a single answer.</p>
       </section>
       <section aria-labelledby="the-analogy">
