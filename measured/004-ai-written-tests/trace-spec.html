@@ -135,7 +135,10 @@ public enum class Inc {
         <li class="trace-step trace-key" id="step-4">
           <details open>
             <summary><span class="trace-n">4</span> <span class="trace-tool">Shell</span> <span class="trace-what">Writes a throwaway probe test that just prints what the code does for suspicious inputs.</span> <span class="trace-flag">probe: 1.alpha.1 becomes 2.alpha.1</span> <span class="trace-t">1.0 min</span></summary>
-            <p class="trace-label">Shell</p>
+            <pre class="code"><code class="hljs language-plaintext">PROBE inc 1.alpha.1 = 1.0.0-2.alpha.1
+PROBE inc max = 1.0.0--2147483648
+PROBE loose huge minor = 1.0.2</code></pre><p class="trace-note">A throwaway test that only prints what the code does. The agent compares each line with the spec, then deletes the probe.</p>
+            <details class="trace-full"><summary>Full command and output</summary><p class="trace-label">Shell</p>
 <pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; <span class="hljs-built_in">mkdir</span> -p src/test/kotlin/io/github/z4kn4fein/semver &amp;&amp; <span class="hljs-built_in">cat</span> &gt; src/test/kotlin/io/github/z4kn4fein/semver/ProbeTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
 (<span class="hljs-keyword">time</span> gradle <span class="hljs-built_in">test</span> --offline -i --tests <span class="hljs-string">&#x27;*ProbeTest*&#x27;</span> 2&gt;&amp;1 | grep -E <span class="hljs-string">&quot;PROBE|FAIL|BUILD|error&quot;</span> ) 2&gt;&amp;1 | <span class="hljs-built_in">tail</span> -40</code></pre>
 <p class="trace-label">Writes <code>ProbeTest.kt</code> (25 lines)</p>
@@ -163,8 +166,7 @@ public enum class Inc {
         t(<span class="hljs-string">&quot;copy pre&quot;</span>) { <span class="hljs-string">&quot;1.2.3-a&quot;</span>.toVersion().copy(preRelease = <span class="hljs-string">&quot;b&quot;</span>) }
         t(<span class="hljs-string">&quot;nextPre stable&quot;</span>) { <span class="hljs-string">&quot;1.2.3&quot;</span>.toVersion().nextPreRelease() }
     }
-}</code></pre>
-            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">PROBE inc 1.alpha.1 = 1.0.0-2.alpha.1
+}</code></pre><p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">PROBE inc 1.alpha.1 = 1.0.0-2.alpha.1
     PROBE inc 0.0 = 1.0.0-1.0
     PROBE inc max = 1.0.0--2147483648
     PROBE big cmp = 2
@@ -185,7 +187,7 @@ public enum class Inc {
 BUILD SUCCESSFUL in 56s
 real	0m57.244s
 user	0m1.911s
-sys	0m0.113s</code></pre>
+sys	0m0.113s</code></pre></details>
           </details>
         </li>
         <li class="trace-step" id="step-5">
@@ -540,7 +542,10 @@ sys	0m0.113s</code></pre>
         <li class="trace-step trace-key" id="step-8">
           <details open>
             <summary><span class="trace-n">8</span> <span class="trace-tool">Shell</span> <span class="trace-what">Writes the suspected-bug tests in a separate folder and checks they fail on the current code.</span> <span class="trace-flag">6 suspected-bug tests fail, as intended</span> <span class="trace-t">3.9 min</span></summary>
-            <p class="trace-label">Shell</p>
+            <pre class="code"><code class="hljs language-plaintext">SuspectedBugsTest &gt; nextPreRelease increments the last numeric identifier() FAILED
+SuspectedBugsTest &gt; nextPreRelease does not overflow on a large numeric identifier() FAILED
+280 tests completed, 6 failed</code></pre><p class="trace-note">It runs its bug reports once to prove each one fails today, then keeps them out of the main suite.</p>
+            <details class="trace-full"><summary>Full command and output</summary><p class="trace-label">Shell</p>
 <pre class="code"><code class="hljs language-bash"><span class="hljs-built_in">cd</span> &lt;workspace&gt;/V-spec-1/proj &amp;&amp; sed -i <span class="hljs-string">&#x27;s/, &quot;99999999999.0.0&quot;,/,/&#x27;</span> src/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt &amp;&amp; grep -n <span class="hljs-string">&#x27;99999&#x27;</span> src/test/kotlin/io/github/z4kn4fein/semver/VersionParseTest.kt; <span class="hljs-built_in">mkdir</span> -p suspected-bugs &amp;&amp; <span class="hljs-built_in">cat</span> &gt; suspected-bugs/SuspectedBugsTest.kt &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
 gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep -E <span class="hljs-string">&quot;BUILD|FAIL&quot;</span>; python3 - &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>  <span class="hljs-comment"># shown below</span>
 <span class="hljs-built_in">cp</span> suspected-bugs/SuspectedBugsTest.kt src/test/kotlin/io/github/z4kn4fein/semver/ &amp;&amp; gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep -E <span class="hljs-string">&quot;FAILED|BUILD|tests completed&quot;</span>; <span class="hljs-built_in">rm</span> src/test/kotlin/io/github/z4kn4fein/semver/SuspectedBugsTest.kt; gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep BUILD; git status --short 2&gt;/dev/null | <span class="hljs-built_in">head</span></code></pre>
@@ -596,8 +601,7 @@ gradle <span class="hljs-built_in">test</span> --offline 2&gt;&amp;1 | grep -E <
 t=<span class="hljs-number">0</span>;f=<span class="hljs-number">0</span>
 <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> glob.glob(<span class="hljs-string">&#x27;build/test-results/test/*.xml&#x27;</span>):
     s=<span class="hljs-built_in">open</span>(p).read(); m=re.search(<span class="hljs-string">r&#x27;tests=&quot;(\d+)&quot; skipped=&quot;\d+&quot; failures=&quot;(\d+)&quot; errors=&quot;(\d+)&quot;&#x27;</span>,s); t+=<span class="hljs-built_in">int</span>(m[<span class="hljs-number">1</span>]); f+=<span class="hljs-built_in">int</span>(m[<span class="hljs-number">2</span>])+<span class="hljs-built_in">int</span>(m[<span class="hljs-number">3</span>])
-<span class="hljs-built_in">print</span>(t,f)</code></pre>
-            <p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">BUILD SUCCESSFUL in 11s
+<span class="hljs-built_in">print</span>(t,f)</code></pre><p class="trace-label">What came back</p><pre class="code"><code class="hljs language-plaintext">BUILD SUCCESSFUL in 11s
 274 0
 SuspectedBugsTest &gt; large numeric pre-release identifiers compare numerically() FAILED
 SuspectedBugsTest &gt; nextPreRelease does not overflow on a large numeric identifier() FAILED
@@ -607,7 +611,7 @@ SuspectedBugsTest &gt; constructor rejects invalid build metadata() FAILED
 SuspectedBugsTest &gt; nextPreRelease increments the last numeric identifier() FAILED
 280 tests completed, 6 failed
 BUILD FAILED in 7s
-BUILD SUCCESSFUL in 7s</code></pre>
+BUILD SUCCESSFUL in 7s</code></pre></details>
           </details>
         </li>
         <li class="trace-step" id="step-9">

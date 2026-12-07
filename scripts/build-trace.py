@@ -85,11 +85,16 @@ for n, (cid, name, body, mins) in enumerate(calls, 1):
     else:
         ran = f'<p class="trace-label">Reads</p><p><code>{html.escape(clean(body))}</code></p>'
     back = f'<p class="trace-label">What came back</p>' + code(res, 'plaintext', 25) if res else ''
+    if s.get('excerpt'):
+        lead = code(s['excerpt'], s.get('excerpt_lang', 'plaintext'), 12) + (f'<p class="trace-note">{html.escape(s["note"])}</p>' if s.get('note') else '')
+        rest = f'<details class="trace-full"><summary>Full command and output</summary>{ran}{back}</details>'
+    else:
+        lead, rest = ran, back
     rows.append(f'''        <li class="trace-step{' trace-key' if key else ''}" id="step-{n}">
           <details{' open' if key else ''}>
             <summary><span class="trace-n">{n}</span> <span class="trace-tool">{tool}</span> <span class="trace-what">{html.escape(s.get('what', ''))}</span>{flag} <span class="trace-t">{mins:.1f} min</span></summary>
-            {ran}
-            {back}
+            {lead}
+            {rest}
           </details>
         </li>''')
 
