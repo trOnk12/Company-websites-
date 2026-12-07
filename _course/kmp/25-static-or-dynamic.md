@@ -48,7 +48,7 @@ What changes:
 
 So for an iPhone app, dynamic doesn't make launch faster: on iOS, Apple's advice runs the other way, to limit the number of third-party frameworks you embed. Apple even added mergeable libraries in Xcode 15 to give "launch times similar to static linking in release builds" while keeping dynamic linking's quicker builds during development. Both kinds work for a framework only your app uses; how the different ways of shipping a framework to the iOS team treat the two is module 7's subject (coming soon).
 
-One thing doesn't change: puzzle 12's rule. Static or dynamic, two Kotlin frameworks in one app still mean two Kotlin runtimes, because each was linked with its own (puzzle 24).
+One thing doesn't change: puzzle 12's rule. Static or dynamic, two Kotlin frameworks don't share one Kotlin runtime, because each was linked with its own (puzzle 24). Link one framework that holds all your Kotlin modules instead.
 
 ## The analogy
 

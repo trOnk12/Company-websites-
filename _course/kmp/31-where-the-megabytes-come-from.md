@@ -36,7 +36,7 @@ kotlin {
 }
 ```
 
-Exporting puts the whole API of `:network` into the header, so it all becomes a starting point that Swift might call. Dead code elimination can drop none of it, and none of what it calls: the docs say the compiler adds the dependency's code "even if you use a small fraction of it". `:db` isn't exported, so only the parts your code reaches stay. That's the megabytes: each exported module, in the docs' words, "negatively affects compilation time and binary size". Export only the modules Swift really calls, and leave `transitiveExport` off: it exports every dependency of each exported module too.
+Exporting puts the whole API of `:network` into the header, so it all becomes a starting point that Swift might call. Dead code elimination has to keep all of it, and much of what it calls: the docs say the compiler adds the dependency's code "even if you use a small fraction of it". `:db` isn't exported, so only the parts your code reaches stay. That's the megabytes: each exported module, in the docs' words, "negatively affects compilation time and binary size". Export only the modules Swift really calls, and leave `transitiveExport` off: it exports every dependency of each exported module too.
 
 The second lever is separate, and comes later in the build. The **smallBinary** option asks LLVM to optimize release binaries for size instead of speed (puzzle 23's optimizer, aiming at fewer bytes):
 

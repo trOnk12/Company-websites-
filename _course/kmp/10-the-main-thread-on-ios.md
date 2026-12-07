@@ -2,7 +2,7 @@
 title: The main thread on iOS
 short: Main queue and run loop
 summary: On Android you know the main thread: a Looper takes messages from a queue, one at a time, and only that thread may touch the UI. iOS has the same shape under other names. Here they are, before your coroutines run on it.
-takeaway: iOS's main thread runs a run loop, the role of Android's Looper: it waits for work, handles it, and waits again. Work for it waits in the main queue, the role of the MessageQueue, and DispatchQueue.main.async plays handler.post. As on Android, UIKit may be touched only from the main thread, and slow work there freezes the screen.
+takeaway: iOS's main thread runs a run loop, the role of Android's Looper: it waits for work, handles it, and waits again. Work for it waits in the main queue, the role of the MessageQueue, and DispatchQueue.main.async plays handler.post. As on Android, UIKit belongs on the main thread, and slow work there freezes the screen. Unlike Android, iOS usually doesn't throw when you break the rule.
 ---
 
 ## The problem
@@ -26,7 +26,7 @@ Same shape, different names:
 
 The main thread's **run loop** handles touches, timers and the tasks in the main queue, one at a time. Apple describes it as an event-processing loop that keeps the thread busy when there's work and lets it sleep when there isn't.
 
-The rule you know holds: UIKit, like Android's UI toolkit, may be touched only from the main thread. And the same consequence follows: a slow task on the main thread holds up every touch and frame behind it.
+The rule you know holds: UIKit, like Android's UI toolkit, belongs on the main thread. The difference is what happens when you break it. Android throws an exception at once. iOS usually doesn't throw: in a debug build Xcode's Main Thread Checker reports the call, and in a release build you get glitches or a rare crash far from the cause. So on iOS the rule is yours to keep. And the same consequence follows: a slow task on the main thread holds up every touch and frame behind it.
 
 ```swift
 DispatchQueue.global().async {        // slow work off the main thread

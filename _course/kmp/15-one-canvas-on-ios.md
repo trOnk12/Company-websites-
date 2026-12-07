@@ -20,7 +20,7 @@ It doesn't turn into UIKit buttons and labels. Your Swift code hosts the whole C
 
 So UIKit sees one view. It doesn't know there's a button at the top or a list below. That has two consequences.
 
-First, accessibility. VoiceOver reads iOS's **accessibility tree**: the list of on-screen elements with their labels and roles. Compose already knows what each element is, from the semantics that Material components attach, so Compose Multiplatform maps that data into native accessibility objects. A Material `Button` arrives in the tree as a button. A shape you drew yourself, with no semantics, is invisible to VoiceOver, unless you give it some, for example with `Modifier.semantics { contentDescription = "Pay" }`, or make it `clickable`.
+First, accessibility. VoiceOver reads iOS's **accessibility tree**: the list of on-screen elements with their labels and roles. Compose already knows what each element is, from the semantics that Material components attach, so Compose Multiplatform maps that data into native accessibility objects. A Material `Button` arrives in the tree as a button. A shape you drew yourself, with no semantics, is invisible to VoiceOver, unless you give it some, for example with `Modifier.semantics { contentDescription = "Pay" }`. Making it `clickable` alone isn't enough: VoiceOver then finds an element but has no label to read.
 
 Second, native controls. A map, a web view or a video player is a UIKit view that Skia can't draw. **UIKitView** puts a real one into your Compose layout, and Compose sizes and positions it like any other composable.
 

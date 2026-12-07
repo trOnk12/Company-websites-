@@ -27,7 +27,7 @@ fun Greeting(name: String) {
 
 This Greeting returns Unit and creates no view objects you keep. Other composable functions can return values. It describes what the screen should look like for this `name`.
 
-When the data changes, Compose calls the function again with the new value: **recomposition**. It's smart about it: only the functions whose inputs might have changed run again; the rest are skipped. Data that should trigger it is **state**, for example `var count by remember { mutableStateOf(0) }`; **remember** keeps that value across recompositions, so it isn't reset each time the function runs.
+When the data changes, Compose calls the function again with the new value: **recomposition**. It's smart about it: only the functions whose inputs might have changed run again; the rest are skipped, when Compose can tell their inputs are unchanged. Data that should trigger it is **state**, for example `var count by remember { mutableStateOf(0) }`; **remember** keeps that value across recompositions, so it isn't reset each time the function runs.
 
 How can the runtime know which functions showed what? That's the **Compose compiler plugin**, a part of the Kotlin compiler from puzzle 0. It rewrites every `@Composable` function, adding hidden bookkeeping so Compose can track what each call showed and skip what didn't change.
 

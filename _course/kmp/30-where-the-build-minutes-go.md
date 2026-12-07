@@ -2,7 +2,7 @@
 title: Where the build minutes go
 short: Link stage, release builds and three caches
 summary: Your iOS colleagues wait minutes after every Kotlin change. With the compile and link stages, LLVM, XCFrameworks and Xcode's Run Script from this module, you can now tell where the time goes, which work to skip, and which of three different caches saves what.
-takeaway: Most Kotlin/Native time is the link stage, once per final binary, and most of that is LLVM. So build only the binary you run (Xcode's embedAndSign task, or one linkDebug task), and leave XCFrameworks and release builds to the build server: release builds optimize all modules together and take about ten times longer. Debug builds take a shortcut, a compilation cache of libraries already turned into machine code; Gradle's build cache and configuration cache are two other caches that save other work.
+takeaway: Most Kotlin/Native time is the link stage, once per final binary, and a noticeable part of that is LLVM. So build only the binary you run (Xcode's embedAndSign task, or one linkDebug task), and leave XCFrameworks and release builds to the build server: release builds optimize all modules together and take about ten times longer. Debug builds take a shortcut, a compilation cache of libraries already turned into machine code; Gradle's build cache and configuration cache are two other caches that save other work.
 ---
 
 ## The problem

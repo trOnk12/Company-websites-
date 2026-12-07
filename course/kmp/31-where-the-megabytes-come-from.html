@@ -133,7 +133,7 @@
         }
     }
 }</code></pre>
-<p>Exporting puts the whole API of <code>:network</code> into the header, so it all becomes a starting point that Swift might call. Dead code elimination can drop none of it, and none of what it calls: the docs say the compiler adds the dependency's code &quot;even if you use a small fraction of it&quot;. <code>:db</code> isn't exported, so only the parts your code reaches stay. That's the megabytes: each exported module, in the docs' words, &quot;negatively affects compilation time and binary size&quot;. Export only the modules Swift really calls, and leave <code>transitiveExport</code> off: it exports every dependency of each exported module too.</p>
+<p>Exporting puts the whole API of <code>:network</code> into the header, so it all becomes a starting point that Swift might call. Dead code elimination has to keep all of it, and much of what it calls: the docs say the compiler adds the dependency's code &quot;even if you use a small fraction of it&quot;. <code>:db</code> isn't exported, so only the parts your code reaches stay. That's the megabytes: each exported module, in the docs' words, &quot;negatively affects compilation time and binary size&quot;. Export only the modules Swift really calls, and leave <code>transitiveExport</code> off: it exports every dependency of each exported module too.</p>
 <p>The second lever is separate, and comes later in the build. The <b>smallBinary</b> option asks LLVM to optimize release binaries for size instead of speed (puzzle 23's optimizer, aiming at fewer bytes):</p>
 <pre><code class="language-kotlin">iosArm64 {
     binaries.framework {

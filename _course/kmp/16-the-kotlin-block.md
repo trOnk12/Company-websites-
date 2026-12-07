@@ -2,7 +2,7 @@
 title: The kotlin { } block
 short: Targets and compilations
 summary: Puzzle 1 said, in passing, that you list the targets in the build file. You use Gradle every day, but a shared module's build file has a block you've never written. Here's what it declares, and why "Android and iOS" means three targets.
-takeaway: The kotlin { } block, read by the multiplatform plugin, declares the module's targets. iOS needs at least two, iosArm64 for real iPhones and iosSimulatorArm64 for the simulator on a Mac, because each target is one exact kind of binary. Every target gets its own platform source set, named after it, and is built by compilations, one compiler run each: main for your code, test for your tests.
+takeaway: The kotlin { } block, read by the multiplatform plugin, declares the module's targets. To run on both a real iPhone and the simulator on a Mac you declare two, iosArm64 and iosSimulatorArm64, because each target is one exact kind of binary. Every target gets its own platform source set, named after it, and is built by compilations, one compiler run each: main for your code, test for your tests.
 ---
 
 ## The problem
