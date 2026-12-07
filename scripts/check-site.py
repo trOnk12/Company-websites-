@@ -50,7 +50,8 @@ def run():
                     slug = Path(lesson).stem
                     if not (target / (slug + ".html")).is_file():
                         errors.append(f"{folder.name}: missing puzzle {slug}")
-            for chapter in json.loads((folder / "topics.json").read_text()):
+            topics_file = folder / "topics.json"  # optional, as in build-course.js
+            for chapter in (json.loads(topics_file.read_text()) if topics_file.is_file() else []):
                 for lesson in chapter["lessons"]:
                     topics += 1
                     if lesson["source"] not in text or lesson["answer"] not in text:

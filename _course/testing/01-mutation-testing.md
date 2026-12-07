@@ -1,0 +1,51 @@
+---
+title: Mutation testing
+short: Break the code on purpose and see if a test notices
+summary: A test can run a line and never check what it did. This puzzle shows how to find those tests: break the code on purpose, one small change at a time, and see whether any test fails.
+takeaway: Mutation testing makes many small broken copies of your code, mutants, and runs your tests on each. A mutant a test fails on is killed; one every test passes on survived and shows a change your tests would miss. It measures whether your tests notice the code changing, not whether the expected values were right, so a test that locks in a bug kills mutants too.
+---
+
+## The problem
+
+The previous puzzle showed a test can pass and still be wrong, because its expected value came from the code. There's an older, simpler problem underneath: a test can pass and check nothing at all.
+
+The usual measure of a test suite is **coverage**: the share of your code's lines that ran at least once during the tests. 95% coverage sounds safe. But a line counts as covered the moment it runs. A test that calls `nextPreRelease()` and never looks at the result covers every line of it and would pass with any bug in it. Coverage tells you which lines ran, not whether any test checked what they did.
+
+## See it
+
+```diagram mutation
+```
+
+## The building block
+
+Mutation testing answers a sharper question: if this line were wrong, would any test fail? It finds out by making the line wrong.
+
+A tool, here PIT (the usual one for Kotlin and Java), makes a **mutant**: a copy of your code with one small change. It turns `+ 1` into `- 1`, `>` into `>=`, `true` into `false`, or deletes a call. Then it runs your tests against the mutant.
+
+- If at least one test fails, the mutant is **killed**: your tests noticed the change.
+- If every test still passes, the mutant **survived**: that change could slip into your code and no test would tell you.
+
+PIT does this for every place it knows how to change, often hundreds of mutants. The share it killed is your **mutation score**. A survivor points at an exact line and an exact change your tests miss, which is more useful than a coverage percentage: you can read it and write the missing check.
+
+Here is one real mutant from the version library. PIT turned the `+ 1` in `nextPreRelease()` into `- 1`. Now a pre-release `1.1` comes out as `0.1`. Any test that checks the result for `1.1` fails on it, so the mutant is killed.
+
+Two limits, each with its reason:
+
+- Some mutants can't be killed. An **equivalent mutant** behaves exactly like the original (a change in code whose result is never used, for example), so no test can tell them apart. A survivor isn't always a missing test; read it before writing one.
+- It can't tell you the expected values are right. A mutant is a *change*. In the experiment from the previous puzzle, the test that killed the `- 1` mutant was the agent's locked-in test. It asserted that `1.1` becomes `2.1` (the bug: both numbers are 1, so the first one gets bumped; the right answer is `1.2`). On the mutant the output is `0.1`, the test fails, and the mutant counts as killed. A test that locks in a bug kills mutants as well as a correct test does. Mutation score measures whether your tests notice the code changing, not whether the code was right to begin with.
+
+## The analogy
+
+A fire drill. You set off the alarm on purpose to check people react. It tells you who doesn't react. It can't tell you whether the exits on the map are the right ones.
+
+## Check yourself
+
+- A test calls a function and never checks the result. PIT changes `+ 1` to `- 1` in that function. What happens?::*The mutant survives: no test fails, so the change goes unnoticed||The mutant is killed, because the line ran during the test >> Running a line is coverage; killing needs a test to fail on the change. >> s3||PIT reports an error, because the test has no expected value >> PIT only looks at whether tests pass or fail on the mutant. >> s2::It survives.
+- Why is a high mutation score not proof the code is right?::*A wrong expected value still fails on a change||PIT only changes lines that have no tests >> PIT changes covered lines too; that's where it's most useful. >> the-building-block||Killed mutants are changes the tests missed >> Killed means a test noticed; survivors are the missed ones. >> s3::It measures noticing change, not being right.
+- Coverage is 98%, but 40 of 300 mutants survive. What does that tell you, putting both together?::*Those lines ran, but no test checked those 40 changes||The coverage number must be miscounted by the tool >> Both numbers can be right: lines can run without being checked. >> the-problem||The code has 40 bugs that tests should catch >> A survivor is a change your tests miss, not a bug in the code. >> s4::Run, but not checked.
+
+## Sources
+
+- [PIT: Basic concepts](https://pitest.org/quickstart/basic_concepts/) (mutants "contain a mutation (or fault) which should make them behave differently"; "Killed means a test caught the mutation successfully"; "Survived means the mutation was not detected"; equivalent mutations behave "in exactly the same way as the original")
+- [PIT home page](https://pitest.org/) ("Traditional test coverage ... measures only which code is executed by your tests. It does not check that your tests are actually able to detect faults")
+- [Measured #004](/measured/004-ai-written-tests/) (the real mutant, and the test that locked in the bug and killed it)

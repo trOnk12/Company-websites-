@@ -1,0 +1,17 @@
+<!-- label: Mutation testing: change the code on purpose and see whether any test fails -->
+<svg viewBox="0 0 640 380" role="img" aria-labelledby="mu-t"><title id="mu-t">The tests run the code and pass. A mutant changes plus one into minus one. A test that checks the result fails, killing the mutant. A test that never checks the result passes, so another mutant survives. The share killed is the mutation score.</title>
+<x-machine class="step s1 hide-2" x="240" y="50" w="180" label="code: + 1"/>
+<x-sheet class="step s1" x="60" y="170" w="110" h="80" lines="4" label="tests"/>
+<g class="step only-1"><x-arrow tone="ink" d="M174,190 L245,110"/><text class="d-b" x="115" y="295" text-anchor="middle">all pass</text></g>
+<x-machine class="step s2" data-move="2:240,50 3:420,180" x="0" y="0" w="180" label="mutant: - 1"/>
+<g class="step s3" data-pulse="3"><x-arrow tone="red" d="M174,210 L416,207"/><text class="d-rt" x="510" y="265" text-anchor="middle">a test fails: killed</text></g>
+<g class="step s4"><x-machine x="420" y="40" w="180" label="mutant: no call"/><x-arrow tone="ink" d="M174,185 L416,72"/><text class="d-b" x="510" y="125" text-anchor="middle">all pass: survived</text></g>
+<g class="step s5" data-pulse="5"><text class="d-a" x="320" y="340" text-anchor="middle">killed 1 of 2: mutation score 50%</text></g>
+</svg>
+<ol class="caps">
+<li><p>The tests run the code and pass. Every line ran, so <b>coverage</b> is high.</p></li>
+<li><p>PIT copies the code and changes one thing: a <b>mutant</b>. <i>Predict: what should the tests do?</i></p></li>
+<li><p>A test that checks the result fails on the change. The mutant is <b>killed</b>.</p></li>
+<li><p>Another mutant deletes a call whose result no test checks. Every test passes: it <b>survived</b>.</p></li>
+<li><p>The share of mutants killed is the <b>mutation score</b>. Each survivor names a change your tests miss.</p></li>
+</ol>

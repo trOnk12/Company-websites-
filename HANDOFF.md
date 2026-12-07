@@ -284,3 +284,10 @@ The [second design review](DESIGN-REVIEW.md#4-december-2026--audience-journeys-a
 ### Codex · 4 December 2026 · replace the service demo with an inquiry workflow
 
 Based on `055b907` and Mateusz’s feedback. [SITE-STRATEGY.md](SITE-STRATEGY.md) records the US examples and decisions. The English hero now takes visitors to selected work and the menu labels the Polish service destination. The Polish page has its own contact route, social preview and a two-case quote-intake simulation. The old salon keyword matcher, pricing example and source list are retired. In the Chromium preview both fictitious scenarios produced the intended result, the scenario switch kept keyboard focus, the complete example rendered in a script-disabled frame, and the 393 px service and 320 px portfolio frames had no page overflow. The next product question is whether a small business recognizes its own intake problem and can describe what a useful quote request contains.
+
+## 7 December 2026: course "Testing your tests", #004 in plainer words
+
+- New course `_course/testing/` (3 puzzles): where a test's right answer comes from (oracle, locked-in bug), mutation testing (coverage vs mutants, killed/survived, score, equivalent mutants, and why a locked-in test still kills mutants), property-based testing (rule, generator, shrinking, and why "bigger" passes on the bug). All use the real `nextPreRelease()` bug from #004.
+- Measured #004: the inline "how mutation/property testing works" paragraphs are replaced by one-line links to puzzles 1 and 2; jargon cut (tool call, regression, source of truth, signature, lock-ins, graded, LLM).
+- `scripts/check-site.py`: `topics.json` is optional, as it already was in `build-course.js`.
+- Not done yet: the strict-beginner course-clarity pass on the new course.

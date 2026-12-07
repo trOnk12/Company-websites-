@@ -1,0 +1,25 @@
+{
+  "title": "Check a test suite an AI wrote",
+  "brief": "An AI agent wrote tests for a function that bumps the last number of a version. Decide which tests would protect a bug, and which check would catch it.",
+  "prerequisites": "Review expected values and oracles, mutants and mutation score, and properties.",
+  "setup": "On paper. The function should turn 1.1 into 1.2 and a.1.b.1 into a.1.b.2. The current code turns a.1.b.1 into a.2.b.1. The agent's suite has three tests: 1.1 gives 1.2; a.1.b.1 gives a.2.b.1; the result is always bigger than the input.",
+  "steps": [
+    "For each test, write down where its expected value came from: the spec, or the current code.",
+    "Say which tests pass now and which fail after the fix.",
+    "A mutant turns + 1 into - 1. Which tests kill it?",
+    "Write one property that fails on the current code."
+  ],
+  "evidence": [
+    "You named one test as a locked-in bug.",
+    "Your mutant answer counts the locked-in test as a killer, and says why that doesn't make it right.",
+    "Your property compares the input and the output position by position, not only their order."
+  ],
+  "worked": [
+    "Test 1 matches the spec. Test 2 copies the code. Test 3 is a rule that both the bug and the fix satisfy.",
+    "All three pass now. After the fix, test 2 fails: it is the locked-in bug.",
+    "Tests 1 and 2 both kill it, because 1.1 would become 0.1 and a.1.b.1 would become a.0.b.1. Killing a mutant only shows that a test notices a change.",
+    "Only the last number changes, and it goes up by one; every other part stays the same. On a.1.b.1 the current code changes the second part, so the property fails."
+  ],
+  "variation": "The code is fixed. The mutation score goes down by one mutant. Is the suite worse?",
+  "solution": "Not necessarily. Delete test 2 (it now fails) and the mutants it killed may survive. Write the correct test for a.1.b.1 and they're killed again, by a test whose expected value came from the spec."
+}

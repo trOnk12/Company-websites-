@@ -1,0 +1,19 @@
+<!-- label: A test compares the code's output with an expected value; where that value comes from decides what the test can catch -->
+<svg viewBox="0 0 640 380" role="img" aria-labelledby="or-t"><title id="or-t">A test sends alpha.1.x.1 into the code and gets alpha.2.x.1; it compares that with an expected value. Taken from the spec, the expected value is alpha.1.x.2 and the test fails, finding the bug. Copied from the code, it is alpha.2.x.1 and the test passes and protects the bug.</title>
+<x-machine class="step s1" x="225" y="60" w="190" label="nextPreRelease()"/>
+<x-letter class="step s1" data-move="1:40,64" x="0" y="0" w="150" h="48" label="alpha.1.x.1"/>
+<x-arrow class="step s1" tone="ink" d="M194,87 L221,87"/>
+<x-letter class="step s1" data-move="1:450,64" x="0" y="0" w="150" h="48" tone="bad" label="alpha.2.x.1"/>
+<x-arrow class="step s1" tone="ink" d="M419,87 L446,87"/>
+<g class="step s2" data-pulse="2"><x-sheet x="450" y="180" w="150" h="80" lines="3" label="expected value"/><x-arrow tone="acc" d="M525,116 L525,176"/><text class="d-a" x="515" y="152" text-anchor="end">same?</text></g>
+<g class="step s3 hide-4"><x-sheet x="40" y="180" w="110" h="80" lines="4" label="spec"/><x-arrow tone="acc" d="M154,220 L446,220"/><text class="d-a" x="300" y="210" text-anchor="middle">alpha.1.x.2</text><text class="d-rt" x="470" y="300" text-anchor="middle">test fails: bug found</text></g>
+<g class="step s4"><x-arrow tone="red" d="M470,116 C400,150 400,200 446,215"/><text class="d-a" x="390" y="165" text-anchor="end">copied from the code</text><text class="d-b" x="470" y="300" text-anchor="middle">test passes: bug protected</text></g>
+<g class="step s5" data-pulse="5"><text class="d-a" x="320" y="350" text-anchor="middle">after the fix: this test fails</text></g>
+</svg>
+<ol class="caps">
+<li><p>The test runs the code on an input. The code has a bug, so the output is wrong.</p></li>
+<li><p>The test compares the output with an <b>expected value</b>. <i>Predict: where should that value come from?</i></p></li>
+<li><p>From an <b>oracle</b> that isn't the code. Here, the <b>spec</b> says alpha.1.x.2, so the test fails and the bug is found.</p></li>
+<li><p>If the expected value is copied from the code's own output, it matches the bug, and the test passes.</p></li>
+<li><p>Now the test protects the bug: a <b>locked-in bug</b>. Fix the code and this test fails.</p></li>
+</ol>
