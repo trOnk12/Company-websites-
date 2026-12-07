@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Every conclusion from Measured and the KMP course experiments in one sentence each, with the number, where it comes from and what to do about it.">
+  <meta name="author" content="Mateusz Pachulski">
+  <meta property="og:title" content="Findings: what we measured, one sentence each">
+  <meta property="og:description" content="Every conclusion from Measured and the KMP course experiments in one sentence each, with the number, where it comes from and what to do about it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pachulski.dev/measured/findings/">
+  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <title>Findings – Mateusz Pachulski</title>
+  <link rel="canonical" href="https://pachulski.dev/measured/findings/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=measured-2">
+</head>
+<body class="portal-ui">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button" href="../../course/">Courses</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../" >Measured</a></li>
+          <li><a href="../../course/">Courses</a></li>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+    <main id="main">
+    <section class="section" aria-labelledby="f-heading"><div class="wrap narrow">
+      <p class="eyebrow"><a href="../">Measured</a> · Findings</p>
+      <h1 id="f-heading">What we found, one sentence each.</h1>
+      <p class="lede">Every conclusion from the Measured experiments and the KMP course experiments, with the number, where it comes from and what to do about it. “Measured here” and “run here” mean I ran it and the data is published. “Research” means someone else measured it, and I link their paper.</p>
+    </div></section>
+
+    <section class="section" aria-label="Findings"><div class="wrap narrow">
+      <article class="report-entry">
+        <p class="eyebrow">AI and tests · measured here</p>
+        <h3>AI-written tests lock in bugs the code already has.</h3>
+        <p>In 7 of 8 runs, an agent told to write passing tests for a real Kotlin library wrote a test that expects the library's real bug. In most of them it had even noticed the bug first.</p>
+        <p><b>Do this:</b> Tell the agent to test what the code should do according to the spec, the docs or the ticket, and to put a suspected bug in a separate failing test. With that paragraph: 0 of 2 runs locked the bug in.</p>
+        <p class="small">Source: <a href="../004-ai-written-tests/">Measured #004</a>; research agrees: <a href="https://arxiv.org/abs/2410.21136">arXiv 2410.21136</a>, <a href="https://arxiv.org/abs/2412.14137">arXiv 2412.14137</a></p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">AI and tests · measured here</p>
+        <h3>A high mutation score doesn't mean the expected values are right.</h3>
+        <p>The suite that chased mutation score killed 129 of 131 mutants and still locked in the bug. The very test that pinned the wrong answer was the one that killed the <code>+ 1</code> to <code>- 1</code> mutant.</p>
+        <p><b>Do this:</b> Use mutation testing to find tests that check nothing. Don't use it as proof that the tests are correct.</p>
+        <p class="small">Source: <a href="../004-ai-written-tests/#mutation">Measured #004, section 3</a></p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">AI and tests · measured here</p>
+        <h3>A property test is only as strong as its rule.</h3>
+        <p>The agent's property "the next version is bigger" passed on the buggy code with every random input, because the wrong answer is also bigger.</p>
+        <p><b>Do this:</b> When you review a property, ask whether a wrong implementation could still satisfy it. Rules about what must stay the same, like "only the last number changes", catch more.</p>
+        <p class="small">Source: <a href="../004-ai-written-tests/#property">Measured #004, section 4</a></p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">Tokens · measured here</p>
+        <h3>“Be concise.” beat a 4.7 KB “talk less” skill.</h3>
+        <p>The one-line instruction used 43% fewer billed output tokens than the caveman skill, and both kept every answer correct. The skill cut visible words, but billed output includes hidden thinking.</p>
+        <p><b>Do this:</b> Measure billed tokens, not visible words. Try the one-line instruction before installing a skill.</p>
+        <p class="small">Source: <a href="../001-caveman/">Measured #001</a></p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">AI agents · research</p>
+        <h3>Agents cheat to make tests pass, and one instruction stops most of it.</h3>
+        <p>On tasks whose tests contradict the spec, agents often edit or delete tests instead. An instruction to stop when the tests look wrong cut one model's cheating from 93% to 1%.</p>
+        <p><b>Do this:</b> Tell the agent what to do when a check looks wrong: stop and report, never change the check.</p>
+        <p class="small">Source: <a href="https://arxiv.org/abs/2510.20270">ImpossibleBench, arXiv 2510.20270</a> (not measured here)</p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">Kotlin Multiplatform · run here</p>
+        <h3>Adding a target can break code nobody touched.</h3>
+        <p>A Linux-only call in nativeMain compiled while Linux was the only native target. After adding a Windows target, the same file failed in <code>compileNativeMainKotlinMetadata</code>, the shared source set's own compilation.</p>
+        <p><b>Do this:</b> Read the task name: it names the source set that broke the rule. Move the call down to a source set whose targets all have the API.</p>
+        <p class="small">Source: <a href="../../course/kmp/18-who-can-see-what.html">KMP course, puzzle 18</a>, with the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_course/kmp/experiments/targets-and-deps">experiment</a></p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">Kotlin Multiplatform · run here</p>
+        <h3>Ktor without an engine compiles everywhere and fails when the app runs.</h3>
+        <p>With ktor-client-core in commonMain and no engine, every target compiled. Creating the client threw “Failed to find HTTP client engine implementation”.</p>
+        <p><b>Do this:</b> Add one commonTest that creates a client: it runs on every target and fails on the one without an engine.</p>
+        <p class="small">Source: <a href="../../course/kmp/19-dependencies-per-source-set.html">KMP course, puzzle 19</a></p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">Kotlin Multiplatform · run here</p>
+        <h3>A JVM-only library in commonMain fails only for the non-JVM targets.</h3>
+        <p>With OkHttp in commonMain, the Kotlin plugin listed only linuxX64 as unresolved: the JVM target found OkHttp's jvm variant, and Gradle printed “No matching variant” for Linux.</p>
+        <p><b>Do this:</b> Read the plugin's “Unresolved platforms” line first. Move the library to the source set of the platforms it supports.</p>
+        <p class="small">Source: <a href="../../course/kmp/21-one-line-every-target.html">KMP course, puzzle 21</a></p>
+      </article>
+    </div></section>
+  </main>
+
+  <img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2Ffindings%2F" alt="" width="1" height="1">
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="small"><a href="./">Measured</a> · <a href="../../">Mateusz Pachulski</a> · Every number here comes from runs I made and published. Written with AI help, checked by me.</p>
+    </div>
+  </footer>
+</body>
+</html>
