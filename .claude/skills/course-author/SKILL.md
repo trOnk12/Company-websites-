@@ -3,7 +3,7 @@ name: course-author
 description: Create or restructure course content for pachulski.dev/course (a module, a puzzle, a diagram, questions) from Mateusz's learning material. Use whenever he asks to add a module, turn a topic or a learning session into puzzles, or rework existing puzzles. Always finish with the course-clarity skill.
 ---
 
-Read AGREEMENTS.md at the repo root first: priorities, the depth ladder and working rules.
+Read AGREEMENTS.md at the repo root first: priorities, the depth ladder and working rules. Every puzzle must pass "Courses: the depth test" there, on top of course-clarity.
 
 # /course-author — how every puzzle gets made
 
