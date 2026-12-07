@@ -1,0 +1,59 @@
+# Runs the KMP course's macOS-only experiments (generated header, binaries, crashes, memory) on a GitHub macOS runner.
+# Results are uploaded as an artifact; the course pages quote them. See _course/kmp/experiments/swift-interop/README.md.
+name: KMP macOS experiment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '_course/kmp/experiments/**'
+      - '.github/workflows/kmp-macos-experiment.yml'
+jobs:
+  run:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: _course/kmp/experiments/swift-interop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Tool versions
+        run: |
+          mkdir -p out
+          { sw_vers; xcodebuild -version; swift --version; java -version 2>&1; gradle --version; } > out/versions.txt 2>&1
+      - name: Build frameworks
+        run: gradle --no-daemon :shared:linkDebugFrameworkMacosArm64 :shared:linkReleaseFrameworkIosArm64 :shared:linkReleaseFrameworkIosSimulatorArm64 2>&1 | tee out/build.txt
+      - name: Inspect binaries
+        run: |
+          cp shared/build/bin/macosArm64/debugFramework/Shared.framework/Headers/Shared.h out/Shared.h
+          DEV=shared/build/bin/iosArm64/releaseFramework/Shared.framework/Shared
+          SIM=shared/build/bin/iosSimulatorArm64/releaseFramework/Shared.framework/Shared
+          {
+            echo "== lipo -info device"; lipo -info $DEV
+            echo "== lipo -info simulator"; lipo -info $SIM
+            echo "== vtool device"; xcrun vtool -show-build $DEV
+            echo "== vtool simulator"; xcrun vtool -show-build $SIM
+            echo "== otool -L device"; otool -L $DEV
+            echo "== size of device binary (bytes)"; stat -f %z $DEV
+            echo "== exported kfun symbols (device)"; nm -gU $DEV | grep -c kfun || true
+            echo "== Info.plist (device)"; plutil -p shared/build/bin/iosArm64/releaseFramework/Shared.framework/Info.plist
+          } > out/binaries.txt 2>&1
+      - name: Build and run the Swift program
+        run: |
+          F=shared/build/bin/macosArm64/debugFramework
+          swiftc swift/main.swift -F $F -framework Shared -Xlinker -rpath -Xlinker "$PWD/$F" -o out/app 2>&1 | tee out/swiftc.txt
+          for m in types memory checked unchecked crash; do
+            echo "== $m" >> out/run.txt
+            ./out/app $m >> out/run.txt 2>&1; echo "exit code: $?" >> out/run.txt
+          done
+          sleep 5
+          mkdir -p out/crashreports
+          cp ~/Library/Logs/DiagnosticReports/app-*.ips out/crashreports/ 2>/dev/null || true
+          ls out/crashreports >> out/run.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swift-interop-results
+          path: _course/kmp/experiments/swift-interop/out
