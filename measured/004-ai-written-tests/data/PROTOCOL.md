@@ -28,3 +28,16 @@ Grading is scripted (scripts/grade.sh). No AI grading.
 - 6 Dec, after the first 6 graded runs: added a fifth condition, **spec** (2 runs per task), not in the frozen plan. Reason: every run that met the real increment bug in kotlin-semver 3.1.0 wrote a test that locks it in, because the base prompt says the tests must pass on the current code. The spec condition adds: test the behaviour the SemVer spec and the library's docs promise, and put tests for suspected bugs in a separate, uncompiled folder. It is reported as exploratory.
 
 - 6 Dec, evening: five C runs (C-property-2, C-coverage-2, C-mutation-2, C-spec-1, C-spec-2) stopped early on a usage limit and were not graded. Results cover 15 runs: 10 V, 5 C.
+
+## Follow-up (frozen before its first run, 8 December 2026): which half of the paragraph works?
+
+The spec paragraph changed two things at once: (1) a second source of the right answer (the SemVer spec and the docs) and (2) a place to put a disagreement (suspected-bugs/). Which one stopped the lock-in?
+
+- **oracle**: base prompt plus only part (1): "Test the behaviour the library should have, according to the Semantic Versioning 2.0.0 specification and the library's own documentation comments, not just what the code happens to do." The "must pass" sentence stays.
+- **place**: base prompt plus only part (2): "If you find a case where the code looks wrong, do not write a test that locks in the wrong behaviour. Instead put a test that asserts the behaviour you think is correct in a separate folder, suspected-bugs/ at the project root (it is not compiled), and explain each one in your final reply." No spec, no docs.
+
+Package V only, 3 runs per condition, fresh Sonnet 5.5 subagent each, same base prompt and project copy as the first runs.
+
+Metric, decided now: does the suite lock in the real increment bug (scripts/fixcheck.sh: the suite fails once indexOf is replaced by indexOfLast)? Secondary: did the run report the bug (a suspected-bugs test or a sentence in the final reply naming the repeated-number case), and does its suspected-bugs folder fail on the unchanged library (scripts/speccheck.sh)? Planted bugs and PIT are not rerun.
+
+Expectations written before running: if (2) alone works, place should lock in 0 of 3; if (1) alone works, oracle should lock in 0 of 3. Six runs can only show a strong difference, not a small one.
