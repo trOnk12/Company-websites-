@@ -41,3 +41,5 @@ Package V only, 3 runs per condition, fresh Sonnet 5.5 subagent each, same base 
 Metric, decided now: does the suite lock in the real increment bug (scripts/fixcheck.sh: the suite fails once indexOf is replaced by indexOfLast)? Secondary: did the run report the bug (a suspected-bugs test or a sentence in the final reply naming the repeated-number case), and does its suspected-bugs folder fail on the unchanged library (scripts/speccheck.sh)? Planted bugs and PIT are not rerun.
 
 Expectations written before running: if (2) alone works, place should lock in 0 of 3; if (1) alone works, oracle should lock in 0 of 3. Six runs can only show a strong difference, not a small one.
+
+Deviation, 8 December, after all 6 follow-up runs: none of them locked the bug in (fixcheck "survived" for all 6). The comparison so far is against plain runs from 6 December, a different day. To rule out that today's runs simply behave differently, 3 more **plain** runs (V-plain-3 to 5, the unchanged base prompt) were added as a same-day control, before looking at anything else in the follow-up data.
