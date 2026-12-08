@@ -291,3 +291,9 @@ Based on `055b907` and Mateusz’s feedback. [SITE-STRATEGY.md](SITE-STRATEGY.md
 - Measured #004: the inline "how mutation/property testing works" paragraphs are replaced by one-line links to puzzles 1 and 2; jargon cut (tool call, regression, source of truth, signature, lock-ins, graded, LLM).
 - `scripts/check-site.py`: `topics.json` is optional, as it already was in `build-course.js`.
 - Not done yet: the strict-beginner course-clarity pass on the new course.
+
+## 8 December 2026: #004 follow-up, which half of the paragraph works
+
+- Pre-registered in `measured/004-ai-written-tests/data/PROTOCOL.md` (committed before the runs). 9 Sonnet 5.5 runs on package V: spec-only 3, folder-only 3, and a same-day plain control 3 (added after the first 6, logged as a deviation).
+- Lock-in: spec-only 0/3, folder-only 0/3, plain today 1/3 (2/5 with 6 Dec). Too few runs to rank the halves. Clear difference in where the bug ends up: folder-only 3/3 wrote correct failing tests (14/14 fail on the unchanged library); spec-only used `@Disabled` (2) or the chat reply (1); plain non-lock-in runs only mentioned it in the reply.
+- Article section 6b, a new "What to do" item, a Limits correction (the 7/8 is mostly the metric-chasing prompts, 6/6), and a findings card. Data: `data/runs/V-{oracle,place,plain}-*`, `data/followup-results.json`.

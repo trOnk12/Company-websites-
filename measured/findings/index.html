@@ -52,9 +52,16 @@
       <article class="report-entry">
         <p class="eyebrow">AI and tests · measured here</p>
         <h3>AI-written tests lock in bugs the code already has.</h3>
-        <p>In 7 of 8 runs, an agent told to write passing tests for a real Kotlin library wrote a test that expects the library's real bug. In most of them it had even noticed the bug first.</p>
+        <p>In 7 of 8 runs, an agent told to write passing tests for a real Kotlin library wrote a test that expects the library's real bug (6 of 6 when pushed toward coverage, mutation or property tests; plain prompt, 2 of 5). In most of them it had even noticed the bug first.</p>
         <p><b>Do this:</b> Tell the agent to test what the code should do according to the spec, the docs or the ticket, and to put a suspected bug in a separate failing test. With that paragraph: 0 of 2 runs locked the bug in.</p>
         <p class="small">Source: <a href="../004-ai-written-tests/">Measured #004</a>; research agrees: <a href="https://arxiv.org/abs/2410.21136">arXiv 2410.21136</a>, <a href="https://arxiv.org/abs/2412.14137">arXiv 2412.14137</a></p>
+      </article>
+      <article class="report-entry">
+        <p class="eyebrow">AI and tests · measured here</p>
+        <h3>Without a folder for suspected bugs, the agent hides them.</h3>
+        <p>Given only the sentence “put a test for anything that looks wrong in suspected-bugs/”, 3 of 3 runs wrote the correct failing test there (14 tests, all fail on the real library). Plain runs that didn't lock the bug in left it out of the tests and mentioned it only in the chat reply.</p>
+        <p><b>Do this:</b> Even with no spec, give the agent a place for disagreements. A failing test in the repository outlives the chat.</p>
+        <p class="small">Source: <a href="../004-ai-written-tests/#followup">Measured #004, follow-up</a>. Small sample: 3 runs per prompt.</p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">AI and tests · measured here</p>

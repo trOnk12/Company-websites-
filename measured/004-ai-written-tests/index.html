@@ -134,6 +134,25 @@
       <p>Neither run locked anything in. Together they also found 5 more real disagreements with the spec. I ran each of their 11 tests on the unchanged library, and all 11 fail. Two examples: numbers above <code>Int</code> range get compared as text, so <code>1.0.0-9999999999</code> sorts above <code>1.0.0-10000000000</code>; and incrementing <code>1.0.0-2147483647</code> overflows to <code>1.0.0--2147483648</code>.</p>
       <p><b>Why it works.</b> The paragraph changes two things. It gives the agent a second place to get the right answer, one that isn't the code: the spec and the docs. A test is only useful if the answer it expects comes from somewhere other than the code it tests. And it gives the agent a place to put a disagreement. Without that place, “must pass” and “this looks wrong” clash, and “must pass” wins every time.</p>
 
+      <h2 id="followup">6b. Which half of the paragraph does the work?</h2>
+      <p class="small">Follow-up, 8 December 2026. Plan written down before the runs: <a href="data/PROTOCOL.md">protocol</a>.</p>
+      <p>The paragraph changed two things at once: it named a second place to get the right answer (the spec and the docs), and it gave the agent a folder for disagreements. If your project has no spec, you want to know whether the folder alone is enough. So I ran each half on its own, 3 runs each, on the same library.</p>
+      <p>Neither half alone locked the bug in: 0 of 3 and 0 of 3. But six runs aren't enough on their own, so I also ran the unchanged prompt again the same day, as a control. It locked the bug in 1 of 3 times. With the first day's plain runs that's 2 of 5. So the honest reading is narrower than I hoped: with this many runs I can't say one half beats the other, or that either is clearly better than saying nothing.</p>
+      <p>What did differ clearly is <b>where the bug ended up</b>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Prompt</th><th scope="col">Locked the bug in</th><th scope="col">Where the bug ended up otherwise</th></tr></thead>
+          <tbody>
+<tr><th scope="row">Plain (both days)</th><td>2 of 5</td><td>The other 3 left it out of the tests and mentioned it only in the chat reply.</td></tr>
+<tr><th scope="row">Spec only</th><td>0 of 3</td><td>2 wrote the correct test and switched it off with <code>@Disabled("BUG: …")</code>; 1 left it out and mentioned it in the reply.</td></tr>
+<tr><th scope="row">Folder only</th><td>0 of 3</td><td>All 3 wrote the correct test in <code>suspected-bugs/</code>. I ran those 14 tests on the unchanged library: all 14 fail, so every one points at real wrong behaviour.</td></tr>
+<tr><th scope="row">Both (section 6)</th><td>0 of 2</td><td>Both wrote the correct test in <code>suspected-bugs/</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A bug mentioned only in a chat reply is gone once the chat is closed. A test in a folder stays in the repository, fails when you run it, and passes the day someone fixes the code. So the folder is the half I'd keep even without a spec: it turns “I noticed something odd” into a test you can't lose.</p>
+      <p>One more thing the control showed. The three prompts that pushed the agent toward a number (coverage, mutation score, property tests) locked the bug in 6 of 6 times. The plain prompt did it 2 of 5. Different days, so treat it as a hint, not a result: the harder you push an agent to make a number go up, the less room it leaves for “this looks wrong”.</p>
+
       <h2 id="planted">7. And the planted bugs?</h2>
       <p>I also planted 8 bugs in each package that the agent never saw, then ran every suite against them. Here the method barely mattered: 118 of 120 caught across 15 counted runs. Every approach is good at catching <i>new</i> breakage. The difference is only in the bugs that were already there when the tests were written, and that is exactly where an AI writing tests for existing code gets used.</p>
       <div class="table-wrap">
@@ -153,6 +172,7 @@
       <h2 id="means">8. What to do</h2>
       <ul class="checks">
         <li><b>Add this to your CLAUDE.md</b> (or the prompt) when the AI writes tests for existing code: “Test what the code should do according to [the spec / the docs / the ticket], not what it does now. If they disagree, don't write a passing test for the current behaviour. Write the correct test, mark it as a suspected bug, and tell me.”</li>
+        <li><b>No spec? Still give the agent the folder.</b> “Put a test for anything that looks wrong in suspected-bugs/ and tell me” costs one sentence, and in every run that had it, the bug ended up as a failing test you can run (<a href="#followup">6b</a>).</li>
         <li><b>Never say “the tests must pass” about code you haven't verified.</b> That sentence turns every bug into a requirement.</li>
         <li><b>Read the agent's notes.</b> Here, the agent wrote “likely a bug” in the test name. The finding was there. The prompt told it to keep the bug anyway.</li>
         <li><b>Keep mutation testing, but as a check, not a target.</b> It shows you tests that check nothing. It can't tell you the expected values are right.</li>
@@ -166,7 +186,7 @@
       <ul class="checks">
         <li>One model (Sonnet 5.5), one library, one real bug. 15 counted runs; 5 more stopped on a usage limit and aren't counted (<a href="data/PROTOCOL.md">protocol</a>).</li>
         <li>The “test the spec” condition was added after the first results, so it's a first look, with 2 runs. It worked here because the library has a written spec. With no spec or docs, the agent has nothing to compare against.</li>
-        <li>One plain run didn't lock the bug in. Seven of eight is a strong pattern, not a law.</li>
+        <li>One plain run didn't lock the bug in on the first day, and 2 of 3 didn't on the second. The 7 of 8 comes mostly from the prompts that pushed for a metric (6 of 6); the plain prompt alone locked it in 2 of 5 times.</li>
       </ul>
 
       <h2 id="run">Check it yourself</h2>
