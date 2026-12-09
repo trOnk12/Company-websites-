@@ -63,24 +63,33 @@ A process is a running program with its own memory; Android runs every app in it
 An agent never talks to your app directly. Every call goes through system_server:
 
 ```
- Assistant app                system_server                      Your app's process
- (e.g. Gemini)            AppFunctionManagerService             (started if needed)
-      |                            |                                    |
-      | executeAppFunction(        |                                    |
-      |   package, functionId,     |                                    |
-      |   parameters)  -- Binder ->|                                    |
-      |                            | 1. Is the caller allowed?          |
-      |                            | 2. Is the function enabled?        |
-      |                            |    (looked up in AppSearch)        |
-      |                            | 3. Find the service with the       |
-      |                            |    AppFunctionService action and   |
-      |                            |    BIND_APP_FUNCTION_SERVICE       |
-      |                            | 4. bindService(...)  -- Binder --->|
-      |                            |                                    | onExecuteFunction:
-      |                            |                                    | when (functionId) ->
-      |                            |                                    | getDayActivity(date)
-      |                            |<--------- result (callback) -------|
-      |<---- result (callback) ----|                                    |
+[ Assistant app, e.g. Gemini ]
+  executeAppFunction(package,
+    functionId, parameters)
+        |
+        | Binder call
+        v
+[ system_server ]
+  1. Is the caller allowed?
+  2. Is the function enabled?
+     (looked up in AppSearch)
+  3. Find the app's service:
+     AppFunctionService action,
+     BIND_APP_FUNCTION_SERVICE
+  4. bindService(...)
+        |
+        | Binder call
+        v
+[ Your app's process ]
+  (started if not running)
+  onExecuteFunction:
+    when (functionId)
+      getDayActivity(date)
+        |
+        | result, via callbacks
+        v
+[ system_server ] then
+[ Assistant app ]
 ```
 
 Step by step, from the Android source (`AppFunctionManagerServiceImpl`):
@@ -194,7 +203,7 @@ Three layers, each with one job. At build time, a KSP processor turns your annot
 
 - Read Google's February 2026 post, the AppFunctions overview page, the Jetpack release notes and the Android 17 announcement (links below), and the Google Maven index for `androidx.appfunctions`.
 - Read the platform source in the Android Open Source Project at `frameworks/base` commit `1cdfff5` (`AppFunctionManagerServiceImpl`, `CallerValidatorImpl`, `ServiceHelperImpl`, `AppFunctionService`, the permission entries in `core/res/AndroidManifest.xml`) and the AppSearch apps indexer at `packages/modules/AppSearch` commit `d793059` (`AppsUtil`).
-- Built the dog-walk app above with AppFunctions 1.0.0, AGP 9.3.2, Kotlin 2.3.0 and KSP 2.3.4. It compiled once I added the coroutines dependency. I read the generated service and XML, and checked that the APK contains `assets/dog_functions.xml` and `assets/app_functions_schema.xsd`. The project and the generated files are in this site's repository.
+- Built the dog-walk app above with AppFunctions 1.0.0, AGP 9.3.2, Kotlin 2.3.0 and KSP 2.3.4. It compiled once I added the coroutines dependency. I read the generated service and XML, and checked that the APK contains `assets/dog_functions.xml` and `assets/app_functions_schema.xsd`. The project and the generated files are in [this site's repository](https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/appfunctions-dogwalk).
 - Not checked: installing the app on an Android 16 phone, listing it with `adb shell cmd app_function list-app-functions`, or calling it from an assistant. Everything about the call path comes from reading the source, not from watching a call.
 
 ## Check yourself

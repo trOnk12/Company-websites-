@@ -1,7 +1,7 @@
 # AppFunctions dog-walk example
 
-The smallest app I could write that exposes one AppFunction. It backs the draft
-`_learning/drafts/android-appfunctions.md`.
+The smallest app I could write that exposes one AppFunction. It backs the card
+`_learning/appfunctions-are-bound-services.md`.
 
 - `app/src/main/java/.../DogFunctions.kt`: the code I wrote.
 - `generated/`: what the AppFunctions compiler (KSP) produced from it, copied from

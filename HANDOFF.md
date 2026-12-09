@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 9 December 2026: learning card on Android AppFunctions
+
+New card `_learning/appfunctions-are-bound-services.md` (seedling): how AppFunctions work underneath, from the AOSP source (pinned commits in Sources) and a dog-walk app built against `androidx.appfunctions` 1.0.0 (`_learning/experiments/appfunctions-dogwalk/`, with the generated service and XML). Not checked: running it on a device or calling it from an assistant; the card says so. Longer than other cards (~2,300 words) on purpose: it is the first deep dive in the log.
+
 ## Weak content removed (7 December 2026)
 
 Mateusz: only good content stays. Removed Measured #002 (Superpowers) and #003 (break the agent): both had every condition pass every test, so they fail point 3 of the significance test in AGREEMENTS.md and could not answer their own question. Guides were removed earlier the same day. Both are in git history (before this commit) if a harder rerun ever needs their data.
