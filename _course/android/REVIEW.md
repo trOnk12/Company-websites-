@@ -32,3 +32,7 @@ puzzle ≥ 8.
 | 2026-11-17 | gap hunt (strict learner) | clean | see SPRINTS.md sprint 12 | Fixed now: accuracy and quiz bugs (listed in the sprint log). Still open: the missing building-block puzzles and splits in sprint 12. |
 | 2026-11-17 | v-next: 22 puzzles | clean | — | Two new building blocks from the gap hunt: 03 Threads share one house, 13 When memory runs out, who goes. Puzzle 16 unloaded (windows and input channels moved to 17, where they're used). Not re-scored by a fresh learner yet. |
 | 2026-11-17 | 23 puzzles | clean | — | New 18 Slow work off the main thread, and back (the ViewModel puzzle's "on another thread" now has a building block). Not re-scored yet. |
+
+## 11 December 2026 · Trace the owner of a listening socket
+
+The fresh learner predicted both conflicts and successful replacement. The first review scored 7/10 and caught an ambiguous restart and missing visible TCP-row evidence. The revised explanation keeps the process running, defines the listener, and connects state 0A to the diagnostic with an inode shown at each stage. The generated exercise and its answer use the same two close orders as the Python drill. The re-review scored 8/10 with no blockers.

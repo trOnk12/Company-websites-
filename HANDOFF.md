@@ -301,3 +301,7 @@ Based on `055b907` and Mateusz’s feedback. [SITE-STRATEGY.md](SITE-STRATEGY.md
 - Pre-registered in `measured/004-ai-written-tests/data/PROTOCOL.md` (committed before the runs). 9 Sonnet 5.5 runs on package V: spec-only 3, folder-only 3, and a same-day plain control 3 (added after the first 6, logged as a deviation).
 - Lock-in: spec-only 0/3, folder-only 0/3, plain today 1/3 (2/5 with 6 Dec). Too few runs to rank the halves. Clear difference in where the bug ends up: folder-only 3/3 wrote correct failing tests (14/14 fail on the unchanged library); spec-only used `@Disabled` (2) or the chat reply (1); plain non-lock-in runs only mentioned it in the reply.
 - Article section 6b, a new "What to do" item, a Limits correction (the 7/8 is mostly the metric-chasing prompts, 6/6), and a findings card. Data: `data/runs/V-{oracle,place,plain}-*`, `data/followup-results.json`.
+
+### Codex · 11 December 2026 · connect a listening port to its descriptors
+
+Based on `e179356`. Added one lesson to the end of the Linux resource chapter and a [self-checking TCP fixture](labs/linux-open-file/socket_owner.py). On Linux 6.18.64 and Python 3.12.16, 11 runs in each close order reproduced two EADDRINUSE outcomes and a replacement receiving one byte. The fresh reviewer repeated both modes and prompted the TCP-row output and clearer explanation of the one-process restart. The previous deleted-file drill still passes. The skills map and findings page link to this evidence. Cross-process descriptor evidence in a constrained container and the scheduling exercise remain open.

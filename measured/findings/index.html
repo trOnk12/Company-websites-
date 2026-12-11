@@ -85,6 +85,13 @@
         <p class="small">Source: <a href="../004-ai-written-tests/#property">Measured #004, section 4</a></p>
       </article>
       <article class="report-entry">
+        <p class="eyebrow">Linux · run here</p>
+        <h3>One closed descriptor can leave the port occupied.</h3>
+        <p>Two descriptors in one process pointed to the same loopback listener. Closing either one still gave <code>EADDRINUSE</code>. After the last close, the old listener disappeared and a replacement received one byte at the same address.</p>
+        <p><b>Do this:</b> Match the listener's socket inode to the process's descriptor links before deciding which handle needs to close.</p>
+        <p class="small"><a href="../../course/android/chapter-read-linux-resource-evidence.html#lesson-5">Linux resource evidence</a> · <a href="../../labs/linux-open-file/socket_owner.py">Python drill</a></p>
+      </article>
+      <article class="report-entry">
         <p class="eyebrow">Tokens · measured here</p>
         <h3>“Be concise.” beat a 4.7 KB “talk less” skill.</h3>
         <p>The one-line instruction used 43% fewer billed output tokens than the caveman skill, and both kept every answer correct. The skill cut visible words, but billed output includes hidden thinking.</p>

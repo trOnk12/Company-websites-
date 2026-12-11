@@ -320,3 +320,7 @@ Puzzle 00 follows one row through table selection, filtering and the displayed c
 ## Distributed system design · one returned zero and zero changed rows
 
 Puzzle 03 adds an optional SQLite exercise. The learner predicts the matched row count, the update result, the affected row count and the saved value. Removing the guard drops free capacity to −1 while the count stays zero. Restoring it and starting with one space produces one changed row whose new value is zero. The same browser engine reproduced the four runs. The production-sized SQL assessment remains open.
+
+## Linux resource evidence · close the last socket descriptor
+
+The Android practice chapter now asks learners to predict two TCP bind outcomes, match a process's descriptor links to the old listener's inode and verify a successful replacement after the last close. The drill tests both close orders with real loopback sockets on Linux. A multi-process service and a constrained container remain open in the skills map.

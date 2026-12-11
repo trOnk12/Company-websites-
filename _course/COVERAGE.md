@@ -14,6 +14,8 @@ The [local query cancellation drill](../labs/read-path/cancel_last_waiter.py) ad
 
 The [conditional-write drill](system-design/03-conditional-write.md) separates a count of zero from an update returning no rows and a successful update returning the new value zero. Removing only the write's condition stores −1 even though the earlier count is zero. This demonstrates a foundational SQL diagnostic skill in SQLite. The production-sized SQL plan assessment remains open in the skills map.
 
+The [Linux socket drill](../labs/linux-open-file/README.md#the-port-is-still-in-use-after-one-close) connects open descriptors to a TCP listener. Both close orders reproduce `EADDRINUSE` until the last close. The replacement accepts one byte on the same address. Evidence across processes and a constrained container remains open.
+
 | Course | What the current material exercises | Next assessment and acceptance evidence |
 | --- | --- | --- |
 | Android foundations | The [trail-note project](android/practicum.json) traces activity recreation and recovery after process death. The background-work chapter follows a persistent worker through a retry. | **Test a constrained background upload on Android.** Supply an emulator-ready fixture. Hold the network constraint, release it, inject a retry and assert the recorded upload effect occurred once. Retain the worker states and durable records. [Android WorkManager integration testing](https://developer.android.com/develop/background-work/background-tasks/testing/persistent/integration-testing) |
