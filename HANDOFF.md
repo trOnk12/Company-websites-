@@ -305,3 +305,9 @@ Based on `055b907` and Mateusz’s feedback. [SITE-STRATEGY.md](SITE-STRATEGY.md
 ### Codex · 11 December 2026 · connect a listening port to its descriptors
 
 Based on `e179356`. Added one lesson to the end of the Linux resource chapter and a [self-checking TCP fixture](labs/linux-open-file/socket_owner.py). On Linux 6.18.64 and Python 3.12.16, 11 runs in each close order reproduced two EADDRINUSE outcomes and a replacement receiving one byte. The fresh reviewer repeated both modes and prompted the TCP-row output and clearer explanation of the one-process restart. The previous deleted-file drill still passes. The skills map and findings page link to this evidence. Cross-process descriptor evidence in a constrained container and the scheduling exercise remain open.
+
+### Codex · 12 December 2026 · diagnose 200 ms of ready-to-run wait
+
+Based on `4b399bd`. Appended the sixth lesson to the Linux resource chapter and added the [scheduler drill and evidence](labs/linux-scheduling/README.md). Eleven runs on Linux 6.18.64 with Python 3.12.16 held the job's CPU time at 200 ms. Sharing one logical CPU produced 195.9–203.8 ms of ready-to-run wait. Separating the two programs reduced that to 0.0–0.4 ms. Injecting a 200 ms sleep made the separate-CPU job slow again with 0.0–4.5 ms of ready wait. The learner re-review scored 9/10 after making the measurement boundaries and equal-turn assumption explicit.
+
+Remaining Linux work: measure a real service thread while holding its group CPU quota fixed, and trace ownership of an inherited listener across two processes in a constrained deployment. The other field checks remain in the [skills map](_course/PROFESSIONAL-SKILLS.md).

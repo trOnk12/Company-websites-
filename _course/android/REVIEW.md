@@ -36,3 +36,7 @@ puzzle ≥ 8.
 ## 11 December 2026 · Trace the owner of a listening socket
 
 The fresh learner predicted both conflicts and successful replacement. The first review scored 7/10 and caught an ambiguous restart and missing visible TCP-row evidence. The revised explanation keeps the process running, defines the listener, and connects state 0A to the diagnostic with an inode shown at each stage. The generated exercise and its answer use the same two close orders as the Python drill. The re-review scored 8/10 with no blockers.
+
+## 12 December 2026 · Find out why a short job finishes late
+
+The first reader scored the scheduler exercise 4/10. The exercise did not say when the elapsed clock started around the sleep, and the equal-turn assumption appeared after the prediction. The revision specifies the boundaries, explains the allowed CPU set and states the assumptions before the exercise. A fresh reader predicted all three outcomes from the new lesson and scored it 9/10. The final edits explain what an inconclusive run prints and distinguish ready-but-waiting time from running time. Clarity lint passed. The drill uses the existing chapter template and adds no diagram.

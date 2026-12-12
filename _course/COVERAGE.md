@@ -16,6 +16,8 @@ The [conditional-write drill](system-design/03-conditional-write.md) separates a
 
 The [Linux socket drill](../labs/linux-open-file/README.md#the-port-is-still-in-use-after-one-close) connects open descriptors to a TCP listener. Both close orders reproduce `EADDRINUSE` until the last close. The replacement accepts one byte on the same address. Evidence across processes and a constrained container remains open.
 
+The [Linux scheduler drill](../labs/linux-scheduling/README.md) compares elapsed time, CPU time and ready-to-run wait under shared CPU placement, separated placement and an intentional sleep. Eleven local runs demonstrate the failure, repair and transfer case. Attributing a slow request to a service thread under a fixed group CPU quota remains open.
+
 | Course | What the current material exercises | Next assessment and acceptance evidence |
 | --- | --- | --- |
 | Android foundations | The [trail-note project](android/practicum.json) traces activity recreation and recovery after process death. The background-work chapter follows a persistent worker through a retry. | **Test a constrained background upload on Android.** Supply an emulator-ready fixture. Hold the network constraint, release it, inject a retry and assert the recorded upload effect occurred once. Retain the worker states and durable records. [Android WorkManager integration testing](https://developer.android.com/develop/background-work/background-tasks/testing/persistent/integration-testing) |

@@ -324,3 +324,7 @@ Puzzle 03 adds an optional SQLite exercise. The learner predicts the matched row
 ## Linux resource evidence · close the last socket descriptor
 
 The Android practice chapter now asks learners to predict two TCP bind outcomes, match a process's descriptor links to the old listener's inode and verify a successful replacement after the last close. The drill tests both close orders with real loopback sockets on Linux. A multi-process service and a constrained container remain open in the skills map.
+
+## Linux scheduling · explain elapsed time without more CPU work
+
+Added a chapter lesson and a [self-checking scheduler drill](labs/linux-scheduling/README.md). Two processes sharing one logical CPU delayed a 200 ms CPU workload to roughly 400 ms. Moving the competing process reduced the measured job's ready-to-run wait. An intentional sleep then brought elapsed time back near 400 ms with little ready-to-run wait. The service-thread and CPU-quota assessment remains open.
