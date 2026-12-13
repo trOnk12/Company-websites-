@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Lit; src: url(literata-600.woff2) format('woff2'); font-weight: 600; }
+@font-face { font-family: Atk; src: url(atkinson-hyperlegible-next-var.woff2) format('woff2'); font-weight: 200 800; }
+:root { --bg:#F6F2E9; --ink:#1F2A27; --pine:#205647; --sand:#B7C4B8; --card:#FFFCF6; --muted:#5A665E; --gold:#C8902F; --red:#A8432E; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font: 25px/1.45 Atk, sans-serif; position: relative; }
+.scene { position: absolute; inset: 0; padding: 56px 72px; display: none; }
+.scene.on { display: block; }
+.kicker { font-size: 19px; letter-spacing: .04em; text-transform: uppercase; color: var(--pine); font-weight: 700; }
+h1 { font: 600 52px/1.1 Lit, Georgia, serif; margin-top: 10px; max-width: 900px; }
+h2 { font: 600 38px/1.15 Lit, Georgia, serif; margin-top: 8px; }
+.need { font: 600 26px/1.3 Lit, Georgia, serif; color: var(--muted); margin-top: 6px; }
+.card { position: absolute; background: var(--card); border: 2px solid var(--sand); border-radius: 18px; padding: 22px 26px; box-shadow: 0 10px 30px rgba(31,42,39,.08); }
+.label { font-size: 17px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+.ai { color: var(--pine); }
+.btn { display: inline-block; background: var(--pine); color: #fff; font-weight: 700; border-radius: 10px; padding: 10px 22px; margin-top: 14px; }
+.btn.ghost { background: transparent; color: var(--pine); border: 2px solid var(--pine); }
+.cursor { position: absolute; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 26px solid var(--ink); transform: rotate(-35deg); transform-origin: 50% 0; }
+.tag { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 17px; font-weight: 700; }
+.tag.idea { background: #E9E4D6; color: var(--muted); }
+.tag.ok { background: #DCEADF; color: var(--pine); }
+.stars { font-size: 40px; color: var(--gold); letter-spacing: 4px; }
+.caret { display: inline-block; width: 2px; height: 1.1em; background: var(--pine); vertical-align: -3px; margin-left: 2px; }
+.foot { position: absolute; left: 72px; right: 72px; bottom: 34px; display: flex; justify-content: space-between; font-size: 18px; color: var(--muted); border-top: 2px solid var(--sand); padding-top: 14px; }
+.foot b { color: var(--pine); }
+.big { font: 600 64px/1.08 Lit, Georgia, serif; }
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; }
+.grid6 div { background: var(--card); border: 2px solid var(--sand); border-radius: 14px; padding: 14px 18px; font: 600 21px/1.25 Lit, Georgia, serif; }
+.check { color: var(--pine); font-weight: 800; }
+</style></head>
+<body>
+
+<!-- 0: intro -->
+<section class="scene" id="s0">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 96px">
+    <div class="kicker" id="s0k">Automatyzacje dla małych firm</div>
+    <div class="big" id="s0t" style="margin-top:18px;max-width:1000px">Mniej przepisywania.<br>Ważne decyzje zostają u Ciebie.</div>
+    <div class="need" id="s0n" style="margin-top:26px">Przykład: fikcyjny salon we Wschowie</div>
+  </div>
+</section>
+
+<!-- 1: szkic odpowiedzi -->
+<section class="scene" id="s1">
+  <div class="kicker">Obsługa klientów</div>
+  <h2>„Odpisuję wieczorem, a klientka już się umówiła gdzie indziej.”</h2>
+  <div class="card" id="s1mail" style="left:72px;top:250px;width:520px">
+    <div class="label">Nowa wiadomość · 21:47</div>
+    <b>Anna</b><br>Dzień dobry, czy jest wolny termin na koloryzację blond w tym tygodniu? Ile to kosztuje?
+  </div>
+  <div class="card" id="s1draft" style="left:640px;top:250px;width:568px">
+    <div class="label ai">Szkic odpowiedzi od AI · gotowy po 1 min</div>
+    <div id="s1text"></div>
+    <div><span class="btn" id="s1btn">Wyślij</span> <span class="btn ghost">Popraw</span></div>
+  </div>
+  <div class="card" id="s1you" style="left:640px;top:600px;width:568px;border-color:var(--pine)"><span class="check">✓</span> Ty czytasz i klikasz. Nic nie wychodzi samo.</div>
+  <div class="cursor" id="s1cur"></div>
+</section>
+
+<!-- 2: przypomnienie -->
+<section class="scene" id="s2">
+  <div class="kicker">Obsługa klientów</div>
+  <h2>„Klienci zapominają o wizytach.”</h2>
+  <div class="card" id="s2cal" style="left:72px;top:250px;width:460px">
+    <div class="label">Kalendarz · jutro</div>
+    <div style="font:600 30px Lit,serif">12:15</div>
+    Wizyta: Ola – koloryzacja
+  </div>
+  <div class="card" id="s2msg" style="left:600px;top:240px;width:600px">
+    <div class="label ai">Przypomnienie wysłane automatycznie · dzień wcześniej</div>
+    Dzień dobry, przypominamy o wizycie <b>jutro, poniedziałek 14 grudnia, o 12:15</b>. Do zobaczenia przy rynku!
+  </div>
+  <div class="card" id="s2you" style="left:600px;top:470px;width:600px;border-color:var(--pine)">
+    <span class="check">✓</span> Ty tylko wpisujesz wizytę do kalendarza.
+  </div>
+</section>
+
+<!-- 3: opinie -->
+<section class="scene" id="s3">
+  <div class="kicker">Obsługa klientów</div>
+  <h2>„Mam mało opinii w Google.”</h2>
+  <div class="card" id="s3done" style="left:72px;top:250px;width:420px">
+    <div class="label">Wizyta zakończona · 13:45</div>
+    Podziękowanie z linkiem do opinii trafia do klientki.
+  </div>
+  <div class="card" id="s3rev" style="left:540px;top:235px;width:668px">
+    <div class="label">Nowa opinia w Google</div>
+    <div class="stars" id="s3stars">★★★★★</div>
+    „Pierwszy raz blond bez żółtego odcienia.”
+  </div>
+  <div class="card" id="s3reply" style="left:540px;top:455px;width:668px">
+    <div class="label ai">Szkic odpowiedzi na opinię · czeka na Ciebie</div>
+    <div id="s3text"></div>
+  </div>
+</section>
+
+<!-- 4: treści -->
+<section class="scene" id="s4">
+  <div class="kicker">Tworzenie treści</div>
+  <h2>„Nie mam czasu ani pomysłu na posty.”</h2>
+  <div class="card" id="s4row" style="left:72px;top:240px;width:1136px;padding:24px 30px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="label">Kalendarz treści · temat wpisany przez Ciebie</div>
+        <div style="font:600 28px Lit,serif">Metamorfoza: z długich włosów na bob przed świętami</div></div>
+      <span class="tag idea" id="s4tag">Pomysł</span>
+    </div>
+    <div id="s4ai" style="margin-top:18px;display:grid;grid-template-columns:1.3fr 1fr;gap:26px">
+      <div><div class="label ai">Opis (AI)</div><div id="s4desc"></div></div>
+      <div><div class="label ai">Pierwsze zdania do wyboru (AI)</div><div id="s4hooks"></div>
+        <div class="label ai" style="margin-top:12px">Hashtagi</div><div id="s4hash" style="color:var(--pine)"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5: outro -->
+<section class="scene" id="s5">
+  <div style="padding-top:10px">
+    <div class="kicker">Każda z tych automatyzacji działa i była testowana</div>
+    <div class="big" style="font-size:54px;margin-top:12px">Zacznijmy od jednej rzeczy, którą robisz ręcznie.</div>
+    <div class="grid6" id="s5grid">
+      <div>Szkic odpowiedzi na zapytanie</div><div>Przypomnienie o wizycie</div><div>Prośba o opinię</div>
+      <div>Karta klienta po rezerwacji</div><div>Opisy postów z AI</div><div>Plan dnia i raport tygodnia</div>
+    </div>
+  </div>
+  <div class="foot"><span>Mateusz Pachulski · matematyka i AI</span><b>pachulski.dev/automatyzacja</b></div>
+</section>
+
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const prog = (t, a, b) => ease((t - a) / (b - a));
+const show = (el, p, dy = 24) => { el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; };
+const type = (el, text, p, caret = true) => {
+  const n = Math.round(text.length * clamp(p));
+  el.innerHTML = text.slice(0, n).replace(/\n/g, '<br>') + (caret && p > 0 && p < 1 ? '<span class="caret"></span>' : '');
+};
+const $ = id => document.getElementById(id);
+
+const DRAFT = 'Dzień dobry Pani Anno! Koloryzacja blond kosztuje od 280 zł i trwa ok. 3 godziny. Mam wolne: czwartek 10:00 albo piątek 14:00. Który termin pasuje?';
+const REPLY = 'Dziękujemy, Pani Olu! Cieszymy się, że blond wyszedł chłodny. Do zobaczenia przy rynku.';
+const DESC = 'Długie włosy, zniszczone końcówki i decyzja przed świętami. Zobacz, jak wyszedł bob, który układa się sam w 5 minut.';
+const HOOKS = '1. „Ścięłam 20 cm i nie żałuję.”<br>2. „Bob na święta: tak wyglądało przed.”<br>3. „Jedna decyzja, zero suszarki.”';
+const HASH = '#wschowa #bob #metamorfoza #fryzjer';
+
+window.SCENES = [
+  { id: 's0', dur: 3.0, draw(t) {
+      show($('s0k'), prog(t, .1, .7)); show($('s0t'), prog(t, .4, 1.2), 30); show($('s0n'), prog(t, 1.2, 1.8));
+  } },
+  { id: 's1', dur: 6.0, draw(t) {
+      show($('s1mail'), prog(t, .2, .8));
+      show($('s1draft'), prog(t, 1.2, 1.8));
+      show($('s1you'), prog(t, 5.3, 5.8));
+      type($('s1text'), DRAFT, (t - 1.8) / 2.2);
+      const c = $('s1cur'), cp = prog(t, 4.2, 5.0);
+      c.style.opacity = t > 4.1 ? 1 : 0;
+      c.style.left = (1180 - cp * 368) + 'px'; c.style.top = (700 - cp * 200) + 'px';
+      const clicked = t > 5.1;
+      $('s1btn').textContent = clicked ? 'Wysłane przez Ciebie ✓' : 'Wyślij';
+      $('s1btn').style.transform = t > 5.0 && t < 5.25 ? 'scale(.94)' : 'none';
+  } },
+  { id: 's2', dur: 5.0, draw(t) {
+      show($('s2cal'), prog(t, .2, .8)); show($('s2msg'), prog(t, 1.3, 2.0), 40); show($('s2you'), prog(t, 2.8, 3.4));
+  } },
+  { id: 's3', dur: 6.0, draw(t) {
+      show($('s3done'), prog(t, .2, .8)); show($('s3rev'), prog(t, 1.5, 2.1));
+      const s = Math.round(5 * clamp((t - 2.0) / 1.0));
+      $('s3stars').innerHTML = '★'.repeat(s) + '<span style="color:#E2DCCB">' + '★'.repeat(5 - s) + '</span>';
+      show($('s3reply'), prog(t, 3.0, 3.5)); type($('s3text'), REPLY, (t - 3.5) / 1.7);
+  } },
+  { id: 's4', dur: 6.0, draw(t) {
+      show($('s4row'), prog(t, .2, .8));
+      $('s4ai').style.opacity = prog(t, 1.2, 1.6);
+      type($('s4desc'), DESC, (t - 1.4) / 1.8);
+      $('s4hooks').innerHTML = HOOKS.split('<br>').slice(0, Math.floor(clamp((t - 3.0) / 1.2) * 3 + (t > 4.2 ? 0 : 0))).join('<br>');
+      $('s4hash').textContent = t > 4.3 ? HASH : '';
+      const done = t > 4.8; const tag = $('s4tag');
+      tag.textContent = done ? 'Do akceptacji' : 'Pomysł'; tag.className = 'tag ' + (done ? 'ok' : 'idea');
+      tag.style.transform = done && t < 5.1 ? 'scale(1.12)' : 'none';
+  } },
+  { id: 's5', dur: 4.0, draw(t) {
+      const kids = [...$('s5grid').children];
+      kids.forEach((k, i) => show(k, prog(t, .3 + i * .18, .8 + i * .18), 18));
+  } },
+];
+window.render = (i, t) => {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('on'));
+  const sc = window.SCENES[i]; $(sc.id).classList.add('on'); sc.draw(t);
+};
+</script>
+</body></html>
