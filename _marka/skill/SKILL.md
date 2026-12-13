@@ -70,6 +70,12 @@ wszystkie teksty z marki są na stronie, zero frazesów, żadnych liczb i twierd
 udają gotowych. Każda ręczna poprawka strony = ponowne `check_site.py`. Pasek „Wersja robocza” znika dopiero wtedy,
 gdy wszystkie dowody mają status `mamy`.
 
+## Zmiany w skilla
+Po każdej zmianie list w `scripts/generic_lists.json` albo skryptów uruchom `python3 -m unittest discover -s tests`.
+Testy psują przyjętą markę na 13 sposobów (frazes, font domyślny, kolor Tailwinda, zmyślona liczba, tytuł,
+opinia bez faktu, kolor konkurencji itd.) i sprawdzają, że łapie to właściwe kryterium, a stronę z marki psują
+wstrzykniętym fontem, kolorem, frazesem i liczbą. Nowa dziura znaleziona w praktyce = nowy test.
+
 ## Czego nie robić
 - Nie zaczynaj od kolorów ani nastroju. Najpierw fakty.
 - Nie poprawiaj raportu, poprawiaj markę. Nie dopisuj faktów pod decyzję po fakcie.
