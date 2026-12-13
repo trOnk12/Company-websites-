@@ -36,7 +36,7 @@ function automationPage() {
     description: 'Zamień wiadomości klientów w uporządkowane zapytania do wyceny. Pomagam małym firmom usługowym we Wschowie i zdalnie.',
     canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-4', script: 'demo.js',
     image: `${L.SITE}/automatyzacja/og.png`, imageAlt: 'Zapytania gotowe do wyceny. Mateusz Pachulski, automatyzacja dla firm usługowych.',
-    portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true }),
+    portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true, brandLink: BRAND_PAGE_PUBLIC }),
     body: `<article class="wrap service-page">
       <div class="service-opening">
         <header class="service-intro">
@@ -50,6 +50,7 @@ function automationPage() {
         </header>
         <div id="demo" class="service-demo">${demo}</div>
       </div>
+${examplesSection()}
 
       <section class="section service-section" aria-labelledby="process-title">
         <h2 id="process-title">Zacznijmy od jednego procesu</h2>
@@ -59,12 +60,12 @@ function automationPage() {
           <li><h3>Porównujemy pracę przed i po</h3><p>Mierzymy czas potrzebny na przygotowanie zapytania do wyceny i liczymy ręczne poprawki. Dostajesz instrukcję obsługi i wyłączenia procesu.</p></li>
         </ol>
       </section>
-
+${BRAND_PAGE_PUBLIC ? `
       <section class="section service-section" aria-labelledby="brand-title">
         <h2 id="brand-title">Potrzebujesz też strony?</h2>
         <p>Robię marki i strony www z faktów o firmie, z kontrolą, która wyłapuje frazesy i zmyślone liczby.</p>
         ${render('action', 'secondary', { text: 'Marka i strona z dowodami', href: 'marka/' })}
-      </section>
+      </section>` : ''}
 
       <section class="section service-section service-contact" id="kontakt" aria-labelledby="service-contact-title">
         <div>
@@ -81,6 +82,47 @@ function automationPage() {
   });
 }
 
+
+// Przykłady na /automatyzacja/: każdy od problemu klienta, tylko automatyzacje działające i przetestowane
+// na prawdziwych kontach (12.2026, _automatyzacja/README.md: flow w nawiasie).
+const EXAMPLE_GROUPS = [
+  {
+    title: 'Obsługa klientów',
+    items: [
+      { problem: '„Odpisuję wieczorem, a klientka już umówiła się gdzie indziej.”', does: 'Gdy przychodzi zapytanie, AI w minutę przygotowuje szkic odpowiedzi w tym samym wątku: z imieniem, usługą i pytaniem o to, czego brakuje, np. termin.', you: 'Czytasz szkic i klikasz „Wyślij”. Nic nie wychodzi samo.', flow: '03' },
+      { problem: '„Klienci zapominają o wizytach.”', does: 'Dzień przed wizytą z kalendarza klient dostaje przypomnienie z datą i godziną po polsku.', you: 'Wpisujesz wizytę do kalendarza jak dotąd.', flow: '02' },
+      { problem: '„Mam mało opinii w Google.”', does: 'Po wizycie klient dostaje podziękowanie z linkiem do opinii. Przy nowej opinii dostajesz szkic odpowiedzi, a przy ocenie 3 lub niższej osobny alarm.', you: 'Zatwierdzasz odpowiedź na opinię. Nic nie publikuje się samo.', flow: '08, 06' },
+      { problem: '„Po rezerwacji przepisuję dane i wysyłam instrukcję.”', does: 'Rezerwacja z kalendarza online tworzy kartę klienta i wysyła mail z przygotowaniem do wizyty. Do newslettera trafia tylko ktoś, kto się zgodził.', you: 'Sprawdzasz kartę przed wizytą.', flow: '05' },
+    ],
+  },
+  {
+    title: 'Tworzenie treści',
+    items: [
+      { problem: '„Nie mam czasu ani pomysłu na posty.”', does: 'Wpisujesz temat w kalendarz treści. AI dopisuje opis, hashtagi i 3 pierwsze zdania do wyboru, a post czeka na akceptację.', you: 'Poprawiasz, wybierasz zdjęcie i publikujesz.', flow: '07' },
+      { problem: '„Nie wiem, co w tym tygodniu jest najważniejsze.”', does: 'Rano w dni robocze dostajesz plan dnia z kalendarza i skrzynki, a w poniedziałek raport tygodnia z 3 wnioskami.', you: 'Czytasz 2 minuty zamiast przeglądać 4 aplikacje.', flow: '04, 09' },
+    ],
+  },
+];
+
+function examplesSection() {
+  return `
+      <section class="section service-section" aria-labelledby="examples-title">
+        <h2 id="examples-title">Co mogę zautomatyzować</h2>
+        <p>Każdy przykład działa i był testowany na prawdziwych kontach (Gmail, Kalendarz Google, Notion, Calendly). Ważne decyzje zostają u Ciebie.</p>
+        ${EXAMPLE_GROUPS.map(group => `<h3 class="examples-group">${L.esc(group.title)}</h3>
+        <ul class="service-examples">
+          ${group.items.map(item => `<li>
+            <p class="example-problem">${L.esc(item.problem)}</p>
+            <p><strong>Co robi automat:</strong> ${L.esc(item.does)}</p>
+            <p><strong>Co zostaje u Ciebie:</strong> ${L.esc(item.you)}</p>
+          </li>`).join('\n          ')}
+        </ul>`).join('\n        ')}
+      </section>`;
+}
+
+// Strona /automatyzacja/marka/ jest schowana (decyzja Mateusza 13.12.2026). Zmień na true, żeby ją przywrócić:
+// zbuduje się strona, wróci link z /automatyzacja/, pozycja w menu i wpis w sitemap.
+const BRAND_PAGE_PUBLIC = false;
 
 // Pytania wywiadu: te same co w skillu marka-z-dowodami (references/wywiad.md) i w automacie wywiadu (flow 10).
 const INTERVIEW = [
@@ -159,7 +201,7 @@ function brandPage() {
     description: 'Strona www dla małej firmy, w której każde zdanie, kolor i font wynika z faktów o firmie. Kontrola wyłapuje frazesy, zmyślone liczby i wygląd z szablonu.',
     canonical: `${L.SITE}/automatyzacja/marka/`, base: '../../', lang: 'pl', feed: false, styleVersion: 'portal-4',
     image: `${L.SITE}/automatyzacja/marka/og.png`, imageAlt: 'Strona, której nie da się pomylić z szablonem. Mateusz Pachulski, marka i strona www z dowodami.',
-    portalHeader: render('site-header', 'menu', { base: '../../', lang: 'pl', services: true, servicePage: 'marka' }),
+    portalHeader: render('site-header', 'menu', { base: '../../', lang: 'pl', services: true, servicePage: 'marka', brandLink: true }),
     body: `<article class="wrap service-page">
       <div class="service-opening">
         <header class="service-intro">
@@ -220,4 +262,4 @@ function brandPage() {
   });
 }
 
-module.exports = { automationPage, brandPage, INTERVIEW, AB_TEST, EXAMPLE_SOURCES };
+module.exports = { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, brandPage, INTERVIEW, AB_TEST, EXAMPLE_SOURCES };

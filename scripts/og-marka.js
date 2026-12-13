@@ -33,7 +33,7 @@ const html = `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><style>
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   if (await page.evaluate(() => document.body.scrollHeight > 630)) throw new Error('The preview text does not fit in 1200×630.');
-  const out = path.join(ROOT, 'automatyzacja', 'marka', 'og.png');
+  const out = path.join(ROOT, '_marka', 'media', 'og-marka.png'); // strona schowana; przy przywróceniu zapisz do automatyzacja/marka/og.png
   await page.screenshot({ path: out });
   await browser.close();
   console.log(`Wrote ${path.relative(ROOT, out)}`);

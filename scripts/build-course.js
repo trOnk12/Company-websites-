@@ -660,7 +660,7 @@ function build() {
   const sample = cs.find(c => c.id === 'system-design');
   if (sample) out.set(path.join(L.ROOT, 'design-system', 'index.html'), designSystemPage(sample));
   out.set(path.join(L.ROOT, 'automatyzacja', 'index.html'), require('./build-automation').automationPage());
-  out.set(path.join(L.ROOT, 'automatyzacja', 'marka', 'index.html'), require('./build-automation').brandPage());
+  if (require('./build-automation').BRAND_PAGE_PUBLIC) out.set(path.join(L.ROOT, 'automatyzacja', 'marka', 'index.html'), require('./build-automation').brandPage());
   const home = path.join(L.ROOT, 'index.html');
   const source = fs.readFileSync(home, 'utf8');
   const header = /<!-- Design system header -->[\s\S]*?<!-- End design system header -->/g;
