@@ -17,7 +17,7 @@ Prawdziwe automatyzacje zbudowane jako Zapier workflows (TypeScript, `@zapier/za
 | [`08-po-wizycie-prosba-o-opinie`](workflows/08-po-wizycie-prosba-o-opinie/workflow.ts) | Podstawy | Google Calendar: koniec wydarzenia z „Wizyta” | Goście dostają podziękowanie z prośbą o opinię w Google (link do uzupełnienia w `REVIEW_LINK`) | Zaliczony: mail na adres +klient |
 | [`09-raport-tygodniowy`](workflows/09-raport-tygodniowy/workflow.ts) | Zaawansowany | Harmonogram: poniedziałek 8:00 | Spotkania (zeszły i ten tydzień), statusy w kalendarzu treści, liczba zapisanych w MailerLite → 3 wnioski AI → mail. Liczby liczy kod, nie AI | Zaliczony po poprawce: próbne zapytanie pokazało, że Notion zwraca status jako obiekt, nie tekst |
 
-Stan 13.12.2026: 01–04 i 06–09 włączone na testy; 05 przetestowany, czeka na zgodę na włączenie. 02 przeszedł test na żywo (prawdziwe wydarzenie w kalendarzu → mail z przypomnieniem), potem dostał polski format daty („poniedziałek, 14 grudnia 12:15”). Wszystkie workflow są prywatne na koncie Zapier. Edytor:
+Stan 13.12.2026: wszystkie 9 włączone. Testy na żywo (prawdziwe zdarzenia, nie próbne dane): 02 (wydarzenie w kalendarzu → przypomnienie), 05 (rezerwacja w Calendly przez API → karta, mail z AI; bez zgody na newsletter, więc bez MailerLite), 07 (nowy pomysł w Notion → opis AI w ok. 1 min). 02 przeszedł test na żywo (prawdziwe wydarzenie w kalendarzu → mail z przypomnieniem), potem dostał polski format daty („poniedziałek, 14 grudnia 12:15”). Wszystkie workflow są prywatne na koncie Zapier. Edytor:
 
 - 01: https://zapier.com/workflow/01a26ef2-d855-77bd-bbee-171a77356579
 - 02: https://zapier.com/workflow/01a26ef2-e048-7a1e-badd-8dae7aa6b806
