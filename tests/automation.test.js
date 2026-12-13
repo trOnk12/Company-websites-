@@ -44,6 +44,10 @@ test('the brand service page shows the A/B evidence and starts the interview by 
   const start = page.getByRole('link', { name: 'Odpowiedz na pytania mailem' });
   await expect(start).toHaveAttribute('href', /^mailto:m\.pachulski94\+wywiad@gmail\.com\?subject=/);
   await expect(page.locator('#kontakt').getByText('m.pachulski94+wywiad@gmail.com')).toBeVisible();
+  const example = page.getByRole('img', { name: /Studio Włosów Aurora/ });
+  await example.scrollIntoViewIfNeeded();
+  await expect(example).toBeVisible();
+  await expect.poll(() => example.evaluate(img => img.complete && img.naturalWidth)).toBe(1200);
   await page.getByText('Pytania z wywiadu').click();
   await expect(page.locator('#kontakt ol li')).toHaveCount(12);
 });

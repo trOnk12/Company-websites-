@@ -35,6 +35,8 @@ assert.match(brand, /property="og:image" content="https:\/\/pachulski.dev\/autom
 assert.match(brand, /href="\.\.\/\.\.\/automatyzacja\/marka\/" aria-current="page">Marka i strona www/);
 assert.doesNotMatch(brand, /href="\.\.\/\.\.\/automatyzacja\/" aria-current/);
 assert.match(brand, /mailto:m\.pachulski94\+wywiad@gmail\.com\?subject=/);
+assert.match(brand, /<img src="przyklad-salon.jpg" width="1200" height="615"[^>]+alt="[^"]{40,}">/);
+assert.match(brand, /Nie wpisuj danych wrażliwych/);
 for (const row of AB_TEST) assert.ok(brand.includes(row.plain) && brand.includes(row.method), `A/B row missing: ${row.label}`);
 // The page must pass the same rule it sells: no stock phrases of the brand checker.
 for (const phrase of ['indywidualne podejście', 'z pasją', 'kompleksow', 'najwyższej jakości', 'profesjonalizm']) {

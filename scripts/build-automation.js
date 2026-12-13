@@ -114,6 +114,14 @@ const AB_TEST = [
   },
 ];
 
+// Skąd wzięła się każda widoczna decyzja na obrazku przykładu (_marka/wyniki/aurora-skill.json).
+const EXAMPLE_SOURCES = [
+  ['Zielony kolor i wzór w tle', 'zielone kafle z lat 60. przy myjni, zostawione po dawnym zakładzie fryzjerskim'],
+  ['Font nagłówków', 'Poltawski Nowy, polska antykwa w duchu tych samych kafli; Playfair Display odrzucony jako klisza'],
+  ['Hasło', 'specjalizacja (naprawa domowych farbowań, blondy) i miejsce (kamienica przy rynku)'],
+  ['Wyróżniony dowód', 'ocena 4,9 z 213 opinii na Booksy, przepisana bez zaokrągleń'],
+];
+
 function brandPage() {
   const render = DS.render;
   const email = 'm.pachulski94+wywiad@gmail.com';
@@ -178,6 +186,17 @@ function brandPage() {
         </ol>
       </section>
 
+      <section class="section service-section service-example" aria-labelledby="example-title">
+        <h2 id="example-title">Przykład: strona z faktów</h2>
+        <figure>
+          <img src="przyklad-salon.jpg" width="1200" height="615" loading="lazy" alt="Górna część strony fikcyjnego salonu Studio Włosów Aurora: hasło o naprawie domowych farbowań i chłodnych blondach przy rynku we Wschowie, zielony wzór kafli i ocena 4,9 na Booksy z 213 opinii.">
+          <figcaption>Fikcyjny salon ze Wschowy, zrobiony z 10 faktów z wywiadu. Firma jest wymyślona na potrzeby testu.</figcaption>
+        </figure>
+        <dl class="example-sources">
+          ${EXAMPLE_SOURCES.map(([what, why]) => `<dt>${L.esc(what)}</dt><dd>${L.esc(why)}</dd>`).join('')}
+        </dl>
+      </section>
+
       <section class="section service-section" aria-labelledby="criteria-title">
         <h2 id="criteria-title">Co sprawdza kontrola</h2>
         <p>Marka przechodzi dopiero wtedy, gdy spełnia twarde kryteria i ma co najmniej 80 na 100 punktów.</p>
@@ -188,6 +207,7 @@ function brandPage() {
         <div>
           <h2 id="service-contact-title">Zacznij od 12 pytań</h2>
           <p>Kliknij przycisk: w mailu są już pytania. Odpowiedz krótko, własnymi słowami, i wklej prawdziwe opinie klientów. Odpiszę z listą faktów i tym, czego jeszcze brakuje. Zakres i koszt ustalimy przed rozpoczęciem.</p>
+          <p class="small">Twoje odpowiedzi porządkuje AI (Zapier, AI by Zapier) na moim koncie, a notatki trafiają do mojego Notion. Nie wpisuj danych wrażliwych, np. o zdrowiu klientów. Na Twoją prośbę usunę odpowiedzi i notatki.</p>
         </div>
         <p class="actions">
           ${render('action', 'primary', { text: 'Odpowiedz na pytania mailem', href: mailto })}
@@ -200,4 +220,4 @@ function brandPage() {
   });
 }
 
-module.exports = { automationPage, brandPage, INTERVIEW, AB_TEST };
+module.exports = { automationPage, brandPage, INTERVIEW, AB_TEST, EXAMPLE_SOURCES };
