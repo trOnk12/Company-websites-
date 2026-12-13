@@ -16,8 +16,9 @@ Prawdziwe automatyzacje zbudowane jako Zapier workflows (TypeScript, `@zapier/za
 | [`07-kalendarz-tresci-ai`](workflows/07-kalendarz-tresci-ai/workflow.ts) | Średni (AI) | Notion: nowy pomysł w bazie „Kalendarz treści” | AI dopisuje opis posta, hashtagi i 3 haczyki; status „Do akceptacji”. Nie nadpisuje opisu napisanego ręcznie | Zaliczony: pomysł „Metamorfoza: bob przed świętami” dostał opis, 10 hashtagów i 3 haczyki w Notion |
 | [`08-po-wizycie-prosba-o-opinie`](workflows/08-po-wizycie-prosba-o-opinie/workflow.ts) | Podstawy | Google Calendar: koniec wydarzenia z „Wizyta” | Goście dostają podziękowanie z prośbą o opinię w Google (link do uzupełnienia w `REVIEW_LINK`) | Zaliczony: mail na adres +klient |
 | [`09-raport-tygodniowy`](workflows/09-raport-tygodniowy/workflow.ts) | Zaawansowany | Harmonogram: poniedziałek 8:00 | Spotkania (zeszły i ten tydzień), statusy w kalendarzu treści, liczba zapisanych w MailerLite → 3 wnioski AI → mail. Liczby liczy kod, nie AI | Zaliczony po poprawce: próbne zapytanie pokazało, że Notion zwraca status jako obiekt, nie tekst |
+| [`10-wywiad-fakty-marki`](workflows/10-wywiad-fakty-marki/workflow.ts) | Zaawansowany (AI + Notion) | Gmail: mail na `m.pachulski94+wywiad@gmail.com` | Odpowiedzi z wywiadu (12 pytań) albo notatki z rozmowy → AI wyciąga fakty w formacie skilla `marka-z-dowodami` (bez dopisywania), słowa klientów, konkurencję i pytania o braki → karta w Notion „Klienci – marka i strona (lejek)” z briefem JSON → mail do właściciela. Nic nie idzie do klienta | Zaliczony po poprawce (pierwszy test: blok kodu w Notion ma limit 2000 znaków, brief dzielony na części). Na żywo: mail „klient zero” → 18 faktów, 9 pytań, karta w ok. 2 min |
 
-Stan 13.12.2026: wszystkie 9 włączone. Testy na żywo (prawdziwe zdarzenia, nie próbne dane): 02 (wydarzenie w kalendarzu → przypomnienie), 05 (rezerwacja w Calendly przez API → karta, mail z AI; bez zgody na newsletter, więc bez MailerLite), 07 (nowy pomysł w Notion → opis AI w ok. 1 min). 02 przeszedł test na żywo (prawdziwe wydarzenie w kalendarzu → mail z przypomnieniem), potem dostał polski format daty („poniedziałek, 14 grudnia 12:15”). Wszystkie workflow są prywatne na koncie Zapier. Edytor:
+Stan 13.12.2026: wszystkie 10 włączone. Testy na żywo (prawdziwe zdarzenia, nie próbne dane): 02 (wydarzenie w kalendarzu → przypomnienie), 05 (rezerwacja w Calendly przez API → karta, mail z AI; bez zgody na newsletter, więc bez MailerLite), 07 (nowy pomysł w Notion → opis AI w ok. 1 min). 02 przeszedł test na żywo (prawdziwe wydarzenie w kalendarzu → mail z przypomnieniem), potem dostał polski format daty („poniedziałek, 14 grudnia 12:15”). Wszystkie workflow są prywatne na koncie Zapier. Edytor:
 
 - 01: https://zapier.com/workflow/01a26ef2-d855-77bd-bbee-171a77356579
 - 02: https://zapier.com/workflow/01a26ef2-e048-7a1e-badd-8dae7aa6b806
@@ -28,6 +29,7 @@ Stan 13.12.2026: wszystkie 9 włączone. Testy na żywo (prawdziwe zdarzenia, ni
 - 07: https://zapier.com/workflow/01a26f2b-1767-7bfb-b790-dcec5872d404
 - 08: https://zapier.com/workflow/01a26f2b-1d8e-72a4-9d51-8888feab6ca9
 - 09: https://zapier.com/workflow/01a26f2b-2276-7323-b3a0-058646f80d7e
+- 10: https://zapier.com/workflow/01a27050-6803-7f40-9aab-53ddfc9b556d
 
 01 i 03 reagują na ten sam mail. Na produkcji warto włączyć jeden z nich albo połączyć je w jeden flow (karta w Notion + szkic odpowiedzi).
 

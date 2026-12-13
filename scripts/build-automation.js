@@ -60,6 +60,12 @@ function automationPage() {
         </ol>
       </section>
 
+      <section class="section service-section" aria-labelledby="brand-title">
+        <h2 id="brand-title">Potrzebujesz też strony?</h2>
+        <p>Robię marki i strony www z faktów o firmie, z kontrolą, która wyłapuje frazesy i zmyślone liczby.</p>
+        ${render('action', 'secondary', { text: 'Marka i strona z dowodami', href: 'marka/' })}
+      </section>
+
       <section class="section service-section service-contact" id="kontakt" aria-labelledby="service-contact-title">
         <div>
           <h2 id="service-contact-title">Co najczęściej przepisujesz z wiadomości?</h2>
@@ -75,4 +81,123 @@ function automationPage() {
   });
 }
 
-module.exports = { automationPage };
+
+// Pytania wywiadu: te same co w skillu marka-z-dowodami (references/wywiad.md) i w automacie wywiadu (flow 10).
+const INTERVIEW = [
+  'Od kiedy to robisz i jak zaczęłaś/zacząłeś?',
+  'Gdzie dokładnie pracujesz? Opisz miejsce: ściany, meble, widok.',
+  'Kto jest Twoim najczęstszym klientem i z czym przychodzi?',
+  'Co klienci mówią po wizycie? Wklej 3 prawdziwe opinie lub wiadomości.',
+  'Z czym klienci przychodzą zdenerwowani?',
+  'Czego nie robisz, choć konkurencja robi?',
+  'Z której usługi jesteś najbardziej dumna/dumny i dlaczego?',
+  'Ile kosztuje i ile trwa najczęstsza usługa?',
+  'Liczby: ile lat, ilu klientów, ocena w Google lub na Booksy.',
+  'Zdjęcia przed/po, certyfikaty, szkolenia: jakie dokładnie?',
+  'Z kim klienci Cię porównują?',
+  'Jaka strona lub marka Ci się podoba, a której nie znosisz?',
+];
+
+// Wyniki testu A/B z 13.12.2026 (repozytorium: _marka/wyniki/). Zmieniaj tylko razem z plikami wyników.
+const AB_TEST = [
+  {
+    label: 'Korepetytor matematyki (prawdziwe fakty)',
+    plain: '30/100, odrzucona',
+    method: '100/100, przyjęta',
+    caught: 'kolory i fonty domyślne dla AI, przycisk z kontrastem 2,05:1, dopisany „dyplom inżynierski”',
+  },
+  {
+    label: 'Salon fryzjerski (firma fikcyjna)',
+    plain: '90/100, odrzucona',
+    method: '100/100, przyjęta',
+    caught: '„ponad 200 zachwyconych klientek” przy 213 opiniach, „100% uwagi”, „mistrzowskie blondy”',
+  },
+];
+
+function brandPage() {
+  const render = DS.render;
+  const email = 'm.pachulski94+wywiad@gmail.com';
+  const subject = 'Wywiad do strony: [nazwa firmy]';
+  const body = `Nazwa firmy i miejscowość:\n\n${INTERVIEW.map((q, i) => `${i + 1}. ${q}\n`).join('\n')}`;
+  const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const evidence = render('feature-panel', 'dark', {
+    title: 'Test: zwykłe AI kontra metoda z dowodami',
+    titleId: 'test-title',
+    bodyHtml: `<p>Ten sam model AI dostał te same fakty o firmie i ten sam skan konkurencji. Raz zwykłe polecenie „zaprojektuj markę”, raz metoda z dowodami. Wynik liczy skrypt kontrolny, nie model. Test z 13 grudnia 2026.</p>
+      ${AB_TEST.map(row => `<div class="workflow-card">
+        <p class="workflow-label">${L.esc(row.label)}</p>
+        <dl>
+          <dt>Zwykłe polecenie</dt><dd>${L.esc(row.plain)}</dd>
+          <dt>Metoda z dowodami</dt><dd>${L.esc(row.method)}</dd>
+          <dt>Co złapała kontrola</dt><dd>${L.esc(row.caught)}</dd>
+        </dl>
+      </div>`).join('\n      ')}`,
+  });
+  const criteria = [
+    'Każda decyzja wskazuje fakt o firmie.',
+    'Hasło i nagłówki nie pasują do konkurenta po podmianie nazwy.',
+    'Zero frazesów typu „indywidualne podejście” i „z pasją”.',
+    'Font nagłówków nie jest domyślnym fontem szablonów i AI.',
+    'Kolory nie są domyślnymi kolorami frameworków ani kliszą branży.',
+    'Tekst i przyciski są czytelne (kontrast według WCAG).',
+    'Kolor główny różni się od kolorów lokalnej konkurencji.',
+    'Na stronie nie ma liczb, opinii ani tytułów spoza faktów.',
+    'Strona mówi słowami klientów.',
+    'Znak rozpoznawczy pochodzi z prawdziwej rzeczy z firmy.',
+  ];
+
+  return L.page({
+    title: 'Marka i strona www z dowodami – Mateusz Pachulski',
+    description: 'Strona www dla małej firmy, w której każde zdanie, kolor i font wynika z faktów o firmie. Kontrola wyłapuje frazesy, zmyślone liczby i wygląd z szablonu.',
+    canonical: `${L.SITE}/automatyzacja/marka/`, base: '../../', lang: 'pl', feed: false, styleVersion: 'portal-4',
+    image: `${L.SITE}/automatyzacja/marka/og.png`, imageAlt: 'Strona, której nie da się pomylić z szablonem. Mateusz Pachulski, marka i strona www z dowodami.',
+    portalHeader: render('site-header', 'menu', { base: '../../', lang: 'pl', services: true, servicePage: 'marka' }),
+    body: `<article class="wrap service-page">
+      <div class="service-opening">
+        <header class="service-intro">
+          <p class="eyebrow">Małe firmy · Wschowa i zdalnie</p>
+          <h1>Strona, której nie da się pomylić z szablonem.</h1>
+          <p class="lede">Każde zdanie, kolor i font na Twojej stronie wynika z faktów o Twojej firmie. Program kontrolny sprawdza, czy AI niczego nie zmyśliło i nie powtórzyło wyglądu konkurencji.</p>
+          <div class="actions">
+            ${render('action', 'primary', { text: 'Zacznij od wywiadu', href: '#kontakt' })}
+            ${render('action', 'text', { text: 'Zobacz wynik testu', href: '#test' })}
+          </div>
+        </header>
+        <div id="test" class="service-demo">${evidence}</div>
+      </div>
+
+      <section class="section service-section" aria-labelledby="process-title">
+        <h2 id="process-title">Jak powstaje marka i strona</h2>
+        <ol class="service-steps">
+          <li><h3>Wywiad</h3><p>Odpowiadasz na 12 pytań mailem albo w rozmowie. Odpowiedzi zamieniam na listę faktów i pytań o to, czego brakuje.</p></li>
+          <li><h3>Skan konkurencji</h3><p>Sprawdzam kolory, fonty i hasła firm, z którymi porównują Cię klienci, także na Booksy i Instagramie.</p></li>
+          <li><h3>Marka z kontrolą</h3><p>Hasło, nagłówki, kolory i fonty. Każda decyzja wskazuje fakt, a program kontrolny musi ją przyjąć.</p></li>
+          <li><h3>Plansza do akceptacji</h3><p>Widzisz każdą decyzję obok faktu, z którego wynika. Poprawiamy, zanim powstanie strona.</p></li>
+          <li><h3>Strona www</h3><p>Tylko w kolorach i fontach marki. Brakujące opinie i zdjęcia czekają na liście do zebrania, a nie są wymyślane.</p></li>
+          <li><h3>Automatyzacje, jeśli chcesz</h3><p>Przypomnienia o wizycie, prośba o opinię albo szkice odpowiedzi na zapytania. <a href="../">Zobacz ofertę automatyzacji</a>.</p></li>
+        </ol>
+      </section>
+
+      <section class="section service-section" aria-labelledby="criteria-title">
+        <h2 id="criteria-title">Co sprawdza kontrola</h2>
+        <p>Marka przechodzi dopiero wtedy, gdy spełnia twarde kryteria i ma co najmniej 80 na 100 punktów.</p>
+        ${render('disclosure', 'plain', { labelHtml: 'Wszystkie 10 kryteriów', bodyHtml: `<ol>${criteria.map(c => `<li>${L.esc(c)}</li>`).join('')}</ol>` })}
+      </section>
+
+      <section class="section service-section service-contact" id="kontakt" aria-labelledby="service-contact-title">
+        <div>
+          <h2 id="service-contact-title">Zacznij od 12 pytań</h2>
+          <p>Kliknij przycisk: w mailu są już pytania. Odpowiedz krótko, własnymi słowami, i wklej prawdziwe opinie klientów. Odpiszę z listą faktów i tym, czego jeszcze brakuje. Zakres i koszt ustalimy przed rozpoczęciem.</p>
+        </div>
+        <p class="actions">
+          ${render('action', 'primary', { text: 'Odpowiedz na pytania mailem', href: mailto })}
+          <a class="text-action" href="mailto:${email}">${email}</a>
+        </p>
+        ${render('disclosure', 'plain', { labelHtml: 'Pytania z wywiadu', bodyHtml: `<ol>${INTERVIEW.map(q => `<li>${L.esc(q)}</li>`).join('')}</ol>` })}
+      </section>
+    </article>`,
+    footer: `<p class="small"><a href="../">Oferta automatyzacji</a> · <a href="../../" lang="en">Mateusz Pachulski · English portfolio</a></p>`,
+  });
+}
+
+module.exports = { automationPage, brandPage, INTERVIEW, AB_TEST };

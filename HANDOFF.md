@@ -2,6 +2,19 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 13 December 2026: brand service page and evidence skill (Claude)
+
+New Polish page `/automatyzacja/marka/` ("Marka i strona z dowodami"), built by `brandPage()` in
+`scripts/build-automation.js` from registered components only (site-header, action, feature-panel, disclosure). The
+services header menu gained a "Marka i strona www" item with a correct `aria-current` per page (`servicePage`
+option). `/automatyzacja/` links to it. Share image: `node scripts/og-marka.js`. Checks: `check:automation` asserts the
+page (canonical, og image, menu, interview mailto, A/B rows, no stock phrases); two Playwright tests in
+`tests/automation.test.js` passed on desktop, iOS and Android projects. One CSS line: spacing between stacked
+`.workflow-card`s. `_marka/` holds the skill and the A/B results that the page quotes; change the page's `AB_TEST`
+only together with those files. The interview mailto goes to `m.pachulski94+wywiad@gmail.com`, which triggers the
+Zapier flow 10 (`_automatyzacja/`). Not done: Mateusz has not chosen whether the new brand proposal replaces the
+current look; the page uses the existing cream and pine design.
+
 ## 9 December 2026: learning card on Android AppFunctions
 
 New card `_learning/appfunctions-are-bound-services.md` (seedling): how AppFunctions work underneath, from the AOSP source (pinned commits in Sources) and a dog-walk app built against `androidx.appfunctions` 1.0.0 (`_learning/experiments/appfunctions-dogwalk/`, with the generated service and XML). Not checked: running it on a device or calling it from an assistant; the card says so. Longer than other cards (~2,300 words) on purpose: it is the first deep dive in the log.
