@@ -311,3 +311,9 @@ Based on `e179356`. Added one lesson to the end of the Linux resource chapter an
 Based on `4b399bd`. Appended the sixth lesson to the Linux resource chapter and added the [scheduler drill and evidence](labs/linux-scheduling/README.md). Eleven runs on Linux 6.18.64 with Python 3.12.16 held the job's CPU time at 200 ms. Sharing one logical CPU produced 195.9–203.8 ms of ready-to-run wait. Separating the two programs reduced that to 0.0–0.4 ms. Injecting a 200 ms sleep made the separate-CPU job slow again with 0.0–4.5 ms of ready wait. The learner re-review scored 9/10 after making the measurement boundaries and equal-turn assumption explicit.
 
 Remaining Linux work: measure a real service thread while holding its group CPU quota fixed, and trace ownership of an inherited listener across two processes in a constrained deployment. The other field checks remain in the [skills map](_course/PROFESSIONAL-SKILLS.md).
+
+### Codex · 13 December 2026 · recover the committed Kafka position after an abrupt exit
+
+Based on `552e958`. The new [Kafka lab](labs/kafka-replay/handoff.html) uses a real Kafka 4.1.1 broker, the checked-in loopback configuration and OpenJDK 21.0.13.1. The final fixture passed nine handoffs in three full runs. At a saved offset of 0, B received E7 again. Appending produced E7 twice, while the file named after the event produced one receipt. At a saved offset of 1, B received only E8. The broker reported offset 2 at the end of each run, so that offset alone did not expose duplicate effects. The learner review scored 8/10 and the technical review prompted a clearer starting checkpoint and one record per poll.
+
+Remaining Kafka work: keep another group member active during the failure, use a real SQL transaction for the effect, and reconstruct a keyed view from multiple partitions with the final offset of each partition recorded. The [skills map](_course/PROFESSIONAL-SKILLS.md) retains the other field checks.

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stop a Kafka consumer process before or after it saves its next offset, then inspect the replacement consumer and the stored effects.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Kafka consumer handoff lab · pachulski.dev</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/kafka-replay/handoff.html">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body>
+  <main id="main">
+    <article class="lab wrap narrow">
+      <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a><span aria-hidden="true">/</span><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-5">Kafka chapter</a></nav>
+      <header class="lab-intro">
+        <h1>What does a replacement Kafka consumer read?</h1>
+        <p class="lede">A shipment receipt exists. The consumer process has stopped. Follow the offset stored at the broker and compare it with the receipts stored by the application.</p>
+      </header>
+      <section class="lab-card" aria-labelledby="predict">
+        <h2 id="predict">Predict the handoff</h2>
+        <p>One partition holds E7 at offset 0 and E8 at offset 1. Worker A reads E7 from the start of the partition and saves 0 as the starting offset. It then writes the receipt. Its Java process stops immediately, skipping normal shutdown. Worker B joins the same group after A exits.</p>
+        <ol>
+          <li>A appends an E7 line and stops before saving offset 1.</li>
+          <li>A creates a file named E7 and stops before saving offset 1. Creating a second file with that name fails, leaving the receipt already there.</li>
+          <li>A creates the E7 file and stops after the broker confirms offset 1.</li>
+        </ol>
+        <p>B uses A’s receipt-writing rule and commits the next offset after handling E8. For each case, write down B’s first event, the final receipts and the broker’s final saved offset.</p>
+      </section>
+      <section class="lab-card" aria-labelledby="run">
+        <h2 id="run">Run it on a broker</h2>
+        <p>Use JDK 21 (the Java development kit) on Linux or macOS. Download the <a href="https://archive.apache.org/dist/kafka/4.1.1/kafka_2.13-4.1.1.tgz">Kafka 4.1.1 archive</a> and compare its SHA-512 hash with the <a href="https://archive.apache.org/dist/kafka/4.1.1/kafka_2.13-4.1.1.tgz.sha512">published checksum</a>. Run <code>shasum -a 512 kafka_2.13-4.1.1.tgz</code> to print the local hash. Ignore spaces and letter case when comparing.</p>
+        <p>Unpack the archive into a fresh directory, save <a href="course-broker.properties" download>course-broker.properties</a> beside <code>libs</code>, and run the following there. This starts a disposable broker on the local machine and writes its data under <code>course-handoff-data</code>. Ports 9092 and 9093 must be free.</p>
+        <pre><code>cluster_id=$(bin/kafka-storage.sh random-uuid)
+bin/kafka-storage.sh format --standalone -t "$cluster_id" -c course-broker.properties
+bin/kafka-server-start.sh course-broker.properties</code></pre>
+        <p>In a second terminal, save <a href="Reassignment.java" download>Reassignment.java</a> in the unpacked Kafka directory, beside its <code>libs</code> folder. Open that directory and run:</p>
+        <pre><code>javac -proc:none -cp 'libs/*' Reassignment.java
+java -cp 'libs/*:.' Reassignment</code></pre>
+        <p>A sends a periodic check-in called a heartbeat. After A exits, Kafka waits for the allowed time without a check-in to expire, then assigns the partition to B. Allow several seconds per handoff. A successful run deletes its temporary topic and groups. If the run fails, stop and discard the disposable broker when you finish investigating. Stop the broker with Ctrl+C in its terminal.</p>
+      </section>
+      <section class="lab-card" aria-labelledby="evidence">
+        <h2 id="evidence">Compare offsets and receipts</h2>
+        <details>
+          <summary>Show the three observed outcomes</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Case</th><th scope="col">B starts from</th><th scope="col">B reads</th><th scope="col">Stored receipts</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Append before saving offset 1</th><td>0</td><td>E7, E8</td><td>E7, E7, E8</td></tr>
+                <tr><th scope="row">One file per event before saving offset 1</th><td>0</td><td>E7, E8</td><td>E7, E8</td></tr>
+                <tr><th scope="row">One file per event after saving offset 1</th><td>1</td><td>E8</td><td>E7, E8</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>All three groups finish at offset 2, the next position after E8. Check the receipt store as well as that number. The first run reaches 2 despite writing E7 twice.</p>
+          <pre><code>B owns partition 0 in the same group, checkpoint 0
+B received [E7@0, E8@1], stored effects [E7, E7, E8], final checkpoint 2</code></pre>
+          <p>In this output, <code>E7@0</code> is event E7 at offset 0. A checkpoint is the offset saved for the group.</p>
+        </details>
+        <p>The process exits while the broker and the local filesystem stay up. The file is the entire simulated receipt. The <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-3">SQL exercise</a> shows how to store the event ID and update a database total in the same transaction.</p>
+        <p class="small"><a href="https://kafka.apache.org/41/design/design/#message-delivery-semantics">Kafka delivery semantics</a> · <a href="https://kafka.apache.org/41/getting-started/quickstart/">Kafka quickstart</a> · <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-5">Back to the chapter</a></p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

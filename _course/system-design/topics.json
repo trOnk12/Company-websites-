@@ -151,6 +151,15 @@
         "answer": "The cache may keep a stale price after missing the deletion marker. Rebuild into an empty store from a suitable complete source, catch up to a recorded position for every partition and compare keys and values against an authoritative snapshot at a compatible boundary before switching readers.",
         "source": "https://kafka.apache.org/41/design/design/",
         "sourceTitle": "Apache Kafka · Design and delivery semantics"
+      },
+      {
+        "title": "Watch a replacement consumer resume after a crash",
+        "explanation": "A consumer group remembers the next offset to read from each partition. Committing an offset means asking the broker to save that number for the group. Suppose one partition holds shipment events E7 at offset 0 and E8 at offset 1. Consumer A reads E7 from the start of the partition. It saves 0 as the starting offset, then writes a receipt. A's process exits abruptly. Kafka assigns the partition to B, which joins the same group. B starts at the offset the broker saved for that group and partition. The receipt on disk does not change that offset.",
+        "example": "Start with an empty receipt store for each run. There are two ways to write a receipt. Appending a line adds it even when the file already contains the same event. Creating a file named after the event lets you record it once. Java's `Files.createFile` fails if that name already exists, so a replay leaves the existing receipt alone. Each run uses a fresh group and store. A and B share both within that run.",
+        "exercise": "Predict the first event B reads and the final receipts in each run. 1. A appends an E7 line, then crashes before saving offset 1. 2. A creates the E7 file, then crashes before saving offset 1. 3. A creates the E7 file, saves offset 1 and waits for Kafka to confirm it, then crashes. In all three, B writes receipts using the same rule as A and saves offset 2 after finishing E8.\n\nUse the [Kafka 4.1.1 handoff lab](https://pachulski.dev/labs/kafka-replay/handoff.html) to check your predictions on a local broker. Compare the committed offset, the delivered event IDs and the stored receipts in the output.",
+        "answer": "In run 1, the saved offset is still 0. B reads E7 and E8 and the file ends up with E7, E7, E8. In run 2, B still reads E7 and E8, but the E7 file already exists. The store ends with one receipt for each event. In run 3, the broker saved 1, so B starts at E8. The store again ends with one receipt for each event.\n\nIn a service that updates a database total, recording a receipt and changing the total are two writes. Put both in one SQL transaction, as in the earlier exercise, so both succeed together or both are undone.",
+        "source": "https://kafka.apache.org/41/design/design/#message-delivery-semantics",
+        "sourceTitle": "Apache Kafka · Message delivery semantics"
       }
     ]
   },

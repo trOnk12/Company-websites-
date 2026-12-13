@@ -328,3 +328,7 @@ The Android practice chapter now asks learners to predict two TCP bind outcomes,
 ## Linux scheduling · explain elapsed time without more CPU work
 
 Added a chapter lesson and a [self-checking scheduler drill](labs/linux-scheduling/README.md). Two processes sharing one logical CPU delayed a 200 ms CPU workload to roughly 400 ms. Moving the competing process reduced the measured job's ready-to-run wait. An intentional sleep then brought elapsed time back near 400 ms with little ready-to-run wait. The service-thread and CPU-quota assessment remains open.
+
+## Kafka · recover the saved position after a consumer exits
+
+Added a [real-broker exercise](labs/kafka-replay/handoff.html) with a pinned Kafka 4.1.1 setup. Changing how the worker stores a receipt prevents a repeated effect when the same record is delivered twice. Changing when the worker exits determines whether the replacement begins at offset 0 or 1. The skills map keeps the active-peer, SQL and multi-partition checks open.

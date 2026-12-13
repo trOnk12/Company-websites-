@@ -1,5 +1,9 @@
 # Distributed system design review
 
+## 13 December 2026 · Handoff on a real Kafka broker
+
+The learner predicted all three deliveries and effect stores before looking at the answer and scored the lesson 8/10. The revised lab states what B does before asking for the final offset, explains the heartbeat and includes a sample console result. The technical review distinguished A's initial read from its explicit offset-0 commit. The revised fixture handles one record per poll and uses a pinned broker configuration bound to loopback. A failed trial may leave temporary groups on the disposable broker. No new diagram or progress migration was needed.
+
 ## 22 November 2026 · Course entry
 
 Mateusz reported that the opening puzzles used vague language, introduced unfamiliar words before explaining them and left the first SQL example unclear.
