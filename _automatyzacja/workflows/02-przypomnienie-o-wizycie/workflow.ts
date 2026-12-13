@@ -19,6 +19,8 @@ const EventSchema = z
     htmlLink: z.string().nullable().optional(),
     start: z
       .object({
+        dateTime: z.string().nullable().optional(),
+        timeZone: z.string().nullable().optional(),
         date_pretty: z.string().nullable().optional(),
         time_pretty: z.string().nullable().optional(),
         dateTime_pretty: z.string().nullable().optional(),
@@ -52,7 +54,20 @@ export default defineDurable({
     }
 
     const title = ev.summary ?? "Wizyta";
-    const when = ev.start?.dateTime_pretty ?? ev.start?.date_pretty ?? "jutro";
+    // Polski format daty, np. „poniedziałek, 14 grudnia 2026 o 12:15”. Date musi być w kroku.
+    const startIso = ev.start?.dateTime ?? "";
+    const when = await ctx.step("format-start-time", async () =>
+      startIso
+        ? new Date(startIso).toLocaleString("pl-PL", {
+            timeZone: ev.start?.timeZone ?? "Europe/Warsaw",
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : (ev.start?.dateTime_pretty ?? ev.start?.date_pretty ?? "jutro"),
+    );
     const lines = [
       "Dzień dobry,",
       "",
