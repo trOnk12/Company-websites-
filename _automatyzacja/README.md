@@ -9,12 +9,19 @@ Prawdziwe automatyzacje zbudowane jako Zapier workflows (TypeScript, `@zapier/za
 | [`01-zapytanie-do-notion`](workflows/01-zapytanie-do-notion/workflow.ts) | Podstawy | Gmail: nowy mail w skrzynce z „zapytanie”, „wycena”, „rezerwacja” lub „współpraca” w temacie | Tworzy kartę klientki w Notion (pod stroną „Klienci – zapytania (demo automatyzacji)”): nadawca, e-mail, data, treść, link do maila, zadanie „odpisać w 24 h” | Zaliczony: testowe zapytanie „Anna Testowa” utworzyło stronę w Notion |
 | [`02-przypomnienie-o-wizycie`](workflows/02-przypomnienie-o-wizycie/workflow.ts) | Podstawy | Google Calendar: 1 dzień przed wydarzeniem z „Wizyta” w tytule | Wysyła gościom mail z przypomnieniem (termin, miejsce, opis). Właściciel kalendarza nie dostaje kopii, wydarzenia bez gości są pomijane | Zaliczony: testowa wizyta wysłała mail na `m.pachulski94+klient@gmail.com` |
 
-Oba workflow są prywatne na koncie Zapier i na razie **nie są opublikowane** (czekają na zgodę na włączenie). Edytor:
+| [`03-zapytanie-ai-szkic-odpowiedzi`](workflows/03-zapytanie-ai-szkic-odpowiedzi/workflow.ts) | Średni (AI) | Gmail: ten sam filtr zapytań co 01 | AI by Zapier wyciąga imię, usługę, termin i braki, a potem zapisuje w Gmailu **szkic** odpowiedzi w tym samym wątku. Nic nie jest wysyłane | Zaliczony: zapytanie „Kasia z salonu Bella” dało poprawne pola i szkic w Gmailu |
+| [`04-poranny-brief`](workflows/04-poranny-brief/workflow.ts) | Średni (AI) | Harmonogram: dni robocze 7:30 (czas Warszawy) | Dzisiejsze spotkania + nieprzeczytane maile z doby → AI pisze plan dnia → mail do właściciela. Do AI trafiają tylko tytuły i nadawcy, bez treści maili | Zaliczony: 5 spotkań, 15 maili, plan dnia wysłany na własną skrzynkę |
 
-- https://zapier.com/workflow/01a26ef2-d855-77bd-bbee-171a77356579
-- https://zapier.com/workflow/01a26ef2-e048-7a1e-badd-8dae7aa6b806
+Wszystkie workflow są prywatne na koncie Zapier i na razie **nie są opublikowane** (czekają na zgodę na włączenie). Edytor:
 
-Połączenia (Gmail, Google Calendar, Notion) są podpięte w Zapierze przez aliasy `gmail_main` i `notion_main`; w kodzie nie ma tokenów.
+- 01: https://zapier.com/workflow/01a26ef2-d855-77bd-bbee-171a77356579
+- 02: https://zapier.com/workflow/01a26ef2-e048-7a1e-badd-8dae7aa6b806
+- 03: https://zapier.com/workflow/01a26ef8-4efb-759a-af82-b36e8922113f
+- 04: https://zapier.com/workflow/01a26ef8-53c3-7a1e-b026-bcb3af3b1f1f
+
+01 i 03 reagują na ten sam mail. Na produkcji warto włączyć jeden z nich albo połączyć je w jeden flow (karta w Notion + szkic odpowiedzi).
+
+Połączenia (Gmail, Google Calendar, Notion) są podpięte w Zapierze przez aliasy `gmail_main`, `calendar_main` i `notion_main`; AI by Zapier używa modelu zarządzanego przez Zapier. W kodzie nie ma tokenów.
 
 ## Media
 
