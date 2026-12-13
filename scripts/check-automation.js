@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
-const { automationPage } = require('./build-automation');
+const { automationPage, brandPage, INTERVIEW, AB_TEST } = require('./build-automation');
 
 const complete = prepareInquiry(scenarios.complete);
 assert.deepEqual(complete, {
@@ -26,4 +26,21 @@ assert.match(html, /id="demo-scenarios"[^>]+hidden/);
 assert.match(html, /data-field="town">Wschowa/);
 assert.match(html, /href="#kontakt">Kontakt/);
 assert.match(html, /property="og:image" content="https:\/\/pachulski.dev\/automatyzacja\/og.png"/);
-console.log('Checked complete and incomplete work orders, a single missing field and the static example.');
+assert.match(html, /href="marka\/">Marka i strona z dowodami/);
+
+const brand = brandPage();
+assert.equal(INTERVIEW.length, 12);
+assert.match(brand, /<link rel="canonical" href="https:\/\/pachulski.dev\/automatyzacja\/marka\/">/);
+assert.match(brand, /property="og:image" content="https:\/\/pachulski.dev\/automatyzacja\/marka\/og.png"/);
+assert.match(brand, /href="\.\.\/\.\.\/automatyzacja\/marka\/" aria-current="page">Marka i strona www/);
+assert.doesNotMatch(brand, /href="\.\.\/\.\.\/automatyzacja\/" aria-current/);
+assert.match(brand, /mailto:m\.pachulski94\+wywiad@gmail\.com\?subject=/);
+assert.match(brand, /<img src="przyklad-salon.jpg" width="1200" height="615"[^>]+alt="[^"]{40,}">/);
+assert.match(brand, /Nie wpisuj danych wrażliwych/);
+for (const row of AB_TEST) assert.ok(brand.includes(row.plain) && brand.includes(row.method), `A/B row missing: ${row.label}`);
+// The page must pass the same rule it sells: no stock phrases of the brand checker.
+for (const phrase of ['indywidualne podejście', 'z pasją', 'kompleksow', 'najwyższej jakości', 'profesjonalizm']) {
+  const visible = brand.replace(/<[^>]+>/g, ' ').replace(/„[^”]*”/g, ' ');
+  assert.ok(!visible.toLowerCase().includes(phrase), `Stock phrase on the brand page: ${phrase}`);
+}
+console.log('Checked complete and incomplete work orders, a single missing field, the static example and the brand page.');

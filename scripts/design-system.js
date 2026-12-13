@@ -7,7 +7,7 @@ const components = {
     title: 'Site header',
     use: 'Use once per page. Keep the main route action visible and put the other destinations under Menu.',
     variants: ['menu'],
-    html: (_, { base, home = false, current = false, services = false, lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
+    html: (_, { base, home = false, current = false, services = false, servicePage = 'automatyzacja', lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
     <div class="wrap header-inner">
       <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
       <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : 'Sections'}">
@@ -16,7 +16,8 @@ const components = {
           <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
         </button>
         <ul class="home-menu" id="home-menu" popover>${services ? `
-          <li><a href="${esc(base)}automatyzacja/" aria-current="page">Oferta dla firm</a></li>
+          <li><a href="${esc(base)}automatyzacja/"${servicePage === 'automatyzacja' ? ' aria-current="page"' : ''}>Oferta dla firm</a></li>
+          <li><a href="${esc(base)}automatyzacja/marka/"${servicePage === 'marka' ? ' aria-current="page"' : ''}>Marka i strona www</a></li>
           <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
           <li><a href="${esc(base)}course/">Kursy techniczne (EN)</a></li>` : `
           <li><a href="${esc(base)}#work">Portfolio</a></li>
