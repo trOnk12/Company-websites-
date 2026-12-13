@@ -2,7 +2,8 @@
 
 const assert = require('node:assert/strict');
 const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
-const { automationPage, brandPage, INTERVIEW, AB_TEST } = require('./build-automation');
+const L = require('./build-learning');
+const { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, brandPage, INTERVIEW, AB_TEST } = require('./build-automation');
 
 const complete = prepareInquiry(scenarios.complete);
 assert.deepEqual(complete, {
@@ -26,7 +27,13 @@ assert.match(html, /id="demo-scenarios"[^>]+hidden/);
 assert.match(html, /data-field="town">Wschowa/);
 assert.match(html, /href="#kontakt">Kontakt/);
 assert.match(html, /property="og:image" content="https:\/\/pachulski.dev\/automatyzacja\/og.png"/);
-assert.match(html, /href="marka\/">Marka i strona z dowodami/);
+assert.deepEqual(EXAMPLE_GROUPS.map(g => g.title), ['Obsługa klientów', 'Tworzenie treści']);
+for (const g of EXAMPLE_GROUPS) for (const item of g.items) {
+  assert.ok(html.includes(L.esc(item.problem)), `Example missing on the page: ${item.problem}`);
+  assert.ok(item.does && item.you && item.flow, `Example needs what it does, what stays with the owner and its tested flow: ${item.problem}`);
+}
+if (BRAND_PAGE_PUBLIC) assert.match(html, /href="marka\/">Marka i strona z dowodami/);
+else assert.doesNotMatch(html, /automatyzacja\/marka\/|href="marka\/"/, 'Hidden brand page is still linked from /automatyzacja/');
 
 const brand = brandPage();
 assert.equal(INTERVIEW.length, 12);

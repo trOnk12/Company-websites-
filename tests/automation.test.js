@@ -35,25 +35,13 @@ test.describe('service page without scripts', () => {
   });
 });
 
-test('the brand service page shows the A/B evidence and starts the interview by email', async ({ page }) => {
-  await page.goto('/automatyzacja/marka/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Strona, której nie da się pomylić z szablonem.');
-  const evidence = page.getByRole('region', { name: 'Test: zwykłe AI kontra metoda z dowodami' });
-  await expect(evidence.getByText('30/100, odrzucona')).toBeVisible();
-  await expect(evidence.getByText('100/100, przyjęta')).toHaveCount(2);
-  const start = page.getByRole('link', { name: 'Odpowiedz na pytania mailem' });
-  await expect(start).toHaveAttribute('href', /^mailto:m\.pachulski94\+wywiad@gmail\.com\?subject=/);
-  await expect(page.locator('#kontakt').getByText('m.pachulski94+wywiad@gmail.com')).toBeVisible();
-  const example = page.getByRole('img', { name: /Studio Włosów Aurora/ });
-  await example.scrollIntoViewIfNeeded();
-  await expect(example).toBeVisible();
-  await expect.poll(() => example.evaluate(img => img.complete && img.naturalWidth)).toBe(1200);
-  await page.getByText('Pytania z wywiadu').click();
-  await expect(page.locator('#kontakt ol li')).toHaveCount(12);
-});
-
-test('the automation offer links to the brand page', async ({ page }) => {
+test('the service page shows need-based examples and the brand page stays hidden', async ({ page, request }) => {
   await page.goto('/automatyzacja/');
-  await page.getByRole('link', { name: 'Marka i strona z dowodami' }).click();
-  await expect(page).toHaveURL(/\/automatyzacja\/marka\/$/);
+  const examples = page.getByRole('region', { name: 'Co mogę zautomatyzować' });
+  await expect(examples.getByRole('heading', { name: 'Obsługa klientów' })).toBeVisible();
+  await expect(examples.getByRole('heading', { name: 'Tworzenie treści' })).toBeVisible();
+  await expect(examples.locator('.service-examples li')).toHaveCount(6);
+  await expect(examples.getByText('Klienci zapominają o wizytach.')).toBeVisible();
+  await expect(page.locator('a[href*="marka"]')).toHaveCount(0);
+  expect((await request.get('/automatyzacja/marka/')).status()).toBe(404);
 });

@@ -305,7 +305,7 @@ function sitemap(cards) {
     { loc: `${SITE}/learning/`, freq: 'weekly', prio: '0.8' },
     { loc: `${SITE}/korepetycje/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/automatyzacja/`, freq: 'monthly', prio: '0.9' },
-    { loc: `${SITE}/automatyzacja/marka/`, freq: 'monthly', prio: '0.8' },
+    ...(require('./build-automation').BRAND_PAGE_PUBLIC ? [{ loc: `${SITE}/automatyzacja/marka/`, freq: 'monthly', prio: '0.8' }] : []),
     { loc: `${SITE}/measured/`, freq: 'weekly', prio: '0.8' },
     ...fs.readdirSync(path.join(ROOT, 'measured'), { withFileTypes: true })
       .filter(d => d.isDirectory() && fs.existsSync(path.join(ROOT, 'measured', d.name, 'index.html')))

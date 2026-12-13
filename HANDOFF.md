@@ -2,6 +2,14 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 14 December 2026: brand page hidden, need-based examples on /automatyzacja/ (Claude)
+
+Mateusz asked to hide `/automatyzacja/marka/`. `BRAND_PAGE_PUBLIC = false` in `scripts/build-automation.js` stops the page,
+its menu item, the link from `/automatyzacja/` and the sitemap entry; set it to `true` to restore (images are kept in
+`_marka/media/`). `/automatyzacja/` now has "Co mogę zautomatyzować": six examples in two groups (Obsługa klientów,
+Tworzenie treści), each starting from the client's problem and naming what stays with the owner; `EXAMPLE_GROUPS`
+lists only flows that are live and tested (`_automatyzacja/README.md`). Checks and Playwright tests cover both.
+
 ## 13 December 2026: brand service page and evidence skill (Claude)
 
 New Polish page `/automatyzacja/marka/` ("Marka i strona z dowodami"), built by `brandPage()` in
