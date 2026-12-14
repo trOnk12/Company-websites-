@@ -20,6 +20,8 @@ The [Linux scheduler drill](../labs/linux-scheduling/README.md) compares elapsed
 
 The [Kafka handoff drill](../labs/kafka-replay/README.md) verifies real group reassignment on Kafka 4.1.1 after an abrupt consumer exit. The two positions at which A exits separate repeat delivery, duplicate effects and resumption from the next saved offset. The multi-partition rebuild and real SQL effect remain open.
 
+The [million-row PostgreSQL feed](../labs/sql/bookmark-feed-plan.md) compares a common and rare owner on the same global time index, then verifies an owner-first repair and a global feed. The same 20 IDs survive the repair while page accesses fall from 12,047 to 4. Concurrent latency and the cost of maintaining both indexes on permanent data remain open.
+
 | Course | What the current material exercises | Next assessment and acceptance evidence |
 | --- | --- | --- |
 | Android foundations | The [trail-note project](android/practicum.json) traces activity recreation and recovery after process death. The background-work chapter follows a persistent worker through a retry. | **Test a constrained background upload on Android.** Supply an emulator-ready fixture. Hold the network constraint, release it, inject a retry and assert the recorded upload effect occurred once. Retain the worker states and durable records. [Android WorkManager integration testing](https://developer.android.com/develop/background-work/background-tasks/testing/persistent/integration-testing) |

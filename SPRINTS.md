@@ -332,3 +332,7 @@ Added a chapter lesson and a [self-checking scheduler drill](labs/linux-scheduli
 ## Kafka · recover the saved position after a consumer exits
 
 Added a [real-broker exercise](labs/kafka-replay/handoff.html) with a pinned Kafka 4.1.1 setup. Changing how the worker stores a receipt prevents a repeated effect when the same record is delivered twice. Changing when the worker exits determines whether the replacement begins at offset 0 or 1. The skills map keeps the active-peer, SQL and multi-partition checks open.
+
+## SQL · equal result sizes, unequal work
+
+The [million-row feed lab](labs/sql/bookmark-feed-plan.md) checks two owners against the same time-first index. The rare owner's query rejects 990,000 rows. The owner-first index keeps its exact 20 results and fits a 64-block budget. The global feed still uses the time-first index. Measurements under concurrent reads and writes remain open.
