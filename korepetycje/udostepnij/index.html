@@ -13,10 +13,11 @@ h1{font:700 1.6rem/1.2 Georgia,serif;margin:.4rem 0 1rem}
 .go{display:block;width:100%;margin:12px 0 0;padding:16px;border:0;border-radius:8px;background:#174c80;color:#fff;font:700 1.1rem Atkinson,sans-serif;text-align:center;text-decoration:none}
 .go.alt{background:#174d40}.go.ghost{background:#fff;color:#174c80;border:2px solid #174c80}
 .tip{font-size:.92rem;color:#3e635a}#ok{min-height:1.4em;font-weight:700;color:#174d40}
-</style></head><body><main>
+[hidden]{display:none!important}.post{overflow-wrap:anywhere}</style></head><body><main>
 <h1>Udostępnij ofertę</h1>
 <p class="tip">Wybierz tekst, potem jedno dotknięcie. Na Facebooku wybierz „Udostępnij w grupie” i grupę; tekst masz już skopiowany, wystarczy go wkleić.</p>
 <div class="tabs" role="group" aria-label="Wersja tekstu"><button data-i="0" aria-pressed="true">1</button><button data-i="1" aria-pressed="false">2</button><button data-i="2" aria-pressed="false">3</button><button data-i="3" aria-pressed="false">Kurtka</button><button data-i="4" aria-pressed="false">Suma</button><button data-i="5" aria-pressed="false">Pizza</button></div>
+<div id="campaign"><label for="code">Numer ogłoszenia</label> <input type="number" min="4" max="999" step="1" id="code" value="4" inputmode="numeric" style="width:5em;padding:10px;font:inherit"><p class="tip">Do każdej nowej publikacji wybierz kolejny numer z rejestru. Numer pojawi się w linku i w wiadomości z formularza.</p></div>
 <div class="post" id="post"></div>
 <a class="go" id="fb" href="#">Facebook: udostępnij w grupie</a>
 <a class="go alt" id="wa" href="#">WhatsApp</a>
@@ -29,7 +30,10 @@ h1{font:700 1.6rem/1.2 Georgia,serif;margin:.4rem 0 1rem}
 </main>
 <script>
 const URL_ = 'https://pachulski.dev/korepetycje/';
-const LINKS = [URL_, URL_, URL_, '', '', ''];
+const code = document.getElementById('code');
+const LINKS = Array(6).fill('');
+const preset = Number(new URLSearchParams(location.search).get('n'));
+if (Number.isInteger(preset) && preset >= 4 && preset <= 999) code.value = String(preset);
 const POSTS = [
  'Dzień dobry! Jestem Mateusz z Lginia i uczę matematyki od 4 klasy do matury, u ucznia (Lgiń, Wschowa, Sława i okolice) albo online. Pierwsze 20 minut za darmo, potem od 50 zł za godzinę. Na początek wystarczy jedno zadanie, z którym dziecko ma kłopot: rozrysujemy je razem krok po kroku.',
  'Dzień dobry! Ułamki, procenty, zadania tekstowe? Uczę matematyki od 4 klasy do matury, online albo na miejscu (Lgiń, Wschowa, Sława i okolice), jeden na jeden, od 50 zł za 60 minut. Także egzamin ósmoklasisty i matura. Najpierw rysujemy, potem liczymy. Pierwsze 20 minut za darmo. Na stronie są przykładowe zadania z rozwiązaniami.',
@@ -43,12 +47,21 @@ const text = () => LINKS[i] ? POSTS[i] + '\nTel. +48 789 174 023\n\n' + LINKS[i]
 const ok = m => { document.getElementById('ok').textContent = m; };
 const copy = async () => { try { await navigator.clipboard.writeText(text()); ok('Skopiowano. Wklej w poście.'); } catch { ok('Zaznacz tekst powyżej i skopiuj.'); } };
 const show = () => {
+  document.getElementById('campaign').hidden = i >= 3;
+  const valid = i >= 3 || (code.value && code.validity.valid);
+  for (const id of ['fb','wa','mess','copy']) document.getElementById(id).hidden = !valid;
+  if (!valid) {
+    document.getElementById('post').textContent = 'Wpisz numer od 4 do 999.';
+    return;
+  }
+  if (i < 3) LINKS[i] = URL_ + '?utm_content=M' + String(code.valueAsNumber).padStart(2,'0');
   document.getElementById('post').textContent = text();
   document.getElementById('fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(LINKS[i] || URL_);
   document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(text());
   document.getElementById('mess').href = 'fb-messenger://share/?link=' + encodeURIComponent(LINKS[i] || URL_);
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
 };
+code.addEventListener('input', () => {ok('');show();});
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { i = +b.dataset.i; show(); }));
 document.querySelectorAll('#fb,#wa,#mess,a[href*="olx"]').forEach(a => a.addEventListener('click', copy));
 document.getElementById('copy').addEventListener('click', copy);

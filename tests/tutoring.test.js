@@ -12,7 +12,8 @@ test.describe('Tutoring page', () => {
     expect([].concat(ld.offers).map(o => o.price)).toEqual(['50', '60']);
     expect(ld.provider.telephone).toBe('+48789174023');
     for (const href of ['tel:+48789174023', 'sms:+48789174023', 'https://wa.me/48789174023']) {
-      await expect(page.locator(`main a[href="${href}"]`)).toBeVisible();
+      const contacts = await page.evaluate(() => matchMedia('(pointer:coarse)').matches) ? '.thumbbar' : '.contact-line';
+      await expect(page.locator(`${contacts} a[href^="${href}"]`)).toBeVisible();
     }
     await expect(page.locator('#pytania summary')).toHaveText(/płatność.*odwoływanie/i);
     await expect(page.locator('body')).not.toContainText(/rozszerzona|ograniczona liczba/i);
@@ -62,7 +63,7 @@ test('each offer text includes the phone and copies the same text as WhatsApp', 
     await variant.click();
     const post = await page.locator('#post').innerText();
     expect(post).toContain('+48 789 174 023');
-    expect(post).toContain('https://pachulski.dev/korepetycje/');
+    expect(post).toContain('https://pachulski.dev/korepetycje/?utm_content=M04');
     const href = await page.locator('#wa').getAttribute('href');
     expect(new URL(href).searchParams.get('text')).toBe(post);
     await page.locator('#copy').click();
@@ -76,4 +77,44 @@ test('a Facebook link to the puzzle opens its solution card, and phones get a re
   await expect(page.locator('#procenty')).toContainText('192');
   expect(await page.locator('.cta-touch').getAttribute('href')).toMatch(/^sms:\+48789174023\?&body=Dzie/);
   expect((await page.request.get('/korepetycje/fb/zagadka.jpg')).status()).toBe(200);
+});
+
+test('a tutoring draft follows the parent across channels and clears on a new week', async ({page}) => {
+  await page.goto('/korepetycje/?utm_content=m04');
+  await page.click('#propose');
+  await expect(page.locator('#termin')).toHaveJSProperty('open', true);
+  await page.click('#next');
+  await page.locator('#days button').first().click();
+  await page.fill('#hour', '15:30');
+  await page.fill('#topic', 'kąty & 20% + ?');
+  await page.click('form .cta');
+  const message = await page.locator('#message').textContent();
+  expect(message).toContain('15:30');
+  expect(message).toContain('kąty & 20% + ?');
+  expect(message).toContain('Kod ogłoszenia: M04');
+  const links = page.locator('.routes a, .thumbbar a:not([href^="tel:"]), .cta-desk');
+  await expect(links).toHaveCount(6);
+  for (const link of await links.all()) {
+    const params = new URL(await link.getAttribute('href') || '').searchParams;
+    expect(params.get('text') || params.get('body')).toEqual(message);
+  }
+  await page.click('#next');
+  await expect(page.locator('#draft')).toBeHidden();
+  await expect(page.locator('#date')).toHaveValue('');
+  await expect(page.locator('.thumbbar a[href^="sms:"]')).not.toHaveAttribute('href', /15%3A30/);
+  await page.goto('/korepetycje/?utm_content=invalid#czekolada');
+  await expect(page.locator('#czekolada')).toHaveJSProperty('open', true);
+  await expect(page.locator('.cta-touch')).not.toHaveAttribute('href', /invalid/);
+});
+
+test('individual sharing links support numbered campaigns without tagging puzzles', async ({page}) => {
+  await page.goto('/korepetycje/udostepnij/?n=17');
+  await expect(page.locator('#post')).toContainText('utm_content=M17');
+  await page.fill('#code','1000');
+  await expect(page.locator('#copy')).toBeHidden();
+  await page.fill('#code','9');
+  await expect(page.locator('#post')).toContainText('utm_content=M09');
+  await page.click('[data-i="3"]');
+  await expect(page.locator('#campaign')).toBeHidden();
+  await expect(page.locator('#post')).not.toContainText('utm_content');
 });

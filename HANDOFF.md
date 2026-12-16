@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 16 December 2026 · Tutoring contact flow (Codex)
+
+The Polish tutoring page now reuses a single proposed lesson across SMS, WhatsApp and email, invalidates the draft on week changes and supports the optional A/B/C or M04-style campaign code. The sharing helper accepts ?n=4 through 999. Allocate a fresh number in the Notion publication log per post. Codes describe the originating link only. No messages are sent automatically. Use tests/tutoring.test.js and verify native messaging apps separately.
+
 ## 14 December 2026: brand page hidden, need-based examples on /automatyzacja/ (Claude)
 
 Mateusz asked to hide `/automatyzacja/marka/`. `BRAND_PAGE_PUBLIC = false` in `scripts/build-automation.js` stops the page,
