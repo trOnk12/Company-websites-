@@ -113,9 +113,34 @@ AssertionError: The old query's cleanup removed Cara's pending read
 
 Restore the original line and run again. Both orders now end with Cara getting 125250.
 
-For a separate database server, run a different check while many requests arrive at once. Record when the service asks to stop a query, when the database confirms it has stopped and whether a connection can answer another query afterward.
+The next drill checks the same stop boundary when the database runs in a separate process and the service connects over the network.
 
 - Why does starting a second query before the first one exits help test the repair?::Both reads use the same west key. The first read must leave the second read's entry alone when it exits.
+
+## Go deeper: When is the PostgreSQL connection reusable?
+
+Ben has stopped waiting. One connection to a separate PostgreSQL server still has a query for west in flight. To hold the query in place, the drill uses an **advisory lock**, a named lock requested explicitly by SQL. A second connection holds the lock in an open transaction. A third connection observes the waiting query and reads east independently.
+
+The Python driver, the library that sends SQL and reads replies, asks the server to stop the query. It can return from sending the request before the running query reports how it ended. Ben's cancelled statement leaves his transaction open and failed. In this drill, the service must end the failed transaction before the connection can run Cara's query. A rollback ends the transaction and discards its uncommitted changes.
+
+Assume the database has just reported that Ben's query ended with an error. The second connection releases its lock. Cara borrows Ben's connection to read west. Predict the result if she sends her query immediately. What if the service rolls back Ben's transaction first?
+
+Save [the PostgreSQL drill](https://pachulski.dev/labs/read-path/postgres_cancel.py). Use a disposable PostgreSQL 17 database and Python 3.11 or newer. Install the pinned driver into a Python virtual environment, a local environment for the drill's dependencies. In the directory with the script, run the commands below. Replace the sample database name with yours and use the address and port of your local PostgreSQL server directly.
+
+```sh
+python3 -m pip install 'psycopg[binary]==3.2.13'
+python3 postgres_cancel.py 'host=127.0.0.1 dbname=course_lab' --skip-rollback
+python3 postgres_cancel.py 'host=127.0.0.1 dbname=course_lab'
+```
+
+PostgreSQL first reports that Ben's query was cancelled. The observer sees the original query has stopped but its transaction is still open and failed. In the first run, Cara's first query is rejected because the old transaction has failed. The script rolls it back and retries. In the second run Cara's query works on the first attempt because the script rolls back before sending it. The original server process ID stays the same through recovery in both runs.
+
+```text
+57014  Query cancelled
+25P02  Current transaction is aborted
+```
+
+- If the driver has sent the stop request, why still wait for the original query's result?::The request can reach the server after the query has already ended. A return from sending it does not identify how that query ended.
 
 ## Check yourself
 
@@ -128,3 +153,5 @@ For a separate database server, run a different check while many requests arrive
 - [Python · Future.result](https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result) — “this method will wait up to timeout seconds”
 - [Python · SQLite progress handler](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler) — “Returning a non-zero value from the handler function will terminate the currently executing query”
 - [MDN · Promise.race](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race)
+- [PostgreSQL 17 · Canceling requests](https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-CANCELING-REQUESTS)
+- [Psycopg 3.2 · Connection.cancel_safe](https://www.psycopg.org/psycopg3/docs/api/connections.html#psycopg.Connection.cancel_safe)

@@ -336,3 +336,7 @@ Added a [real-broker exercise](labs/kafka-replay/handoff.html) with a pinned Kaf
 ## SQL · equal result sizes, unequal work
 
 The [million-row feed lab](labs/sql/bookmark-feed-plan.md) checks two owners against the same time-first index. The rare owner's query rejects 990,000 rows. The owner-first index keeps its exact 20 results and fits a 64-block budget. The global feed still uses the time-first index. Measurements under concurrent reads and writes remain open.
+
+## Distributed system design · check a connection after stopping a query
+
+The [PostgreSQL drill](labs/read-path/postgres-cancel.md) observes the lock wait, reports the cancelled query and checks reuse of the same connection both before and after rollback. Integrating a real pool and measuring capacity under load remains open.

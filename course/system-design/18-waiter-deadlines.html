@@ -71,9 +71,9 @@
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-18">
         <p id="builds-on-18"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="16"><details><summary>Puzzle 16: Can two cache misses share one read?</summary><p>Sharing a pending result by key removes duplicate work while that result is being fetched.</p><p><a href="16-coalescing.html">Review puzzle 16</a></p></details></li><li data-block="17"><details><summary>Puzzle 17: When is it worth calling a failing dependency again?</summary><p>A circuit breaker refuses work while open and limits the probes that test recovery.</p><p><a href="17-circuit-breaker.html">Review puzzle 17</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="16-coalescing.html">16</a> → <a href="17-circuit-breaker.html">17</a>. Know them already? Start here.</p>
-      </aside>
+        <ul><li data-block="1"><details><summary>Puzzle 1: How much traffic arrives after a concert?</summary><p>The daily total tells you how much work arrived in a day. To test a busy period, count how much arrived in that period and how long it lasted.</p><p><a href="01-demand.html">Review puzzle 1</a></p></details></li><li data-block="3"><details><summary>Puzzle 3: How does the database choose a winner?</summary><p>Check that a space is free at the moment you take it. Save the booking only when that change succeeds.</p><p><a href="03-conditional-write.html">Review puzzle 3</a></p></details></li><li data-block="16"><details><summary>Puzzle 16: Can two cache misses share one read?</summary><p>Sharing a pending result by key removes duplicate work while that result is being fetched.</p><p><a href="16-coalescing.html">Review puzzle 16</a></p></details></li><li data-block="17"><details><summary>Puzzle 17: When is it worth calling a failing dependency again?</summary><p>A circuit breaker refuses work while open and limits the probes that test recovery.</p><p><a href="17-circuit-breaker.html">Review puzzle 17</a></p></details></li></ul>
+        <p class="small">Starting from zero? The blocks under this puzzle are 5 puzzles: <a href="00-promise.html">0</a> → <a href="01-demand.html">1</a> → <a href="03-conditional-write.html">3</a> → <a href="16-coalescing.html">16</a> → <a href="17-circuit-breaker.html">17</a>. Know them already? Start here.</p>
+      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../android/00-a-running-app-is-a-process.html"><b>process</b></a> <span class="small">Android from the foundation, puzzle 0: A running app is a process</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>The circuit breaker currently allows calls. Ada and Ben ask the same worker for the west map. Request coalescing gives them one pending storage read. Ada can wait 400 milliseconds. Ben can wait six seconds. Storage has not replied when Ada's time runs out. When Ada gets a timeout, is Ben still waiting? What must happen before his six-second deadline for him to receive the map?</p>
@@ -212,8 +212,25 @@ except TimeoutError:
 <p>The first order still passes. The second stops at this failed check because the old query found the west key and removed Cara's entry.</p>
 <pre><code class="language-text">AssertionError: The old query's cleanup removed Cara's pending read</code></pre>
 <p>Restore the original line and run again. Both orders now end with Cara getting 125250.</p>
-<p>For a separate database server, run a different check while many requests arrive at once. Record when the service asks to stop a query, when the database confirms it has stopped and whether a connection can answer another query afterward.</p>
+<p>The next drill checks the same stop boundary when the database runs in a separate process and the service connects over the network.</p>
 <details class="recall"><summary>Why does starting a second query before the first one exits help test the repair?</summary><p>Both reads use the same west key. The first read must leave the second read's entry alone when it exits.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-when-is-the-postgresql-connection-reusable">
+        <summary><span class="depth-label">Go deeper</span>When is the PostgreSQL connection reusable?</summary>
+        <div class="depth-content">
+<p>Ben has stopped waiting. One connection to a separate PostgreSQL server still has a query for west in flight. To hold the query in place, the drill uses an <b>advisory lock</b>, a named lock requested explicitly by SQL. A second connection holds the lock in an open transaction. A third connection observes the waiting query and reads east independently.</p>
+<p>The Python driver, the library that sends SQL and reads replies, asks the server to stop the query. It can return from sending the request before the running query reports how it ended. Ben's cancelled statement leaves his transaction open and failed. In this drill, the service must end the failed transaction before the connection can run Cara's query. A rollback ends the transaction and discards its uncommitted changes.</p>
+<p>Assume the database has just reported that Ben's query ended with an error. The second connection releases its lock. Cara borrows Ben's connection to read west. Predict the result if she sends her query immediately. What if the service rolls back Ben's transaction first?</p>
+<p>Save <a href="/labs/read-path/postgres_cancel.py">the PostgreSQL drill</a>. Use a disposable PostgreSQL 17 database and Python 3.11 or newer. Install the pinned driver into a Python virtual environment, a local environment for the drill's dependencies. In the directory with the script, run the commands below. Replace the sample database name with yours and use the address and port of your local PostgreSQL server directly.</p>
+<pre><code class="language-sh">python3 -m pip install 'psycopg[binary]==3.2.13'
+python3 postgres_cancel.py 'host=127.0.0.1 dbname=course_lab' --skip-rollback
+python3 postgres_cancel.py 'host=127.0.0.1 dbname=course_lab'</code></pre>
+<p>PostgreSQL first reports that Ben's query was cancelled. The observer sees the original query has stopped but its transaction is still open and failed. In the first run, Cara's first query is rejected because the old transaction has failed. The script rolls it back and retries. In the second run Cara's query works on the first attempt because the script rolls back before sending it. The original server process ID stays the same through recovery in both runs.</p>
+<pre><code class="language-text">57014  Query cancelled
+25P02  Current transaction is aborted</code></pre>
+<details class="recall"><summary>If the driver has sent the stop request, why still wait for the original query's result?</summary><p>The request can reach the server after the query has already ended. A return from sending it does not identify how that query ended.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
@@ -241,7 +258,7 @@ except TimeoutError:
 <p class="fb ok opt-2"><b>Right.</b> It deliberately has no completed-answer cache.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result">Python · Future.result</a> — “this method will wait up to timeout seconds”</li><li><a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler">Python · SQLite progress handler</a> — “Returning a non-zero value from the handler function will terminate the currently executing query”</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race">MDN · Promise.race</a></li></ul></details>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result">Python · Future.result</a> — “this method will wait up to timeout seconds”</li><li><a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler">Python · SQLite progress handler</a> — “Returning a non-zero value from the handler function will terminate the currently executing query”</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race">MDN · Promise.race</a></li><li><a href="https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-CANCELING-REQUESTS">PostgreSQL 17 · Canceling requests</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/api/connections.html#psycopg.Connection.cancel_safe">Psycopg 3.2 · Connection.cancel_safe</a></li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>One caller can stop waiting while a shared operation still serves another caller.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">In the final project, decide which caller may stop waiting, which operation continues and what evidence the next attempt must consult.</p>

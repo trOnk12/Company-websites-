@@ -1,5 +1,9 @@
 # Distributed system design review
 
+## 18 December 2026 · Reuse the connection after stopping a PostgreSQL query
+
+The first reader expected the next query to work as soon as the old one stopped. The revision identifies the failed transaction before the prediction, and a second reader then predicted both outcomes. The final prompt also makes the release of the lock explicit. The technical review confirmed the driver call, server evidence and same-session check. The optional exercise keeps the earlier three questions and both existing local drills.
+
 ## 13 December 2026 · Handoff on a real Kafka broker
 
 The learner predicted all three deliveries and effect stores before looking at the answer and scored the lesson 8/10. The revised lab states what B does before asking for the final offset, explains the heartbeat and includes a sample console result. The technical review distinguished A's initial read from its explicit offset-0 commit. The revised fixture handles one record per poll and uses a pinned broker configuration bound to loopback. A failed trial may leave temporary groups on the disposable broker. No new diagram or progress migration was needed.

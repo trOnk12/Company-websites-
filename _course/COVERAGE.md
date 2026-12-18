@@ -10,7 +10,9 @@ The [assigned-seat puzzle](system-design/14-design-review.md) tests why a correc
 
 The [system design practice map](system-design/PRACTICE-MAP.md) records the hands-on transfer exercise for all 19 distributed design puzzles. The last four use a shared runnable model. Three new cases distinguish equal request counts from equal work, a stuck probe from a timed-out probe, and two expired callers from a stopped storage read. The separate HTTP fixture measures actual replies and origin calls for one and two service copies, including the case where both callers have left while the read remains pending.
 
-The [local query cancellation drill](../labs/read-path/cancel_last_waiter.py) adds the other policy. When the last caller leaves, it requests a stop and asserts that SQLite returns `SQLITE_INTERRUPT`. Changing the old query's cleanup reproduces the loss of a newer pending read for the same key. The networked database driver and connection reuse under load remain open.
+The [local query cancellation drill](../labs/read-path/cancel_last_waiter.py) adds the other policy. When the last caller leaves, it requests a stop and asserts that SQLite returns `SQLITE_INTERRUPT`. Changing the old query's cleanup reproduces the loss of a newer pending read for the same key.
+
+The [PostgreSQL cancellation drill](../labs/read-path/postgres-cancel.md) now checks cancellation across TCP and verifies that rolling back a failed transaction makes the same connection usable again. The end-to-end pool and load assessment remains open.
 
 The [conditional-write drill](system-design/03-conditional-write.md) separates a count of zero from an update returning no rows and a successful update returning the new value zero. Removing only the write's condition stores −1 even though the earlier count is zero. This demonstrates a foundational SQL diagnostic skill in SQLite. The production-sized SQL plan assessment remains open in the skills map.
 
