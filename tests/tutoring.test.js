@@ -118,3 +118,54 @@ test('individual sharing links support numbered campaigns without tagging puzzle
   await expect(page.locator('#campaign')).toBeHidden();
   await expect(page.locator('#post')).not.toContainText('utm_content');
 });
+
+
+test('tutoring analytics records safe campaign and funnel events, never form text', async ({page, request}) => {
+  // Mock the production URL and analytics endpoint, so no real visits are recorded.
+  const html = await (await request.get('/korepetycje/')).text();
+  const hits = [];
+  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', {get: () => false}));
+  await page.route('https://pachulski.dev/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    return path === '/korepetycje/' ? route.fulfill({contentType:'text/html; charset=utf-8', body:html}) :
+      route.fulfill({status:200, body:''});
+  });
+  await page.route('https://tronk12.goatcounter.com/**', route => {
+    hits.push({url: new URL(route.request().url()), headers:route.request().headers()});
+    return route.fulfill({status:200, body:''});
+  });
+  await page.goto('https://pachulski.dev/korepetycje/?utm_content=m04&private=SECRET', {
+    referer:'https://m.facebook.com/groups/987?user=SECRET'
+  });
+  await expect.poll(() => hits.length).toBe(1);
+  expect(hits[0].url.searchParams.get('p')).toBe('/korepetycje/');
+  expect(hits[0].url.searchParams.get('r')).toBe('facebook');
+  expect(new URLSearchParams(hits[0].url.searchParams.get('q')).get('utm_campaign')).toBe('tutoring-M04');
+  await page.click('#propose');
+  await page.click('#next');
+  await page.locator('#days button').first().click();
+  await page.fill('#hour', '17:00');
+  await page.fill('#topic', 'SECRET STUDENT 1234');
+  await page.click('form button.cta');
+  await expect(page.locator('#message')).toContainText('SECRET STUDENT 1234');
+  await page.evaluate(() => document.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) event.preventDefault();
+  }, true));
+  await page.click('#draft-wa');
+  await page.click('#procenty > summary');
+  await page.click('#pytania > summary');
+  await expect.poll(() => hits.length).toBe(6);
+  expect(hits.map(hit => hit.url.searchParams.get('p')).sort()).toEqual([
+    '/korepetycje/','tutoring/booking-open/M04','tutoring/booking-draft/M04',
+    'tutoring/contact-whatsapp-booking/M04','tutoring/example-procenty/M04','tutoring/faq-open/M04'
+  ].sort());
+  for (const hit of hits) {
+    expect(hit.url.href).not.toContain('SECRET');
+    expect(hit.url.href).not.toContain('1234');
+    expect(hit.headers.referer).toBeUndefined();
+  }
+  await page.click('#analytics-optout');
+  await page.reload();
+  await page.click('#propose');
+  expect(hits).toHaveLength(6);
+});
