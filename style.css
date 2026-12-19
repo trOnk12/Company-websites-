@@ -577,225 +577,6 @@ pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tutor-prompt { width: 100%; font: inherit; font-size: .85rem; line-height: 1.45; padding: .75rem; border: 1px solid var(--line, #d8d2c4); border-radius: 8px; background: var(--card, #fff); color: inherit; resize: vertical; }
 .take-grid button.button { font: inherit; font-weight: 600; cursor: pointer; }
 
-/* Music recipes: one row per control, drawn the way the control is set */
-.settings { list-style: none; padding: 0; margin: 1rem 0 1.5rem; border-top: 1px solid var(--rule); }
-.setting { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: .25rem 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--rule); }
-.setting .control { font-family: var(--mono); font-size: .82rem; font-weight: 600; letter-spacing: .02em; }
-.setting .value { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-weight: 600; }
-.setting .value .text { font-weight: 600; }
-.setting .why { grid-column: 2; color: var(--muted); font-size: .9rem; line-height: 1.45; }
-@media (max-width: 34rem) { .setting { grid-template-columns: 1fr; } .setting .why { grid-column: 1; } }
-.knob { width: 2.6rem; height: 2.6rem; flex: none; }
-.knob .k-track { fill: none; stroke: var(--rule); stroke-width: 3; stroke-linecap: round; }
-.knob .k-arc { fill: none; stroke: var(--accent-deep); stroke-width: 3; stroke-linecap: round; }
-.knob .k-body { fill: var(--ink); }
-.knob .k-ptr { stroke: var(--bg); stroke-width: 2.4; stroke-linecap: round; }
-.choices { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
-.choice { font-family: var(--mono); font-size: .8rem; font-weight: 500; padding: .15rem .5rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); }
-.choice.on { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
-.recipe-toc ol { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: 0; list-style: none; font-size: .9rem; }
-.recipe section { margin-top: 2rem; }
-
-/* ───────── Music: a sketchbook ─────────
-   Everything here is drawn in ink: the rig, each device's panel with the recipe's knobs, the knobs in the lists,
-   the cassettes. The lines come from scripts/sketch.js (double, wobbly strokes); boxes use hand-drawn borders. */
-@font-face { font-family: "Caveat"; src: url("fonts/caveat-var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: "Special Elite"; src: url("fonts/special-elite-400.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Permanent Marker"; src: url("fonts/permanent-marker-400.woff2") format("woff2"); font-display: swap; }
-
-body:has(article.music) {
-  --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
-  --type: "Special Elite", "Courier New", monospace;
-  --marker: "Permanent Marker", "Caveat", cursive;
-  --paper: #FFFDF7; --ink: #1D1C1A; --muted: #55524B; --pencil: #3A3A3E; --red: #D33A22; --blue: #2456B5; --rule: #C9C1AE; --accent-deep: #2456B5;
-  --bg: var(--paper);
-  --wobble: 255px 14px 225px 16px / 16px 225px 14px 255px;
-  background-color: var(--paper);
-  background-image: radial-gradient(#D8D0BE 1px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-
-.music .eyebrow, .music .eyebrow a { font-family: var(--type); color: var(--muted); }
-.music h1, .music .marker { font-family: var(--marker); font-weight: 400; color: var(--ink); letter-spacing: .01em; }
-.music h1.marker { font-size: clamp(2.6rem, 1.8rem + 4vw, 4.4rem); transform: rotate(-1.5deg); display: inline-block; position: relative; }
-.music h1.marker::after { content: ""; position: absolute; left: -2%; right: -4%; bottom: .05em; height: .32em; background: #FFD84D99; z-index: -1; transform: rotate(-1deg); border-radius: 3px 10px 4px 12px; }
-.music h2 { font-family: var(--marker); font-weight: 400; font-size: clamp(1.45rem, 1.15rem + 1.1vw, 1.95rem); color: var(--ink); }
-.music .lede { color: var(--muted); }
-.music code { background: #1D1C1A0D; color: var(--ink); font-family: var(--type); }
-
-/* Ink drawings */
-.sk { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.sk.thin { stroke-width: 1; opacity: .85; }
-.sk.heavy { stroke-width: 2.2; }
-.sk.ptr { stroke-width: 3.4; stroke: #222; }
-.sk.red { stroke: var(--red); stroke-width: 2; }
-.k-dot { fill: var(--red); }
-.sk-type { font-family: var(--type); font-size: 15px; fill: var(--ink); letter-spacing: .08em; }
-.sk-hand { font-family: var(--hand); font-size: 19px; fill: var(--ink); font-weight: 600; }
-.sk-hand.big { font-size: 24px; }
-.sk-label { font-family: var(--hand); font-size: 15.5px; fill: var(--blue); }
-.rig-sketch { margin: 1.5rem 0 1rem; }
-.rig-sketch svg, .panel-sketch svg { width: 100%; height: auto; display: block; }
-.panel-sketch { margin: 1rem 0 1.25rem; }
-.panel-sketch figcaption { font-family: var(--hand); font-size: 1.15rem; color: var(--muted); margin-top: .1rem; transform: rotate(-.6deg); }
-
-/* J-card header, sketched */
-.jcard { position: relative; border: 2px solid var(--ink); border-radius: var(--wobble); padding: 1.3rem 1.4rem 1.1rem; margin: .5rem 0 1.25rem; background: #FFFFFFAA; }
-.jcard .side { font-family: var(--type); font-size: .82rem; color: var(--red); margin: 0 0 .2rem; letter-spacing: .08em; text-transform: uppercase; }
-.jcard h1 { font-size: clamp(2.3rem, 1.6rem + 3.4vw, 3.8rem); line-height: 1.05; margin: 0 0 .3rem; }
-.jcard .mood { font-family: var(--hand); font-size: 1.6rem; color: var(--blue); margin: 0; transform: rotate(-1deg); }
-.jfields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .4rem 1.2rem; margin: 1rem 0 0; }
-.jfields div { border-bottom: 2px solid var(--ink); border-radius: 0 0 40px 6px / 0 0 4px 2px; display: flex; align-items: baseline; gap: .5rem; }
-.jfields dt { font-family: var(--type); font-size: .76rem; text-transform: uppercase; color: var(--muted); }
-.jfields dd { margin: 0; font-family: var(--hand); font-size: 1.45rem; line-height: 1.1; color: var(--blue); }
-
-/* Signal chain */
-.chain { list-style: none; padding: 0; margin: 1.25rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.8rem; }
-.chain li { position: relative; font-family: var(--type); font-size: .82rem; border: 2px solid var(--ink); border-radius: var(--wobble); padding: .3rem .7rem; line-height: 1.2; background: #fff; }
-.chain li + li::before { content: "→"; font-family: var(--hand); font-size: 1.8rem; line-height: 1; color: var(--red); position: absolute; left: -1.5rem; top: 50%; transform: translateY(-55%); }
-.chain span { display: block; font-family: var(--hand); font-size: 1.05rem; color: var(--blue); }
-@media (max-width: 40rem) { .chain { flex-direction: column; align-items: flex-start; gap: 1.5rem; } .chain li + li::before { content: "↓"; left: 1rem; top: -1.6rem; transform: none; } }
-
-/* Sections: device pages framed by hand */
-.music section { margin-top: 2.75rem; }
-.music section.device { border: 2px solid var(--ink); border-radius: var(--wobble); padding: 1.3rem 1.2rem .6rem; background: #FFFFFFB3; }
-.music section.device:nth-of-type(odd) { transform: rotate(.3deg); } .music section.device:nth-of-type(even) { transform: rotate(-.3deg); }
-.music section.device > h2 { margin-bottom: .3rem; }
-.dev-oxi { --dev: #3B3B3B; } .dev-pf { --dev: #2456B5; } .dev-gc { --dev: #C0571B; } .dev-ns { --dev: #6A49B5; }
-.music section.device > h2::after { content: ""; display: block; height: 6px; width: 7rem; margin-top: .2rem; border-radius: 50%; background: var(--dev); opacity: .35; transform: rotate(-1deg); }
-
-/* Rows */
-.music .settings { border-top: 2px solid var(--ink); padding: 0; margin-top: .5rem; }
-.music .setting { border-bottom: 1px dashed var(--rule); padding: .6rem 2rem .6rem 0; cursor: pointer; position: relative; }
-.music .setting:last-child { border-bottom: 0; }
-.music .setting .control { font-family: var(--type); font-size: .82rem; font-weight: 400; letter-spacing: .03em; color: var(--ink); text-transform: uppercase; }
-.music .setting .value .v { font-family: var(--hand); font-size: 1.45rem; line-height: 1; color: var(--pencil); }
-.music .setting .value .text { font-family: var(--hand); font-size: 1.35rem; line-height: 1.15; color: var(--pencil); }
-.music .setting .why { font-family: var(--hand); font-size: 1.22rem; line-height: 1.2; color: var(--blue); }
-.music .knob { width: 3.2rem; height: 3.2rem; }
-.music .choices { gap: .15rem .55rem; }
-.music .choice { font-family: var(--type); font-size: .82rem; border: 0; background: none; color: var(--muted); padding: .2rem .35rem; position: relative; }
-.music .choice.on { color: var(--ink); background: none; }
-.music .choice.on::after { content: ""; position: absolute; inset: -4px -7px; border: 2px solid var(--red); border-radius: 52% 46% 55% 44% / 58% 50% 52% 44%; transform: rotate(-4deg); }
-.music .setting::after { content: ""; position: absolute; right: .1rem; top: .7rem; width: 1.1rem; height: 1.1rem; border: 2px solid var(--ink); border-radius: 3px 6px 2px 5px; transform: rotate(3deg); }
-.music .setting.ticked::after { content: "✓"; border-color: transparent; font-family: var(--marker); color: var(--red); font-size: 1.6rem; line-height: .9; width: auto; height: auto; right: 0; top: .35rem; transform: rotate(-8deg); }
-.music .setting.ticked .control { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
-.music .setting button.control { border: 0; padding: 0; background: transparent; text-align: left; cursor: pointer; }
-.music .setting:has(button:focus-visible) { outline: 2px dashed var(--blue); outline-offset: 2px; }
-.music.compact .setting .why { display: none; }
-.music.compact .setting { padding-top: .35rem; padding-bottom: .35rem; }
-
-/* Notes */
-.music #you-got-it-right-when, .music #if-it-sounds-wrong { border: 2px solid var(--ink); border-radius: var(--wobble); background: #FFF3A6; padding: 1rem 1.2rem .5rem; transform: rotate(-1deg); max-width: 34rem; box-shadow: 4px 5px 0 #1D1C1A22; }
-.music #if-it-sounds-wrong { background: #FFD6DF; transform: rotate(.8deg); margin-left: auto; }
-.music #you-got-it-right-when li, .music #if-it-sounds-wrong li { font-family: var(--hand); font-size: 1.35rem; line-height: 1.25; }
-
-.music .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin: 1rem 0 .5rem; }
-.music .tick-count { font-family: var(--hand); font-size: 1.35rem; color: var(--red); }
-.music .recipe-toc ol { font-family: var(--type); font-size: .82rem; gap: .2rem 1rem; }
-.music .recipe-toc a { color: var(--ink); }
-.music .pager { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-top: 3rem; }
-
-/* The tape shelf: sketched cassettes with handwritten labels */
-.shelf { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); gap: 2rem 1.6rem; }
-.cassette > a { display: block; position: relative; text-decoration: none; color: var(--ink); transition: transform .2s; }
-.cassette:nth-child(3n+1) > a { transform: rotate(-1.2deg); } .cassette:nth-child(3n+2) > a { transform: rotate(1deg); } .cassette:nth-child(3n) > a { transform: rotate(-.4deg); }
-.cassette > a:hover, .cassette > a:focus-visible { transform: translateY(-5px) rotate(0); }
-.c-sk { width: 100%; height: auto; display: block; }
-.c-side { position: absolute; right: 12%; top: 13%; font-family: var(--type); font-size: .75rem; color: var(--muted); }
-.c-title { position: absolute; left: 11%; right: 14%; top: 13%; font-family: var(--marker); font-size: clamp(1.05rem, .9rem + .5vw, 1.3rem); line-height: 1.1; }
-.c-mood { position: absolute; left: 11%; right: 9%; top: 34%; font-family: var(--hand); font-size: 1.1rem; line-height: 1.05; color: var(--c); }
-.c-foot { position: absolute; left: 11%; right: 10%; top: 49%; text-align: left; font-family: var(--type); font-size: .62rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
-.c-note { font-family: var(--hand); font-size: 1.25rem; line-height: 1.2; margin: .6rem .3rem 0; }
-.c-0 { --c: #D33A22; } .c-1 { --c: #2456B5; } .c-2 { --c: #B07A00; } .c-3 { --c: #2F7D5B; } .c-4 { --c: #6A49B5; } .c-5 { --c: #C0571B; }
-@media (prefers-reduced-motion: reduce) { .cassette > a, .music .button { transition: none; } }
-@media (max-width: 40rem) {
-  .rig-sketch, .panel-sketch { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .rig-sketch svg { min-width: 36rem; }
-  .panel-sketch svg { min-width: 30rem; }
-}
-
-/* Recipe layout: the page, and a margin that stays in view on wide screens */
-.music .recipe-grid { display: grid; gap: 1.5rem; }
-.music .recipe-main { min-width: 0; max-width: 46rem; }
-.music .jcard { max-width: 46rem; }
-.music .margin { min-width: 0; }
-@media (min-width: 66rem) {
-  .music .recipe-grid { grid-template-columns: minmax(0, 46rem) 19rem; gap: 3rem; align-items: start; }
-  .music .margin { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
-  .music .recipe-main { grid-column: 1; grid-row: 1; }
-}
-.sound-sketch { margin: 0; border: 2px solid var(--ink); border-radius: var(--wobble); background: #FFFFFFC0; padding: .5rem .6rem .3rem; transform: rotate(1deg); }
-.sound-sketch svg, .steps-sketch svg { width: 100%; height: auto; display: block; }
-.sound-sketch figcaption, .steps-sketch figcaption { font-family: var(--marker); font-size: .95rem; color: var(--red); transform: rotate(-1deg); }
-.steps-sketch { margin: 1rem 0 1.25rem; }
-@media (max-width: 40rem) { .steps-sketch { overflow-x: auto; } .steps-sketch svg { min-width: 34rem; } }
-.margin .chain { flex-direction: column; align-items: flex-start; gap: 1.4rem; margin-top: 1.5rem; }
-.margin .chain li + li::before { content: "↓"; left: 1rem; top: -1.55rem; transform: none; }
-.margin-note { font-family: var(--hand); font-size: 1.25rem; color: var(--blue); transform: rotate(-1.5deg); margin-top: 1.2rem; }
-@media (max-width: 65.99rem) { .margin .chain { flex-direction: row; } .margin .chain li + li::before { content: "→"; left: -1.5rem; top: 50%; transform: translateY(-55%); } }
-@media (max-width: 40rem) { .margin .chain { flex-direction: column; } .margin .chain li + li::before { content: "↓"; left: 1rem; top: -1.6rem; transform: none; } .sound-sketch { max-width: 22rem; } }
-/* Index: wide shelf, readable text */
-.music-index .lede, .music-index > section, .music-index .rig-sketch { max-width: 50rem; }
-.music-index .shelf { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
-
-/* ── Colour: watercolour under the ink ── */
-body:has(article.music) {
-  --pf: #2F6BFF; --gc: #FF7A1A; --ns: #8B4DFF; --oxi: #12B886; --hl: #FFE03A; --pink: #FF4FA0; --pink-ink: #9D1758;
-  --red: #B73120;
-  background-image: radial-gradient(#D5CDB9 1px, transparent 1.2px), radial-gradient(60rem 30rem at 85% 0%, #FFE9F233, transparent 60%), radial-gradient(50rem 30rem at 0% 20%, #E3F1FF66, transparent 60%);
-  background-size: 22px 22px, auto, auto;
-}
-.dev-oxi { --dev: var(--oxi); } .dev-pf { --dev: var(--pf); } .dev-gc { --dev: var(--gc); } .dev-ns { --dev: var(--ns); }
-.wash { fill: var(--dev, var(--c, var(--hl))); opacity: .32; filter: url(#watercolor); mix-blend-mode: multiply; }
-.wash.soft { opacity: .14; }
-.wash.hi { fill: var(--hl); opacity: .45; }
-.c-0 { --c: #F0412A; } .c-1 { --c: #2F6BFF; } .c-2 { --c: #FFB000; } .c-3 { --c: #12B886; } .c-4 { --c: #8B4DFF; } .c-5 { --c: #FF4FA0; }
-.c-mood { color: color-mix(in srgb, var(--c) 80%, #000); }
-
-/* Highlighter swipes */
-.music h1.marker::after { background: var(--hl); opacity: .85; }
-.music section > h2 { display: inline-block; position: relative; z-index: 0; }
-.music section > h2::before { content: ""; position: absolute; left: -.3em; right: -.4em; bottom: .08em; height: .5em; z-index: -1; background: var(--dev, var(--hl)); opacity: .28; border-radius: 4px 14px 6px 12px; transform: rotate(-1deg); }
-.music section.device > h2::before { all: unset; }
-.music section.device > h2 { display: block; }
-.music section.device > h2::after { height: 9px; width: 9rem; opacity: .6; background: var(--dev); border-radius: 40% 60% 50% 50%; filter: url(#watercolor); }
-.music section.device { box-shadow: 6px 6px 0 color-mix(in srgb, var(--dev) 35%, transparent); }
-.music .setting .control { color: color-mix(in srgb, var(--dev, var(--ink)) 70%, #000); }
-.jcard { box-shadow: 7px 7px 0 color-mix(in srgb, var(--pink) 40%, transparent); }
-.jcard .side { color: var(--pink-ink); }
-.chain li { box-shadow: 3px 3px 0 color-mix(in srgb, var(--dev) 55%, transparent); }
-.music #you-got-it-right-when { background: #FFF06A; }
-.music #if-it-sounds-wrong { background: #FFC2DF; }
-.sound-sketch { box-shadow: 6px 6px 0 color-mix(in srgb, var(--hl) 70%, transparent); }
-.music .choice.on::after { border-color: var(--pink); }
-.music .setting.ticked::after { color: var(--pink-ink); }
-.music .tick-count { color: var(--pink-ink); }
-
-/* ── Music typography, take 3: handwriting only where a hand would write; everything you read at length is clean ── */
-body:has(article.music) { --type: "JetBrains Mono", ui-monospace, monospace; font-size: 1.0625rem; }
-.music h1, .music h1.marker, .music .jcard h1 { font-family: var(--hand); font-weight: 700; letter-spacing: 0; line-height: 1; }
-.music h1.marker, .music .jcard h1 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
-.music h1.marker { font-size: var(--title-size); transform: none; }
-.music .jcard h1 { font-size: var(--title-size); }
-.music h2, .music section > h2 { font-family: var(--hand); font-weight: 700; font-size: clamp(1.9rem, 1.5rem + 1.3vw, 2.5rem); line-height: 1.05; letter-spacing: 0; }
-.music .lede { font-size: 1.15rem; line-height: 1.6; color: #3E3B35; max-width: 40rem; }
-.music p, .music li { line-height: 1.65; }
-.music .eyebrow, .music .eyebrow a { font-family: var(--mono); font-size: .85rem; }
-.music .setting .control { font-family: var(--type); font-size: .74rem; letter-spacing: .06em; font-weight: 600; }
-.music .setting .why { font-family: var(--sans); font-size: .93rem; line-height: 1.5; color: #4B5A78; }
-.music .setting .value .v, .music .setting .value .text { font-family: var(--hand); font-weight: 600; font-size: 1.5rem; }
-.music .choice { font-family: var(--type); font-size: .78rem; }
-.music #you-got-it-right-when li, .music #if-it-sounds-wrong li { font-family: var(--sans); font-size: 1rem; line-height: 1.55; }
-.music #you-got-it-right-when h2, .music #if-it-sounds-wrong h2 { font-size: 1.9rem; }
-.c-title { font-family: var(--hand); font-weight: 700; font-size: clamp(1.5rem, 1.2rem + .6vw, 1.8rem); line-height: 1; }
-.c-note { font-family: var(--sans); font-size: .95rem; line-height: 1.5; color: #3E3B35; }
-.c-side, .c-foot { font-family: var(--type); }
-.jcard .side, .jfields dt { font-family: var(--type); }
-.chain li { font-family: var(--type); font-size: .78rem; }
-.recipe-toc ol { font-family: var(--type); }
-.sound-sketch figcaption, .steps-sketch figcaption { font-family: var(--hand); font-weight: 700; font-size: 1.2rem; }
-
 /* Your learning */
 .me section { margin-top: 2.25rem; }
 .me-next { padding-left: 1.2rem; }
@@ -809,121 +590,8 @@ body:has(article.music) { --type: "JetBrains Mono", ui-monospace, monospace; fon
 .me-weak li { margin-bottom: .4rem; }
 .me label.button { cursor: pointer; }
 .me button.button { font: inherit; font-weight: 700; cursor: pointer; }
-/* ───────── Music lessons: the Digitone's screen, checks, and the FM player ───────── */
-.dn-screen { margin: 1.1rem 0 .4rem; background: #141414; color: #EDEDED; border: 2px solid var(--ink); border-radius: 10px 14px 9px 12px; padding: .55rem .6rem .7rem; box-shadow: 3px 3px 0 #1D1C1A55; max-width: 34rem; }
-.dn-head { font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid #EDEDED66; padding: 0 .2rem .35rem; margin-bottom: .45rem; color: #EDEDED; }
-.dn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .35rem; }
-.dn-grid.eight { grid-template-columns: repeat(4, 1fr); }
-.dn-cell { border: 1px solid #EDEDED55; border-radius: 4px; padding: .3rem .25rem .25rem; text-align: center; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.dn-v { font-family: var(--mono); font-size: .92rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-.dn-p { font-family: var(--mono); font-size: .66rem; letter-spacing: .05em; color: #EDEDEDB3; text-transform: uppercase; }
-.dn-cell.on { background: #EDEDED; color: #141414; border-color: #EDEDED; }
-.dn-cell.on .dn-p { color: #141414B3; }
-@media (max-width: 34rem) { .dn-grid.eight { grid-template-columns: repeat(2, 1fr); } }
-.music .lesson blockquote, .music.lesson blockquote { border: 2px solid var(--ink); border-radius: var(--wobble); background: #E8F0FF; margin: 1rem 0; padding: .6rem 1rem; font-size: 1.05rem; }
-.music.lesson blockquote p { margin: .2rem 0; }
-.check { margin: 1.1rem 0; border: 2px dashed var(--ink); border-radius: 12px 8px 14px 9px; background: #FFF3A6; padding: .55rem .9rem; transform: rotate(-.4deg); }
-.check summary { cursor: pointer; font-weight: 600; }
-.check-tag { font-family: var(--marker); color: var(--red); margin-right: .3rem; }
-.check p { font-family: var(--hand); font-size: 1.3rem; line-height: 1.25; color: var(--blue); margin: .5rem 0 .2rem; }
-.fm-toy { margin: 1.25rem 0; border: 2px solid var(--ink); border-radius: var(--wobble); background: #FFFFFFD9; padding: .8rem 1rem .6rem; }
-.fm-head { margin-bottom: .2rem; }
-.fm-tag { font-family: var(--type); font-size: .78rem; color: var(--red); letter-spacing: .08em; text-transform: uppercase; }
-.fm-head b { font-family: var(--marker); font-weight: 400; font-size: 1.15rem; }
-.fm-spec { width: 100%; height: auto; display: block; }
-.fm-rung { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 4; }
-.fm-num { font-family: var(--hand); font-size: 15px; fill: var(--muted); }
-.fm-axis { font-family: var(--hand); font-size: 15px; fill: var(--blue); }
-.fm-base { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.fm-spike { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
-.fm-dot { fill: var(--red); }
-.fm-read { font-family: var(--type); font-size: .82rem; color: var(--muted); margin: .1rem 0 .4rem; }
-.fm-controls { display: grid; gap: .55rem; }
-.fm-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.fm-slider { display: grid; grid-template-columns: minmax(6.5rem, auto) 1fr 3.4rem; gap: .6rem; align-items: center; }
-.fm-slider input { width: 100%; accent-color: var(--red); }
-.fm-name { font-family: var(--type); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-.fm-val { font-family: var(--hand); font-size: 1.3rem; color: var(--pencil); text-align: right; }
-.fm-choices { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-.fm-choices .fm-name { margin-right: .4rem; }
-.fm-choice { font-family: var(--type); font-size: .9rem; min-width: 2.75rem; min-height: 2.75rem; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 8px 12px 7px 10px; cursor: pointer; }
-.fm-choice[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.fm-choice:focus-visible, .fm-slider input:focus-visible { outline: 3px dashed var(--blue); outline-offset: 3px; }
-.fm-status { font-family: var(--hand); font-size: 1.35rem; color: var(--blue); margin: .2rem 0; }
-.fm-toy figcaption { font-family: var(--hand); font-size: 1.15rem; color: var(--muted); margin-top: .35rem; }
-.fm-map { margin: 1rem 0; display: grid; gap: .3rem; }
-.fm-map div { display: flex; gap: .5rem; align-items: baseline; border-bottom: 1px dashed var(--rule); }
-.fm-map dt { font-family: var(--type); font-size: .8rem; text-transform: uppercase; min-width: 6.5rem; }
-.fm-map dd { margin: 0; font-family: var(--hand); font-size: 1.2rem; color: var(--blue); }
-.music .lesson table, .music.lesson table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
-.music.lesson th, .music.lesson td { border-bottom: 1px dashed var(--rule); padding: .4rem .5rem .4rem 0; text-align: left; vertical-align: top; }
-.music.lesson th { font-family: var(--type); font-size: .8rem; text-transform: uppercase; font-weight: 400; border-bottom: 2px solid var(--ink); }
-.music .idea { border: 2px solid var(--ink); border-radius: var(--wobble); background: #E3ECFF; margin: 1rem 0; padding: .55rem 1rem; transform: rotate(.3deg); }
-.music .idea p { margin: .15rem 0; font-size: 1.04rem; }
-.algo-sketch { margin: 1rem 0; max-width: 20rem; }
-.algo-sketch svg { width: 100%; height: auto; display: block; }
-.algo-sketch figcaption { font-family: var(--hand); font-size: 1.1rem; color: var(--muted); }
-.sk.dotted { stroke-dasharray: 2 5; stroke-width: 2.6; }
-/* ───────── Device sketch models (scripts/devices.js): the real panels, in pencil ───────── */
-.dev-sketch { margin: 1rem 0 1.1rem; }
-.dev-sketch svg { width: 100%; height: auto; display: block; }
-.dev-sketch figcaption { font-family: var(--hand); font-size: 1.15rem; color: var(--muted); margin-top: .2rem; transform: rotate(-.5deg); }
-.dev-sketch .wash.soft { opacity: .5; }
-.dev-pf .wash.soft { fill: #2F6BFF22; } .dev-gc .wash.soft { fill: #FF7A1A22; } .dev-ns .wash.soft { fill: #8B4DFF22; } .dev-oxi .wash.soft { fill: #12B88622; } .dev-dn .wash.soft { fill: #55524B1A; }
-.kn-cream { fill: #FBF7EC; } .kn-brown { fill: #B79B74; opacity: .7; } .kn-black { fill: #2B2A28; opacity: .85; }
-.dev-sketch .kn-black + .sk { stroke: var(--ink); }
-.dv-screen { fill: #1D1C1A; opacity: .9; }
-.dv-led { fill: #fff; stroke: none; } .dv-led.on { fill: var(--red); }
-.dv-lit { fill: #FFD84D; opacity: .8; }
-.dev-sketch text { font-family: var(--type); fill: var(--ink); }
-.dv-label { font-size: 13px; letter-spacing: .04em; } .dv-sub { font-size: 11px; fill: var(--muted); }
-.dv-mark { font-size: 11px; fill: var(--muted); } .dv-mark.on, .dv-label.on { fill: var(--red); font-weight: 700; }
-.dv-sec { font-size: 13px; fill: var(--blue); letter-spacing: .1em; paint-order: stroke; stroke: var(--paper); stroke-width: 5px; } .dv-sec.big { font-size: 20px; fill: var(--ink); }
-.dv-small { font-size: 10px; fill: var(--muted); letter-spacing: .06em; }
-.dv-key { font-size: 9px; } .dv-tbl { font-size: 9.5px; fill: var(--muted); } .dv-tbl.on { fill: var(--red); font-weight: 700; }
-.dv-title { font-size: 26px; letter-spacing: .04em; } .dv-logo { font-family: var(--marker) !important; font-size: 30px; }
-.dv-badge { fill: var(--red); } .dv-badge-n { font-family: var(--type); font-size: 11px; fill: #fff !important; font-weight: 700; }
-.sk.ptr.set { stroke: var(--red); }
-.dev-sketch.has-set .dv-ctl:not(.set) { opacity: .42; }
-/* Per device: the drawings have different sizes, so the type is scaled to read the same on the page. */
-.dev-pf .dv-label { font-size: 17px; } .dev-pf .dv-sub, .dev-pf .dv-mark { font-size: 14px; } .dev-pf .dv-sec { font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--paper); stroke-width: 6px; } .dev-pf .dv-sec.big { font-size: 30px; } .dev-pf .dv-badge { r: 15px; } .dev-pf .dv-badge-n { font-size: 18px; } .dev-pf .dv-title { font-size: 40px; } .dev-pf .dv-key { font-size: 15px; }
-.dev-ns .dv-label { font-size: 18px; } .dev-ns .dv-mark, .dev-ns .dv-small { font-size: 15px; } .dev-ns .dv-sec { font-size: 18px; } .dev-ns .dv-badge-n { font-size: 13px; } .dev-ns .dv-badge { r: 12px; }
-.dev-oxi .dv-key { font-size: 8px; } .dev-dn .dv-label { font-size: 9px; } .dev-dn .dv-key { font-size: 8px; } .dev-dn .dv-title { font-size: 14px; }
-.setting .num { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; margin-right: .45rem; border-radius: 50%; background: var(--red); color: #fff; font-family: var(--type); font-size: .72rem; vertical-align: .05em; }
-.dev-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 1rem; }
-.dev-row > .dev-sketch:first-child { flex: 1 1 100%; }
-.dev-row .dev-sketch.inset { width: 8.5rem; margin-top: -.5rem; }
-.rig-drawn { margin: .5rem 0 1.5rem; }
-.rig-drawn summary { font-family: var(--marker); cursor: pointer; font-size: 1.1rem; }
-.rig-grid { display: grid; gap: 1rem 1.5rem; margin-top: .8rem; }
-@media (min-width: 52rem) { .rig-grid { grid-template-columns: 1fr 1fr; } .rig-grid .dev-pf, .rig-grid .dev-oxi { grid-column: 1 / -1; } }
-.dev-dn { max-width: 26rem; }
-/* ───────── Music UX pass ───────── */
-.music-index.course-top { padding-top: var(--hero-space); }
-.music-hero { display: grid; gap: 1rem; align-items: center; }
-@media (min-width: 62rem) { .music-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2.5rem; } .music-hero .rig-sketch { margin: 0; } }
-.hero-links { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.2rem; }
-.hero-links .button { display: inline-flex; align-items: center; text-decoration: none; }
-.music details.setup { border: 2px solid var(--ink); border-radius: var(--wobble); background: #FFFFFFB3; padding: .2rem 1.1rem; margin: .9rem 0; }
-.music details.setup > summary { font-family: var(--marker); font-size: 1.25rem; cursor: pointer; padding: .7rem 0; list-style: none; display: flex; gap: .6rem; align-items: center; }
-.music details.setup > summary::-webkit-details-marker { display: none; }
-.music details.setup > summary::before { content: "+"; font-family: var(--type); color: var(--red); font-size: 1.3rem; width: 1rem; }
-.music details.setup[open] > summary::before { content: "−"; }
-.music details.setup[open] { padding-bottom: 1rem; }
-/* Phones: the title card first, the margin sketches after the recipe; wide panels scroll sideways. */
-@media (max-width: 65.99rem) { .music .margin { order: 2; } }
-@media (max-width: 40rem) {
-  .dev-sketch.dev-pf, .dev-sketch.dev-oxi { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .dev-sketch.dev-pf svg, .dev-sketch.dev-oxi svg { min-width: 40rem; }
-  .dev-sketch.dev-pf figcaption, .dev-sketch.dev-oxi figcaption { position: sticky; left: 0; }
-  .dev-row .dev-sketch.inset svg { min-width: 0; }
-  .nav-links { gap: 0 .95rem; }
-}
-@media (max-width: 40rem) { .dev-sketch.dev-pf:not(.inset) figcaption::after { content: " Swipe sideways for the whole strip."; } }
-@media (max-width: 65.99rem) { .music .margin .margin-note { display: none; } }
+@media (max-width: 40rem) { .nav-links { gap: 0 .95rem; } }
 @media (max-width: 26rem) { .nav-links { gap: 0 .55rem; } .nav-links a { font-size: .95rem; } }
-.music-index h2 { margin-top: 2.6rem; }
-@media (max-width: 40rem) { .dev-sketch.dev-pf figcaption, .dev-sketch.dev-oxi figcaption { max-width: calc(100vw - 2.5rem); } }
 
 /* Course discovery, curriculum and reading navigation */
 .catalog-body { padding-top: 2.5rem; padding-bottom: 3rem; scroll-margin-top: 1rem; }
@@ -1074,9 +742,6 @@ li[data-state='done'] .puzzle-state { color: #245B37; background: #E3EFE1; }
   background: var(--ui-tint);
   color: var(--ui-primary-hover);
   text-decoration: none;
-}
-.site-header:has(a[aria-current="page"][href$="course/"]) .nav-links li:has(a[href$="music/"]) {
-  display: none;
 }
 .home-nav .home-nav-courses,
 :where(body.portal-ui, body:has(.site-header a[aria-current="page"][href$="course/"])) .button.primary {
@@ -1242,6 +907,12 @@ li[data-state='done'] .puzzle-state { color: #245B37; background: #E3EFE1; }
 .example-sources dd { margin: 0; }
 @media (max-width: 34rem) { .example-sources { grid-template-columns: 1fr; gap: .2rem; } .example-sources dd { margin-bottom: .6rem; } }
 .service-section > h2 { max-width: 24ch; }
+.service-offers { list-style: none; padding: 0; }
+.case-comparison { display: grid; gap: .85rem; }
+.case-comparison .workflow-card { margin: 0; border: 1px solid var(--ui-border); }
+.case-comparison .workflow-card + .workflow-card { border-top: 3px solid var(--ui-primary); }
+.case-comparison h3 { margin-top: 0; }
+@media (min-width: 46rem) { .case-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .service-steps { display: grid; gap: 1.25rem; padding-inline-start: 1.5rem; }
 .service-steps li { padding-inline-start: .25rem; }
 .service-steps li::marker { color: var(--ui-primary); font-weight: 700; }
@@ -1253,16 +924,6 @@ li[data-state='done'] .puzzle-state { color: #245B37; background: #E3EFE1; }
   .service-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
 }
 @media (max-width: 34rem) { .catalog-opening .section-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* Music, Side C: a track's sections and the gear behind it */
-.timeline-sketch svg { width: 100%; height: auto; display: block; }
-.tl-list { list-style: none; padding: 0; margin: .6rem 0 0; }
-.tl-list li { padding: .35rem 0; border-bottom: 1px dashed var(--rule); }
-.tl-range { font-family: var(--type); font-size: .82rem; color: var(--muted); }
-.gear-list { list-style: none; padding: 0; }
-.gear-list li { padding: .45rem 0; border-bottom: 1px dashed var(--rule); }
-.gear-src { font-family: var(--type); font-size: .8rem; margin-left: .3rem; }
-.gear-unverified { font-family: var(--type); font-size: .78rem; color: var(--red); margin-left: .3rem; }
 
 /* Measured */
 .report-entry { border-top: 1px solid var(--rule); padding: 1.25rem 0 .5rem; }

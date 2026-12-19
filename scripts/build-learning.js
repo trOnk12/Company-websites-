@@ -176,8 +176,8 @@ function checkCard(card, terms) {
 
 const FAVICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>`;
 
-function page({ title, description, canonical, body, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en' }) {
-  const nav = [['Work', `${base}#work`], ['AI', `${base}#ai`], ['Courses', `${base}course/`], ['Learning', `${base}learning/`], ['Music', `${base}music/`], ['Contact', `${base}#contact`]]
+function page({ title, description, canonical, body, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
+  const nav = [['Work', `${base}#work`], ['AI', `${base}#ai`], ['Courses', `${base}course/`], ['Learning', `${base}learning/`], ['Contact', `${base}#contact`]]
     .map(([n, h]) => `<li><a href="${h}"${n.toLowerCase() === current ? ' aria-current="page"' : ''}>${n}</a></li>`).join('\n          ');
   const header = portalHeader || `<header class="site-header">
     <div class="wrap header-inner">
@@ -224,8 +224,7 @@ ${feed ? `  <link rel="alternate" type="application/atom+xml" title="Mateusz Pac
 
   <main id="main">
 ${body}
-  </main>
-  ${script ? '<noscript>' : ''}<img class="gc" src="${GOATCOUNTER}/count?p=${encodeURIComponent(new URL(canonical).pathname)}" alt="" width="1" height="1">${script ? '</noscript>' : ''}
+  </main>${analyticsImage ? `\n  ${script ? '<noscript>' : ''}<img class="gc" src="${GOATCOUNTER}/count?p=${encodeURIComponent(new URL(canonical).pathname)}" alt="" width="1" height="1">${script ? '</noscript>' : ''}` : ''}
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
@@ -305,6 +304,7 @@ function sitemap(cards) {
     { loc: `${SITE}/learning/`, freq: 'weekly', prio: '0.8' },
     { loc: `${SITE}/korepetycje/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/automatyzacja/`, freq: 'monthly', prio: '0.9' },
+    { loc: `${SITE}/automatyzacja/case-study/`, freq: 'monthly', prio: '0.8' },
     ...(require('./build-automation').BRAND_PAGE_PUBLIC ? [{ loc: `${SITE}/automatyzacja/marka/`, freq: 'monthly', prio: '0.8' }] : []),
     { loc: `${SITE}/measured/`, freq: 'weekly', prio: '0.8' },
     ...fs.readdirSync(path.join(ROOT, 'measured'), { withFileTypes: true })
@@ -312,7 +312,6 @@ function sitemap(cards) {
       .map(d => d.name).sort().reverse().map(name => ({ loc: `${SITE}/measured/${name}/`, freq: 'monthly', prio: '0.7' })),
     ...cards.map(c => ({ loc: `${SITE}/learning/${c.slug}`, freq: 'monthly', prio: '0.6', mod: c.meta.date })),
     ...require('./build-course').courseUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.7' })),
-    ...require('./build-music').musicUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.5' })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

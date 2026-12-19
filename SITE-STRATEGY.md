@@ -1,5 +1,28 @@
 # Website audiences and proposed service
 
+## What to measure now
+
+| Route | Internet signals | Outcome to record separately |
+|---|---|---|
+| Polish services and case study | An offer or case visit, a case link, the enquiry demo choice, and a click to compose an email. B2B campaign codes use the existing F series. | A confirmed inquiry with a real need, an estimate sent, a paid engagement and actual time spent. Use the same time window for visits and inquiries. |
+| Polish tutoring | The existing M-series campaign, visit, timetable and contact-intent events. | A conversation received, first paid lesson and return within 14 days. Record the source only when the code was supplied or the person confirms it. |
+| English courses | Existing lesson and quiz signals. Guided practice additionally counts the first opening of each hint or solution on a page and a checked exercise. | A correct answer to the changed scenario without help. Opening a hint and ticking one's own completion provide different evidence. |
+
+B2B events pass a fixed path and a validated campaign code. An email composer click records intent.
+Reading or sending a message takes place outside the measurement. The site does not send message
+text, unrecognized query values, full referral URLs or contact details in the event path.
+
+The first business case is a design demonstration for the fictional Aurora salon. Real examples
+require an agreed before period, the same denominator after release and approval for any client
+details. The first Facebook test can show the change in one image and link to the case with a distinct
+F-series code. Compare concrete conversations and paid engagements against time spent preparing
+each post before widening distribution.
+
+For return visits to courses, prioritize a short series of runnable incidents. Suggested sequence:
+retry ordering and cancellation, safe payment replay, a slow database feed, and diagnostic logs
+that keep credentials out. Each piece should let a reader change one condition and prove the resulting
+behavior on a local fixture.
+
 **4 December 2026.** The site serves four different visitor tasks. Keep the homepage as Mateusz’s professional identity and give each audience a destination it can share directly. Use the same [component catalogue](DESIGN-SYSTEM.md) across the routes.
 
 ## Service direction · 4 December 2026

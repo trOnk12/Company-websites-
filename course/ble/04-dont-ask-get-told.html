@@ -40,7 +40,6 @@
           <li><a href="../../#ai">AI</a></li>
           <li><a href="../../course/" aria-current="page">Courses</a></li>
           <li><a href="../../learning/">Learning</a></li>
-          <li><a href="../../music/">Music</a></li>
           <li><a href="../../#contact">Contact</a></li>
         </ul>
       </nav>
@@ -62,6 +61,7 @@
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
         <a href="#the-building-block">Mechanism</a>
+        <a href="#go-deeper-which-event-proves-that-the-strap-is-sending">Go deeper</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-4">
@@ -95,7 +95,7 @@
 <li><p>Imagine a live value you could only read: the phone would ask at every meeting: a request and an answer each time, even when nothing changed.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-notify-2">Next →</label></div></li>
 <li><p>Instead, the phone flips a switch on the strap: a <b>descriptor</b>, an extra setting attached to the value, called the <b>CCCD</b>. It writes "on".</p><div class="stepnav"><label for="st-notify-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-notify-3">Next →</label></div></li>
 <li><p>Now, when the value changes, the strap sends it by itself at the next meeting: a <b>notification</b>. <i>Predict: what if the app only turns notifications on in the phone?</i></p><div class="stepnav"><label for="st-notify-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-notify-4">Next →</label></div></li>
-<li><p>Nothing arrives. Turning it on in the phone only prepares the phone; unless the app also writes the strap's switch, it stays off: "connected, but no data".</p><div class="stepnav"><label for="st-notify-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-notify-1">↺ Again</label></div></li>
+<li><p>Nothing arrives. Turning it on in the phone only prepares the phone. This strap starts with its switch off. It stays off without the write: "connected, but no data".</p><div class="stepnav"><label for="st-notify-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-notify-1">↺ Again</label></div></li>
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-notify-1" title="Step 1"></label><label for="st-notify-2" title="Step 2"></label><label for="st-notify-3" title="Step 3"></label><label for="st-notify-4" title="Step 4"></label></div>
 </figure><p class="gif-link"><a href="gifs/notify.gif" download>Save this diagram as a GIF</a></p>
@@ -105,35 +105,55 @@
 <p>Yes: that's a <b>notification</b>. The GATT server sends a characteristic's new value by itself when the server queues an update and the link can carry it, without a separate read request. The meetings still happen; what's saved is the request and answer packets, and delivery still depends on the sensor, radio schedule and available capacity.</p>
 <p>But the strap doesn't notify everyone by default. A characteristic can carry extra settings called <b>descriptors</b>. Descriptors have UUIDs too, and a client can write them. One of them, the <b>CCCD</b> (Client Characteristic Configuration Descriptor, UUID 2902), holds a switch per client: bit 0 on means &quot;notify me&quot;. The client turns notifications on by writing that descriptor on the device.</p>
 <p>On Android, your app gets a <code>BluetoothGatt</code> object when it connects: Android's handle for that connection's GATT client. After service discovery you find the characteristic by its UUIDs. Then turning notifications on takes two separate steps: <code>setCharacteristicNotification()</code> on the phone, and <code>writeDescriptor()</code> to the strap. A short UUID like 2902 is written in full as Bluetooth's standard base number with those four digits in it, which is the long string in the code.</p>
-<pre><code class="language-kotlin">val characteristic = gatt.getService(HEART_RATE).getCharacteristic(MEASUREMENT)   // HEART_RATE and MEASUREMENT: your UUID constants
-gatt.setCharacteristicNotification(characteristic, true)   // 1. on the phone: pass these to my app
-val cccd = characteristic.getDescriptor(UUID.fromString(&quot;00002902-0000-1000-8000-00805f9b34fb&quot;))   // 2902, written in full
-gatt.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)   // 2. on the strap: bit 0 on</code></pre>
-<p><code>setCharacteristicNotification()</code> only tells your own phone to hand this characteristic's notifications to your app. It sends nothing to the strap. <code>writeDescriptor()</code> is what flips the switch on the strap. Skip it, and the strap never sends a thing: the classic &quot;connected, but no data&quot; bug.</p>
+<p>This example assumes Android 13 or later, the required permission to use the connection, a discovered heart-rate characteristic and no other device operation in progress.</p>
+<pre><code class="language-kotlin">fun startSubscription(
+    gatt: BluetoothGatt,
+    characteristic: BluetoothGattCharacteristic
+): Boolean {
+    val cccd = characteristic.getDescriptor(
+        UUID.fromString(&quot;00002902-0000-1000-8000-00805f9b34fb&quot;)
+    ) ?: return false
+    if (!gatt.setCharacteristicNotification(characteristic, true)) return false
+    val started = gatt.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+    if (started == BluetoothStatusCodes.SUCCESS) return true
+    gatt.setCharacteristicNotification(characteristic, false)
+    return false
+}</code></pre>
+<p><code>setCharacteristicNotification()</code> prepares the phone to hand this characteristic's notifications to your app. It does not write the strap's setting. The next call asks to write that setting. Its immediate result <code>BluetoothStatusCodes.SUCCESS</code> means the request was accepted. In the example, <code>startSubscription()</code> returns true at this point, with the write still pending.</p>
+<p>Android reports the write result through <code>onDescriptorWrite()</code>, a function Android calls back into your app. Match the connection, characteristic and descriptor of the pending operation. A matching <code>BluetoothGatt.GATT_SUCCESS</code> confirms the write. A matching failure means report subscription failure and undo local delivery before retrying or ending the connection. Clear the pending operation on disconnect, and ignore results from the discarded connection.</p>
+<p>Keep the first actual measurement as its own event. Android delivers it to onCharacteristicChanged(). Record the order you observe. The write result tells you the setting was applied. A measurement tells you the strap sent data and your app received it. A strap that remembers its earlier setting may already have notifications enabled when you reconnect.</p>
       </section>
+      <details class="depth-puzzle" id="go-deeper-which-event-proves-that-the-strap-is-sending">
+        <summary><span class="depth-label">Go deeper</span>Which event proves that the strap is sending?</summary>
+        <div class="depth-content">
+<p>On a test strap that starts with its notification switch off, record a line for local enable, request acceptance, the matching descriptor result and the first measurement. At each line, write down what the app can now claim. On reconnect, label the new connection separately.</p>
+<details class="recall"><summary>You see request accepted, followed by a matching write failure. What should the screen say?</summary><p>The device is connected, but the attempt to subscribe failed. The app can show a retry or disconnect option. It has no evidence of a working measurement stream.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>
-<p>Instead of phoning the newsroom every hour to ask &quot;anything new?&quot;, you subscribe. But the subscription has two halves: you tell your own mailbox to accept the paper, and you send the form to the newspaper. Do only the first, and your mailbox waits forever.</p>
+<p>Instead of phoning the newsroom every hour to ask &quot;anything new?&quot;, you subscribe. But the subscription has two halves: you tell your own mailbox to accept the paper, and you send the form to the newspaper. If you have no existing subscription, preparing the mailbox alone leaves it empty.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
-<legend>Your app calls <code>setCharacteristicNotification(characteristic, true)</code> and nothing else. The heart rate changes. What arrives?</legend>
-<input type="radio" name="q-04-dont-ask-get-told-1" id="q-04-dont-ask-get-told-1-1"><label for="q-04-dont-ask-get-told-1-1"><span>Only the first change, then the strap waits to be asked</span></label>
-<input type="radio" name="q-04-dont-ask-get-told-1" id="q-04-dont-ask-get-told-1-2"><label for="q-04-dont-ask-get-told-1-2"><span>Every change, right away, as notifications are now on</span></label>
-<input type="radio" name="q-04-dont-ask-get-told-1" id="q-04-dont-ask-get-told-1-3" data-ok><label for="q-04-dont-ask-get-told-1-3"><span>Nothing: the CCCD on the strap was never written</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> No notifications are sent at all until the CCCD is written. <label class="show-me" for="st-notify-2" data-goto="st-notify">Show me step 2 again ↑</label></p>
-<p class="fb no opt-2"><b>Not quite.</b> That call only prepares your own phone. The strap starts sending only when its CCCD is written. <label class="show-me" for="st-notify-4" data-goto="st-notify">Show me step 4 again ↑</label></p>
-<p class="fb ok opt-3"><b>Right.</b> Two steps: your phone, and the switch on the strap.</p>
+<legend>The strap's notification switch is off. Your app calls <code>setCharacteristicNotification(characteristic, true)</code> and nothing else. The heart rate changes. What arrives?</legend>
+<input type="radio" name="q-04-dont-ask-get-told-1" id="q-04-dont-ask-get-told-1-1" data-ok><label for="q-04-dont-ask-get-told-1-1"><span>Nothing: the CCCD on the strap was never written</span></label>
+<input type="radio" name="q-04-dont-ask-get-told-1" id="q-04-dont-ask-get-told-1-2"><label for="q-04-dont-ask-get-told-1-2"><span>Only the first change, then the strap waits to be asked</span></label>
+<input type="radio" name="q-04-dont-ask-get-told-1" id="q-04-dont-ask-get-told-1-3"><label for="q-04-dont-ask-get-told-1-3"><span>Every change, right away, as notifications are now on</span></label>
+<p class="fb ok opt-1"><b>Right.</b> Two steps: your phone, and the switch on the strap.</p>
+<p class="fb no opt-2"><b>Not quite.</b> This strap starts with the switch off. It sends nothing until the phone writes the setting. <label class="show-me" for="st-notify-2" data-goto="st-notify">Show me step 2 again ↑</label></p>
+<p class="fb no opt-3"><b>Not quite.</b> That call only prepares your own phone. The strap starts sending only when its CCCD is written. <label class="show-me" for="st-notify-4" data-goto="st-notify">Show me step 4 again ↑</label></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>Why are notifications cheaper than reading again and again?</legend>
-<input type="radio" name="q-04-dont-ask-get-told-2" id="q-04-dont-ask-get-told-2-1"><label for="q-04-dont-ask-get-told-2-1"><span>Because notifications travel outside the connection events</span></label>
-<input type="radio" name="q-04-dont-ask-get-told-2" id="q-04-dont-ask-get-told-2-2" data-ok><label for="q-04-dont-ask-get-told-2-2"><span>Because it sends one packet only when the value changes, with no request first</span></label>
-<input type="radio" name="q-04-dont-ask-get-told-2" id="q-04-dont-ask-get-told-2-3"><label for="q-04-dont-ask-get-told-2-3"><span>Because notifications are compressed into fewer bytes</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> They still travel at connection events; the saving is the request and answer packets, and fresher values. <label class="show-me" for="st-notify-3" data-goto="st-notify">Show me step 3 again ↑</label></p>
-<p class="fb ok opt-2"><b>Right.</b> No request, and nothing sent when nothing changed.</p>
-<p class="fb no opt-3"><b>Not quite.</b> Same value, same bytes; the saving is not having to ask. <label class="show-me" for="st-notify-1" data-goto="st-notify">Show me step 1 again ↑</label></p>
+<legend>The write request was accepted. What evidence lets you mark the strap's notification setting as confirmed?</legend>
+<input type="radio" name="q-04-dont-ask-get-told-2" id="q-04-dont-ask-get-told-2-1" data-ok><label for="q-04-dont-ask-get-told-2-1"><span>A successful write result for this descriptor on this connection</span></label>
+<input type="radio" name="q-04-dont-ask-get-told-2" id="q-04-dont-ask-get-told-2-2"><label for="q-04-dont-ask-get-told-2-2"><span>A successful result from the previously disconnected strap session</span></label>
+<input type="radio" name="q-04-dont-ask-get-told-2" id="q-04-dont-ask-get-told-2-3"><label for="q-04-dont-ask-get-told-2-3"><span>The earlier local enable reported success</span></label>
+<p class="fb ok opt-1"><b>Right.</b> The immediate check tells you the write can start. The matching result tells you it succeeded.</p>
+<p class="fb no opt-2"><b>Not quite.</b> It belongs to the old connection. Wait for the result on the current one. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<p class="fb no opt-3"><b>Not quite.</b> That prepares the phone and leaves the strap's setting unchanged. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
 <legend>What's the difference between a characteristic and a descriptor?</legend>
@@ -143,8 +163,8 @@ gatt.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)   
 <p class="fb ok opt-2"><b>Right.</b> Value vs a setting about that value.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/generic-attribute-profile--gatt-.html">Bluetooth Core Specification 5.4, Vol 3, Part G: GATT</a> (Client Characteristic Configuration: &quot;Bit 0: Notification. The Characteristic Value shall be notified&quot;; the descriptor value is kept per client)</li><li><a href="https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/uuids/descriptors.yaml">Bluetooth SIG assigned numbers: descriptors</a> (<code>0x2902</code>: Client Characteristic Configuration)</li><li><a href="https://developer.android.com/develop/connectivity/bluetooth/ble/transfer-ble-data">Android Developers: Transfer BLE data</a> (the sample calls <code>setCharacteristicNotification()</code> and then writes the descriptor with <code>ENABLE_NOTIFICATION_VALUE</code>)</li><li><a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/HRS_v1.0/out/en/index-en.html">Bluetooth SIG: Heart Rate Service 1.0</a> (characteristic table: &quot;Heart Rate Measurement / M / Notify / None&quot;, no Read property)</li></ul></details>
-      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A notification is the server sending a characteristic's value by itself when it changes. It only starts after the client writes the CCCD descriptor on the device. On Android, setCharacteristicNotification() alone isn't enough: you also writeDescriptor() the CCCD.</p></div></section>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/generic-attribute-profile--gatt-.html">Bluetooth Core Specification 5.4, Vol 3, Part G: GATT</a> (Client Characteristic Configuration: &quot;Bit 0: Notification. The Characteristic Value shall be notified&quot;; the descriptor value is kept per client)</li><li><a href="https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/uuids/descriptors.yaml">Bluetooth SIG assigned numbers: descriptors</a> (<code>0x2902</code>: Client Characteristic Configuration)</li><li><a href="https://developer.android.com/develop/connectivity/bluetooth/ble/transfer-ble-data">Android Developers: Transfer BLE data</a> (the sample calls <code>setCharacteristicNotification()</code> and then writes the descriptor with <code>ENABLE_NOTIFICATION_VALUE</code>)</li><li><a href="https://developer.android.com/reference/android/bluetooth/BluetoothGatt#writeDescriptor(android.bluetooth.BluetoothGattDescriptor,%20byte[]">Android Developers: BluetoothGatt</a>) and <a href="https://developer.android.com/reference/android/bluetooth/BluetoothGattCallback#onDescriptorWrite(android.bluetooth.BluetoothGatt,%20android.bluetooth.BluetoothGattDescriptor,%20int">BluetoothGattCallback</a>) (the immediate result and the result of the descriptor write are reported separately)</li><li><a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/HRS_v1.0/out/en/index-en.html">Bluetooth SIG: Heart Rate Service 1.0</a> (characteristic table: &quot;Heart Rate Measurement / M / Notify / None&quot;, no Read property)</li></ul></details>
+      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>The phone enables local delivery, then asks the strap to turn on notifications. A successful descriptor write callback confirms the subscription. The first measurement is separate evidence that data is flowing.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="03-the-filing-cabinet.html">← Puzzle 3</a>

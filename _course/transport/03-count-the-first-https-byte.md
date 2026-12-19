@@ -30,7 +30,9 @@ On a compatible connection that is already open, the setup is done. A small requ
 
 ## Go deeper: A real timing trace
 
-This worked estimate uses sample numbers. A capture from the client would show whether the second request reused the connection.
+In the [loopback exercise](https://github.com/trOnk12/Company-websites-/tree/main/labs/tls-timing), curl makes two regular HTTPS requests in one invocation. It reports the number of new connections and the elapsed times when TCP is ready, TLS is ready and the first byte arrives. Run the default case before opening the answer.
+
+- You get one new connection for request one and zero for request two. With a fixed 30 ms delay on the server, which times still appear on the second request?::TCP and TLS setup markers are zero on that transfer. The time to the first byte is still at least 30 ms in this fixture because the server delays each response. Now run with the server closing after each reply. A new connection is required both times.
 
 - A second request takes 155 ms. The network RTT is 80 ms and the measured server work is 70 ms. Is another TLS exchange required to explain the time?::No. Roughly 150 ms already comes from network travel plus server work. Check separately whether the client actually reused its connection before assigning the remaining time.
 

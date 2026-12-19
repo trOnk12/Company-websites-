@@ -35,17 +35,13 @@ its roadmap is written and strict-reviewed. Order: KMP and Compose Multiplatform
 and system design** (both courses: mobile `sysdesign` and distributed `system-design`; Mateusz: "mega important"),
 then iOS, then the rest.
 
-## AI Lab and music breakdowns (agreed 21 November 2026)
+## AI Lab (agreed 21 November 2026)
 
 - **AI Lab:** a section beside the blog with reproducible comparisons of AI approaches and tools on the same task:
   identical inputs, pinned versions, results table (correctness, time, cost, fixes needed), raw outputs and the
   script in the repo, a "when to use what" verdict, small-sample caveats, synthetic or public data only, keys stay
   with Mateusz. Optional "living benchmark" re-runs via GitHub Actions. First experiment: one agent vs writer +
   independent reviewer on course puzzles (data from our own work: reviewers found errors the writers missed).
-- **Music, Side C: breakdowns of electronic-music classics.** Mateusz writes the transcript (the track's parts and
-  what the artist uses); Claude structures it, checks gear and technique claims against primary sources
-  (interviews, manufacturers), and adds how to rebuild each idea on his rig. Commentary and analysis only: link to
-  official audio, never embed or copy recordings, lyrics or scores.
 
 ## How we teach (non-negotiable)
 
@@ -74,14 +70,6 @@ then iOS, then the rest.
 - Progress is saved **by puzzle slug** in the browser (`course:<id>:done`), with export/import on
   "Your learning"; old numeric saves migrate through `_course/progress-legacy.json`. **Before renumbering any
   course, add its current order to that file** if it isn't there.
-
-## Music section
-
-- Mateusz's hobby; sketchbook / hand-drawn look with watercolour colours (he liked it; not AI-generic).
-- Devices are drawn from real panels via `scripts/devices.js` (PERfourMER MKII, Grand Canyon, NightSky,
-  OXI One MKII, Digitone II): reuse these models for any future tutorial and animation.
-- Digitone/FM content follows the `synth-tutorial-builder` skill: every value checked against the manual,
-  ≈ marks starting points, and a separate manual review before publishing.
 
 ## Working rules
 
@@ -118,7 +106,7 @@ The site grew into nine sections for five audiences. Decision: pachulski.dev has
 1. **Courses**: how Android, KMP and the JVM really work, foundation-first (order: see Priorities).
 2. **Measured**: what really works when coding with AI, measured on real code and explained.
 
-Everything else supports these or stays separate. The learning log holds small notes that feed the two pillars. The home page is the CV. Tutoring and business automation are separate Polish pages outside the main flow. Music is a separate side. **Guides were removed** (7 December): the official docs already cover that, so configurations come back only as measured results.
+Everything else supports these or stays separate. The learning log holds small notes that feed the two pillars. The home page is the CV. Tutoring and business automation are separate Polish pages outside the main flow. **Guides were removed** (7 December): the official docs already cover that, so configurations come back only as measured results.
 
 ## What we publish (7 December 2026)
 

@@ -47,6 +47,14 @@ function loadChapters(dir) {
       for (const key of ['title', 'explanation', 'example', 'exercise', 'answer', 'source', 'sourceTitle']) {
         if (typeof lesson[key] !== 'string' || !lesson[key].trim()) throw new Error(`${file}: ${chapter.title} needs a nonempty ${key}`);
       }
+      if (lesson.hints !== undefined && (!Array.isArray(lesson.hints) || lesson.hints.length === 0 ||
+          lesson.hints.some(hint => typeof hint !== 'string' || !hint.trim()))) {
+        throw new Error(`${file}: ${lesson.title} needs nonempty hints`);
+      }
+      if (lesson.transfer !== undefined && (!lesson.transfer ||
+          ['prompt', 'answer'].some(key => typeof lesson.transfer[key] !== 'string' || !lesson.transfer[key].trim()))) {
+        throw new Error(`${file}: ${lesson.title} needs a transfer prompt and answer`);
+      }
       lesson.key = slug + ':' + sectionId(lesson.title);
       if (lessonIds.has(lesson.key) || lesson.key.endsWith(':')) throw new Error(`${file}: invalid or duplicate lesson title ${lesson.title}`);
       lessonIds.add(lesson.key);
@@ -587,14 +595,15 @@ function designSystemPage(course) {
 function renderChapter(c, chapter, index) {
   const ctx = { file: path.join(c.dir, 'topics.json'), cards: new Map(), links: new Set() };
   const paragraphs = value => value.trim().split(/\n\s*\n/).map(s => `<p>${L.inline(s, ctx)}</p>`).join('\n');
+  const reveal = (labelHtml, value) => DS.render('disclosure', 'plain', { labelHtml, bodyHtml: paragraphs(value) });
   const next = c.chapters[index + 1];
   const nav = chapter.lessons.map((lesson, i) => `<li><a href="#lesson-${i + 1}">${L.esc(lesson.title)}</a> <span class="small" data-practice-nav="${lesson.key}"></span></li>`).join('');
-  const lessons = chapter.lessons.map((lesson, i) => `<section aria-labelledby="lesson-${i + 1}">
+  const lessons = chapter.lessons.map((lesson, i) => `<section aria-labelledby="lesson-${i + 1}"${lesson.hints ? ' data-coached' : ''}>
       <h2 id="lesson-${i + 1}" data-practice-heading="${lesson.key}">${L.esc(lesson.title)}</h2>
       ${paragraphs(lesson.explanation)}
       <h3>Worked example</h3>${paragraphs(lesson.example)}
-      <h3>Try it</h3>${paragraphs(lesson.exercise)}
-      <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}</details>
+      <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
+      <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="${L.esc(lesson.source)}">${L.esc(lesson.sourceTitle)}</a></p>
     </section>`).join('\n');
@@ -660,6 +669,7 @@ function build() {
   const sample = cs.find(c => c.id === 'system-design');
   if (sample) out.set(path.join(L.ROOT, 'design-system', 'index.html'), designSystemPage(sample));
   out.set(path.join(L.ROOT, 'automatyzacja', 'index.html'), require('./build-automation').automationPage());
+  out.set(path.join(L.ROOT, 'automatyzacja', 'case-study', 'index.html'), require('./build-automation').casePage());
   if (require('./build-automation').BRAND_PAGE_PUBLIC) out.set(path.join(L.ROOT, 'automatyzacja', 'marka', 'index.html'), require('./build-automation').brandPage());
   const home = path.join(L.ROOT, 'index.html');
   const source = fs.readFileSync(home, 'utf8');

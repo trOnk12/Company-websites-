@@ -3,7 +3,10 @@
 const assert = require('node:assert/strict');
 const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
 const L = require('./build-learning');
-const { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, brandPage, INTERVIEW, AB_TEST } = require('./build-automation');
+const { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, casePage, brandPage, INTERVIEW, AB_TEST } = require('./build-automation');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 
 const complete = prepareInquiry(scenarios.complete);
 assert.deepEqual(complete, {
@@ -34,6 +37,39 @@ for (const g of EXAMPLE_GROUPS) for (const item of g.items) {
 }
 if (BRAND_PAGE_PUBLIC) assert.match(html, /href="marka\/">Marka i strona z dowodami/);
 else assert.doesNotMatch(html, /automatyzacja\/marka\/|href="marka\/"/, 'Hidden brand page is still linked from /automatyzacja/');
+
+const caseStudy = casePage();
+assert.match(html, /href="case-study\/"/);
+assert.match(caseStudy, /fikcyjny salon Aurora/);
+assert.match(caseStudy, /href="\.\.\/#kontakt"/);
+
+const events = fs.readFileSync(path.join(__dirname, '../automatyzacja/events.js'), 'utf8');
+function countEvents(url, navigator = {}) {
+  const received = [];
+  const page = new URL(url);
+  const listeners = {};
+  const exampleLink = { href: new URL('case-study/', page).href };
+  vm.runInNewContext(events, {
+    location: page, navigator, URL, URLSearchParams, Image: class {
+      set src(value) { received.push(new URL(value).searchParams.get('p')); }
+    },
+    document: {
+      querySelectorAll: () => [exampleLink],
+      querySelector: () => null,
+      addEventListener: (name, handler) => { listeners[name] = handler; },
+    },
+  });
+  listeners.click?.({ target: { closest: () => exampleLink } });
+  return { received, href: exampleLink.href };
+}
+assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?utm_content=F02&note=private').received,
+  ['b2b/visit-offer/F02', 'b2b/open-case-study/F02']);
+assert.match(countEvents('https://pachulski.dev/automatyzacja/?utm_content=F02&note=private').href, /\?utm_content=F02$/);
+assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?utm_content=private').received,
+  ['/automatyzacja/', 'b2b/open-case-study/unspecified']);
+assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?analytics=off').received, []);
+assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/', { globalPrivacyControl: true }).received, []);
+assert.deepEqual(countEvents('http://localhost/automatyzacja/').received, []);
 
 const brand = brandPage();
 assert.equal(INTERVIEW.length, 12);

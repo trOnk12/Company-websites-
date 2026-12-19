@@ -78,5 +78,5 @@ tool/                  the tool's files, if the agent should read them ({TOOL} i
 - Add each conclusion as a card on `measured/findings/index.html` (one sentence, the number, "Do this", the source).
 - Add a `report-entry` at the top of `measured/index.html`, add the page to `scripts/check-design-system.js`, and update the home-page sentence under #work if the new result is stronger.
 - Never put the session's own model identifier in the repo; the model under test is named because it is part of the result.
-- Run every check (`npm run build:course`, `check:course`, `check:design`, `check:learning`, `check:automation`, `node scripts/build-music.js --check`, `python3 scripts/check-site.py`), screenshot at 390 px and 1280 px, commit, `git fetch origin main && git merge`, push to the work branch and `HEAD:main`.
+- Run every check (`npm run build:course`, `check:course`, `check:design`, `check:learning`, `check:automation`, `python3 scripts/check-site.py`), screenshot at 390 px and 1280 px, commit, `git fetch origin main && git merge`, push to the work branch and `HEAD:main`.
 - Add a HANDOFF.md entry. Send Mateusz the link, the headline number, and a ready-to-paste post (under 280 characters for X, plus a 3-sentence version for LinkedIn and Hacker News) that leads with the number and links the page. Don't post anywhere yourself.

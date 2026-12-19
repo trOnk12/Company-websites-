@@ -10,7 +10,8 @@
   // Events show how far people get: started, played a diagram, mastered puzzle N.
   const count = (p, event, title) => {
     if (!/(^|\.)pachulski\.dev$/.test(location.hostname)) return; // never count local previews or tests
-    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver ||
+        new URLSearchParams(location.search).get('analytics') === 'off') return;
     const q = new URLSearchParams({ p, t: title || document.title, rnd: String(Math.random()).slice(2, 8) });
     if (event) q.set('e', 'true');
     const pixel = new Image();
@@ -285,8 +286,23 @@
       input.addEventListener('change', () => {
         write(practiceKey(course, input.dataset.practiceItem), input.checked);
         visit(input.dataset.practiceItem);
+        if (input.checked && input.closest('[data-coached]')) {
+          count(`practice self-check ${course} ${input.dataset.practiceItem}`, true, 'Practice exercise self-check');
+        }
         refresh();
       });
+    }
+    for (const section of practicePage.querySelectorAll('[data-coached]')) {
+      const lesson = section.querySelector('[data-practice-heading]').dataset.practiceHeading;
+      for (const detail of section.querySelectorAll('details')) {
+        function firstReveal() {
+          if (!detail.open) return;
+          detail.removeEventListener('toggle', firstReveal);
+          const label = detail.querySelector('summary').textContent;
+          count(`practice reveal ${course} ${lesson} ${label}`, true, 'Viewed practice guidance');
+        }
+        detail.addEventListener('toggle', firstReveal);
+      }
     }
     const currentHeading = () => headings.find(h => '#' + h.id === location.hash);
     const saved = headings.find(h => h.dataset.practiceHeading === read(lastKey));
@@ -659,7 +675,7 @@
     const status = document.querySelector('.me-status');
     document.querySelector('[data-export]').addEventListener('click', () => {
       const dump = {};
-      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(course|music):/.test(k)) dump[k] = localStorage.getItem(k); } } catch {}
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^course:/.test(k)) dump[k] = localStorage.getItem(k); } } catch {}
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ site: 'pachulski.dev', saved: new Date().toISOString(), progress: dump }, null, 1)], { type: 'application/json' }));
       a.download = 'pachulski-progress.json'; document.body.append(a); a.click(); a.remove();
@@ -670,7 +686,7 @@
       const file = e.target.files[0]; if (!file) return;
       try {
         const d = JSON.parse(await file.text());
-        const entries = Object.entries(d.progress || {}).filter(([k, v]) => /^(course|music):[\w:-]+$/.test(k) && typeof v === 'string' && v.length < 20000);
+        const entries = Object.entries(d.progress || {}).filter(([k, v]) => /^course:[\w:-]+$/.test(k) && typeof v === 'string' && v.length < 20000);
         for (const [k, v] of entries) localStorage.setItem(k, v);
         status.textContent = `Loaded ${entries.length} saved items.`; setTimeout(() => location.reload(), 600);
       } catch { status.textContent = "That file isn't a progress file from this site."; }

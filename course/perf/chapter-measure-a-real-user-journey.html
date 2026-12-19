@@ -40,7 +40,6 @@
           <li><a href="../../#ai">AI</a></li>
           <li><a href="../../course/" aria-current="page">Courses</a></li>
           <li><a href="../../learning/">Learning</a></li>
-          <li><a href="../../music/">Music</a></li>
           <li><a href="../../#contact">Contact</a></li>
         </ul>
       </nav>
@@ -80,12 +79,15 @@
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-measure-a-real-user-journey:name-the-startup-finish-line"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://developer.android.com/topic/performance/vitals/launch-time">Android · App startup time</a></p>
     </section>
-<section aria-labelledby="lesson-4">
+<section aria-labelledby="lesson-4" data-coached>
       <h2 id="lesson-4" data-practice-heading="chapter-measure-a-real-user-journey:query-trace-slices-without-double-counting">Query trace slices without double counting</h2>
-      <p>Perfetto exposes timestamped events as tables. A slice has a name, start timestamp, duration and track. Timestamp and duration in the standard slice table are in nanoseconds. Filter by the correct track and interval before interpreting totals; nested or overlapping slices can double count wall time.</p>
-      <h3>Worked example</h3><p>For your own instrumented slice named DecodeThumbnail, start with SELECT track_id, ts, dur / 1000000.0 AS ms FROM slice WHERE name = 'DecodeThumbnail' AND dur &gt;= 0 ORDER BY ts. A parent lasting 18 ms may contain a 12 ms child. Adding them gives 30 ms of labels inside only 18 ms of elapsed parent time.</p>
-      <h3>Try it</h3><p>Two decoder tracks each show 15 ms in the same 15 ms interval. Does that prove the UI blocked for 30 ms?</p>
-      <details class="recall"><summary>Compare your answer</summary><p>No. Identify which thread the UI awaited, align events on the timeline and inspect scheduling or dependencies. Concurrent elapsed intervals and nested durations cannot simply be summed into UI latency.</p></details>
+      <p>Perfetto exposes timestamped events as tables. A slice has a name, start timestamp, duration and track. Timestamp and duration in the standard slice table are in nanoseconds. The exercise uses a window that includes the start but excludes the end. Include a slice when its start is earlier than the window end and its end is later than the window start. Count only the interval they share. If slices overlap each other, their sum counts that shared time twice.</p>
+      <h3>Worked example</h3><p>The gallery's Preview worker decodes from 8 to 17 ms, 23 to 27 ms, and 35 to 39 ms. The Export worker decodes from 14 to 29 ms. All four slices have the same name. The screen report covers 10 to 30 ms and you want to inspect work on Preview. A filter on the name includes irrelevant rows.</p>
+      <h3>Try it</h3><p>Predict the rows Preview contributes and the portion of each inside the window. Download decoder-tracks.json from <a href="https://github.com/trOnk12/Company-websites-/tree/main/labs/perfetto">the lab</a>. Open the file in Perfetto UI, choose Query (SQL), and paste decode-window.sql into the query editor. The synthetic input lets you check the precise boundaries.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Choose the worker before adding durations. The query uses thread ID 11 for Preview and 12 for Export.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>Compare each slice's start and end with the window. A slice that starts before 10 ms can still overlap the window.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Preview contributes 7 ms from 10 to 17 and 4 ms from 23 to 27. The third slice starts after the window. Export runs in parallel on a different worker. You can add 7 and 4 for Preview because those intervals do not overlap. If two slices on the same worker overlap, merge their intervals before adding elapsed time. This query alone cannot tell you that the UI waited for either worker; you need scheduling or dependency evidence to make that claim.</p></details>
+      <h3>Change one thing</h3><p>Keep Preview as the worker and set end_ns, the window end in nanoseconds, to 23000000. Which rows remain?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Only the first Preview slice, with 7 ms inside the window. The second begins at the exclusive end of the window, so they share no time.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-measure-a-real-user-journey:query-trace-slices-without-double-counting"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://perfetto.dev/docs/analysis/perfetto-sql-getting-started">Perfetto · Getting started with PerfettoSQL</a></p>
     </section>

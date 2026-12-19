@@ -17,13 +17,14 @@ const components = {
         </button>
         <ul class="home-menu" id="home-menu" popover>${services ? `
           <li><a href="${esc(base)}automatyzacja/"${servicePage === 'automatyzacja' ? ' aria-current="page"' : ''}>Oferta dla firm</a></li>
+          <li><a href="${esc(base)}automatyzacja/case-study/"${servicePage === 'case-study' ? ' aria-current="page"' : ''}>Case study</a></li>
 ${brandLink ? `
           <li><a href="${esc(base)}automatyzacja/marka/"${servicePage === 'marka' ? ' aria-current="page"' : ''}>Marka i strona www</a></li>` : ''}
           <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
           <li><a href="${esc(base)}course/">Kursy techniczne (EN)</a></li>` : `
           <li><a href="${esc(base)}#work">Portfolio</a></li>
           <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
-          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">Business automation (PL)</a></li>
+          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">Web design &amp; automation (PL)</a></li>
           <li><a href="${esc(base)}measured/">Measured: AI tools tested</a></li>
           <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
           <li><a href="${esc(base)}#contact">Contact</a></li>`}

@@ -1,5 +1,15 @@
 # Catalog lesson review, 19 December 2026
 
+## Follow-up · Guided practice
+
+The JVM retry queue lesson received 9/10 from a fresh learner. It teaches arrival order, due time,
+and breaking ties using the same three jobs. Java 21 independently reproduced the expected order.
+The Perfetto learner review improved from 7/10 to 9/10 after the text taught the interval boundary.
+Perfetto v60 produced both worker results and the edge case at exactly 23 ms. The transport fixture
+reproduced one reused connection, two fresh connections and a measured response delay on loopback.
+Android BLE distinguishes accepting the descriptor write, confirming it and receiving a measurement.
+The Android APIs were reviewed against the documentation. A run with a physical strap remains open.
+
 Baseline: main at `0c10389f37511c59f1d7984228acda1bcdaaf6b0`. Three independent reviewers read
 every practice lesson and the opening and mandatory quiz of every main-path puzzle. The editor used the
 findings to prioritize incorrect answers, lessons that contradicted themselves, missing premises, and

@@ -32,24 +32,26 @@ function automationPage() {
   });
 
   return L.page({
-    title: 'Automatyzacja zapytań dla firm usługowych – Mateusz Pachulski',
-    description: 'Zamień wiadomości klientów w uporządkowane zapytania do wyceny. Pomagam małym firmom usługowym we Wschowie i zdalnie.',
-    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-4', script: 'demo.js',
+    title: 'Projektowanie stron i automatyzacja dla małych firm – Mateusz Pachulski',
+    description: 'Pomagam małym firmom ze Wschowy i zdalnie poprawić stronę na telefonie oraz uprościć obsługę zapytań i rezerwacji.',
+    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-5', script: ['demo.js', 'events.js'], analyticsImage: false,
     image: `${L.SITE}/automatyzacja/og.png`, imageAlt: 'Zapytania gotowe do wyceny. Mateusz Pachulski, automatyzacja dla firm usługowych.',
     portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true, brandLink: BRAND_PAGE_PUBLIC }),
     body: `<article class="wrap service-page">
       <div class="service-opening">
         <header class="service-intro">
           <p class="eyebrow">Firmy usługowe · Wschowa i zdalnie</p>
-          <h1>Zapytania gotowe do wyceny.</h1>
-          <p class="lede">Kiedy jesteś u klienta, kolejne wiadomości czekają w skrzynce. Pomagam zbierać z nich potrzebne dane, żeby po powrocie można było od razu zająć się wyceną.</p>
+          <h1>Od wejścia na stronę do gotowego zapytania.</h1>
+          <p class="lede">Projektuję strony i poprawiam ścieżki kontaktu na telefonie. Gdy wiadomości nadal trzeba ręcznie porządkować, pomagam zautomatyzować ten krok. Także jeśli prowadzisz firmę samodzielnie.</p>
           <div class="actions">
-            ${render('action', 'primary', { text: 'Opisz swój proces', href: '#kontakt' })}
-            ${render('action', 'text', { text: 'Zobacz, jak to działa', href: '#demo' })}
+            ${render('action', 'primary', { text: 'Opisz, gdzie utknął klient', href: '#kontakt' })}
+            ${render('action', 'secondary', { text: 'Zobacz przykład przed i po', href: 'case-study/' })}
           </div>
+          <p class="small"><a href="#demo">Zobacz, jak to działa</a></p>
         </header>
         <div id="demo" class="service-demo">${demo}</div>
       </div>
+${servicesSection()}
 ${examplesSection()}
 
       <section class="section service-section" aria-labelledby="process-title">
@@ -69,8 +71,8 @@ ${BRAND_PAGE_PUBLIC ? `
 
       <section class="section service-section service-contact" id="kontakt" aria-labelledby="service-contact-title">
         <div>
-          <h2 id="service-contact-title">Co najczęściej przepisujesz z wiadomości?</h2>
-          <p>Napisz w dwóch zdaniach, skąd przychodzą zapytania i co robisz z nimi dalej. Ustalimy zakres i koszt przed rozpoczęciem.</p>
+          <h2 id="service-contact-title">Na którym kroku robi się trudno?</h2>
+          <p>Opisz jedną sytuację, która często się powtarza. Jeśli chodzi o stronę, dołącz link. Jeśli chodzi o pracę z wiadomościami lub AI, napisz, co dziś robisz ręcznie. Ustalimy zakres i koszt przed rozpoczęciem.</p>
         </div>
         <p class="actions">
           ${render('action', 'primary', { text: 'Napisz do mnie', href: mailto })}
@@ -82,6 +84,69 @@ ${BRAND_PAGE_PUBLIC ? `
   });
 }
 
+function servicesSection() {
+  return `<section class="section service-section" aria-labelledby="services-title">
+    <h2 id="services-title">W czym mogę pomóc</h2>
+    <ul class="service-steps service-offers">
+      <li><h3>Projekt strony i kontaktu</h3><p>Przechodzę ścieżkę klienta na telefonie. Upraszczam ofertę, formularz lub rezerwację i pokazuję, co się zmieniło na tych samych zadaniach.</p></li>
+      <li><h3>Automatyzacja jednej czynności</h3><p>Porządkuję zapytania z jednej skrzynki lub formularza. Możesz dostawać kartę sprawy i szkic odpowiedzi, który sam zatwierdzasz.</p></li>
+      <li><h3>Nauka AI na przykładzie z firmy</h3><p>Na sesji 1:1 przechodzimy przez jedno zadanie na przykładowych danych, np. przygotowanie szkicu odpowiedzi. Dostajesz instrukcję, z którą możesz powtórzyć proces samodzielnie.</p></li>
+    </ul>
+  </section>`;
+}
+
+function casePage() {
+  const render = DS.render;
+  const contact = '../#kontakt';
+  return L.page({
+    title: 'Case study: prostsze zapytanie o wizytę w salonie – Mateusz Pachulski',
+    description: 'Przykład projektu dla fikcyjnego salonu Aurora. Porównaj kontakt z telefonu przed i po zmianie.',
+    canonical: `${L.SITE}/automatyzacja/case-study/`, base: '../../', lang: 'pl', feed: false,
+    styleVersion: 'portal-5', script: '../events.js', analyticsImage: false,
+    portalHeader: render('site-header', 'menu', { base: '../../', lang: 'pl', services: true, servicePage: 'case-study' }),
+    body: `<article class="wrap service-page">
+      <header class="service-intro">
+        <p class="eyebrow">Case study · fikcyjny salon Aurora</p>
+        <h1>Klientka chce termin. Co musi wpisać?</h1>
+        <p class="lede">Marta chce strzyżenie we wtorek po 16. Ma minutę i tylko telefon. Oto dwa projekty tego samego kroku i dane, które po nim dostaje salon.</p>
+      </header>
+      <section class="section service-section" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Z wiadomości do sprawy, na którą da się odpisać</h2>
+        <div class="case-comparison">
+          <div class="workflow-card">
+            <h3>Przed</h3>
+            <p class="workflow-label">Formularz z otwartym polem</p>
+            <blockquote>„Dzień dobry, są wolne miejsca po pracy?”</blockquote>
+            <p>Salon musi dopytać o usługę i dzień. „Po pracy” też znaczy dla każdej osoby coś innego.</p>
+          </div>
+          <div class="workflow-card">
+            <h3>Po</h3>
+            <p class="workflow-label">Podgląd krótkiego formularza</p>
+            <dl><dt>Usługa</dt><dd>Strzyżenie</dd><dt>Dzień</dt><dd>Wtorek</dd><dt>Preferowana pora</dt><dd>Po 16.00</dd></dl>
+            <p>Salon dostaje komplet do sprawdzenia grafiku. Potwierdzenie terminu nadal wysyła właścicielka.</p>
+          </div>
+        </div>
+      </section>
+      <section class="section service-section" aria-labelledby="decision-title">
+        <h2 id="decision-title">Co robi strona, a co robi właścicielka</h2>
+        <ol class="service-steps">
+          <li><h3>Strona zadaje trzy krótkie pytania</h3><p>Każde pole ma podpowiedź i nazwę. „Preferowana pora” zostawia miejsce na odpowiedź „po 16”.</p></li>
+          <li><h3>Skrzynka porządkuje zgłoszenie</h3><p>Dane trafiają do jednej karty. Jeśli klientka opisze sprawę własnymi słowami, AI może przygotować dopytanie o brakujący szczegół.</p></li>
+          <li><h3>Salon sprawdza grafik</h3><p>Właścicielka decyduje, czy termin jest dostępny. Może odpisać sama lub poprawić przygotowany szkic.</p></li>
+        </ol>
+      </section>
+      <section class="section service-section" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Co sprawdziłbym w prawdziwym salonie</h2>
+        <p>Na tych samych zadaniach porównałbym odsetek zapytań z kompletem danych i czas do pierwszej odpowiedzi. Przed zmianą i po niej liczyłbym wyniki z tej samej skrzynki, w takich samych okresach. Ten projekt pokazuje sposób pracy na fikcyjnym przykładzie.</p>
+      </section>
+      <section class="section service-section service-contact" id="kontakt" aria-labelledby="case-contact">
+        <div><h2 id="case-contact">Masz podobną ścieżkę na swojej stronie?</h2><p>Podeślij link i napisz, na którym kroku klienci najczęściej potrzebują pomocy.</p></div>
+        ${render('action', 'primary', { text: 'Porozmawiajmy o Twojej stronie', href: contact })}
+      </section>
+    </article>`,
+    footer: '<p class="small"><a href="../">Oferta dla firm</a></p>',
+  });
+}
 
 // Przykłady na /automatyzacja/: każdy od problemu klienta, tylko automatyzacje działające i przetestowane
 // na prawdziwych kontach (12.2026, _automatyzacja/README.md: flow w nawiasie).
@@ -262,4 +327,4 @@ function brandPage() {
   });
 }
 
-module.exports = { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, brandPage, INTERVIEW, AB_TEST, EXAMPLE_SOURCES };
+module.exports = { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, casePage, brandPage, INTERVIEW, AB_TEST, EXAMPLE_SOURCES };

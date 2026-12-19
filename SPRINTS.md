@@ -122,7 +122,6 @@ Technical references: [browser microphone access](https://developer.mozilla.org/
 - [x] Lint: `_course/jargon.json`, cross-course check (a baseline word another course teaches must be linked with
   glossary `from`, shown on the puzzle as "New to these?"), homonyms. Every course fixed to pass.
 - [x] System design: new puzzle 0, What actually travels (packets, IP, TCP, TLS, HTTP), before TCP is used.
-- [x] Music: calmer typography, analytics on music pages, a hand-drawn home button instead of a section.
 - [ ] KMP splits: lost in translation (3 ideas), whose thread (dispatch vs cancellation), one framework, one canvas.
 - [x] Gap hunt and fixes: system design (DNS, HTTP, TLS, timeouts: 11 puzzles), LLM (what a model is, your first
   call: 8), security (XOR toy cipher, man in the middle, MAC: 9), perf (threads take turns, what a trace is, who puts
@@ -253,7 +252,7 @@ Linked the conditional-write puzzle to four executable two-writer experiments. T
 
 ### Site review · From course discovery to a running experiment
 
-Reviewed the home page, course catalog, lessons, learning log, music pages and practice tools on narrow and desktop layouts. Main problems were repository links at the point of practice, a missing catalog route for general system design, overflowing long quiz answers and inconsistent navigation between sections. Primary lab actions now open English activities on the site. Native project files remain available for deeper practice. Checked real browser database transactions and four PostgreSQL schedules separately. Tested lab variants, navigation, keyboard controls and narrow-screen layout.
+Reviewed the home page, course catalog, lessons, learning log and practice tools on narrow and desktop layouts. Main problems were repository links at the point of practice, a missing catalog route for general system design, overflowing long quiz answers and inconsistent navigation between sections. Primary lab actions now open English activities on the site. Native project files remain available for deeper practice. Checked real browser database transactions and four PostgreSQL schedules separately. Tested lab variants, navigation, keyboard controls and narrow-screen layout.
 
 ### Independent practice in every published engineering course
 
