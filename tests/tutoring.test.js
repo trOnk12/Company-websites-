@@ -169,3 +169,20 @@ test('tutoring analytics records safe campaign and funnel events, never form tex
   await page.click('#propose');
   expect(hits).toHaveLength(6);
 });
+
+test('the first screen keeps the day picker above the contact bar on a narrow phone', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true });
+  await page.goto(new URL('/korepetycje/?utm_content=M04', baseURL).href);
+  await page.evaluate(() => document.fonts.ready);
+  const proposal = page.getByRole('button', { name: 'Zaproponuj dzień', exact: true });
+  await expect(proposal).toBeVisible();
+  const button = await proposal.boundingBox();
+  const bar = await page.locator('.thumbbar').boundingBox();
+  expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
+
+  await page.getByRole('link', { name: 'Zadania z lekcji' }).click();
+  await page.getByRole('link', { name: 'Procenty · klasa 8' }).click();
+  await expect(page.locator('#procenty')).toHaveJSProperty('open', true);
+  await expect(page.locator('.thumbbar a[href^="sms:"]')).toHaveAttribute('href', /M04/);
+  await page.close();
+});
