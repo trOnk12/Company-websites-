@@ -48,7 +48,7 @@ test('the service page shows need-based examples and the brand page stays hidden
 
 test('Aurora lets a visitor compare one booking and see the changed details locally', async ({ page }) => {
   await page.goto('/automatyzacja/?utm_content=F02');
-  await page.getByRole('link', { name: 'Zobacz, co zmieniłem' }).click();
+  await page.getByRole('link', { name: 'Porównaj przed i po' }).click();
   await expect(page).toHaveURL(/\/case-study\/\?utm_content=F02$/);
   await expect(page.getByText('Dzień dobry, są wolne miejsca po pracy?')).toBeVisible();
   const form = page.getByRole('form', { name: 'Przykładowe zapytanie do salonu' });

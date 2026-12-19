@@ -20,7 +20,7 @@ function auroraOfferPreview() {
     <figcaption>
       <p>Projekt koncepcyjny</p>
       <strong>Jak salon dostaje kompletne zapytanie o wizytę</strong>
-      ${DS.render('action', 'text', { text: 'Zobacz, co zmieniłem', href: 'case-study/' })}
+      ${DS.render('action', 'text', { text: 'Porównaj przed i po', href: 'case-study/' })}
     </figcaption>
     <div class="aurora-feature-screen">
       <p class="aurora-brand">Aurora</p>
@@ -60,15 +60,15 @@ function automationPage() {
   return L.page({
     title: 'Projektowanie stron i automatyzacja dla małych firm – Mateusz Pachulski',
     description: 'Pomagam małym firmom ze Wschowy i zdalnie poprawić stronę na telefonie oraz uprościć obsługę zapytań i rezerwacji.',
-    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-6', script: ['demo.js', 'events.js'], analyticsImage: false,
+    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-7', script: ['demo.js', 'events.js'], analyticsImage: false,
     image: `${L.SITE}/automatyzacja/og.png`, imageAlt: 'Zapytania gotowe do wyceny. Mateusz Pachulski, automatyzacja dla firm usługowych.',
     portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true, brandLink: BRAND_PAGE_PUBLIC }),
     body: `<article class="wrap service-page">
       <div class="service-opening offer-opening">
         <header class="service-intro">
           <p class="eyebrow">Mateusz Pachulski · Wschowa i zdalnie</p>
-          <h1>Strony i&nbsp;rezerwacje dla małych firm</h1>
-          <p class="lede">Pomagam klientom znaleźć usługę i zapytać o termin z telefonu. Tobie pomagam zebrać dane potrzebne do odpowiedzi lub wyceny.</p>
+          <h1>Strony dla firm usługowych</h1>
+          <p class="lede">Projektuję strony i poprawiam te, które już działają. Klient może łatwo zapytać o wycenę lub termin z telefonu, a Ty dostajesz dane potrzebne do odpowiedzi.</p>
           <div class="actions">
             ${render('action', 'primary', { text: 'Porozmawiajmy o Twojej stronie', href: '#kontakt' })}
           </div>
@@ -138,7 +138,7 @@ function casePage() {
     title: 'Case study: prostsze zapytanie o wizytę w salonie – Mateusz Pachulski',
     description: 'Przykład projektu dla fikcyjnego salonu Aurora. Porównaj kontakt z telefonu przed i po zmianie.',
     canonical: `${L.SITE}/automatyzacja/case-study/`, base: '../../', lang: 'pl', feed: false,
-    styleVersion: 'portal-6', script: ['../events.js', 'preview.js'], analyticsImage: false,
+    styleVersion: 'portal-7', script: ['../events.js', 'preview.js'], analyticsImage: false,
     image: `${L.SITE}/automatyzacja/case-study/og.png`,
     imageAlt: 'Aurora, fikcyjny salon. Otwarta wiadomość i formularz z trzema polami pokazane obok siebie.',
     portalHeader: render('site-header', 'menu', { base: '../../', lang: 'pl', services: true, servicePage: 'case-study' }),

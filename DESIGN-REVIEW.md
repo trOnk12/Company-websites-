@@ -10,7 +10,7 @@ actual visitors still need evidence.
 | Route and visitor task | What inspection found | Direction |
 | --- | --- | --- |
 | Homepage · a recruiter finds engineering evidence, a Polish owner finds the offer | At 393 px, the first exposed business link started at 5609 px with the menu closed. The selected-work action and course paths already matched the engineering audience. | Keep one engineering introduction and a clearly named Polish link next to it. The business link now starts at 455 px. |
-| Services · a small-business owner understands the offer and can see a project | The desktop heading occupied 300 px and the first example explained software. It offered little visual proof of web design. | Use a shorter headline and the real concept screen. The desktop heading occupies 180 px and the case link enters at 375 px. |
+| Services · a small-business owner understands the offer and can see a project | The desktop heading occupied 300 px and the first example explained software. It offered little visual proof of web design. | Use a shorter headline and the real concept screen. The desktop heading occupies 120 px. The case link starts at 547 px at phone width, above the mockup. |
 | Aurora · a prospect sees what changes for a customer and for the salon | Two paragraphs with pastel cards described a hypothetical change. At 393 px, the comparison started at 521 px. | Show the incoming message and a working preview. The comparison starts at 381 px and has a direct link to the form. Keep the concept label and the proposed measurement visible. |
 | Catalog and first lesson · a Kotlin developer chooses and begins a puzzle | At 393 px the search begins at 171 px, the first course card at 569 px and the first System Design diagram at 1120 px. | Keep the catalog search and early course choices. The first prediction should move earlier in the next lesson-template pass. |
 | Tutoring · a parent checks the price and proposes a time | At 320 px the booking control starts at 740 px and WhatsApp at 878 px. The direct answer, price and example are useful assets. | Shorten the path to one contact option at small widths. Direct campaign links still give parents the right language and local offer. |
@@ -30,6 +30,10 @@ and whether they can finish each task without prompting.
 The revised pages use the existing header, actions and status. Twelve automation browser checks passed in
 desktop Chromium and both phone-emulation projects, including previewing a changed booking and carrying the
 campaign code to the contact section. The case demo uses fixed choices and does not transmit a booking.
+Two independent AI reviewers compared the visual revisions. Their findings led to a clearer distinction
+between an inquiry and a confirmed booking, a direct comparison link in front of the mockup on phones, and a
+visible light focus ring on the dark panel. Three existing portfolio copy assertions also failed on the
+baseline. They cover years of experience, availability wording and the name of the testing technique.
 
 ## 4 December 2026 · audience journeys and design system
 
