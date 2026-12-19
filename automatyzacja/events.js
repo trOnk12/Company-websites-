@@ -10,11 +10,26 @@
 
   const search = new URLSearchParams(location.search);
   const campaign = [search.get('utm_content'), search.get('utm_campaign')]
-    .find(value => /^F\d{2,3}$/.test(value || ''));
-  const privacy = navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
-    navigator.webdriver || search.get('analytics') === 'off';
-
-  const media = search.get('utm_source') === 'facebook' ? 'facebook' : '';
+    .map(value => value?.toUpperCase()).find(value => /^F\d{2,3}$/.test(value || ''));
+  const privacy = navigator.globalPrivacyControl || ['1','yes'].includes(navigator.doNotTrack) ||
+    globalThis.doNotTrack === '1' || navigator.webdriver || search.get('analytics') === 'off';
+  const optKey = 'services-analytics-optout';
+  let optedOut = false;
+  try { optedOut = localStorage.getItem(optKey) === '1'; } catch {}
+  const tags = ['facebook','messenger','instagram','whatsapp','linkedin','google','olx','qr','flyer'];
+  const tag = (search.get('utm_source') || '').toLowerCase();
+  let referral = 'direct-or-unknown';
+  if (document.referrer) {
+    try {
+      const host = new URL(document.referrer).hostname;
+      const domains = {facebook:'facebook.com',messenger:'messenger.com',instagram:'instagram.com',
+        whatsapp:'whatsapp.com',linkedin:'linkedin.com',google:'google.com',olx:'olx.pl',own:'pachulski.dev'};
+      const matches = domain => host === domain || host.endsWith('.' + domain);
+      referral = matches('google.pl') ? 'google' : matches('fb.com') ? 'facebook' :
+        Object.keys(domains).find(key=>matches(domains[key])) || 'other';
+    } catch { referral = 'other'; }
+  }
+  const media = tags.includes(tag) ? tag : tags.includes(referral) ? referral : '';
   if (campaign || media || search.get('analytics') === 'off') {
     for (const link of document.querySelectorAll('a[href]')) {
       const target = new URL(link.href);
@@ -28,15 +43,40 @@
   }
   if (location.hostname !== 'pachulski.dev' || privacy) return;
 
-  function count(eventPath, isEvent) {
+  const toggle = document.querySelector('#services-optout');
+  if (toggle) {
+    document.querySelector('#services-control').hidden = false;
+    const label = () => {
+      toggle.textContent = optedOut ? 'Włącz pomiar usług dla firm' : 'Wyłącz pomiar usług dla firm';
+    };
+    label();
+    toggle.addEventListener('click', () => {
+      optedOut = !optedOut;
+      try {
+        localStorage.setItem(optKey, optedOut ? '1' : '0');
+      } catch {
+        document.querySelector('#services-opt-status').textContent = 'Ustawienie działa tylko do zamknięcia tej strony.';
+      }
+      label();
+    });
+  }
+  const suffix = campaign || media || 'unspecified';
+  const seen = new Set();
+  function count(eventPath, isEvent, once = false) {
+    if (optedOut || (once && seen.has(eventPath))) return;
+    if (once) seen.add(eventPath);
     const query = new URLSearchParams({ p: eventPath, rnd: String(Math.random()).slice(2, 8) });
+    const source = media || referral;
+    query.set('r',source);
+    query.set('q','?' + new URLSearchParams({utm_campaign:'b2b-'+suffix,utm_source:source}));
+    if (globalThis.screen?.width > 0) query.set('s', String(globalThis.screen.width));
     if (isEvent) query.set('e', 'true');
     const pixel = new Image();
     pixel.referrerPolicy = 'no-referrer';
     pixel.src = `https://tronk12.goatcounter.com/count?${query}`;
   }
 
-  const suffix = campaign || (media ? 'facebook' : 'unspecified');
+  const first = name => count('b2b/' + name + '/' + suffix, true, true);
   if (campaign || media) count(`b2b/visit-${pages.get(path)}/${suffix}`, false);
   else count(path, false);
 
@@ -44,7 +84,11 @@
     const link = event.target.closest('a[href]');
     if (!link) return;
     const destination = new URL(link.href);
-    if (destination.protocol === 'mailto:' && link.closest('#kontakt')) {
+    if (destination.origin === location.origin && destination.pathname === path && destination.hash === '#kontakt') {
+      first('jump-contact-' + pages.get(path));
+    } else if (destination.protocol === 'mailto:' && link.closest('#kontakt')) {
+      if (seen.has('b2b/contact-intent/' + suffix)) first('contact-repeat');
+      first('contact-intent');
       count(`b2b/contact-email/${suffix}`, true);
     } else if (destination.origin === location.origin && path === service && destination.pathname === cases) {
       count(`b2b/open-case-study/${suffix}`, true);
@@ -55,6 +99,10 @@
       count(`b2b/${path === workshop ? 'workshop-contact' : 'case-contact'}/${suffix}`, true);
     }
   });
+  document.querySelector('#aurora-preview')?.addEventListener('submit', () => first('salon-preview'));
+  const video = document.querySelector('.workshop-video');
+  video?.addEventListener('playing', () => first('workshop-video-start'));
+  video?.addEventListener('ended', () => first('workshop-video-end'));
   document.querySelector('#workshop-form')?.addEventListener('submit', () => {
     count(`b2b/workshop-preview/${suffix}`, true);
   });

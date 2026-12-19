@@ -81,3 +81,57 @@ Keep the registered cream and pine palette, Literata headings and Atkinson inter
 Workshop counters distinguish opening the case, running a sample and going to the service contact. These are navigation and prototype signals. The case proposes tracking actual enquiries and the fraction missing basic information on equal windows before launch and at 30 and 90 days. Real participant tests and delivery from an actual workshop form remain open.
 
 Two independent AI walkthroughs prioritized getting to the case from the first phone screen and keeping a direct route from the driver panel to the inbox. In Chromium, the first case link now starts at 484 px at 320 × 760 and 434 px at 393 × 760, compared with 596 and 547 px for the previous first case link. Both complete and incomplete requests, keyboard focus, no-script reading, the video resource and fixed campaign propagation are covered by the browser suite. The 20-second silent MP4 shows both scenarios using captures of the actual prototype. Native Safari and live workshop delivery are pending.
+
+## Measuring an inquiry
+
+Updated 20 December 2026. Use the same date range and campaign for every comparison.
+The GoatCounter Pages filter narrows the path list. Check the denominator separately before
+using a summary widget. Never publish account counts, message contents or customer records here.
+
+### Tutoring
+
+For a new offer use [the sharing helper](https://pachulski.dev/korepetycje/udostepnij/).
+Pick an unused M number in the publication log. Keep the same number on a repost only when
+the two placements should count together. The destination button sets the source for that
+share. For manual copy, choose the source first. A forwarded link keeps its original tag.
+The optional code in a message can be removed before sending.
+
+In Pages, filter on `tutoring/` and compare the same suffix. `untagged` means no recognised
+code was on the link. A known referrer may still be available.
+
+| Question | Count or ratio | When to investigate |
+|---|---|---|
+| Did the link draw interest? | `visit` for one code | Few visits suggest checking distribution and the link first. |
+| Did the calendar make sense? | `booking-open`, `booking-start`, `booking-invalid`, `booking-draft`, `booking-edit` | Many starts with few previews warrant checking input validation on mobile. |
+| Did the visitor choose a channel? | `contact-intent` / `visit` | Includes direct phone and message links, even before a calendar opens. |
+| Was a draft used? | `booking-contact` / `booking-draft` | Counts a message link with a current draft. A call or clipboard copy is separate. |
+| Did someone try again? | `contact-repeat` and `channel-switch` | A second click or a different channel can signal friction. Neither proves failure. |
+| Did copying work? | `copy-message-ok` or `copy-message-fallback` | Test the embedded browser if the fallback is frequent. |
+
+A zero denominator means insufficient evidence. The page sends each milestone at most once per
+document. Contact channel events are requests for each click. [Session counting](https://www.goatcounter.com/help/sessions)
+can merge repeats of the same path. Do not sum channel counts into a customer count or subtract
+the milestones to infer individual abandonment. A booking starts only when a field is populated.
+The normal page counter and the `visit` event overlap. Never add them together.
+Use [the opt-out link](https://pachulski.dev/korepetycje/?analytics=off) for personal previews.
+
+### Business enquiries and courses
+
+Keep F codes for business campaigns. Example link format:
+`/automatyzacja/?utm_content=F07&utm_source=facebook`. The two case studies preserve
+recognised codes and source tags. Compare `b2b/visit-offer`, project opens, `salon-preview`,
+`workshop-preview`, video start/end, jumps to contact and `contact-intent` for the same suffix.
+A playback end can include seeking. An email link records intent. Confirm actual conversations
+and paid work separately. For untagged traffic also check the ordinary service and project paths.
+
+The course script sends a named source (including internal navigation) and screen width alongside
+existing progress events. Portfolio and static no-script pages keep their single image count.
+They cannot provide the same source and size breakdown. A missing referrer can also mean that
+the source app removed it. A campaign describes the tagged link, not the identity of the reader.
+
+Keep the [aggregate dashboard](https://www.goatcounter.com/help/privacy) separate from the
+publication register. Browser language and approximate region are estimates. Country-level
+traffic cannot establish demand in a town. Keep individual pageview export disabled and never put
+an analytics API token in the site. No pupil details, entered fields, contact URLs, ad click identifiers
+or complete referrer strings belong in analytics. Retest with `tests/acquisition.test.js`,
+`tests/tutoring.test.js` and `tests/automation.test.js` using intercepted requests.

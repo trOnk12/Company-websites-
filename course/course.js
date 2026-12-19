@@ -8,11 +8,29 @@
 
   // Anonymous, cookie-free counts with GoatCounter (a 1×1 image request; no third-party script).
   // Events show how far people get: started, played a diagram, mastered puzzle N.
+  // Only a named channel may leave the page. Never forward a referrer URL or search string.
+  const source = (() => {
+    const groups = {
+      google:['google.com','google.pl'], github:['github.com'], linkedin:['linkedin.com','lnkd.in'],
+      facebook:['facebook.com','fb.com'], messenger:['messenger.com'], reddit:['reddit.com'],
+      youtube:['youtube.com','youtu.be'], chatgpt:['chatgpt.com'], whatsapp:['whatsapp.com'],
+      own:['pachulski.dev']
+    };
+    const tag = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+    if (tag && Object.prototype.hasOwnProperty.call(groups,tag)) return tag;
+    if (!document.referrer) return 'direct-or-unknown';
+    try {
+      const host = new URL(document.referrer).hostname;
+      return Object.keys(groups).find(key=>groups[key].some(d=>host===d || host.endsWith('.'+d))) || 'other';
+    } catch { return 'other'; }
+  })();
   const count = (p, event, title) => {
     if (!/(^|\.)pachulski\.dev$/.test(location.hostname)) return; // never count local previews or tests
     if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver ||
         new URLSearchParams(location.search).get('analytics') === 'off') return;
     const q = new URLSearchParams({ p, t: title || document.title, rnd: String(Math.random()).slice(2, 8) });
+    q.set('r',source);
+    if (window.screen?.width > 0) q.set('s',String(window.screen.width));
     if (event) q.set('e', 'true');
     const pixel = new Image();
     pixel.referrerPolicy = 'no-referrer';

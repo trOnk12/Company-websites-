@@ -229,7 +229,8 @@ ${body}
   <footer class="site-footer">
     <div class="wrap footer-inner">
 ${footer || `      <p class="small">Drafted with AI from my own learning sessions. Each card says what I checked myself.</p>
-      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>`}
+      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>`}${lang === 'pl' && !analyticsImage ? `
+      <p class="small">GoatCounter zlicza wejścia, źródła ruchu i działania na stronie bez analitycznych cookies. W zestawieniach widać przybliżony region, język, przeglądarkę i szerokość ekranu. <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">Prywatność</a> <span id="services-control" hidden><button type="button" class="button" data-ui="action" data-variant="secondary" id="services-optout">Wyłącz pomiar usług dla firm</button> <span id="services-opt-status" role="status"></span></span></p>` : ''}
     </div>
   </footer>
 </body>

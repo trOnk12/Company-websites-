@@ -2,6 +2,28 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 20 December 2026 · Phone inquiry and acquisition measurement
+
+The Polish tutoring page now shows a single set of contact choices in the message preview.
+The parent can leave out the topic, school level and meeting place and return to the same date
+and time to edit. The preview leaves the final send to the chosen app. Editing a field or changing
+the week clears all stale links. A narrow phone check caught the bar staying hidden after a rapid
+edit and scroll. Re-observing the preview on each submission fixed this in 12 repeated checks.
+
+See [the measurement notes](SITE-STRATEGY.md#measuring-an-inquiry) before comparing campaigns.
+The generator can tag the destination including when the referrer is missing. Keep account results
+private. Only the owner's dashboard can show the aggregate counts. No message is sent in tests.
+
+Against base 25adf3f the focused Playwright set (tutoring, acquisition and automation) passed 54 checks
+on desktop and two Chromium mobile emulations. This covers a Wednesday at 18:02, link payloads,
+keyboard focus, 320–1280 px layouts, campaign propagation, opt-outs, repeat clicks and switching
+channels. The build, design, course, automation, learning, brand and internal link checks passed.
+The broader browser suite is not green. Eight independent desktop failures were reproduced on
+the unchanged base. Four portfolio assertions cover years, availability, AI copy and the primary
+action. The other four cover the second freshness diagram, prerequisite markup, nested SQL
+summaries and the Raft SQL test waiting for a run button. Keep these separate from inquiry changes. Verify Android and iOS app handoff manually
+before claiming message delivery. The website cannot observe paid lessons.
+
 ## 19 December 2026 · Catalog review and defensive security exercise
 
 The [review ledger](_course/LESSON-REVIEW.md) records independent reviews of all 140 existing practice
