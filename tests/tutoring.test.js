@@ -130,7 +130,11 @@ test('tutoring analytics records safe campaign and funnel events, never form tex
   // Mock the production URL and analytics endpoint, so no real visits are recorded.
   const html = await (await request.get('/korepetycje/')).text();
   const hits = [];
-  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', {get: () => false}));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', {get: () => false});
+    // A real random cache buster can contain the sentinel digits 1234 by chance.
+    Math.random = () => 0.625;
+  });
   await page.route('https://pachulski.dev/**', route => {
     const path = new URL(route.request().url()).pathname;
     return path === '/korepetycje/' ? route.fulfill({contentType:'text/html; charset=utf-8', body:html}) :
@@ -170,6 +174,11 @@ test('tutoring analytics records safe campaign and funnel events, never form tex
     'tutoring/contact-whatsapp-booking/M04','tutoring/example-procenty/M04','tutoring/faq-open/M04'
   ].sort());
   for (const hit of hits) {
+    const params = hit.url.searchParams;
+    expect([...params.keys()].sort()).toEqual(params.get('p') === '/korepetycje/' ?
+      ['p','q','r','rnd','s'] : ['e','p','q','r','rnd','s']);
+    expect(params.get('rnd')).toBe('0.625');
+    expect(params.get('q')).toBe('?utm_campaign=tutoring-M04&utm_source=facebook');
     expect(hit.url.href).not.toContain('SECRET');
     expect(hit.url.href).not.toContain('1234');
     expect(hit.headers.referer).toBeUndefined();

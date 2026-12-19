@@ -24,6 +24,15 @@ action. The other four cover the second freshness diagram, prerequisite markup, 
 summaries and the Raft SQL test waiting for a run button. Keep these separate from inquiry changes. Verify Android and iOS app handoff manually
 before claiming message delivery. The website cannot observe paid lessons.
 
+GitHub Pages completed the deployment for 65d5cef. On the public site with analytics disabled,
+the 23 December 18:02 preview contained the same completed proposal in all three channel links.
+The live share helper generated the Facebook source and the business footer showed the measurement
+notice. No message was sent. The full run reported 1,071 passes, 3 skipped and 27 failures. Of these,
+24 were the eight baseline cases across three configurations. Two workers held the previous test
+name during an edit. One random cache buster contained the test digits by chance. The privacy test
+now fixes the random value and checks the exact allowed parameter names. The final focused run
+passed all 54 checks, including all three affected executions.
+
 ## 19 December 2026 · Catalog review and defensive security exercise
 
 The [review ledger](_course/LESSON-REVIEW.md) records independent reviews of all 140 existing practice
