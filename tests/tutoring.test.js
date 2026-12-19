@@ -49,7 +49,7 @@ test.describe('Tutoring page', () => {
   });
 });
 
-test('each offer text includes the phone and copies the same text as WhatsApp', async ({ page, context }) => {
+test('offer texts include the phone, keep their code, and tag only the selected destination', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/korepetycje/udostepnij/');
   const variants = page.locator('.tabs button');
@@ -65,7 +65,11 @@ test('each offer text includes the phone and copies the same text as WhatsApp', 
     expect(post).toContain('+48 789 174 023');
     expect(post).toContain('https://pachulski.dev/korepetycje/?utm_content=M04');
     const href = await page.locator('#wa').getAttribute('href');
-    expect(new URL(href).searchParams.get('text')).toBe(post);
+    expect(new URL(href).searchParams.get('text')).toBe(post + '&utm_source=whatsapp');
+    for (const [id,param,source] of [['fb','u','facebook'], ['mess','link','messenger']]) {
+      const share = new URL(await page.locator('#'+id).getAttribute('href'));
+      expect(share.searchParams.get(param)).toBe('https://pachulski.dev/korepetycje/?utm_content=M04&utm_source='+source);
+    }
     await page.locator('#copy').click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(post);
   }
@@ -110,6 +114,8 @@ test('a tutoring draft follows the parent across channels and clears on a new we
 test('individual sharing links support numbered campaigns without tagging puzzles', async ({page}) => {
   await page.goto('/korepetycje/udostepnij/?n=17');
   await expect(page.locator('#post')).toContainText('utm_content=M17');
+  await page.selectOption('#channel','olx');
+  await expect(page.locator('#post')).toContainText('utm_content=M17&utm_source=olx');
   await page.fill('#code','1000');
   await expect(page.locator('#copy')).toBeHidden();
   await page.fill('#code','9');
@@ -137,10 +143,10 @@ test('tutoring analytics records safe campaign and funnel events, never form tex
   await page.goto('https://pachulski.dev/korepetycje/?utm_content=m04&private=SECRET', {
     referer:'https://m.facebook.com/groups/987?user=SECRET'
   });
-  await expect.poll(() => hits.length).toBe(1);
-  expect(hits[0].url.searchParams.get('p')).toBe('/korepetycje/');
-  expect(hits[0].url.searchParams.get('r')).toBe('facebook');
-  expect(new URLSearchParams(hits[0].url.searchParams.get('q')).get('utm_campaign')).toBe('tutoring-M04');
+  await expect.poll(() => hits.length).toBe(2);
+  const landing = hits.find(h=>h.url.searchParams.get('p') === '/korepetycje/');
+  expect(landing.url.searchParams.get('r')).toBe('facebook');
+  expect(new URLSearchParams(landing.url.searchParams.get('q')).get('utm_campaign')).toBe('tutoring-M04');
   await page.click('#propose');
   await page.click('#next');
   await page.locator('#days button').first().click();
@@ -154,9 +160,13 @@ test('tutoring analytics records safe campaign and funnel events, never form tex
   await page.click('#draft-wa');
   await page.click('#procenty > summary');
   await page.click('#pytania > summary');
-  await expect.poll(() => hits.length).toBe(6);
+  await page.click('#draft-wa');
+  await page.locator('#draft-sms').click();
+  await expect.poll(() => hits.length).toBe(14);
   expect(hits.map(hit => hit.url.searchParams.get('p')).sort()).toEqual([
-    '/korepetycje/','tutoring/booking-open/M04','tutoring/booking-draft/M04',
+    '/korepetycje/','tutoring/visit/M04','tutoring/booking-open/M04','tutoring/booking-start/M04','tutoring/booking-draft/M04',
+    'tutoring/contact-intent/M04','tutoring/contact-repeat/M04','tutoring/channel-switch/M04',
+    'tutoring/contact-sms-booking/M04','tutoring/booking-contact/M04','tutoring/contact-whatsapp-booking/M04',
     'tutoring/contact-whatsapp-booking/M04','tutoring/example-procenty/M04','tutoring/faq-open/M04'
   ].sort());
   for (const hit of hits) {
@@ -167,7 +177,7 @@ test('tutoring analytics records safe campaign and funnel events, never form tex
   await page.click('#analytics-optout');
   await page.reload();
   await page.click('#propose');
-  expect(hits).toHaveLength(6);
+  expect(hits).toHaveLength(14);
 });
 
 test('the first screen keeps the day picker above the contact bar on a narrow phone', async ({ browser, baseURL }) => {
@@ -185,4 +195,108 @@ test('the first screen keeps the day picker above the contact bar on a narrow ph
   await expect(page.locator('#procenty')).toHaveJSProperty('open', true);
   await expect(page.locator('.thumbbar a[href^="sms:"]')).toHaveAttribute('href', /M04/);
   await page.close();
+});
+
+test('the mobile preview has one contact area, a complete draft and a way back', async ({page,context}) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.clock.setFixedTime(new Date('2026-12-20T08:13:00Z'));
+  await page.goto('/korepetycje/');
+  await page.click('#propose');
+  await page.click('[data-date="2026-12-23"]');
+  await page.fill('#hour','18:02');
+  await page.click('#prepare');
+  await expect(page.locator('#preview-title')).toBeFocused();
+  await expect(page.locator('.thumbbar')).toBeHidden();
+  await expect(page.locator('#prepare')).toBeHidden();
+  await expect(page.locator('#direct-email')).toBeHidden();
+  await expect(page.locator('#message')).toHaveText('Dzień dobry,\nczy możemy umówić się na korepetycje z matematyki w środę 23 grudnia 2026 r. o godz. 18:02?\nPozdrawiam');
+  for (const name of ['SMS','WhatsApp','E-mail']) {
+    await expect(page.locator('#termin').getByRole('link',{name,exact:true})).toBeVisible();
+  }
+  for(const width of [320,359,393,768,1280]){
+    await page.setViewportSize({width,height:700});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      [...document.querySelectorAll('.routes a')].every(a => a.scrollWidth <= a.clientWidth && a.clientHeight >= 44))).toBe(true);
+  }
+  await page.click('#edit');
+  await expect(page.locator('#draft')).toBeHidden();
+  await expect(page.locator('#hour')).toHaveValue('18:02');
+  await expect(page.locator('#date')).toHaveValue('2026-12-23');
+  await expect(page.locator('.cta-desk')).not.toHaveAttribute('href',/18%3A02/);
+  await page.click('#extra summary');
+  await page.selectOption('#level',{label:'8. klasa'});
+  await page.selectOption('#place','online');
+  await page.fill('#topic','Trójkąty & kąty + 25%');
+  await page.click('#prepare');
+  const message = await page.locator('#message').textContent();
+  expect(message).toContain('8. klasa');
+  expect(message).toContain('online');
+  expect(message).toContain('Trójkąty & kąty + 25%');
+  await page.click('#copy');
+  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(message);
+  for(const link of await page.locator('.routes a').all()){
+    const data=new URL(await link.getAttribute('href')).searchParams;
+    expect(data.get('text') || data.get('body')).toEqual(message);
+  }
+  await page.selectOption('#place','home');
+  await expect(page.locator('#draft')).toBeHidden();
+  await page.click('#prepare');
+  await expect(page.locator('#message')).toContainText('z dojazdem');
+  await expect(page.locator('#message')).not.toContainText('online');
+  await page.evaluate(()=>window.scrollTo(0,0));
+  if (await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)) {
+    await expect(page.locator('.thumbbar')).toBeVisible();
+    await page.locator('#draft').scrollIntoViewIfNeeded();
+    await expect(page.locator('.thumbbar')).toBeHidden();
+  }
+});
+
+test('analytics distinguishes tagged sources, invalid attempts and edits without collecting fields', async ({page,request})=>{
+  const html=await (await request.get('/korepetycje/')).text();
+  const hits=[];
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'webdriver',{get:()=>false});
+    Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>location.search.includes('gpc=1')});
+  });
+  await page.route('https://pachulski.dev/**',r=>r.fulfill({body:html,contentType:'text/html; charset=utf-8'}));
+  await page.route('https://tronk12.goatcounter.com/**',r=>{
+    hits.push(new URL(r.request().url()).searchParams);
+    return r.fulfill({status:200,body:''});
+  });
+  const base='https://pachulski.dev/korepetycje/';
+  for(const q of ['?gpc=1','?analytics=off']){
+    await page.goto(base+q);
+    await page.click('#propose');
+    await page.click('#prepare');
+  }
+  expect(hits).toEqual([]);
+  await page.goto(base+'?utm_source=WhatsApp&utm_content=m19&note=SECRET');
+  await page.click('#propose');
+  await page.click('#prepare');
+  await page.click('#prepare');
+  await page.click('#next');
+  await page.locator('#days button').first().click();
+  await page.fill('#hour','14:09');
+  await page.fill('#topic','SECRET');
+  await page.click('#extra summary');
+  await page.selectOption('#level',{label:'Liceum'});
+  await page.click('#prepare');
+  await page.click('#edit');
+  await page.click('#prepare');
+  const expected=['/korepetycje/','visit','booking-open','booking-invalid','booking-start','booking-draft','booking-edit']
+    .map(p=>p.startsWith('/')?p:'tutoring/'+p+'/M19').sort();
+  await expect.poll(()=>hits.map(p=>p.get('p')).sort()).toEqual(expected);
+  for(const p of hits){
+    expect(p.get('r')).toBe('whatsapp');
+    expect(Number(p.get('s'))).toBeGreaterThan(0);
+    expect(new URLSearchParams(p.get('q')).get('utm_source')).toBe('whatsapp');
+    expect(decodeURIComponent(p.toString())).not.toMatch(/SECRET|14:09|Liceum/);
+  }
+  hits.length=0;
+  await page.goto(base+'?utm_source=SECRET&utm_content=SECRET',{referer:'https://facebook.com.invalid/SECRET'});
+  await expect.poll(()=>hits.length).toBe(2);
+  for (const p of hits) {
+    expect(p.get('r')).toBe('other');
+    expect(p.toString()).not.toContain('SECRET');
+  }
 });
