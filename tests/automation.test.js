@@ -45,3 +45,22 @@ test('the service page shows need-based examples and the brand page stays hidden
   await expect(page.locator('a[href*="marka"]')).toHaveCount(0);
   expect((await request.get('/automatyzacja/marka/')).status()).toBe(404);
 });
+
+test('Aurora lets a visitor compare one booking and see the changed details locally', async ({ page }) => {
+  await page.goto('/automatyzacja/?utm_content=F02');
+  await page.getByRole('link', { name: 'Zobacz, co zmieniłem' }).click();
+  await expect(page).toHaveURL(/\/case-study\/\?utm_content=F02$/);
+  await expect(page.getByText('Dzień dobry, są wolne miejsca po pracy?')).toBeVisible();
+  const form = page.getByRole('form', { name: 'Przykładowe zapytanie do salonu' });
+  await form.getByLabel('Usługa').selectOption({ label: 'Koloryzacja' });
+  await form.getByLabel('Dzień').selectOption({ label: 'Sobota' });
+  const preview = form.getByRole('button', { name: 'Pokaż podgląd zgłoszenia' });
+  await preview.press('Enter');
+  await expect(preview).toBeFocused();
+  await expect(page.getByRole('status')).toContainText('Koloryzacja · Sobota · Po 16.00');
+  await expect(page.getByRole('status')).toContainText('Termin czeka na potwierdzenie');
+  await form.getByLabel('Dzień').selectOption({ label: 'Czwartek' });
+  await expect(page.getByRole('status')).not.toContainText('Sobota');
+  await page.getByRole('link', { name: 'Porozmawiajmy o Twojej stronie' }).click();
+  await expect(page).toHaveURL(/\/automatyzacja\/\?utm_content=F02#kontakt$/);
+});

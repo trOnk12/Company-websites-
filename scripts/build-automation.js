@@ -4,10 +4,36 @@ const L = require('./build-learning');
 const DS = require('./design-system');
 const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
 
+const APPOINTMENT_FIELDS = [
+  { key: 'service', label: 'Usługa', options: ['Strzyżenie', 'Koloryzacja', 'Konsultacja'] },
+  { key: 'day', label: 'Dzień', options: ['Wtorek', 'Czwartek', 'Sobota'] },
+  { key: 'time', label: 'Preferowana pora', options: ['Po 16.00', 'Przed 12.00', 'Między 12.00 a 16.00'] },
+];
+
+function appointmentSummary() {
+  return `<dl class="aurora-fields">${APPOINTMENT_FIELDS.map(({ label, options }) =>
+    `<div><dt>${L.esc(label)}</dt><dd>${L.esc(options[0])}</dd></div>`).join('')}</dl>`;
+}
+
+function auroraOfferPreview() {
+  return `<figure class="aurora-feature">
+    <figcaption>
+      <p>Projekt koncepcyjny</p>
+      <strong>Jak salon dostaje kompletne zapytanie o wizytę</strong>
+      ${DS.render('action', 'text', { text: 'Zobacz, co zmieniłem', href: 'case-study/' })}
+    </figcaption>
+    <div class="aurora-feature-screen">
+      <p class="aurora-brand">Aurora</p>
+      <p class="aurora-screen-title">Zapytaj o wizytę</p>
+      ${appointmentSummary()}
+    </div>
+  </figure>`;
+}
+
 function automationPage() {
   const render = DS.render;
   const email = 'm.pachulski94@gmail.com';
-  const subject = 'Automatyzacja zapytań w mojej firmie';
+  const subject = 'Strona lub obsługa zapytań w mojej firmie';
   const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}`;
   const initial = prepareInquiry(scenarios.complete);
   const demo = render('feature-panel', 'dark', {
@@ -34,24 +60,27 @@ function automationPage() {
   return L.page({
     title: 'Projektowanie stron i automatyzacja dla małych firm – Mateusz Pachulski',
     description: 'Pomagam małym firmom ze Wschowy i zdalnie poprawić stronę na telefonie oraz uprościć obsługę zapytań i rezerwacji.',
-    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-5', script: ['demo.js', 'events.js'], analyticsImage: false,
+    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-6', script: ['demo.js', 'events.js'], analyticsImage: false,
     image: `${L.SITE}/automatyzacja/og.png`, imageAlt: 'Zapytania gotowe do wyceny. Mateusz Pachulski, automatyzacja dla firm usługowych.',
     portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true, brandLink: BRAND_PAGE_PUBLIC }),
     body: `<article class="wrap service-page">
-      <div class="service-opening">
+      <div class="service-opening offer-opening">
         <header class="service-intro">
-          <p class="eyebrow">Firmy usługowe · Wschowa i zdalnie</p>
-          <h1>Od wejścia na stronę do gotowego zapytania.</h1>
-          <p class="lede">Projektuję strony i poprawiam ścieżki kontaktu na telefonie. Gdy wiadomości nadal trzeba ręcznie porządkować, pomagam zautomatyzować ten krok. Także jeśli prowadzisz firmę samodzielnie.</p>
+          <p class="eyebrow">Mateusz Pachulski · Wschowa i zdalnie</p>
+          <h1>Strony i&nbsp;rezerwacje dla małych firm</h1>
+          <p class="lede">Pomagam klientom znaleźć usługę i zapytać o termin z telefonu. Tobie pomagam zebrać dane potrzebne do odpowiedzi lub wyceny.</p>
           <div class="actions">
-            ${render('action', 'primary', { text: 'Opisz, gdzie utknął klient', href: '#kontakt' })}
-            ${render('action', 'secondary', { text: 'Zobacz przykład przed i po', href: 'case-study/' })}
+            ${render('action', 'primary', { text: 'Porozmawiajmy o Twojej stronie', href: '#kontakt' })}
           </div>
-          <p class="small"><a href="#demo">Zobacz, jak to działa</a></p>
         </header>
-        <div id="demo" class="service-demo">${demo}</div>
+        ${auroraOfferPreview()}
       </div>
 ${servicesSection()}
+      <section class="section service-section" aria-labelledby="process-demo-title">
+        <h2 id="process-demo-title">Co robisz, gdy w zapytaniu brakuje danych?</h2>
+        <p><a href="#demo">Zobacz, jak to działa</a></p>
+        <div id="demo" class="service-demo">${demo}</div>
+      </section>
 ${examplesSection()}
 
       <section class="section service-section" aria-labelledby="process-title">
@@ -98,46 +127,57 @@ function servicesSection() {
 function casePage() {
   const render = DS.render;
   const contact = '../#kontakt';
+  const practice = `<form id="aurora-preview" hidden aria-label="Przykładowe zapytanie do salonu">
+    ${APPOINTMENT_FIELDS.map(({ key, label, options }) =>
+      `<label class="aurora-input">${L.esc(label)}
+        <select name="${key}">${options.map(value => `<option>${L.esc(value)}</option>`).join('')}</select>
+      </label>`).join('')}
+    ${render('action', 'primary', { text: 'Pokaż podgląd zgłoszenia', submitValue: 'preview' })}
+  </form>`;
   return L.page({
     title: 'Case study: prostsze zapytanie o wizytę w salonie – Mateusz Pachulski',
     description: 'Przykład projektu dla fikcyjnego salonu Aurora. Porównaj kontakt z telefonu przed i po zmianie.',
     canonical: `${L.SITE}/automatyzacja/case-study/`, base: '../../', lang: 'pl', feed: false,
-    styleVersion: 'portal-5', script: '../events.js', analyticsImage: false,
+    styleVersion: 'portal-6', script: ['../events.js', 'preview.js'], analyticsImage: false,
+    image: `${L.SITE}/automatyzacja/case-study/og.png`,
+    imageAlt: 'Aurora, fikcyjny salon. Otwarta wiadomość i formularz z trzema polami pokazane obok siebie.',
     portalHeader: render('site-header', 'menu', { base: '../../', lang: 'pl', services: true, servicePage: 'case-study' }),
-    body: `<article class="wrap service-page">
-      <header class="service-intro">
-        <p class="eyebrow">Case study · fikcyjny salon Aurora</p>
-        <h1>Klientka chce termin. Co musi wpisać?</h1>
-        <p class="lede">Marta chce strzyżenie we wtorek po 16. Ma minutę i tylko telefon. Oto dwa projekty tego samego kroku i dane, które po nim dostaje salon.</p>
+    body: `<article class="wrap service-page aurora-case">
+      <header class="service-intro case-intro">
+        <p class="eyebrow">Projekt koncepcyjny · fikcyjny salon Aurora</p>
+        <h1>Jak klientka pyta o termin z&nbsp;telefonu</h1>
+        <p class="lede">Marta chce strzyżenie we wtorek po 16. Porównałem, co salon dostaje z luźnej wiadomości i z krótkiego formularza.</p>
+        ${render('action', 'text', { text: 'Wypróbuj formularz', href: '#formularz' })}
       </header>
-      <section class="section service-section" aria-labelledby="comparison-title">
-        <h2 id="comparison-title">Z wiadomości do sprawy, na którą da się odpisać</h2>
+      <section class="case-stage" aria-label="Porównanie ekranów kontaktu">
         <div class="case-comparison">
-          <div class="workflow-card">
-            <h3>Przed</h3>
-            <p class="workflow-label">Formularz z otwartym polem</p>
-            <blockquote>„Dzień dobry, są wolne miejsca po pracy?”</blockquote>
-            <p>Salon musi dopytać o usługę i dzień. „Po pracy” też znaczy dla każdej osoby coś innego.</p>
-          </div>
-          <div class="workflow-card">
-            <h3>Po</h3>
-            <p class="workflow-label">Podgląd krótkiego formularza</p>
-            <dl><dt>Usługa</dt><dd>Strzyżenie</dd><dt>Dzień</dt><dd>Wtorek</dd><dt>Preferowana pora</dt><dd>Po 16.00</dd></dl>
-            <p>Salon dostaje komplet do sprawdzenia grafiku. Potwierdzenie terminu nadal wysyła właścicielka.</p>
-          </div>
+          <figure>
+            <figcaption><strong>Przed zmianą</strong><span>Otwarte pole wiadomości</span></figcaption>
+            <div class="aurora-phone">
+              <p class="aurora-brand">Aurora</p>
+              <p class="aurora-screen-title">Napisz do nas</p>
+              <blockquote class="aurora-message">Dzień dobry, są wolne miejsca po pracy?</blockquote>
+              <p class="aurora-reply"><strong>Salon musi dopytać</strong><br>O jaką usługę i dzień chodzi? Od której godziny pasuje?</p>
+            </div>
+          </figure>
+          <figure id="formularz" tabindex="-1">
+            <figcaption><strong>Po zmianie</strong><span>Wypróbuj formularz na przykładowych danych</span></figcaption>
+            <div class="aurora-phone aurora-phone-after">
+              <p class="aurora-brand">Aurora</p>
+              <p class="aurora-screen-title">Zapytaj o wizytę</p>
+              <div id="aurora-static">${appointmentSummary()}</div>
+              ${practice}
+              ${render('status', 'idle', { id: 'aurora-result', text: 'Termin potwierdza salon.' })}
+            </div>
+          </figure>
         </div>
       </section>
-      <section class="section service-section" aria-labelledby="decision-title">
-        <h2 id="decision-title">Co robi strona, a co robi właścicielka</h2>
-        <ol class="service-steps">
-          <li><h3>Strona zadaje trzy krótkie pytania</h3><p>Każde pole ma podpowiedź i nazwę. „Preferowana pora” zostawia miejsce na odpowiedź „po 16”.</p></li>
-          <li><h3>Skrzynka porządkuje zgłoszenie</h3><p>Dane trafiają do jednej karty. Jeśli klientka opisze sprawę własnymi słowami, AI może przygotować dopytanie o brakujący szczegół.</p></li>
-          <li><h3>Salon sprawdza grafik</h3><p>Właścicielka decyduje, czy termin jest dostępny. Może odpisać sama lub poprawić przygotowany szkic.</p></li>
-        </ol>
-      </section>
-      <section class="section service-section" aria-labelledby="evidence-title">
-        <h2 id="evidence-title">Co sprawdziłbym w prawdziwym salonie</h2>
-        <p>Na tych samych zadaniach porównałbym odsetek zapytań z kompletem danych i czas do pierwszej odpowiedzi. Przed zmianą i po niej liczyłbym wyniki z tej samej skrzynki, w takich samych okresach. Ten projekt pokazuje sposób pracy na fikcyjnym przykładzie.</p>
+      <section class="section service-section case-evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Co zmieniłem i&nbsp;jak sprawdziłbym efekt</h2>
+        <div>
+          <p>Klientka podaje usługę, dzień i porę za jednym razem. Właścicielka nadal sprawdza dostępność i potwierdza termin. Ten podgląd działa wyłącznie w przeglądarce.</p>
+          <p>W prawdziwym salonie porównałbym <strong>odsetek kompletnych zapytań</strong> i <strong>czas do pierwszej odpowiedzi</strong> w dwóch równych okresach, ze źródłem w tej samej skrzynce.</p>
+        </div>
       </section>
       <section class="section service-section service-contact" id="kontakt" aria-labelledby="case-contact">
         <div><h2 id="case-contact">Masz podobną ścieżkę na swojej stronie?</h2><p>Podeślij link i napisz, na którym kroku klienci najczęściej potrzebują pomocy.</p></div>

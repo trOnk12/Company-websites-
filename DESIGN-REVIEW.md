@@ -1,5 +1,36 @@
 # Portal design peer review
 
+## 19 December 2026 · Does the site demonstrate Mateusz's work?
+
+Baseline `d49319d`. Reviewed the homepage, Polish business offer, Aurora, the course catalog, the first
+System Design lesson and tutoring in Chromium at 320, 393 and 1280 CSS px, with a 760 px viewport height.
+These are inspection and task-check results. Conversion, brand recognition and first-click behavior with
+actual visitors still need evidence.
+
+| Route and visitor task | What inspection found | Direction |
+| --- | --- | --- |
+| Homepage · a recruiter finds engineering evidence, a Polish owner finds the offer | At 393 px, the first exposed business link started at 5609 px with the menu closed. The selected-work action and course paths already matched the engineering audience. | Keep one engineering introduction and a clearly named Polish link next to it. The business link now starts at 455 px. |
+| Services · a small-business owner understands the offer and can see a project | The desktop heading occupied 300 px and the first example explained software. It offered little visual proof of web design. | Use a shorter headline and the real concept screen. The desktop heading occupies 180 px and the case link enters at 375 px. |
+| Aurora · a prospect sees what changes for a customer and for the salon | Two paragraphs with pastel cards described a hypothetical change. At 393 px, the comparison started at 521 px. | Show the incoming message and a working preview. The comparison starts at 381 px and has a direct link to the form. Keep the concept label and the proposed measurement visible. |
+| Catalog and first lesson · a Kotlin developer chooses and begins a puzzle | At 393 px the search begins at 171 px, the first course card at 569 px and the first System Design diagram at 1120 px. | Keep the catalog search and early course choices. The first prediction should move earlier in the next lesson-template pass. |
+| Tutoring · a parent checks the price and proposes a time | At 320 px the booking control starts at 740 px and WhatsApp at 878 px. The direct answer, price and example are useful assets. | Shorten the path to one contact option at small widths. Direct campaign links still give parents the right language and local offer. |
+
+The site should look like work by a person who builds and verifies things. Keep the two existing typefaces and
+the shared controls. A business case should show one client's task, the screen, the outcome that actually
+follows and the evidence still needed. A lesson should put its first prediction early and make the result
+observable. This gives both routes the same standards without asking them to sell the same thing.
+
+[ROVE's portfolio](https://roveconsulting.com/portfolio/) puts inspectable work into the portfolio.
+[Flourish Now Digital](https://flourishnowdigital.com/work) explains the challenge and names what changed.
+[GOV.UK's benchmarking guidance](https://www.gov.uk/service-manual/measuring-success/usability-benchmarking-a-website-or-whole-service)
+defines tasks with observable success. The next visitor test should ask an owner to find and try the example,
+a learner to reach one prediction, and a parent to name the price and locate contact. Record their first clicks
+and whether they can finish each task without prompting.
+
+The revised pages use the existing header, actions and status. Twelve automation browser checks passed in
+desktop Chromium and both phone-emulation projects, including previewing a changed booking and carrying the
+campaign code to the contact section. The case demo uses fixed choices and does not transmit a booking.
+
 ## 4 December 2026 · audience journeys and design system
 
 Reviewed `ef3ef5a`. Two independent AI reviewers inspected the source for tutoring and cross-site design. Codex reproduced the main findings on the deployed pages in Chromium and inspected the matching checkout in 320 × 760 and 393 × 760 phone frames. The tutoring test stopped at a locally generated draft. User preferences, conversion, Safari and screen-reader behavior remain unmeasured.

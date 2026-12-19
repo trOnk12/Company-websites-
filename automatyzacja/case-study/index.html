@@ -11,10 +11,10 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/automatyzacja/case-study/">
   <meta property="og:site_name" content="Mateusz Pachulski">
-  <meta property="og:image" content="https://pachulski.dev/og-image.png">
+  <meta property="og:image" content="https://pachulski.dev/automatyzacja/case-study/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mateusz Pachulski – Senior Android &amp; KMP Engineer">
+  <meta property="og:image:alt" content="Aurora, fikcyjny salon. Otwarta wiadomość i formularz z trzema polami pokazane obok siebie.">
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -24,8 +24,9 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=portal-5">
+  <link rel="stylesheet" href="../../style.css?v=portal-6">
   <script src="../events.js" defer></script>
+  <script src="preview.js" defer></script>
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Przejdź do treści</a>
@@ -50,40 +51,51 @@
   </header>
 
   <main id="main">
-<article class="wrap service-page">
-      <header class="service-intro">
-        <p class="eyebrow">Case study · fikcyjny salon Aurora</p>
-        <h1>Klientka chce termin. Co musi wpisać?</h1>
-        <p class="lede">Marta chce strzyżenie we wtorek po 16. Ma minutę i tylko telefon. Oto dwa projekty tego samego kroku i dane, które po nim dostaje salon.</p>
+<article class="wrap service-page aurora-case">
+      <header class="service-intro case-intro">
+        <p class="eyebrow">Projekt koncepcyjny · fikcyjny salon Aurora</p>
+        <h1>Jak klientka pyta o termin z&nbsp;telefonu</h1>
+        <p class="lede">Marta chce strzyżenie we wtorek po 16. Porównałem, co salon dostaje z luźnej wiadomości i z krótkiego formularza.</p>
+        <a class="text-action" data-ui="action" data-variant="text" href="#formularz">Wypróbuj formularz</a>
       </header>
-      <section class="section service-section" aria-labelledby="comparison-title">
-        <h2 id="comparison-title">Z wiadomości do sprawy, na którą da się odpisać</h2>
+      <section class="case-stage" aria-label="Porównanie ekranów kontaktu">
         <div class="case-comparison">
-          <div class="workflow-card">
-            <h3>Przed</h3>
-            <p class="workflow-label">Formularz z otwartym polem</p>
-            <blockquote>„Dzień dobry, są wolne miejsca po pracy?”</blockquote>
-            <p>Salon musi dopytać o usługę i dzień. „Po pracy” też znaczy dla każdej osoby coś innego.</p>
-          </div>
-          <div class="workflow-card">
-            <h3>Po</h3>
-            <p class="workflow-label">Podgląd krótkiego formularza</p>
-            <dl><dt>Usługa</dt><dd>Strzyżenie</dd><dt>Dzień</dt><dd>Wtorek</dd><dt>Preferowana pora</dt><dd>Po 16.00</dd></dl>
-            <p>Salon dostaje komplet do sprawdzenia grafiku. Potwierdzenie terminu nadal wysyła właścicielka.</p>
-          </div>
+          <figure>
+            <figcaption><strong>Przed zmianą</strong><span>Otwarte pole wiadomości</span></figcaption>
+            <div class="aurora-phone">
+              <p class="aurora-brand">Aurora</p>
+              <p class="aurora-screen-title">Napisz do nas</p>
+              <blockquote class="aurora-message">Dzień dobry, są wolne miejsca po pracy?</blockquote>
+              <p class="aurora-reply"><strong>Salon musi dopytać</strong><br>O jaką usługę i dzień chodzi? Od której godziny pasuje?</p>
+            </div>
+          </figure>
+          <figure id="formularz" tabindex="-1">
+            <figcaption><strong>Po zmianie</strong><span>Wypróbuj formularz na przykładowych danych</span></figcaption>
+            <div class="aurora-phone aurora-phone-after">
+              <p class="aurora-brand">Aurora</p>
+              <p class="aurora-screen-title">Zapytaj o wizytę</p>
+              <div id="aurora-static"><dl class="aurora-fields"><div><dt>Usługa</dt><dd>Strzyżenie</dd></div><div><dt>Dzień</dt><dd>Wtorek</dd></div><div><dt>Preferowana pora</dt><dd>Po 16.00</dd></div></dl></div>
+              <form id="aurora-preview" hidden aria-label="Przykładowe zapytanie do salonu">
+    <label class="aurora-input">Usługa
+        <select name="service"><option>Strzyżenie</option><option>Koloryzacja</option><option>Konsultacja</option></select>
+      </label><label class="aurora-input">Dzień
+        <select name="day"><option>Wtorek</option><option>Czwartek</option><option>Sobota</option></select>
+      </label><label class="aurora-input">Preferowana pora
+        <select name="time"><option>Po 16.00</option><option>Przed 12.00</option><option>Między 12.00 a 16.00</option></select>
+      </label>
+    <button type="submit" class="button primary" data-ui="action" data-variant="primary" value="preview">Pokaż podgląd zgłoszenia</button>
+  </form>
+              <p class="operation-status" data-ui="status" data-variant="idle" id="aurora-result" role="status" aria-atomic="true">Termin potwierdza salon.</p>
+            </div>
+          </figure>
         </div>
       </section>
-      <section class="section service-section" aria-labelledby="decision-title">
-        <h2 id="decision-title">Co robi strona, a co robi właścicielka</h2>
-        <ol class="service-steps">
-          <li><h3>Strona zadaje trzy krótkie pytania</h3><p>Każde pole ma podpowiedź i nazwę. „Preferowana pora” zostawia miejsce na odpowiedź „po 16”.</p></li>
-          <li><h3>Skrzynka porządkuje zgłoszenie</h3><p>Dane trafiają do jednej karty. Jeśli klientka opisze sprawę własnymi słowami, AI może przygotować dopytanie o brakujący szczegół.</p></li>
-          <li><h3>Salon sprawdza grafik</h3><p>Właścicielka decyduje, czy termin jest dostępny. Może odpisać sama lub poprawić przygotowany szkic.</p></li>
-        </ol>
-      </section>
-      <section class="section service-section" aria-labelledby="evidence-title">
-        <h2 id="evidence-title">Co sprawdziłbym w prawdziwym salonie</h2>
-        <p>Na tych samych zadaniach porównałbym odsetek zapytań z kompletem danych i czas do pierwszej odpowiedzi. Przed zmianą i po niej liczyłbym wyniki z tej samej skrzynki, w takich samych okresach. Ten projekt pokazuje sposób pracy na fikcyjnym przykładzie.</p>
+      <section class="section service-section case-evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Co zmieniłem i&nbsp;jak sprawdziłbym efekt</h2>
+        <div>
+          <p>Klientka podaje usługę, dzień i porę za jednym razem. Właścicielka nadal sprawdza dostępność i potwierdza termin. Ten podgląd działa wyłącznie w przeglądarce.</p>
+          <p>W prawdziwym salonie porównałbym <strong>odsetek kompletnych zapytań</strong> i <strong>czas do pierwszej odpowiedzi</strong> w dwóch równych okresach, ze źródłem w tej samej skrzynce.</p>
+        </div>
       </section>
       <section class="section service-section service-contact" id="kontakt" aria-labelledby="case-contact">
         <div><h2 id="case-contact">Masz podobną ścieżkę na swojej stronie?</h2><p>Podeślij link i napisz, na którym kroku klienci najczęściej potrzebują pomocy.</p></div>
