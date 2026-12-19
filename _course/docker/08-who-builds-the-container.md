@@ -56,14 +56,21 @@ You phone the building's management office (dockerd) to ask for a new flat. Mana
 
 ## Run it yourself
 
-On a Linux machine with Docker, as the administrator. Before running, predict which of the five programs ps will list, and whose child sleep will be.
+On a Linux machine running Docker as a system service with the runc runtime, run this as the administrator. Before running, predict which of the five programs ps will list, and whose child sleep will be.
 
 ```sh
 docker run -d --name lim --memory 64m --cpus 0.5 alpine:3.20 sleep 1000
 ps -eo pid,ppid,comm | grep -E "dockerd|containerd|runc|sleep"
 docker info | grep -E "Default Runtime|runc version"
 ID=$(docker inspect -f '{{.Id}}' lim)
-cat /run/containerd/io.containerd.runtime.v2.task/moby/$ID/config.json
+for state in /run/containerd /run/docker/containerd/daemon; do
+  config="$state/io.containerd.runtime.v2.task/moby/$ID/config.json"
+  if [ -r "$config" ]; then
+    cat "$config"
+    break
+  fi
+done
+[ -r "$config" ] || echo 'No readable config in either default location'
 docker rm -f lim
 ```
 
@@ -78,7 +85,7 @@ Output from the run behind this page (the config.json is long; the excerpt above
  runc version: v1.5.2-0-g29dd3dc2
 ```
 
-ps cuts command names to 15 characters, so the shim shows as containerd-shim. Your containerd's parent may be 1 (systemd) rather than dockerd: then containerd runs as its own service, and config.json should be under /run/containerd as in the command. On the test machine dockerd started containerd itself, so the file was under /run/docker/containerd/daemon/io.containerd.runtime.v2.task/moby/ instead.
+ps cuts command names to 15 characters, so the shim shows as containerd-shim. Your containerd's parent may be 1 (systemd) rather than dockerd: that can happen when containerd runs as its own service. The loop checks both state directories used by these setups. If neither contains the file, check the running container ID, runtime and daemon state directory before interpreting the result. On the test machine dockerd started containerd itself, so the file was under /run/docker/containerd/daemon/io.containerd.runtime.v2.task/moby/ instead.
 
 ## Check yourself
 

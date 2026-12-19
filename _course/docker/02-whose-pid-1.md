@@ -51,14 +51,15 @@ On a Linux machine with Docker, as the administrator (prefix each command with s
 
 ```sh
 docker run -d --name box alpine:3.20 sleep 1000
-grep NSpid /proc/$(pgrep -x sleep)/status
+PID=$(docker inspect -f '{{.State.Pid}}' box)
+grep NSpid "/proc/$PID/status"
 docker exec box kill -0 $$
 unshare --pid --fork --mount-proc ps -o pid,args
 unshare --pid --fork ps -o pid,args | head -3
 docker rm -f box
 ```
 
-`pgrep -x sleep` prints the host PID of the process named sleep, and $$ stands for your shell's own PID. Output from the run behind this page (your numbers will differ; the last command's lines are cut to 60 characters):
+`docker inspect` prints the host PID of the running container's first process, which is sleep here, and $$ stands for your shell's own PID. Output from the run behind this page (your numbers will differ; the last command's lines are cut to 60 characters):
 
 ```
 NSpid:	3393	1

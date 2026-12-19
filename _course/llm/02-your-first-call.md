@@ -46,19 +46,19 @@ Three things to read every time:
 
 - the text in `content`;
 - **stop_reason**: `end_turn` means the model finished; `max_tokens` means it was cut off at your limit, mid-sentence;
-- **usage**: the input and output tokens of this call. That's the bill: providers charge per token, and output tokens cost several times more than input ones. Output is also what takes time, one token per step (puzzle 1).
+- **usage**: the input and output tokens of this call. For a service that charges per token, multiply each count by the corresponding rate for the chosen model. The response gives the counts. Look up the rates separately. For example, at $2 per million input tokens and $8 per million output tokens, 312 input tokens cost more in total than 9 output tokens. The input count is much larger.
 
 ## The analogy
 
-A telegram service that charges per word, with a higher rate for the reply. You state the maximum reply length up front, and if the reply hits it, it stops, mid-sentence.
+A telegram service counts the words you send and the words in the reply. Its price list tells you the rates. You state the maximum reply length up front, and if the reply hits it, it stops, mid-sentence.
 
 ## Check yourself
 
 - The response's stop_reason is `max_tokens`. What happened?::*The answer was cut off at the limit you set||The model finished its answer normally >> That's end_turn; max_tokens means it hit your limit. >> s3||The request had too many input tokens >> That's a different error; this is about the answer's length. >> s3::Cut off at your limit.
-- A call used 312 input and 9 output tokens. Which part costs more per token?::*Output: providers charge more per output token than per input token||Input, because it's read before anything is written >> Input is cheaper per token; output costs several times more. >> s4||Both cost the same per token >> Output tokens are priced higher. >> s4::Output costs more.
+- A call used 312 input and 9 output tokens. Can you tell which costs more per token?::*Check the price for each kind of token on the chosen model||Input is more expensive because the call used more of it >> The number used doesn't determine the rate per token. >> s4||Both kinds cost the same because the response reports both >> The response reports counts. The rate table can price the two kinds differently. >> s4::You need the model and rate table as well as the counts.
 - What's the difference between a `user` turn and an `assistant` turn?::*A user turn is your side of the conversation, while an assistant turn is the model's earlier answer||A user turn is the model's earlier answer, while an assistant turn is your side >> That's the two swapped. >> the-building-block::Your side vs the model's.
 
 ## Sources
 
 - [Anthropic: Messages API examples](https://docs.anthropic.com/en/api/messages-examples) (a response contains `content`, `stop_reason` such as `"end_turn"` or `"max_tokens"`, and `"usage": { "input_tokens": …, "output_tokens": … }`; requests send `model`, `max_tokens` and `messages` with roles)
-- [Anthropic: Pricing](https://docs.anthropic.com/en/docs/about-claude/pricing) (input and output tokens are priced separately, output higher)
+- [Anthropic: Pricing](https://docs.anthropic.com/en/docs/about-claude/pricing) (the rate table lists separate input and output prices for each model)

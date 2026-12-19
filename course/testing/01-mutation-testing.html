@@ -101,7 +101,7 @@
         <h2 id="the-building-block">The building block</h2>
 <p>Mutation testing answers a sharper question: if this line were wrong, would any test fail? It finds out by making the line wrong.</p>
 <p>A tool, here PIT (the usual one for Kotlin and Java), makes a <b>mutant</b>: a copy of your code with one small change. It turns <code>+ 1</code> into <code>- 1</code>, <code>&gt;</code> into <code>&gt;=</code>, <code>true</code> into <code>false</code>, or deletes a call. Then it runs your tests against the mutant.</p>
-<ul><li>If at least one test fails, the mutant is <b>killed</b>: your tests noticed the change.</li><li>If every test still passes, the mutant <b>survived</b>: that change could slip into your code and no test would tell you.</li></ul>
+<ul><li>If at least one test fails, the mutant is <b>killed</b>: your tests noticed the change.</li><li>If tests reach the changed line and still pass, the mutant <b>survived</b>: none of those tests detected the change. PIT reports an uncovered changed line separately as “No coverage”.</li></ul>
 <p>PIT does this for every place it knows how to change, often hundreds of mutants. The share it killed is your <b>mutation score</b>. A survivor points at an exact line and an exact change your tests miss, which is more useful than a coverage percentage: you can read it and write the missing check.</p>
 <p>Here is one real mutant from the version library. The line in <code>nextPreRelease()</code> that adds one to the number does it with <code>+ 1</code>. PIT turned it into <code>- 1</code>. Now the pre-release <code>1.1</code> (two number pieces, both 1) comes out as <code>0.1</code>. Any test that checks the result for <code>1.1</code> fails on it, so the mutant is killed.</p>
 <p>Two limits, each with its reason:</p>
@@ -132,13 +132,13 @@
 <p class="fb no opt-3"><b>Not quite.</b> Killed means a test noticed; survivors are the missed ones. <label class="show-me" for="st-mutation-3" data-goto="st-mutation">Show me step 3 again ↑</label></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>Coverage is 98%, but 40 of 300 mutants survive. What does that tell you, putting both together?</legend>
-<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-1"><label for="q-01-mutation-testing-3-1"><span>The code has 40 bugs that tests should catch</span></label>
-<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-2"><label for="q-01-mutation-testing-3-2"><span>The coverage number must be miscounted by the tool</span></label>
-<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-3" data-ok><label for="q-01-mutation-testing-3-3"><span>Those lines ran, but no test noticed those 40 changes</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> A survivor is a change your tests miss, not a bug in the code. <label class="show-me" for="st-mutation-4" data-goto="st-mutation">Show me step 4 again ↑</label></p>
-<p class="fb no opt-2"><b>Not quite.</b> Both numbers can be right: lines can run without being checked. <a class="show-me" href="#the-problem">Re-read that part ↑</a></p>
-<p class="fb ok opt-3"><b>Right.</b> Run, but not checked.</p>
+<legend>PIT reports one changed line as having no coverage and another mutant as survived. What should you change in the tests?</legend>
+<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-1"><label for="q-01-mutation-testing-3-1"><span>Add checks for both without changing which lines run</span></label>
+<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-2" data-ok><label for="q-01-mutation-testing-3-2"><span>Run the first line and add checks that can detect the second change</span></label>
+<input type="radio" name="q-01-mutation-testing-3" id="q-01-mutation-testing-3-3"><label for="q-01-mutation-testing-3-3"><span>Run more lines and both changes will be caught</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> The first change stays untested until a test reaches its line. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<p class="fb ok opt-2"><b>Right.</b> Reach the code first. Then check the behavior it produces.</p>
+<p class="fb no opt-3"><b>Not quite.</b> The second line already runs. It needs a test that can detect the change. <label class="show-me" for="st-mutation-4" data-goto="st-mutation">Show me step 4 again ↑</label></p>
 </fieldset>
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://pitest.org/quickstart/basic_concepts/">PIT: Basic concepts</a> (mutants &quot;contain a mutation (or fault) which should make them behave differently&quot;; &quot;Killed means a test caught the mutation successfully&quot;; &quot;Survived means the mutation was not detected&quot;; equivalent mutations behave &quot;in exactly the same way as the original&quot;)</li><li><a href="https://pitest.org/">PIT home page</a> (&quot;Traditional test coverage ... measures only which code is executed by your tests. It does not check that your tests are actually able to detect faults&quot;)</li><li>[Measured #004](/measured/004-ai-written-tests/) (the real mutant, and the test that locked in the bug and killed it)</li></ul></details>

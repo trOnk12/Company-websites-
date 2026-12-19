@@ -125,12 +125,13 @@ NSpid:	3393	1</code></pre>
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker, as the administrator (prefix each command with sudo if you aren't): unshare needs those rights. Before each command, predict its output.</p>
 <pre><code class="language-sh">docker run -d --name box alpine:3.20 sleep 1000
-grep NSpid /proc/$(pgrep -x sleep)/status
+PID=$(docker inspect -f '{{.State.Pid}}' box)
+grep NSpid &quot;/proc/$PID/status&quot;
 docker exec box kill -0 $$
 unshare --pid --fork --mount-proc ps -o pid,args
 unshare --pid --fork ps -o pid,args | head -3
 docker rm -f box</code></pre>
-<p><code>pgrep -x sleep</code> prints the host PID of the process named sleep, and $$ stands for your shell's own PID. Output from the run behind this page (your numbers will differ; the last command's lines are cut to 60 characters):</p>
+<p><code>docker inspect</code> prints the host PID of the running container's first process, which is sleep here, and $$ stands for your shell's own PID. Output from the run behind this page (your numbers will differ; the last command's lines are cut to 60 characters):</p>
 <pre><code>NSpid:	3393	1
 kill: can't kill pid 23807: No such process
     PID COMMAND

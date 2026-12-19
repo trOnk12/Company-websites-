@@ -118,8 +118,9 @@ eth0 lo</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>With puzzle 0's container running (<code>docker run -d --name box alpine:3.20 sleep 1000</code>). Predict which lines will show equal numbers before you run the loop.</p>
-<pre><code class="language-sh">for n in pid mnt net uts user; do
-  echo &quot;$n $(readlink /proc/self/ns/$n) $(readlink /proc/$(pgrep -x sleep)/ns/$n)&quot;
+<pre><code class="language-sh">PID=$(docker inspect -f '{{.State.Pid}}' box)
+for n in pid mnt net uts user; do
+  echo &quot;$n $(readlink &quot;/proc/self/ns/$n&quot;) $(readlink &quot;/proc/$PID/ns/$n&quot;)&quot;
 done
 hostname; docker exec box hostname
 docker exec box ip -4 -o addr

@@ -30,6 +30,8 @@ On a compatible connection that is already open, the setup is done. A small requ
 
 ## Go deeper: A real timing trace
 
+This worked estimate uses sample numbers. A capture from the client would show whether the second request reused the connection.
+
 - A second request takes 155 ms. The network RTT is 80 ms and the measured server work is 70 ms. Is another TLS exchange required to explain the time?::No. Roughly 150 ms already comes from network travel plus server work. Check separately whether the client actually reused its connection before assigning the remaining time.
 
 ## Check yourself

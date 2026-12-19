@@ -7,7 +7,7 @@ takeaway: The phone's radio sleeps at low power and must wake to a high-power st
 
 ## The problem
 
-Your app sends an analytics event the moment something happens, about every 20 seconds: a screen view, a tap, a scroll. Each is 300 bytes. Over an hour, that's a few hundred kilobytes, less than one photo. Yet the battery stats blame your app. How can so little data cost so much?
+Your app sends an analytics event the moment something happens, about every 20 seconds: a screen view, a tap, a scroll. Each is 300 bytes. An hour has 180 sends. At 300 bytes each, that's 54,000 bytes before network overhead. Yet the battery stats blame your app. How can so little data cost so much?
 
 ## See it
 
@@ -23,7 +23,7 @@ Two things make every send expensive:
 - **Waking up takes time**, a wake-up delay. Moving from idle to connected costs control messages with the tower before your data can go: that's latency on top of puzzle 3's round trip.
 - **It doesn't fall asleep right away.** After the last packet, the radio stays at high power for a **tail time**, in case more data comes, then steps down. Android's documentation gives an example for a typical device on 3G, the older mobile network: at least 18 seconds of drawing energy per transfer. The timers depend on the device and network; measure your own workload.
 
-So a 300-byte ping pays almost the same fixed cost, one wake-up and one tail, as a far bigger download. When the interval is shorter than the high-power tail in your measured network, the next ping arrives before the radio has stepped down.
+A 300-byte ping that arrives while the radio is idle pays for a wake-up and a tail. Suppose you measure a 25-second high-power tail on your test network. With a ping every 20 seconds, the first ping wakes the radio. Each later ping arrives before the tail ends and extends the time the radio stays active.
 
 The fix is **batching**: queue small work and send it together, so the radio wakes once. Analytics go in a batch every few minutes, or ride along with a request the user is already waiting for. On Android, WorkManager can defer background sync to when the device is on Wi-Fi or charging.
 
@@ -33,7 +33,7 @@ A car with a slow-starting engine that also idles for a while after every errand
 
 ## Check yourself
 
-- Your app sends a 300-byte event before each high-power tail ends. Why does it drain the battery?::*Each send wakes the radio, and its tail time never lets it sleep||The 300 bytes every 20 seconds add up to a lot of data >> That schedule adds little application data; the cost is the wake-ups and tails. >> s3||Analytics requests are encrypted, and encryption is costly >> The radio, not the encryption, is the expensive part. >> s3::Size barely matters; wake-ups do.
+- The radio starts idle. Your app sends a 300-byte event every 20 seconds and the high-power tail lasts 25 seconds. What happens after the first event?::*Each later event extends the active period before the radio can sleep||Each event starts from idle and pays for another wake-up >> It arrives 5 seconds before the current tail would end. >> the-building-block||The radio sleeps between events because the messages are small >> The tail timer follows activity. A short message can keep the radio awake. >> s3::There is one initial wake-up. Each new event extends the tail.
 - Which change saves the most battery for that analytics?::*Queue the events and send them in one batch every few minutes||Compress each event before sending it >> Smaller bursts still wake the radio just as often. >> s4||Send each event over a new connection to avoid queuing >> More connections, more wake-ups and handshakes. >> s4::Fewer bursts, not smaller ones.
 - What's the difference between the wake-up delay and tail time?::*The wake-up delay comes before the send, while tail time is the radio staying on after it||The wake-up delay is the radio staying on after the send, while tail time comes before it >> That's the two swapped. >> the-building-block::Before the send vs after it.
 

@@ -24,12 +24,14 @@ A **stable** type is one that can't change without Compose seeing it: it never c
 
 An **unstable** type could change without Compose seeing a watched write: a class with a plain var property, or the `List`, `Set` and `Map` interfaces, since the list behind a `List` might be a mutable one. So are classes from a module the Compose compiler didn't compile. Before Kotlin 2.0.20 (or with strong skipping turned off), a call with an unstable argument always ran when its parent ran. Since then the compiler's **strong skipping** mode is on by default: an unstable argument is compared by instance, with `===`, and the call is skipped when the very same object comes back.
 
-That's why where you build a value matters. Calling `Tags` with `listOf("a", "b")` inside `Screen` builds a new list on every run of `Screen`: a different instance each time, so `Tags` runs every time, even though the words inside never change. Keep the list in `remember`, in snapshot state or in a ViewModel, and `Tags` gets the same instance and is skipped. For a list computed from another one, give `remember` that list as a key, so it computes again only when the input changes:
+That's why where you build a value matters. Calling `Tags` with `listOf("a", "b")` inside `Screen` builds a new list on every run of `Screen`: a different instance each time, so `Tags` runs every time, even though the words inside never change. Keep the list in `remember`, in snapshot state or in a ViewModel, and `Tags` gets the same instance and is skipped. Suppose each item is immutable and completing it replaces the item and its list. Use the list as the key so the filter runs again when its input changes:
 
 ```kotlin
 val done = remember(items) { items.filter { it.done } }
 Done(done)
 ```
+
+Changing a plain property on an item in place can leave this filtered list stale. The key still refers to the same list, so even if other state makes the caller run again, `remember` can return the previous selection.
 
 Under strong skipping the compiler also remembers every lambda you write inside a composable, such as an `onClick`, even one that uses unstable values from around it, so it isn't a new instance on every run. A lambda itself counts as stable: Android's docs call it "a common misconception" that lambdas with unstable captures are unstable. Without strong skipping the lambda isn't remembered, so a new one arrives on every run and the call can't skip.
 

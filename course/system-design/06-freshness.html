@@ -150,7 +150,8 @@
       </section>
       <section aria-labelledby="run-the-stale-read-and-both-repairs">
         <h2 id="run-the-stale-read-and-both-repairs">Run the stale read and both repairs</h2>
-<p>Two booking tables model the two database copies. A third table records the replica’s applied position. The browser does not run a replication engine; the explicit insert and state update together represent the replica applying position 41.</p>
+<p>Two booking tables model the primary and the replica. A third table records the latest position the replica has applied. The insert and state update together represent applying position 41. We perform those steps by hand in SQLite.</p>
+<p>The read asks two questions in order. Has the replica applied enough changes to answer? If so, does it have a booking with the requested ID that belongs to the signed-in user? In the code, EXISTS tests whether the lookup finds at least one row. CASE returns the result of the first matching condition, or the result after ELSE if neither condition matches.</p>
 <p>Before running, predict the four result tables:</p>
 <ol><li>What does the successful write return?</li><li>What does the replica return before applying 41?</li><li>What does the primary return for Ada’s read?</li><li>What does the replica return after applying 41?</li></ol>
 <div class="lesson-sql" data-sql-exercise>
@@ -169,14 +170,20 @@ INSERT INTO primary_bookings VALUES (301, 'Ada', 'B12', 41);
 SELECT id, write_position FROM primary_bookings WHERE id = 301;
 
 -- Result 2: a replica still applied only through position 40
-WITH request(required_position) AS (VALUES (41))
-SELECT b.id
-FROM replica_bookings b, replica_state s, request r
-WHERE b.id = 301 AND s.applied_position &gt;= r.required_position;
+WITH request(required_position, booking_id, signed_in_owner) AS (VALUES (41, 301, 'Ada'))
+SELECT CASE
+  WHEN s.applied_position &lt; r.required_position THEN 'replica behind'
+  WHEN EXISTS (
+    SELECT 1 FROM replica_bookings b
+    WHERE b.id = r.booking_id AND b.owner = r.signed_in_owner
+  ) THEN 'booking found'
+  ELSE 'booking not found'
+END AS outcome
+FROM replica_state s, request r;
 
 -- Result 3: route read-after-41 to the primary
 SELECT id FROM primary_bookings
-WHERE id = 301;
+WHERE id = 301 AND owner = 'Ada';
 
 -- The replica now applies the change at position 41.
 INSERT INTO replica_bookings
@@ -184,10 +191,16 @@ SELECT * FROM primary_bookings WHERE write_position = 41;
 UPDATE replica_state SET applied_position = 41;
 
 -- Result 4: the caught-up replica may answer
-WITH request(required_position) AS (VALUES (41))
-SELECT b.id
-FROM replica_bookings b, replica_state s, request r
-WHERE b.id = 301 AND s.applied_position &gt;= r.required_position;</code></pre>
+WITH request(required_position, booking_id, signed_in_owner) AS (VALUES (41, 301, 'Ada'))
+SELECT CASE
+  WHEN s.applied_position &lt; r.required_position THEN 'replica behind'
+  WHEN EXISTS (
+    SELECT 1 FROM replica_bookings b
+    WHERE b.id = r.booking_id AND b.owner = r.signed_in_owner
+  ) THEN 'booking found'
+  ELSE 'booking not found'
+END AS outcome
+FROM replica_state s, request r;</code></pre>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -195,7 +208,7 @@ WHERE b.id = 301 AND s.applied_position &gt;= r.required_position;</code></pre>
 <button type="button" class="button" data-reset hidden>Restore original SQL</button>
 </div>
 <p class="small" role="status"></p><div data-output></div></div>
-<p>The results are booking 301 with position 41, no row, booking 301, and booking 301. The empty second result is the failure Ada observed. The third and fourth results demonstrate the two repair routes.</p>
+<p>Result 1 shows booking 301 with position 41. Result 2 says “replica behind”. Returning “booking not found” there would recreate Ada’s original failure. Result 3 shows booking 301 on the primary. Result 4 says “booking found” after the replica catches up.</p>
 <h3>Failure: wait forever for one replica</h3>
 <p>Waiting for position 41 without a deadline can turn one slow or disconnected replica into a request that never finishes.</p>
 <p>Use a deadline. When it expires, either route to an eligible source such as the primary or return a deliberate retryable response. Record how often reads wait, fall back or fail. A position is evidence that one copy is far enough along; it is not permission to show another owner’s booking, so the normal ownership check remains required.</p>
@@ -280,7 +293,9 @@ FROM map_entry, clock;</code></pre>
       </section>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<ol><li>Run the SQL and confirm that Result 2 has zero rows.</li><li>Move both replica-apply statements—the insert and the state update—above Result 2. Predict which result changes.</li><li>In Result 4, change the required position to 42 while the replica’s applied position remains at 41. Confirm that no row is returned and explain why that replica is not eligible.</li><li>Add Ben’s booking at position 42. Then add an owner filter that limits Ada’s reads to Ada’s rows and prove that her request cannot return Ben’s row.</li><li>Write a routing rule with a 200 ms deadline and name the metric emitted for wait, fallback and failure.</li></ol>
+<ol><li>Run the SQL and confirm Result 2 says “replica behind”.</li><li>Move both replica-apply statements—the insert and the state update—above Result 2. Predict which result changes.</li><li>In Result 4, change the required position to 42 while the replica’s applied position remains at 41. Predict the outcome even though booking 301 is already on that replica.</li><li>Add the two lines below before Result 4. In that result's request, use position 42, booking 302 and Ada. Predict the result. Then change only Ada to Ben. In an app, the server supplies the signed-in owner from the verified session.</li><li>Write a routing rule with a 200 ms deadline and name the metric emitted for wait, fallback and failure.</li></ol>
+<pre><code class="language-sql">INSERT INTO replica_bookings VALUES (302, 'Ben', 'B13', 42);
+UPDATE replica_state SET applied_position = 42;</code></pre>
 <p>You have passed when you can reproduce the stale read, repair it by routing or waiting, and explain why read-your-writes is narrower than “every read is current”.</p>
       </section>
       <section aria-labelledby="check-yourself">

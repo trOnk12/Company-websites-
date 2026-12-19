@@ -119,7 +119,8 @@ unshare --mount sh -c 'mount -t tmpfs none /tmp/demo; touch /tmp/demo/inside; ls
 ls /tmp/demo
 docker run -d --name box alpine:3.20 sleep 1000
 docker exec box head -1 /proc/mounts | cut -c1-20
-grep PRETTY /proc/$(pgrep -x sleep)/root/etc/os-release
+PID=$(docker inspect -f '{{.State.Pid}}' box)
+grep PRETTY &quot;/proc/$PID/root/etc/os-release&quot;
 docker rm -f box</code></pre>
 <p>Output from the run behind this page:</p>
 <pre><code>inside

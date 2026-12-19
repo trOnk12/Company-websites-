@@ -52,18 +52,18 @@
       <p class="eyebrow"><a href="./">Testing your tests</a> · Final project</p>
       <h1>Check a test suite an AI wrote</h1>
       <p class="lede">An AI agent wrote tests for a function that bumps the last number of a version. Decide which tests would protect a bug, and which check would catch it.</p>
-      <h2>Before you start</h2><p>Review expected values and oracles, mutants and mutation score, and properties.</p><p>On paper. The function should turn 1.1 into 1.2 and a.1.b.1 into a.1.b.2. The current code turns a.1.b.1 into a.2.b.1. The agent's suite has three tests: 1.1 gives 1.2; a.1.b.1 gives a.2.b.1; the result is always bigger than the input.</p>
+      <h2>Before you start</h2><p>Review expected values and oracles, mutants and mutation score, and properties.</p><p>On paper. The rule says only the last number goes up by one. For input a.1.b.2 the current code returns a.1.b.3. For a.1.b.1 it returns a.2.b.1. Test 1 uses the rule to expect a.1.b.3 for a.1.b.2. Test 2 copies the current output a.2.b.1 for a.1.b.1. Test 3 checks that the result sorts after the input for both versions. Compare the number parts from left to right; the first changed number determines the order.</p>
       <h2>Run the investigation</h2><ol><li>For each test, write down where its expected value came from: the spec, or the current code.</li>
 <li>Say which tests pass now and which fail after the fix.</li>
-<li>A mutant turns + 1 into - 1. Which tests kill it?</li>
-<li>Write one property that fails on the current code.</li></ol>
+<li>A mutant in the current code turns + 1 into - 1. It returns a.1.b.1 for a.1.b.2, and a.0.b.1 for a.1.b.1. Which tests fail on the mutant?</li>
+<li>Write one property that fails on the current code for a.1.b.1.</li></ol>
       <h2>Evidence to keep</h2><ul><li>You named one test as a locked-in bug.</li>
 <li>Your mutant answer counts the locked-in test as a killer, and says why that doesn't make it right.</li>
 <li>Your property compares the input and the output position by position, not only their order.</li></ul>
       <details class="course-extras"><summary>Compare with a worked review</summary>
         <p>Test 1 matches the spec. Test 2 copies the code. Test 3 is a rule that both the bug and the fix satisfy.</p>
 <p>All three pass now. After the fix, test 2 fails: it is the locked-in bug.</p>
-<p>Tests 1 and 2 both kill it, because 1.1 would become 0.1 and a.1.b.1 would become a.0.b.1. Killing a mutant only shows that a test notices a change.</p>
+<p>All three kill it. Test 1 expects the correct increase. Test 2 expects an increase in the wrong position. Test 3 detects the result sorting earlier in both cases. These tests detect a change for different reasons, and only test 1 checks a precise correct output.</p>
 <p>Only the last number changes, and it goes up by one; every other part stays the same. On a.1.b.1 the current code changes the second part, so the property fails.</p>
       </details>
       <h2>Change one assumption</h2><p>The code is fixed. The mutation score goes down by one mutant. Is the suite worse?</p>

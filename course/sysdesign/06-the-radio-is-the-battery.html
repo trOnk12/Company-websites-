@@ -71,11 +71,11 @@
       </aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>Your app sends an analytics event the moment something happens, about every 20 seconds: a screen view, a tap, a scroll. Each is 300 bytes. Over an hour, that's a few hundred kilobytes, less than one photo. Yet the battery stats blame your app. How can so little data cost so much?</p>
+<p>Your app sends an analytics event the moment something happens, about every 20 seconds: a screen view, a tap, a scroll. Each is 300 bytes. An hour has 180 sends. At 300 bytes each, that's 54,000 bytes before network overhead. Yet the battery stats blame your app. How can so little data cost so much?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
-<figure class="stepper" aria-label="Each send wakes the radio and keeps it on for a tail; batching lets it sleep"><input type="radio" name="st-radio" id="st-radio-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-radio" id="st-radio-2" aria-label="Step 2 of 4"><input type="radio" name="st-radio" id="st-radio-3" aria-label="Step 3 of 4"><input type="radio" name="st-radio" id="st-radio-4" aria-label="Step 4 of 4">
+<figure class="stepper" aria-label="The first send wakes the radio. Later sends extend its active time. Batching lets it sleep."><input type="radio" name="st-radio" id="st-radio-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-radio" id="st-radio-2" aria-label="Step 2 of 4"><input type="radio" name="st-radio" id="st-radio-3" aria-label="Step 3 of 4"><input type="radio" name="st-radio" id="st-radio-4" aria-label="Step 4 of 4">
 <div class="stage" tabindex="0" aria-label="Diagram"><svg viewBox="0 0 640 380" role="img" aria-labelledby="rd-t"><title id="rd-t">The radio sleeps at low power; a tiny send wakes it to high power, and it stays there for a tail time; sends every 20 seconds keep it awake all the time; one batched send wakes it once and lets it sleep</title>
 <line class="d-grass step s1" x1="0" y1="350" x2="640" y2="350"/>
 <g class="step s1"><rect class="d-paper" x="20" y="60" width="60" height="110" rx="12"/><rect class="d-hl" x="27" y="74" width="46" height="76" rx="4"/><circle class="d-ink" cx="50" cy="160" r="3"/><text class="d-tiny" x="50" y="188" text-anchor="middle">phone</text></g>
@@ -102,7 +102,7 @@
 <p>The phone's cellular radio has power levels, its <b>radio state</b>. Idle, it sips power and only listens now and then. Active (the radio's own state, not puzzle 5's TCP connection, which can stay open while the radio idles), it draws a lot: on the LTE configuration in that example, roughly a hundred times more, according to High Performance Browser Networking.</p>
 <p>Two things make every send expensive:</p>
 <ul><li><b>Waking up takes time</b>, a wake-up delay. Moving from idle to connected costs control messages with the tower before your data can go: that's latency on top of puzzle 3's round trip.</li><li><b>It doesn't fall asleep right away.</b> After the last packet, the radio stays at high power for a <b>tail time</b>, in case more data comes, then steps down. Android's documentation gives an example for a typical device on 3G, the older mobile network: at least 18 seconds of drawing energy per transfer. The timers depend on the device and network; measure your own workload.</li></ul>
-<p>So a 300-byte ping pays almost the same fixed cost, one wake-up and one tail, as a far bigger download. When the interval is shorter than the high-power tail in your measured network, the next ping arrives before the radio has stepped down.</p>
+<p>A 300-byte ping that arrives while the radio is idle pays for a wake-up and a tail. Suppose you measure a 25-second high-power tail on your test network. With a ping every 20 seconds, the first ping wakes the radio. Each later ping arrives before the tail ends and extends the time the radio stays active.</p>
 <p>The fix is <b>batching</b>: queue small work and send it together, so the radio wakes once. Analytics go in a batch every few minutes, or ride along with a request the user is already waiting for. On Android, WorkManager can defer background sync to when the device is on Wi-Fi or charging.</p>
       </section>
       <section aria-labelledby="the-analogy">
@@ -112,13 +112,13 @@
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
 <fieldset class="quiz">
-<legend>Your app sends a 300-byte event before each high-power tail ends. Why does it drain the battery?</legend>
-<input type="radio" name="q-06-the-radio-is-the-battery-1" id="q-06-the-radio-is-the-battery-1-1"><label for="q-06-the-radio-is-the-battery-1-1"><span>The 300 bytes every 20 seconds add up to a lot of data</span></label>
-<input type="radio" name="q-06-the-radio-is-the-battery-1" id="q-06-the-radio-is-the-battery-1-2" data-ok><label for="q-06-the-radio-is-the-battery-1-2"><span>Each send wakes the radio, and its tail time never lets it sleep</span></label>
-<input type="radio" name="q-06-the-radio-is-the-battery-1" id="q-06-the-radio-is-the-battery-1-3"><label for="q-06-the-radio-is-the-battery-1-3"><span>Analytics requests are encrypted, and encryption is costly</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> That schedule adds little application data; the cost is the wake-ups and tails. <label class="show-me" for="st-radio-3" data-goto="st-radio">Show me step 3 again ↑</label></p>
-<p class="fb ok opt-2"><b>Right.</b> Size barely matters; wake-ups do.</p>
-<p class="fb no opt-3"><b>Not quite.</b> The radio, not the encryption, is the expensive part. <label class="show-me" for="st-radio-3" data-goto="st-radio">Show me step 3 again ↑</label></p>
+<legend>The radio starts idle. Your app sends a 300-byte event every 20 seconds and the high-power tail lasts 25 seconds. What happens after the first event?</legend>
+<input type="radio" name="q-06-the-radio-is-the-battery-1" id="q-06-the-radio-is-the-battery-1-1" data-ok><label for="q-06-the-radio-is-the-battery-1-1"><span>Each later event extends the active period before the radio can sleep</span></label>
+<input type="radio" name="q-06-the-radio-is-the-battery-1" id="q-06-the-radio-is-the-battery-1-2"><label for="q-06-the-radio-is-the-battery-1-2"><span>The radio sleeps between events because the messages are small</span></label>
+<input type="radio" name="q-06-the-radio-is-the-battery-1" id="q-06-the-radio-is-the-battery-1-3"><label for="q-06-the-radio-is-the-battery-1-3"><span>Each event starts from idle and pays for another wake-up</span></label>
+<p class="fb ok opt-1"><b>Right.</b> There is one initial wake-up. Each new event extends the tail.</p>
+<p class="fb no opt-2"><b>Not quite.</b> The tail timer follows activity. A short message can keep the radio awake. <label class="show-me" for="st-radio-3" data-goto="st-radio">Show me step 3 again ↑</label></p>
+<p class="fb no opt-3"><b>Not quite.</b> It arrives 5 seconds before the current tail would end. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
 <fieldset class="quiz">
 <legend>Which change saves the most battery for that analytics?</legend>

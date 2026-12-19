@@ -248,9 +248,9 @@ test('a dependent read rejects a replica until it applies the confirmed position
   const tables = exercise.getByRole('table');
   await expect(tables).toHaveCount(4);
   await expect(tables.nth(0).getByRole('cell')).toHaveText(['301', '41']);
-  await expect(tables.nth(1)).toHaveAccessibleName('Result 2 · 0 rows');
+  await expect(tables.nth(1).getByRole('cell')).toHaveText(['replica behind']);
   await expect(tables.nth(2).getByRole('cell')).toHaveText(['301']);
-  await expect(tables.nth(3).getByRole('cell')).toHaveText(['301']);
+  await expect(tables.nth(3).getByRole('cell')).toHaveText(['booking found']);
 
   await exercise.getByRole('button', { name: 'Edit SQL' }).click();
   const editor = exercise.getByRole('textbox', { name: 'SQL to run' });
@@ -258,7 +258,15 @@ test('a dependent read rejects a replica until it applies the confirmed position
   const replay = "INSERT INTO replica_bookings\nSELECT * FROM primary_bookings WHERE write_position = 41;\nUPDATE replica_state SET applied_position = 41;";
   await editor.fill(sql.replace(replay, '').replace('-- Result 2:', replay + '\n\n-- Result 2:'));
   await exercise.getByRole('button', { name: 'Run SQL' }).click();
-  await expect(tables.nth(1).getByRole('cell')).toHaveText(['301']);
+  await expect(tables.nth(1).getByRole('cell')).toHaveText(['booking found']);
+
+  await editor.fill(sql.replace('-- Result 4:', "INSERT INTO replica_bookings VALUES (302, 'Ben', 'B13', 42);\nUPDATE replica_state SET applied_position = 42;\n-- Result 4:")
+    .replace(/(Result 4:[\s\S]+?)VALUES \(41, 301, 'Ada'\)/, "$1VALUES (42, 302, 'Ada')"));
+  await exercise.getByRole('button', { name: 'Run SQL' }).click();
+  await expect(tables.nth(3).getByRole('cell')).toHaveText(['booking not found']);
+  await editor.fill((await editor.inputValue()).replace("VALUES (42, 302, 'Ada')", "VALUES (42, 302, 'Ben')"));
+  await exercise.getByRole('button', { name: 'Run SQL' }).click();
+  await expect(tables.nth(3).getByRole('cell')).toHaveText(['booking found']);
 });
 
 test('an older Raft log still loses the vote after adding more old entries', async ({ page }) => {

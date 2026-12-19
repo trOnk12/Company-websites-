@@ -116,8 +116,8 @@ val vm: ListViewModel by viewModels()</code></pre>
  6120          r.lastNonConfigurationInstances = r.activity.retainNonConfigurationInstances();
     …
  4180      activity.attach(…, r.lastNonConfigurationInstances, config, …);</span><a href="https://github.com/aosp-mirror/platform_frameworks_base/blob/1cdfff555f4a21f71ccc978290e2e212e2f8b168/core/java/android/app/ActivityThread.java#L6120">ActivityThread.java, lines 6120 and 4180 · AOSP frameworks/base ↗</a></span></span> (puzzle 16), Android's code in your process that carries out system_server's orders, like &quot;destroy&quot; and &quot;create&quot;, keeps the store and hands it to the new Activity. Same store, same ViewModel, same count. Nothing crosses Binder: it all stays in your process's memory.</p>
-<p>When the Activity is destroyed for good, for example the user pressed the Back button to leave the screen (Since Android 12, Back on an app's first screen, the one the launcher opened, only moves the app to the background; that Activity isn't destroyed. Elsewhere Back can pop an in-app navigation entry or finish an Activity, depending on the navigation implementation.), no new Activity is coming. Then the store is cleared, and each ViewModel's <code>onCleared()</code> runs: your chance to stop work it started, like an unfinished download. The code that ships with <code>ViewModel</code> decides between the two with one check: at destroy, clear the store only if <code>isChangingConfigurations</code> is false (it's true when this destroy is only to recreate the Activity).</p>
-<p>So a ViewModel lives as long as the user keeps that screen: the screen they see stays the same, while the Activity objects behind it are replaced. But it still lives in your process. If the process itself is gone, so is the ViewModel. What survives that is puzzle 22.</p>
+<p>When an Activity finishes and is destroyed for good, the store is cleared. Each ViewModel's <code>onCleared()</code> runs, giving it a chance to stop work it started, like an unfinished download. When Android destroys the Activity, its code checks <code>isChangingConfigurations</code>. If the Activity is being recreated, it keeps the store for the next Activity. If the Activity is done for good, it clears the store.</p>
+<p>Back does different things. With the default Back behavior on Android 12 and higher, Back at the launcher Activity when it is the first Activity in the task moves the task to the background. The Activity can remain alive. An app can also handle Back by moving to another screen inside the same Activity. In both cases the Activity's store stays in place. If the process itself is gone, so is the ViewModel. Puzzle 22 shows what survives that.</p>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>
@@ -135,13 +135,13 @@ val vm: ListViewModel by viewModels()</code></pre>
 <p class="fb no opt-3"><b>Not quite.</b> The store is cleared only when its owner is permanently cleared, not on a configuration change. <label class="show-me" for="st-viewmodel-4" data-goto="st-viewmodel">Show me step 4 again ↑</label></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>Why is the store cleared when the user presses Back, but not when they turn the phone?</legend>
-<input type="radio" name="q-21-the-viewmodel-outlives-the-screen-2" id="q-21-the-viewmodel-outlives-the-screen-2-1"><label for="q-21-the-viewmodel-outlives-the-screen-2-1"><span>Because a turn is too quick for the store to be cleared in time</span></label>
-<input type="radio" name="q-21-the-viewmodel-outlives-the-screen-2" id="q-21-the-viewmodel-outlives-the-screen-2-2"><label for="q-21-the-viewmodel-outlives-the-screen-2-2"><span>Because Back ends the whole process, store and all</span></label>
-<input type="radio" name="q-21-the-viewmodel-outlives-the-screen-2" id="q-21-the-viewmodel-outlives-the-screen-2-3" data-ok><label for="q-21-the-viewmodel-outlives-the-screen-2-3"><span>Because after a turn a new Activity will take the store, while after Back none will</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> Speed has nothing to do with it: the code checks whether the Activity is being destroyed only to be recreated. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb no opt-2"><b>Not quite.</b> The process can live on. Only that screen is finished. <label class="show-me" for="st-viewmodel-4" data-goto="st-viewmodel">Show me step 4 again ↑</label></p>
-<p class="fb ok opt-3"><b>Right.</b> Clear the store unless a new Activity will take it.</p>
+<legend>Why is the store cleared when the Activity finishes for good, but kept when a turn recreates it?</legend>
+<input type="radio" name="q-21-the-viewmodel-outlives-the-screen-2" id="q-21-the-viewmodel-outlives-the-screen-2-1"><label for="q-21-the-viewmodel-outlives-the-screen-2-1"><span>The store stays because the turn happens quickly</span></label>
+<input type="radio" name="q-21-the-viewmodel-outlives-the-screen-2" id="q-21-the-viewmodel-outlives-the-screen-2-2"><label for="q-21-the-viewmodel-outlives-the-screen-2-2"><span>Finishing the Activity kills its process</span></label>
+<input type="radio" name="q-21-the-viewmodel-outlives-the-screen-2" id="q-21-the-viewmodel-outlives-the-screen-2-3" data-ok><label for="q-21-the-viewmodel-outlives-the-screen-2-3"><span>After the turn a replacement Activity takes the same store</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> The code checks why the Activity is being destroyed. Timing doesn't decide. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
+<p class="fb no opt-2"><b>Not quite.</b> The process can live on after that Activity is finished. <label class="show-me" for="st-viewmodel-4" data-goto="st-viewmodel">Show me step 4 again ↑</label></p>
+<p class="fb ok opt-3"><b>Right.</b> The replacement Activity inherits the store only during recreation.</p>
 </fieldset>
 <fieldset class="quiz">
 <legend>What's the difference between a ViewModel and the ViewModelStore?</legend>

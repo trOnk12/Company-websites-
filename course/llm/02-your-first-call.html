@@ -83,15 +83,15 @@
 <g class="step s1" data-pulse="1"><rect class="d-band" x="120" y="40" width="200" height="110" rx="8"/><text class="d-tiny" x="220" y="62" text-anchor="middle">POST</text><text class="d-mi" x="220" y="88" text-anchor="middle">model, max_tokens</text><text class="d-mi" x="220" y="114" text-anchor="middle">messages: [user]</text><path class="d-arr-ink" d="M324,95 L534,120" marker-end="url(#ah-firstcall-ink)"/></g>
 <g class="step s2" data-pulse="2"><rect class="d-hl" x="300" y="200" width="220" height="110" rx="8"/><text class="d-a" x="410" y="228" text-anchor="middle">text</text><text class="d-mi" x="410" y="254" text-anchor="middle">stop_reason</text><text class="d-mi" x="410" y="280" text-anchor="middle">usage: in 312, out 9</text><path class="d-arr-acc" d="M296,250 L96,200" marker-end="url(#ah-firstcall-acc)"/></g>
 <g class="step only-3" data-pulse="3"><text class="d-r" x="220" y="330" text-anchor="middle">cut off: stop_reason = max_tokens</text></g>
-<g class="step s4" data-pulse="4"><text class="d-a" x="220" y="330" text-anchor="middle">you pay per token; output costs more</text></g>
+<g class="step s4" data-pulse="4"><text class="d-a" x="220" y="330" text-anchor="middle">counts × rate</text></g>
 <g class="step s1" data-move="1:220,170 2:410,320 3:535,250 4:535,280"><circle class="d-acc" cx="0" cy="0" r="7"/></g>
 </svg></div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
 <li><p>One HTTP POST: the model's name, <b>max_tokens</b>, and <b>messages</b>, a list of <b>turns</b>; here, one user turn.</p><div class="stepnav"><span class="spacer"></span><span class="count">Step 1 of 4</span><label class="next" for="st-firstcall-2">Next →</label></div></li>
 <li><p>Back comes JSON: the text, a <b>stop_reason</b>, and <b>usage</b>, the input and output tokens of this call.</p><div class="stepnav"><label for="st-firstcall-1">← Back</label><span class="count">Step 2 of 4</span><label class="next" for="st-firstcall-3">Next →</label></div></li>
-<li><p>If the answer hits your limit, it stops mid-sentence and says so. <i>Predict: which tokens cost more?</i></p><div class="stepnav"><label for="st-firstcall-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-firstcall-4">Next →</label></div></li>
-<li><p>Output tokens: they're priced higher, and each takes a step to generate.</p><div class="stepnav"><label for="st-firstcall-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-firstcall-1">↺ Again</label></div></li>
+<li><p>If the answer hits your limit, it stops mid-sentence and says so. <i>Predict: can counts tell you the rate?</i></p><div class="stepnav"><label for="st-firstcall-2">← Back</label><span class="count">Step 3 of 4</span><label class="next" for="st-firstcall-4">Next →</label></div></li>
+<li><p>Pair each token count with the corresponding rate for the chosen model.</p><div class="stepnav"><label for="st-firstcall-3">← Back</label><span class="count">Step 4 of 4</span><label for="st-firstcall-1">↺ Again</label></div></li>
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-firstcall-1" title="Step 1"></label><label for="st-firstcall-2" title="Step 2"></label><label for="st-firstcall-3" title="Step 3"></label><label for="st-firstcall-4" title="Step 4"></label></div>
 </figure><p class="gif-link"><a href="gifs/firstcall.gif" download>Save this diagram as a GIF</a></p>
@@ -114,11 +114,11 @@
   &quot;usage&quot;: { &quot;input_tokens&quot;: 312, &quot;output_tokens&quot;: 9 }
 }</code></pre>
 <p>Three things to read every time:</p>
-<ul><li>the text in <code>content</code>;</li><li><b>stop_reason</b>: <code>end_turn</code> means the model finished; <code>max_tokens</code> means it was cut off at your limit, mid-sentence;</li><li><b>usage</b>: the input and output tokens of this call. That's the bill: providers charge per token, and output tokens cost several times more than input ones. Output is also what takes time, one token per step (puzzle 1).</li></ul>
+<ul><li>the text in <code>content</code>;</li><li><b>stop_reason</b>: <code>end_turn</code> means the model finished; <code>max_tokens</code> means it was cut off at your limit, mid-sentence;</li><li><b>usage</b>: the input and output tokens of this call. For a service that charges per token, multiply each count by the corresponding rate for the chosen model. The response gives the counts. Look up the rates separately. For example, at $2 per million input tokens and $8 per million output tokens, 312 input tokens cost more in total than 9 output tokens. The input count is much larger.</li></ul>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>
-<p>A telegram service that charges per word, with a higher rate for the reply. You state the maximum reply length up front, and if the reply hits it, it stops, mid-sentence.</p>
+<p>A telegram service counts the words you send and the words in the reply. Its price list tells you the rates. You state the maximum reply length up front, and if the reply hits it, it stops, mid-sentence.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
@@ -132,13 +132,13 @@
 <p class="fb ok opt-3"><b>Right.</b> Cut off at your limit.</p>
 </fieldset>
 <fieldset class="quiz">
-<legend>A call used 312 input and 9 output tokens. Which part costs more per token?</legend>
-<input type="radio" name="q-02-your-first-call-2" id="q-02-your-first-call-2-1"><label for="q-02-your-first-call-2-1"><span>Both cost the same per token</span></label>
-<input type="radio" name="q-02-your-first-call-2" id="q-02-your-first-call-2-2"><label for="q-02-your-first-call-2-2"><span>Input, because it's read before anything is written</span></label>
-<input type="radio" name="q-02-your-first-call-2" id="q-02-your-first-call-2-3" data-ok><label for="q-02-your-first-call-2-3"><span>Output: providers charge more per output token than per input token</span></label>
-<p class="fb no opt-1"><b>Not quite.</b> Output tokens are priced higher. <label class="show-me" for="st-firstcall-4" data-goto="st-firstcall">Show me step 4 again ↑</label></p>
-<p class="fb no opt-2"><b>Not quite.</b> Input is cheaper per token; output costs several times more. <label class="show-me" for="st-firstcall-4" data-goto="st-firstcall">Show me step 4 again ↑</label></p>
-<p class="fb ok opt-3"><b>Right.</b> Output costs more.</p>
+<legend>A call used 312 input and 9 output tokens. Can you tell which costs more per token?</legend>
+<input type="radio" name="q-02-your-first-call-2" id="q-02-your-first-call-2-1" data-ok><label for="q-02-your-first-call-2-1"><span>Check the price for each kind of token on the chosen model</span></label>
+<input type="radio" name="q-02-your-first-call-2" id="q-02-your-first-call-2-2"><label for="q-02-your-first-call-2-2"><span>Both kinds cost the same because the response reports both</span></label>
+<input type="radio" name="q-02-your-first-call-2" id="q-02-your-first-call-2-3"><label for="q-02-your-first-call-2-3"><span>Input is more expensive because the call used more of it</span></label>
+<p class="fb ok opt-1"><b>Right.</b> You need the model and rate table as well as the counts.</p>
+<p class="fb no opt-2"><b>Not quite.</b> The response reports counts. The rate table can price the two kinds differently. <label class="show-me" for="st-firstcall-4" data-goto="st-firstcall">Show me step 4 again ↑</label></p>
+<p class="fb no opt-3"><b>Not quite.</b> The number used doesn't determine the rate per token. <label class="show-me" for="st-firstcall-4" data-goto="st-firstcall">Show me step 4 again ↑</label></p>
 </fieldset>
 <fieldset class="quiz">
 <legend>What's the difference between a <code>user</code> turn and an <code>assistant</code> turn?</legend>
@@ -148,7 +148,7 @@
 <p class="fb no opt-2"><b>Not quite.</b> That's the two swapped. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.anthropic.com/en/api/messages-examples">Anthropic: Messages API examples</a> (a response contains <code>content</code>, <code>stop_reason</code> such as <code>&quot;end_turn&quot;</code> or <code>&quot;max_tokens&quot;</code>, and <code>&quot;usage&quot;: { &quot;input_tokens&quot;: …, &quot;output_tokens&quot;: … }</code>; requests send <code>model</code>, <code>max_tokens</code> and <code>messages</code> with roles)</li><li><a href="https://docs.anthropic.com/en/docs/about-claude/pricing">Anthropic: Pricing</a> (input and output tokens are priced separately, output higher)</li></ul></details>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.anthropic.com/en/api/messages-examples">Anthropic: Messages API examples</a> (a response contains <code>content</code>, <code>stop_reason</code> such as <code>&quot;end_turn&quot;</code> or <code>&quot;max_tokens&quot;</code>, and <code>&quot;usage&quot;: { &quot;input_tokens&quot;: …, &quot;output_tokens&quot;: … }</code>; requests send <code>model</code>, <code>max_tokens</code> and <code>messages</code> with roles)</li><li><a href="https://docs.anthropic.com/en/docs/about-claude/pricing">Anthropic: Pricing</a> (the rate table lists separate input and output prices for each model)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A call to a model is one HTTP POST: a model name, max_tokens (the most it may write), and messages, a list of turns each marked user or assistant. The response holds the continuation, a stop_reason (end_turn when it finished, max_tokens when it was cut off), and usage: the input and output tokens you pay for. Output tokens cost more than input ones, and each one takes time to generate.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <nav class="pager" aria-label="Previous and next puzzle">

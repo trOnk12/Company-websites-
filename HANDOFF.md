@@ -2,6 +2,16 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 19 December 2026 · Catalog review and defensive security exercise
+
+The [review ledger](_course/LESSON-REVIEW.md) records independent reviews of all 140 existing practice
+lessons and the openings and quizzes of 205 puzzles. It lists the fixes and gaps by course. The new
+[security drill](labs/security-logging/README.md) checks two synthetic status paths, a second request ID,
+and omission of unapproved input by validating the complete parsed event. The distributed design read now
+distinguishes a lagging replica from an eligible replica with no visible booking. For the next pass,
+prioritize BLE subscription completion, a real Perfetto track/interval query, and a captured fresh/reused
+connection timing trace.
+
 ## 19 December 2026 · Trace an inherited TCP listener
 
 The [Linux exercise](course/android/chapter-read-linux-resource-evidence.html#lesson-7) adds a separate helper process to the existing socket drill. Five runs in each mode verified the descriptor links, bind result and one-byte receipt. With inheritance, the helper still held the original socket after the parent closed its descriptor. Without inheritance, the helper stayed alive while the replacement received the byte. The original two close-order exercises also passed. The [evidence](labs/linux-open-file/README.md#the-helper-still-owns-the-listener) separates the direct process test from the remaining service-manager or container check.

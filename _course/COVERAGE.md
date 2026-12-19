@@ -4,6 +4,8 @@ Editorial review, 21 November 2026. The scope is the 13 catalog courses, their p
 
 The cross-course [verifiable engineering skills map](PROFESSIONAL-SKILLS.md) now tracks AOSP, Linux, Docker, Kafka, SQL and distributed system design from foundations through runnable failures and professional acceptance evidence.
 
+The [December catalog review](LESSON-REVIEW.md) covers 15 courses, 205 main-path puzzle openings and quizzes, and all 140 practice lessons that existed at its baseline. The [security roadmap](security/ROADMAP.md) includes a verified local logging exercise and separate device and deployment evidence still to collect.
+
 The [distributed recovery puzzle](system-design/13-recovery.md) gives SQL and system design learners a checked transfer exercise. They distinguish wrong IDs, wrong amounts and a matching restore, then identify the evidence for a sale confirmed after the stopping point. Remote-backup recovery and full service interruption timing remain open.
 
 The [assigned-seat puzzle](system-design/14-design-review.md) tests why a correct total can hide a duplicate claim. The [two-connection SQLite drill](../labs/parking-design/assigned_seat.py) checks fixed and broken designs, Saturday sales and Friday resale after cancellation. A production booking test still needs two real client replies, a read after restart and the purchase/payment boundary.

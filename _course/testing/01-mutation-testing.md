@@ -23,7 +23,7 @@ Mutation testing answers a sharper question: if this line were wrong, would any 
 A tool, here PIT (the usual one for Kotlin and Java), makes a **mutant**: a copy of your code with one small change. It turns `+ 1` into `- 1`, `>` into `>=`, `true` into `false`, or deletes a call. Then it runs your tests against the mutant.
 
 - If at least one test fails, the mutant is **killed**: your tests noticed the change.
-- If every test still passes, the mutant **survived**: that change could slip into your code and no test would tell you.
+- If tests reach the changed line and still pass, the mutant **survived**: none of those tests detected the change. PIT reports an uncovered changed line separately as “No coverage”.
 
 PIT does this for every place it knows how to change, often hundreds of mutants. The share it killed is your **mutation score**. A survivor points at an exact line and an exact change your tests miss, which is more useful than a coverage percentage: you can read it and write the missing check.
 
@@ -42,7 +42,7 @@ A fire drill. You set off the alarm on purpose to check people react. It tells y
 
 - A test calls a function and never checks the result. PIT changes `+ 1` to `- 1` in that function. What happens?::*The mutant survives: no test fails, so the change goes unnoticed||The mutant is killed, because the line ran during the test >> Running a line is coverage; killing needs a test to fail on the change. >> s3||PIT reports an error, because the test has no expected value >> PIT only looks at whether tests pass or fail on the mutant. >> s2::It survives.
 - Why is a high mutation score not proof the code is right?::*A test with a wrong expected value still fails when the output changes||PIT only changes lines that no test runs at all >> PIT changes covered lines too; that's where it's most useful. >> the-building-block||Killed mutants are the changes that the tests missed >> Killed means a test noticed; survivors are the missed ones. >> s3::It measures noticing change, not being right.
-- Coverage is 98%, but 40 of 300 mutants survive. What does that tell you, putting both together?::*Those lines ran, but no test noticed those 40 changes||The coverage number must be miscounted by the tool >> Both numbers can be right: lines can run without being checked. >> the-problem||The code has 40 bugs that tests should catch >> A survivor is a change your tests miss, not a bug in the code. >> s4::Run, but not checked.
+- PIT reports one changed line as having no coverage and another mutant as survived. What should you change in the tests?::*Run the first line and add checks that can detect the second change||Add checks for both without changing which lines run >> The first change stays untested until a test reaches its line. >> the-building-block||Run more lines and both changes will be caught >> The second line already runs. It needs a test that can detect the change. >> s4::Reach the code first. Then check the behavior it produces.
 
 ## Sources
 

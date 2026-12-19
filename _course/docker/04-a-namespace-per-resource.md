@@ -60,8 +60,9 @@ Each flat's fences are separate fittings: its own house-number plate (UTS), its 
 With puzzle 0's container running (`docker run -d --name box alpine:3.20 sleep 1000`). Predict which lines will show equal numbers before you run the loop.
 
 ```sh
+PID=$(docker inspect -f '{{.State.Pid}}' box)
 for n in pid mnt net uts user; do
-  echo "$n $(readlink /proc/self/ns/$n) $(readlink /proc/$(pgrep -x sleep)/ns/$n)"
+  echo "$n $(readlink "/proc/self/ns/$n") $(readlink "/proc/$PID/ns/$n")"
 done
 hostname; docker exec box hostname
 docker exec box ip -4 -o addr

@@ -130,12 +130,19 @@
       </section>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
-<p>On a Linux machine with Docker, as the administrator. Before running, predict which of the five programs ps will list, and whose child sleep will be.</p>
+<p>On a Linux machine running Docker as a system service with the runc runtime, run this as the administrator. Before running, predict which of the five programs ps will list, and whose child sleep will be.</p>
 <pre><code class="language-sh">docker run -d --name lim --memory 64m --cpus 0.5 alpine:3.20 sleep 1000
 ps -eo pid,ppid,comm | grep -E &quot;dockerd|containerd|runc|sleep&quot;
 docker info | grep -E &quot;Default Runtime|runc version&quot;
 ID=$(docker inspect -f '{{.Id}}' lim)
-cat /run/containerd/io.containerd.runtime.v2.task/moby/$ID/config.json
+for state in /run/containerd /run/docker/containerd/daemon; do
+  config=&quot;$state/io.containerd.runtime.v2.task/moby/$ID/config.json&quot;
+  if [ -r &quot;$config&quot; ]; then
+    cat &quot;$config&quot;
+    break
+  fi
+done
+[ -r &quot;$config&quot; ] || echo 'No readable config in either default location'
 docker rm -f lim</code></pre>
 <p>Output from the run behind this page (the config.json is long; the excerpt above is from it):</p>
 <pre><code>  576     1 dockerd
@@ -144,7 +151,7 @@ docker rm -f lim</code></pre>
  1363  1337 sleep
  Default Runtime: runc
  runc version: v1.5.2-0-g29dd3dc2</code></pre>
-<p>ps cuts command names to 15 characters, so the shim shows as containerd-shim. Your containerd's parent may be 1 (systemd) rather than dockerd: then containerd runs as its own service, and config.json should be under /run/containerd as in the command. On the test machine dockerd started containerd itself, so the file was under /run/docker/containerd/daemon/io.containerd.runtime.v2.task/moby/ instead.</p>
+<p>ps cuts command names to 15 characters, so the shim shows as containerd-shim. Your containerd's parent may be 1 (systemd) rather than dockerd: that can happen when containerd runs as its own service. The loop checks both state directories used by these setups. If neither contains the file, check the running container ID, runtime and daemon state directory before interpreting the result. On the test machine dockerd started containerd itself, so the file was under /run/docker/containerd/daemon/io.containerd.runtime.v2.task/moby/ instead.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>

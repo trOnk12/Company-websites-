@@ -233,8 +233,8 @@
         "title": "Measure release code after R8 optimization",
         "explanation": "R8 can shrink unreachable code, optimize bytecode and rename classes or members. Code reached indirectly by reflection may require narrow keep rules. Startup also depends on actual initialization work and compilation, so reducing package size alone cannot establish a faster first frame.",
         "example": "A release build fails to construct a class looked up by name although debug works. Reproduce with the optimized variant, identify the reflective entry point and apply the smallest rule or library-supported declaration that preserves the required contract.",
-        "exercise": "After the fix, how would you test the claim that startup improved?",
-        "answer": "Benchmark equivalent release variants on the same device and startup mode. Compare first-display measurements and a trace, while holding compilation state and initial data constant.",
+        "exercise": "The optimized build used to crash before its first frame. What can you verify now, and what extra run would support a claim about startup time?",
+        "answer": "First repeat the reflective action in the repaired optimized build and check that it succeeds. To measure optimization separately, compare two working release builds that differ only in the optimization you are testing. Use the same device, startup mode, compilation state and starting data. Record first-frame timing across repeated launches. The old crash gives you no startup time to compare.",
         "source": "https://developer.android.com/topic/performance/app-optimization/enable-app-optimization",
         "sourceTitle": "Android · Enable app optimization with R8"
       }

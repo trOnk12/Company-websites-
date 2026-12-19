@@ -45,8 +45,8 @@
       },
       {
         "title": "Limit what an access token authorizes",
-        "explanation": "OAuth separates the user, client app, authorization server and resource server. A native public client can use authorization code with PKCE: create a verifier, bind its challenge to the authorization request, then present the verifier when exchanging the returned code. The resulting access token is constrained by the server’s audience, scope and lifetime policies.",
-        "example": "A calendar app requests read-only access. The user signs in through the authorization service. The app exchanges the code and uses the token at the calendar API. The API checks whether this token is meant for it and permits the requested read. Successful sign-in alone confers no right to edit an event.",
+        "explanation": "OAuth separates the user, client app, authorization server and resource server. A native public client must use PKCE with the authorization code flow: create a verifier, bind its challenge to the authorization request, then present the verifier when exchanging the returned code. The resulting access token is constrained by the server’s audience, scope and lifetime policies.",
+        "example": "A calendar app requests read-only access. The app opens the authorization service in the system browser and the user signs in there. The app exchanges the code and uses the token at the calendar API. The API checks whether this token is meant for it and permits the requested read. Successful sign-in alone confers no right to edit an event.",
         "exercise": "A token issued for the calendar API arrives at a photo API using the same identity provider. Should the signature alone authorize a read?",
         "answer": "Reject it when the intended audience does not match. Validate the token according to its format and issuer contract and enforce the requested action and resource ownership.",
         "source": "https://www.rfc-editor.org/rfc/rfc9700.html",
@@ -60,6 +60,15 @@
         "answer": "No. Coordinate revocation with the authorization server and the resource servers’ token-validation model. Some already issued access tokens remain valid until expiry or until revocation information reaches the verifier. Test the actual containment window.",
         "source": "https://www.rfc-editor.org/rfc/rfc7009.html",
         "sourceTitle": "RFC 7009 · OAuth token revocation"
+      },
+      {
+        "title": "Keep access tokens out of error logs",
+        "explanation": "A phone asks a service for a receipt. The service checks the access token, then replies with a status code. If something fails, it writes one line to an error log, a record engineers can read later. The order matters: build that line from the fields you chose, then send it to the place where logs are stored. A bearer token grants access to whoever holds it while it is valid, so keep its value out of the line.\n\nGive each request a label so you can find its log line later. This lab calls that label the request ID. The service makes its own ID and uses three fields: `event` for what happened, `request_id` for the label, and `status` for the number sent to the phone.",
+        "example": "The service uses `authentication_required` for 401 (the request lacked valid credentials) and `receipt_service_unavailable` for 503 (the service cannot handle the request right now). Here is the full 401 line as JSON, a text format for named values. `{\"event\":\"authentication_required\",\"request_id\":\"00000000-0000-4000-8000-000000000042\",\"status\":401}`\n\nThe practice inputs include the invented token FIXTURE_TOKEN, the email fixture@example.invalid in the requested URL, and the caller's label FIXTURE_CALLER_ID. Look for each one in that line. The line contains only the service's own label and the two values that explain the reply.",
+        "exercise": "The same test inputs now get a 503. Write the three values that should appear. Use the same service ID so you can compare outputs. With Python 3 installed, open a terminal at the top of the [site repository](https://github.com/trOnk12/Company-websites-) and run `python3 labs/security-logging/check.py -v`. The test checks 401 and 503 independently. In `labs/security-logging/check.py`, remove the `\"status\": status` line from the function that builds the event. Predict which checks fail before running again. Restore that line, change the email and caller's label in the test inputs, and rerun.",
+        "answer": "Expect `receipt_service_unavailable`, the same service ID and 503. Both checks fail when the status is missing because the test compares the complete parsed event. Expect `FAILED (failures=2)`. Changing the email and caller's label leaves both lines unchanged. Expect `OK` again. On a deployed service, check the lines at the place where engineers read them too. For example, a separate crash reporting tool can send its own lines. The [local drill](https://github.com/trOnk12/Company-websites-/tree/main/labs/security-logging) has the code and expected output.",
+        "source": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude",
+        "sourceTitle": "OWASP · Logging Cheat Sheet, data to exclude"
       }
     ]
   }
