@@ -3,8 +3,10 @@
   'use strict';
   const service = '/automatyzacja/';
   const cases = '/automatyzacja/case-study/';
+  const workshop = `${cases}warsztat/`;
+  const pages = new Map([[service, 'offer'], [cases, 'case-study'], [workshop, 'workshop']]);
   const path = location.pathname.replace(/(?:\/index\.html|\/?$)/, '/');
-  if ([service, cases].includes(path) === false) return;
+  if (!pages.has(path)) return;
 
   const search = new URLSearchParams(location.search);
   const campaign = [search.get('utm_content'), search.get('utm_campaign')]
@@ -13,10 +15,10 @@
     navigator.webdriver || search.get('analytics') === 'off';
 
   const media = search.get('utm_source') === 'facebook' ? 'facebook' : '';
-  if (campaign || search.get('analytics') === 'off') {
+  if (campaign || media || search.get('analytics') === 'off') {
     for (const link of document.querySelectorAll('a[href]')) {
       const target = new URL(link.href);
-      if (target.origin !== location.origin || ![service, cases].includes(target.pathname) ||
+      if (target.origin !== location.origin || !pages.has(target.pathname) ||
           target.pathname === path) continue;
       if (campaign) target.searchParams.set('utm_content', campaign);
       if (media) target.searchParams.set('utm_source', media);
@@ -35,7 +37,7 @@
   }
 
   const suffix = campaign || (media ? 'facebook' : 'unspecified');
-  if (campaign || media) count(`b2b/visit-${path === cases ? 'case-study' : 'offer'}/${suffix}`, false);
+  if (campaign || media) count(`b2b/visit-${pages.get(path)}/${suffix}`, false);
   else count(path, false);
 
   document.addEventListener('click', event => {
@@ -46,10 +48,15 @@
       count(`b2b/contact-email/${suffix}`, true);
     } else if (destination.origin === location.origin && path === service && destination.pathname === cases) {
       count(`b2b/open-case-study/${suffix}`, true);
-    } else if (destination.origin === location.origin && path === cases &&
+    } else if (destination.origin === location.origin && path !== workshop && destination.pathname === workshop) {
+      count(`b2b/open-workshop/${suffix}`, true);
+    } else if (destination.origin === location.origin && [cases, workshop].includes(path) &&
         destination.pathname === service && destination.hash === '#kontakt') {
-      count(`b2b/case-contact/${suffix}`, true);
+      count(`b2b/${path === workshop ? 'workshop-contact' : 'case-contact'}/${suffix}`, true);
     }
+  });
+  document.querySelector('#workshop-form')?.addEventListener('submit', () => {
+    count(`b2b/workshop-preview/${suffix}`, true);
   });
   document.querySelector('#demo-scenarios')?.addEventListener('submit', event => {
     const scenario = event.submitter?.value;

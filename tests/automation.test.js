@@ -64,3 +64,47 @@ test('Aurora lets a visitor compare one booking and see the changed details loca
   await page.getByRole('link', { name: 'Porozmawiajmy o Twojej stronie' }).click();
   await expect(page).toHaveURL(/\/automatyzacja\/\?utm_content=F02#kontakt$/);
 });
+
+test('the workshop shows both sides of a request and preserves the campaign', async ({ page }) => {
+  await page.goto('/automatyzacja/?utm_content=F02&analytics=off');
+  await page.getByRole('link', { name: 'Zobacz projekt warsztatu' }).click();
+  await expect(page).toHaveURL(/\/case-study\/warsztat\/\?utm_content=F02&analytics=off$/);
+  await expect(page.getByRole('heading', { name: 'Warsztat Podnośnik' })).toBeVisible();
+
+  const form = page.getByRole('form', { name: 'Przykładowe zgłoszenie serwisowe' });
+  const button = form.getByRole('button', { name: 'Pokaż, co dostanie warsztat' });
+  const status = page.locator('#workshop-status');
+  const message = page.locator('#workshop-message');
+  await expect(message).toBeHidden();
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  await expect(status).toContainText('po sprawdzeniu grafiku');
+  await expect(message).toContainText('Wymiana oleju');
+  await expect(message).toContainText('Škoda Fabia 2016');
+
+  await form.getByLabel('Usługa').selectOption({ label: 'Diagnostyka usterki' });
+  await form.getByLabel('Auto').selectOption({ label: 'Podam przez telefon' });
+  await button.click();
+  await expect(status).toContainText('dopyta o auto');
+  await expect(message).toContainText('Diagnostyka usterki');
+  await expect(message).toContainText('Do ustalenia w rozmowie');
+  await expect(message).not.toContainText('Fabia');
+  await page.getByRole('link', { name: 'Zobacz podgląd skrzynki' }).click();
+  await expect(page).toHaveURL(/#skrzynka$/);
+  await expect(page.locator('#skrzynka')).toBeFocused();
+  await page.getByRole('link', { name: 'Porozmawiajmy o Twojej stronie' }).click();
+  await expect(page).toHaveURL(/\/automatyzacja\/\?utm_content=F02&analytics=off#kontakt$/);
+});
+
+test('the workshop example and video transcript are available without scripts', async ({ browser, request, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(new URL('/automatyzacja/case-study/warsztat/', baseURL).href);
+  await expect(page.getByText('Przykład zgłoszenia:', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gdzie wpada zgłoszenie?' })).toBeVisible();
+  await expect(page.getByText('W demo środa i przykładowy numer są już uzupełnione.', { exact: false })).toBeVisible();
+  await expect(page.locator('video')).toHaveAttribute('preload', 'none');
+  const video = await request.get('/automatyzacja/case-study/warsztat/zgloszenie.mp4');
+  expect(video.ok()).toBe(true);
+  expect(video.headers()['content-type']).toBe('video/mp4');
+  await page.close();
+});

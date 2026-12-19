@@ -670,6 +670,8 @@ function build() {
   if (sample) out.set(path.join(L.ROOT, 'design-system', 'index.html'), designSystemPage(sample));
   out.set(path.join(L.ROOT, 'automatyzacja', 'index.html'), require('./build-automation').automationPage());
   out.set(path.join(L.ROOT, 'automatyzacja', 'case-study', 'index.html'), require('./build-automation').casePage());
+  const { WORKSHOP_PATH, workshopPage } = require('./build-workshop');
+  out.set(path.join(L.ROOT, WORKSHOP_PATH, 'index.html'), workshopPage());
   if (require('./build-automation').BRAND_PAGE_PUBLIC) out.set(path.join(L.ROOT, 'automatyzacja', 'marka', 'index.html'), require('./build-automation').brandPage());
   const home = path.join(L.ROOT, 'index.html');
   const source = fs.readFileSync(home, 'utf8');

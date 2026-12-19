@@ -2,6 +2,7 @@
 
 const L = require('./build-learning');
 const DS = require('./design-system');
+const { workshopPreview } = require('./build-workshop');
 const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
 
 const APPOINTMENT_FIELDS = [
@@ -39,7 +40,7 @@ function automationPage() {
   const demo = render('feature-panel', 'dark', {
     title: 'Od wiadomości do wyceny',
     titleId: 'demo-title',
-    bodyHtml: `<p>Symulacja dla fikcyjnej firmy montażowej. Wybierz, jaką wiadomość dostała ekipa.</p>
+    bodyHtml: `<p>Symulacja dla fikcyjnej firmy montażowej. Klient pisze na firmowy adres. Ekipa czyta wiadomość w swojej skrzynce. Jeśli brakuje danych, szkic dopytania może czekać na zatwierdzenie w tym samym wątku Gmaila.</p>
       <form class="actions demo-scenarios" id="demo-scenarios" aria-label="Wybierz przykładowe zapytanie" hidden>
         ${render('action', 'secondary', { text: 'Pełne dane', submitValue: 'complete' })}
         ${render('action', 'secondary', { text: 'Brakuje danych', submitValue: 'incomplete' })}
@@ -60,7 +61,7 @@ function automationPage() {
   return L.page({
     title: 'Projektowanie stron i automatyzacja dla małych firm – Mateusz Pachulski',
     description: 'Pomagam małym firmom ze Wschowy i zdalnie poprawić stronę na telefonie oraz uprościć obsługę zapytań i rezerwacji.',
-    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-7', script: ['demo.js', 'events.js'], analyticsImage: false,
+    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-8', script: ['demo.js', 'events.js'], analyticsImage: false,
     image: `${L.SITE}/automatyzacja/og.png`, imageAlt: 'Zapytania gotowe do wyceny. Mateusz Pachulski, automatyzacja dla firm usługowych.',
     portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true, brandLink: BRAND_PAGE_PUBLIC }),
     body: `<article class="wrap service-page">
@@ -71,11 +72,21 @@ function automationPage() {
           <p class="lede">Projektuję strony i poprawiam te, które już działają. Klient może łatwo zapytać o wycenę lub termin z telefonu, a Ty dostajesz dane potrzebne do odpowiedzi.</p>
           <div class="actions">
             ${render('action', 'primary', { text: 'Porozmawiajmy o Twojej stronie', href: '#kontakt' })}
+            ${render('action', 'text', { text: 'Zobacz projekt warsztatu', href: 'case-study/warsztat/' })}
           </div>
         </header>
-        ${auroraOfferPreview()}
+        ${workshopPreview()}
       </div>
 ${servicesSection()}
+      <section class="section service-section" aria-labelledby="offer-case-title">
+        <h2 id="offer-case-title">Jak wygląda obsługa zgłoszenia</h2>
+        <p>Klient wypełnia formularz na stronie. Zgłoszenie trafia do wskazanej skrzynki firmowej. Pracownik otwiera je, sprawdza termin lub dopytuje o brakujące informacje.</p>
+        ${render('action', 'text', { text: 'Zobacz, gdzie trafia zgłoszenie', href: 'case-study/warsztat/#film' })}
+      </section>
+      <section class="section service-section" aria-labelledby="offer-aurora-title">
+        <h2 id="offer-aurora-title">Drugi projekt · salon Aurora</h2>
+        ${auroraOfferPreview()}
+      </section>
       <section class="section service-section" aria-labelledby="process-demo-title">
         <h2 id="process-demo-title">Co robisz, gdy w zapytaniu brakuje danych?</h2>
         <p><a href="#demo">Zobacz, jak to działa</a></p>
@@ -117,8 +128,8 @@ function servicesSection() {
   return `<section class="section service-section" aria-labelledby="services-title">
     <h2 id="services-title">W czym mogę pomóc</h2>
     <ul class="service-steps service-offers">
-      <li><h3>Projekt strony i kontaktu</h3><p>Przechodzę ścieżkę klienta na telefonie. Upraszczam ofertę, formularz lub rezerwację i pokazuję, co się zmieniło na tych samych zadaniach.</p></li>
-      <li><h3>Automatyzacja jednej czynności</h3><p>Porządkuję zapytania z jednej skrzynki lub formularza. Możesz dostawać kartę sprawy i szkic odpowiedzi, który sam zatwierdzasz.</p></li>
+      <li><h3>Strona i kontakt z telefonu</h3><p>Mogę przygotować nową stronę lub przejrzeć jedno zadanie na obecnej. Dostajesz zrzut ekranu, decyzję o najważniejszej zmianie i porównanie tego samego zadania przed i po.</p></li>
+      <li><h3>Obsługa zapytań w skrzynce</h3><p>Porządkuję dane z jednego formularza lub skrzynki. Pracownik dostaje kartę sprawy we wskazanym miejscu i może zatwierdzić szkic odpowiedzi przed wysyłką.</p></li>
       <li><h3>Nauka AI na przykładzie z firmy</h3><p>Na sesji 1:1 przechodzimy przez jedno zadanie na przykładowych danych, np. przygotowanie szkicu odpowiedzi. Dostajesz instrukcję, z którą możesz powtórzyć proces samodzielnie.</p></li>
     </ul>
   </section>`;
@@ -184,7 +195,7 @@ function casePage() {
         ${render('action', 'primary', { text: 'Porozmawiajmy o Twojej stronie', href: contact })}
       </section>
     </article>`,
-    footer: '<p class="small"><a href="../">Oferta dla firm</a></p>',
+    footer: '<p class="small"><a href="../">Oferta dla firm</a> · <a href="warsztat/">Projekt warsztatu</a></p>',
   });
 }
 

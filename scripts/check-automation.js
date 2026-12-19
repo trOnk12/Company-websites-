@@ -44,11 +44,11 @@ assert.match(caseStudy, /fikcyjny salon Aurora/);
 assert.match(caseStudy, /href="\.\.\/#kontakt"/);
 
 const events = fs.readFileSync(path.join(__dirname, '../automatyzacja/events.js'), 'utf8');
-function countEvents(url, navigator = {}) {
+function countEvents(url, navigator = {}, target = 'case-study/') {
   const received = [];
   const page = new URL(url);
   const listeners = {};
-  const exampleLink = { href: new URL('case-study/', page).href };
+  const exampleLink = { href: new URL(target, page).href };
   vm.runInNewContext(events, {
     location: page, navigator, URL, URLSearchParams, Image: class {
       set src(value) { received.push(new URL(value).searchParams.get('p')); }
@@ -70,6 +70,13 @@ assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?utm_content=p
 assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?analytics=off').received, []);
 assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/', { globalPrivacyControl: true }).received, []);
 assert.deepEqual(countEvents('http://localhost/automatyzacja/').received, []);
+assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?utm_content=F02', {}, 'case-study/warsztat/#film').received,
+  ['b2b/visit-offer/F02', 'b2b/open-workshop/F02']);
+assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/case-study/warsztat/?utm_content=F02', {}, '../../#kontakt').received,
+  ['b2b/visit-workshop/F02', 'b2b/workshop-contact/F02']);
+assert.match(countEvents('https://pachulski.dev/automatyzacja/?utm_source=facebook', {}, 'case-study/warsztat/').href,
+  /\?utm_source=facebook$/);
+
 
 const brand = brandPage();
 assert.equal(INTERVIEW.length, 12);

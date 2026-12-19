@@ -305,6 +305,7 @@ function sitemap(cards) {
     { loc: `${SITE}/korepetycje/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/automatyzacja/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/automatyzacja/case-study/`, freq: 'monthly', prio: '0.8' },
+    { loc: `${SITE}/${require('./build-workshop').WORKSHOP_PATH}`, freq: 'monthly', prio: '0.8' },
     ...(require('./build-automation').BRAND_PAGE_PUBLIC ? [{ loc: `${SITE}/automatyzacja/marka/`, freq: 'monthly', prio: '0.8' }] : []),
     { loc: `${SITE}/measured/`, freq: 'weekly', prio: '0.8' },
     ...fs.readdirSync(path.join(ROOT, 'measured'), { withFileTypes: true })
