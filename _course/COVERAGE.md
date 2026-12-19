@@ -16,7 +16,7 @@ The [PostgreSQL cancellation drill](../labs/read-path/postgres-cancel.md) now ch
 
 The [conditional-write drill](system-design/03-conditional-write.md) separates a count of zero from an update returning no rows and a successful update returning the new value zero. Removing only the write's condition stores −1 even though the earlier count is zero. This demonstrates a foundational SQL diagnostic skill in SQLite. The production-sized SQL plan assessment remains open in the skills map.
 
-The [Linux socket drill](../labs/linux-open-file/README.md#the-port-is-still-in-use-after-one-close) connects open descriptors to a TCP listener. Both close orders reproduce `EADDRINUSE` until the last close. The replacement accepts one byte on the same address. Evidence across processes and a constrained container remains open.
+The [Linux socket drill](../labs/linux-open-file/README.md#the-helper-still-owns-the-listener) traces one TCP listener across two real process IDs. Passing the listener to a helper keeps the port occupied after the parent closes it. Leaving the listener out lets a replacement take over while the helper is still running. A constrained container or service manager remains open.
 
 The [Linux scheduler drill](../labs/linux-scheduling/README.md) compares elapsed time, CPU time and ready-to-run wait under shared CPU placement, separated placement and an intentional sleep. Eleven local runs demonstrate the failure, repair and transfer case. Attributing a slow request to a service thread under a fixed group CPU quota remains open.
 

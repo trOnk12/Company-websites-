@@ -40,3 +40,7 @@ The fresh learner predicted both conflicts and successful replacement. The first
 ## 12 December 2026 · Find out why a short job finishes late
 
 The first reader scored the scheduler exercise 4/10. The exercise did not say when the elapsed clock started around the sleep, and the equal-turn assumption appeared after the prediction. The revision specifies the boundaries, explains the allowed CPU set and states the assumptions before the exercise. A fresh reader predicted all three outcomes from the new lesson and scored it 9/10. The final edits explain what an inconclusive run prints and distinguish ready-but-waiting time from running time. Clarity lint passed. The drill uses the existing chapter template and adds no diagram.
+
+## 19 December 2026 · Trace an inherited TCP listener
+
+The fresh reader scored the exercise 8/10 after seeing the lesson with its answer. The final wording names the descriptor explicitly, asks for the ownership and bind result in each run, and says which original processes still hold the socket. Five runs in each mode verified the prediction, and both of the earlier close-order exercises passed.

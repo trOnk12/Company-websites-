@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 19 December 2026 · Trace an inherited TCP listener
+
+The [Linux exercise](course/android/chapter-read-linux-resource-evidence.html#lesson-7) adds a separate helper process to the existing socket drill. Five runs in each mode verified the descriptor links, bind result and one-byte receipt. With inheritance, the helper still held the original socket after the parent closed its descriptor. Without inheritance, the helper stayed alive while the replacement received the byte. The original two close-order exercises also passed. The [evidence](labs/linux-open-file/README.md#the-helper-still-owns-the-listener) separates the direct process test from the remaining service-manager or container check.
+
 ## 18 December 2026 · PostgreSQL cancellation and connection reuse
 
 The [lesson 18 extension](course/system-design/18-waiter-deadlines.html#go-deeper-when-is-the-postgresql-connection-reusable) adds a direct PostgreSQL exercise. The [fixture and evidence](labs/read-path/postgres-cancel.md) distinguish dispatch of a stop request, SQLSTATE 57014 from the original query, SQLSTATE 25P02 when reusing the failed transaction, and a successful new read on the same connection after rollback. The optional extension keeps the existing puzzle address and quiz. The next professional check needs an actual pool and a caller deadline propagated through the service under concurrent load.

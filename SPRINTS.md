@@ -340,3 +340,7 @@ The [million-row feed lab](labs/sql/bookmark-feed-plan.md) checks two owners aga
 ## Distributed system design · check a connection after stopping a query
 
 The [PostgreSQL drill](labs/read-path/postgres-cancel.md) observes the lock wait, reports the cancelled query and checks reuse of the same connection both before and after rollback. Integrating a real pool and measuring capacity under load remains open.
+
+## Linux · find a listener that outlives its parent descriptor
+
+The [socket drill](labs/linux-open-file/README.md#the-helper-still-owns-the-listener) compares a helper that inherits a listener with one that starts without it. It checks the namespace, two process IDs, descriptor links and actual bind outcomes. A container or service-manager run remains open.

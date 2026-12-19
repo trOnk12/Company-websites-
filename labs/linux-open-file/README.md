@@ -47,3 +47,34 @@ Sources and further reading
 - [Linux `bind(2)`](https://man7.org/linux/man-pages/man2/bind.2.html) describes `EADDRINUSE`: “The given address is already in use.”
 - [Kernel documentation for the TCP table](https://docs.kernel.org/networking/proc_net_tcp.html) documents the fields and notes that the interface is deprecated in favor of `tcp_diag`.
 - Michael Kerrisk, [The Linux Programming Interface](https://man7.org/tlpi/), for file-descriptor lifetime and socket fundamentals.
+
+## The helper still owns the listener
+
+Follow the [prediction in the Linux resource chapter](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-7).
+The parent starts a separate Python process and waits for it to print `ready`.
+In the first run it passes the listening descriptor. In the second it passes none.
+The parent closes its descriptor in both runs.
+
+```sh
+python3 socket_owner.py --with-helper
+python3 socket_owner.py --without-passing
+```
+
+| What the exercise checks | Pass the descriptor | Skip passing the descriptor |
+| --- | --- | --- |
+| Helper's descriptor for the original inode | Present | Absent |
+| Attempt a new bind after the parent closes | `EADDRINUSE` | Succeeds while the helper is alive |
+| Receive one byte on the replacement | After helper exit | Before helper exit |
+
+Each variant passed five runs on 19 December 2026 on Linux 6.18.64
+with Python 3.12.16. Each run checks the two processes' network namespace,
+prints the endpoint and parent and helper process IDs, and verifies the old
+listening socket is gone before a replacement takes over. The two
+single-process close orders also passed. All listeners bind to IPv4 loopback.
+The experiment uses a shared namespace and leaves the original listener
+without accepted connections. A service-manager or container deployment with
+its own stop policy remains a separate check.
+
+- [Python 3.12 subprocess](https://docs.python.org/3.12/library/subprocess.html#subprocess.Popen) documents `pass_fds`, a sequence of descriptors to “keep open between the parent and child”.
+- [Linux descriptor links](https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html) shows how a socket's inode appears under each process's `fd` directory.
+- Michael Kerrisk, [*The Linux Programming Interface*](https://man7.org/tlpi/), covers descriptor lifetime and child process startup.
