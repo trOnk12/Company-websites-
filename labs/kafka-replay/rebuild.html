@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rebuild a price list at a saved Kafka offset for each partition. Catch a wrong price that passes a row count, then verify the repair on Kafka 4.1.1.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Which price did we show at noon? · Kafka lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/kafka-replay/rebuild.html">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../lab.css">
+  <script src="rebuild.js" defer></script>
+</head>
+<body>
+<main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-4">Kafka chapter</a></nav>
+    <header class="lab-intro">
+      <h1>Which price did we show at noon?</h1>
+      <p class="lede">A customer remembers seeing C for 9. Your report says 11. Find the first record the report should have left out.</p>
+      <p>Assume the shop displays each recorded change immediately. In a live shop, you may also need evidence of the price the page actually showed.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">1. Read one row at a time</h2>
+      <p>Each row is a separate list of changes, called a partition (P). Count from zero in each row. In <code>2:C=9</code>, 2 is the offset and 9 is the price. A later price replaces the earlier one. A null price removes the item.</p>
+      <p>We paused the only writer at noon and wrote down the next unused position in each row. That number is the <strong>end offset</strong>. Include only changes with smaller offsets.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>All records are still available.</caption>
+          <thead><tr><th scope="col">P</th><th scope="col">Noon</th><th scope="col">End</th><th scope="col">Later</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>0:A=12<br>1:A=15<br>2:C=9</td><td>3</td><td>3:C=11</td></tr>
+            <tr><th scope="row">1</th><td>0:B=4<br>1:B=null</td><td>2</td><td>2:B=5</td></tr>
+            <tr><th scope="row">2</th><td>Empty</td><td>0</td><td>0:D=6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Write down the noon list. Then predict the result if a rebuild asks Kafka for the ends again after all three later writes. Which item comes back from deletion?</p>
+    </section>
+    <section class="lab-card" aria-labelledby="repair">
+      <h2 id="repair">2. Repair the report</h2>
+      <p>The report starts with the latest ends. Rebuild once. Change P1 and P2 to their noon ends and leave P0 alone. Would counting items catch the remaining mistake? Now fix P0.</p>
+      <p class="small">This browser exercise replays the table locally. The Java version below reads a real broker.</p>
+      <div id="interactive" hidden>
+      <form aria-label="Report boundaries">
+        <label>P0 end <select name="p0"><option>4</option> <option>3</option> <option>2</option></select></label>
+        <label>P1 end <select name="p1"><option>3</option> <option>2</option> <option>1</option></select></label>
+        <label>P2 end <select name="p2"><option>1</option> <option>0</option></select></label>
+        <button type="submit" class="button primary" data-ui="action" data-variant="primary" value="run">Rebuild prices</button>
+      </form>
+      </div>
+      <div id="result" role="status" aria-atomic="true"></div>
+      <noscript>Work from the table, then compare your answers below.</noscript>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the three results</summary>
+        <p><strong>4, 3, 1.</strong> The report contains A=15, B=5, C=11 and D=6. B was removed at P1 offset 1 and added again at 2. D arrived after the empty partition was recorded.</p>
+        <p><strong>4, 2, 0.</strong> Only A=15 and C=11 remain. The count and keys match the noon list. P0 offset 3 still changes C.</p>
+        <p><strong>3, 2, 0.</strong> A=15 and C=9. Resume at these three positions to apply later changes. Starting at 4 in P0 would skip the change to 11.</p>
+      </details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>What if P1 stops one record early?</summary>
+        <p>Try 3, 1, 0. You include B=4 at offset 0 but skip the deletion at 1. A list can contain a deleted item even if every record you did read was valid.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="broker">
+      <h2 id="broker">3. Optional check on Kafka 4.1.1</h2>
+      <p>A broker is the Kafka server that stores the records. Use a disposable one on your own machine. Follow the <a href="handoff.html#run">broker setup</a> through the first terminal, leaving it running. In another terminal, open the unpacked Kafka directory. Save <a href="Rebuild.java" download>Rebuild.java</a> beside <code>libs</code>, the folder containing the Kafka libraries. With the Java development kit (JDK) 21 on Linux or macOS run</p>
+      <pre><code>javac -proc:none -cp 'libs/*' Rebuild.java
+java -cp 'libs/*:.' Rebuild
+java -cp 'libs/*:.' Rebuild --same-count</code></pre>
+      <p>The first command compiles the program. The next two create separate temporary topics on the local Kafka server (127.0.0.1 is this computer and 9092 is the port the server listens on). The last run writes only C=11 after noon. Both delete their topic on exit. Leave the broker running for the last experiment. If you stop here, press Ctrl+C in the broker terminal.</p>
+      <p>Look for the three saved ends and the effect of using the newer ones. The program treats a reproduced bad report as an expected failure. It prints PASS only after checking the wrong result, the repaired report and a separate reader that resumes from the noon positions.</p>
+      <pre><code>if (row.offset() &gt;= stop.get(p)) continue;
+if (row.value() == null) prices.remove(row.key());
+else prices.put(row.key(), row.value());</code></pre>
+      <p><code>p</code> is the current partition. The first line skips a change outside its limit. The reader calls <code>poll</code> to fetch a batch of records. A batch can include data beyond the requested report. The next reader must start at the saved limit even if the previous reader fetched further.</p>
+      <p>The following check is an assertion. It stops the program if <code>prices</code> differs from the expected noon list, A=15 and C=9. Here <code>cut</code> holds the noon ends and <code>live</code> holds the later ends.</p>
+      <pre><code>scan(parts,start,cut,prices);
+check(prices.equals(EXPECTED), "Wrong report " + prices);</code></pre>
+      <p><strong>Break it yourself.</strong> In the repair step change <code>scan(parts,start,cut,prices)</code> to <code>scan(parts,start,live,prices)</code>. Compile again and run with <code>--same-count</code>. The program prints the items in alphabetical order, like <code>{A=15, C=9}</code>. Predict the exact prices the failed check will print. Undo the edit and repeat.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check the failing assertion and the limit of this repair</summary>
+        <p>The failure reads <code>Wrong report {A=15, C=11}</code>. Restoring the saved ends recovers 9. The next reader then processes the price change to 11 exactly where it belongs.</p>
+        <p>The program keeps all records for this short test. It uses a topic with time or size based deletion and no compaction. If compaction already discarded C=9, this method cannot recover it. The writer paused for the capture. With live writers these separate ends alone do not prove a single consistent instant across partitions.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="cleaner">
+      <h2 id="cleaner">4. Can a saved end lose a price?</h2>
+      <p>Start a new topic with one partition. Save two things at noon. One is the end offset, 2. The other is a copy of the actual prices. Then Kafka runs a background job that can remove older prices for the same item. This is called <strong>compaction</strong>.</p>
+      <pre><code>0   A=15    before noon
+1   C=9     before noon
+2   C=11    after noon
+3   D=6     after noon</code></pre>
+      <p>Suppose offset 1 disappears. Predict what a fresh reader gets below 2. Does the newer C move down to fill the gap? What evidence could you give the customer?</p>
+      <p>Save <a href="Compaction.java" download>Compaction.java</a> next to Rebuild.java. Run once with a noon price of 9 and once with 7. Compare the records left on the broker.</p>
+      <pre><code>javac -proc:none -cp 'libs/*' Rebuild.java Compaction.java
+java -cp 'libs/*:.' Compaction
+java -cp 'libs/*:.' Compaction 7</code></pre>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the two histories</summary>
+        <p>Both runs leave the same three changes at offsets 0, 2 and 3. Reading below 2 returns A=15 alone. The newer price stays at 2. Moving the end to 3 would show 11, a price the customer had yet to see.</p>
+        <p>The surviving Kafka records cannot distinguish 9 from 7. The saved noon copy can. The program holds that copy in memory for the experiment. For a real dispute, keep a durable, dated copy or retain the full change history covering the period you promise to verify.</p>
+      </details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>What if the old price is still there?</summary>
+        <p>Kafka stores changes in files called segments. The program waits briefly and adds D to start a new segment so the previous one can be cleaned. The cleaner runs on its own schedule. The program rereads until offset 1 disappears, then checks every surviving record. If it times out, check the broker log for cleaner activity and retry on the disposable broker. A timeout gives no proof of removal.</p>
+      </details>
+      <p>Each run requests deletion of its own temporary topic. Stop the broker with Ctrl+C when done.</p>
+      <h3>Sources</h3>
+      <p>The <a href="https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#endOffsets(java.util.Collection)">Kafka 4.1 reader documentation</a> says about an unwritten partition, “the end offset is 0.” The <a href="https://kafka.apache.org/41/design/design/">design guide</a> explains why a null value can mark a deletion and why offsets survive cleaning. See the <a href="https://kafka.apache.org/41/configuration/topic-configs/">topic settings</a> for the segment and cleaner controls. See also Shapira and coauthors, <a href="https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/ch04.html">Kafka: The Definitive Guide, 2nd edition, chapter 4</a>, on starting from a chosen offset.</p>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-4">Return to the price exercise</a>
+    </section>
+  </article>
+</main>
+</body>
+</html>

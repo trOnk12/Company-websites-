@@ -65,12 +65,16 @@
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-
+      <aside class="builds-on" aria-labelledby="builds-on-12">
+        <p id="builds-on-12"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
+        <ul><li data-block="4"><details><summary>Puzzle 4: The booking succeeded, but the reply was lost</summary><p>Create one request ID for one tap. Reuse that ID when the reply is lost, so the service can return the first booking instead of creating another one.</p><p><a href="04-retry-identity.html">Review puzzle 4</a></p></details></li></ul>
+        <p class="small">Starting from zero? The blocks under this puzzle are 3 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="04-retry-identity.html">4</a>. Know them already? Start here.</p>
+      </aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>At 12:00:00.000 the service begins handling <code>GET /lots/west</code>. It needs a database connection before it can read the result.</p>
 <p>The service keeps a <b>connection pool</b>: a small collection of open database connections that requests borrow and return. This request asks the pool immediately, but every connection is already borrowed.</p>
-<p>The service records four moments on the same clock:</p>
+<p>A request ID ties four measurements to this one request. Without it, a busy service could pair one caller’s arrival with another caller’s reply. The service records all four moments on the same clock.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Moment</th><th scope="col">Time from request start</th></tr></thead><tbody><tr><th scope="row">Request arrived and asked for a connection</th><td>0 ms</td></tr><tr><th scope="row">Pool supplied a connection</th><td>920 ms</td></tr><tr><th scope="row">Database query finished</th><td>932 ms</td></tr><tr><th scope="row">Service sent the reply</th><td>950 ms</td></tr></tbody></table></div>
 <p>The complete request took 950 ms. A teammate proposes making the query instant. What is the greatest improvement that change could make to this trace?</p>
       </section>

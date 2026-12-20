@@ -98,17 +98,21 @@ test.describe('Course', () => {
       if (await page.locator('[data-read-path]').count()) expectedScripts.push('../../labs/read-path/experiments.js', '../../labs/read-path/lesson.js');
       expect(await page.locator('script').evaluateAll(tags => tags.map(tag => tag.getAttribute('src'))))
         .toEqual(expectedScripts);
-      const stepper = page.locator('.stepper');
-      await expect(stepper).toHaveCount(1);
-      const steps = await stepper.locator('> input').count();
-      expect(steps).toBeGreaterThan(1);
-      const caps = stepper.locator('.caps > li');
-      await expect(caps.nth(0)).toBeVisible();
-      await expect(caps.nth(1)).toBeHidden();
-      for (let k = 1; k < steps; k++) {
-        await caps.nth(k - 1).locator('label.next').click();
-        await expect(caps.nth(k)).toBeVisible();
-        await expect(caps.nth(k - 1)).toBeHidden();
+      // One main diagram. Extra diagrams live inside optional explanations.
+      await expect(page.locator('.stepper:not(.depth-puzzle .stepper)')).toHaveCount(1);
+      for (const stepper of await page.locator('.stepper').all()) {
+        const panel = stepper.locator('xpath=ancestor::details[1]');
+        if (await panel.count()) await panel.locator(':scope > summary').click();
+        const steps = await stepper.locator('> input').count();
+        expect(steps).toBeGreaterThan(1);
+        const caps = stepper.locator('.caps > li');
+        await expect(caps.nth(0)).toBeVisible();
+        await expect(caps.nth(1)).toBeHidden();
+        for (let k = 1; k < steps; k++) {
+          await caps.nth(k - 1).locator('label.next').click();
+          await expect(caps.nth(k)).toBeVisible();
+          await expect(caps.nth(k - 1)).toBeHidden();
+        }
       }
       // Every check is a question with exactly one right answer.
       const quizzes = page.locator('fieldset.quiz');
@@ -151,6 +155,8 @@ test.describe('Course', () => {
   });
 
   test('every puzzle after the first shows its building blocks, and they link to earlier puzzles', async ({ page }) => {
+    // This one test navigates the full catalog, including more than 190 separate documents.
+    test.setTimeout(90000);
     for (const c of COURSES) for (const slug of c.puzzles.slice(1)) {
       await page.goto(`/course/${c.id}/${slug}.html`);
       await expect(page.locator('.builds-on:not(.from-other)')).toHaveCount(1);

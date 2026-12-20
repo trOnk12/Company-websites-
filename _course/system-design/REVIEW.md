@@ -1,5 +1,22 @@
 # Distributed system design review
 
+## 20 December 2026 · Kafka prices and shipment charges
+
+Blind text checks used the rendered practice chapter with answers closed.
+The original price lesson scored 5/10 and the initial rewrite scored 7/10.
+Both readers flagged missing background on SQL rollback and checkpoints.
+A separate reader then scored the first four lessons 8, 9, 7 and 8.
+A targeted recheck of the revised SQL exercise reached 8/10. These are
+simulated reader judgments, not learner outcomes.
+
+| Check | Finding and revision |
+| --- | --- |
+| Problem and prerequisites | Define producer and consumer through one shipment. Distinguish saving the next position from saving a bill. Explain a receipt row before the duplicate rule. |
+| Mechanism and limits | The Kafka review distinguished never-written from empty, and a recorded price from the price served. The PostgreSQL review distinguished a known rollback from an unknown commit outcome on disconnect. Both edits are in the text. |
+| Predict and change one condition | With the same keys C can be wrong. With the same final records its prior price can differ. With one receipt the bill can be wrong. Run details are in the [lab record](../../labs/kafka-replay/README.md). |
+| Mobile and access | The 320 px table initially overflowed its container by 5 px. Shorter headers fit. Native disclosures work without script. No new diagram. The original five checkpoint identifiers match the base tree. |
+| Checks and gaps | Clarity lint, build check, design and site links passed. A reader still needs local software to run the optional command-line work. The table and reasoning work without it. A live group writing to a shared SQL table is still open. |
+
 ## 18 December 2026 · Reuse the connection after stopping a PostgreSQL query
 
 The first reader expected the next query to work as soon as the old one stopped. The revision identifies the failed transaction before the prediction, and a second reader then predicted both outcomes. The final prompt also makes the release of the lock explicit. The technical review confirmed the driver call, server evidence and same-session check. The optional exercise keeps the earlier three questions and both existing local drills.

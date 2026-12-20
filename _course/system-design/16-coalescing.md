@@ -9,7 +9,7 @@ takeaway: Sharing a pending result by key removes duplicate work while that resu
 
 In the routing puzzle you chose where a read would wait. Keep the destination fixed here. Two drivers ask the same running copy of the map service for the west lot. Both arrive before the first answer comes back. A third driver asks that copy of the service for east.
 
-The service has no usable saved answer for either lot. It can start one lookup in storage for every request. Can it give each driver the correct answer with fewer lookups?
+The map cache has no usable saved answer for either lot. An answer past its freshness limit would force the same decision as an empty cache. It can start one lookup in storage for every request. Can it give each driver the correct answer with fewer lookups?
 
 ## See it
 

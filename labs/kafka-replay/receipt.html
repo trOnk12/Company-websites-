@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try three ways to handle a repeated shipment charge in PostgreSQL. Predict why the same event can leave 10, 13 or 16.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Did we add the charge twice? · PostgreSQL lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/kafka-replay/receipt.html">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body>
+<main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-3">Kafka chapter</a></nav>
+    <header class="lab-intro">
+      <h1>Did we add the charge twice?</h1>
+      <p class="lede">The bill starts at 10. A shipment charge labeled E7 adds 3. The same instruction arrives twice. What should the bill say?</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">1. Try to break each rule</h2>
+      <p>A receipt is a saved row that says we already handled a change. The change has a unique label, E7, that stays the same on every delivery. Start each trial with an empty receipt table and a bill of 10.</p>
+      <ol>
+        <li>Add 3 whenever a message arrives. Deliver E7 twice.</li>
+        <li>Save the E7 receipt first. The reader stops before changing the bill. When E7 returns, skip it if its receipt already exists.</li>
+        <li>Save the receipt and change the bill in one transaction. This means both changes survive together or neither does. Stop before saving the pair, retry once, then deliver E7 one more time.</li>
+      </ol>
+      <p>Write down the total and the number of receipts left in each trial. Which broken rule could look successful if you checked only the receipt table?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Trace the three bills</summary>
+        <p>First rule, 10 + 3 + 3 gives 16 with no receipt. Second rule, the saved E7 blocks the retry. You have one receipt but still only 10. Third rule, losing the unfinished pair leaves 10 and no receipt. Retrying adds 3 and saves E7. The last delivery sees E7 and leaves 13 with one receipt.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="sql">
+      <h2 id="sql">2. Read the decision in SQL</h2>
+      <p>In PostgreSQL, <code>seen</code> stores receipt labels in a column named <code>id</code>. Each label may appear only once. The single row in <code>balance</code> holds the bill in a column named <code>amount</code>.</p>
+      <pre><code>WITH accepted AS (
+    INSERT INTO seen(id) VALUES ('E7')
+    ON CONFLICT (id) DO NOTHING
+    RETURNING id
+)
+UPDATE balance SET amount = amount + 3
+WHERE EXISTS (SELECT 1 FROM accepted);</code></pre>
+      <p><code>INSERT</code> tries to save E7. If that label already exists, <code>DO NOTHING</code> skips the insert. <code>RETURNING</code> gives us a row only when the insert succeeded.</p>
+      <p><code>WITH</code> names that temporary result <code>accepted</code>. The last line asks whether it contains any row. The 1 is just a value to select if a row exists. Only then does <code>UPDATE</code> add 3. PostgreSQL treats the whole statement as one unit.</p>
+      <p>Now a different change, E8, also adds 3. Predict what happens if you use the amount as the receipt label instead of the event ID.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check the new charge</summary>
+        <p>With E7 and E8 the bill reaches 16 and there are two receipts. With the label “3” for both, the second legitimate charge is skipped and the bill stays at 13.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">3. Verify on PostgreSQL 17</h2>
+      <p>Use a local PostgreSQL 17 database reserved for practice. A session lasts from connecting to disconnecting. Temporary tables exist just for that session. Save <a href="receipt.sql" download>receipt.sql</a> in your working folder. The PostgreSQL command-line client is called <code>psql</code>. On a machine with PostgreSQL running, open a terminal in the folder holding receipt.sql. If you have permission to create a database and the name <code>course_lab</code> is unused, run <code>createdb course_lab</code> once. If you already have a practice database, use its name instead. Test the connection with <code>psql -X -d course_lab -c "SELECT 1"</code>. Continue when the result is 1. Here <code>-X</code> skips startup settings, <code>-d</code> selects the database and <code>-c</code> sends one command. Use <code>-f</code> to read commands from a file instead.</p>
+      <pre><code>psql -X -d course_lab -f receipt.sql</code></pre>
+      <p>Replace <code>course_lab</code> with your test database name. The command ignores personal startup settings and runs the file in a new session. The script calls the statement above with two inputs, <code>$1</code> for the label and <code>$2</code> for the amount. It uses <code>pg_temp</code> to address temporary tables that disappear when this session ends. A real billing service needs tables that persist across sessions and are shared by every reader handling the bill.</p>
+      <p>Check the lines marked NOTICE. The test stops on a wrong total or receipt count. A successful run ends with PASS. It uses <code>ROLLBACK</code> to discard unfinished work and explicitly repeats E7. It does not start Kafka or kill a reader.</p>
+      <p>The script starts with A, two plain additions. B saves a receipt separately and retries through the statement above. C discards the unfinished receipt and retries. D repeats the successful charge. E adds a different charge with the same amount.</p>
+      <p>Remove the line beginning <code>WHERE EXISTS</code> in a copy and put a semicolon after <code>$2</code> on the preceding line. Predict the first failing trial before running the copy.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Find the first failure</summary>
+        <p>Trial B fails first. The separately saved E7 blocks a new receipt, but the unguarded addition changes 10 to 13. Restore the condition and run again. That restores the expected demonstration of the broken rule in B. Use the paired writes in C and D for the actual repair.</p>
+      </details>
+      <p>Read the PostgreSQL 17 guides to <a href="https://www.postgresql.org/docs/17/tutorial-transactions.html">transactions</a> and <a href="https://www.postgresql.org/docs/17/sql-insert.html">INSERT</a>.</p>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-3">Return to the shipment exercise</a>
+    </section>
+  </article>
+</main>
+</body>
+</html>

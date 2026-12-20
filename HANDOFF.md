@@ -2,6 +2,32 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 20 December 2026 · Kafka replay and independent SQL checks
+
+Based on main dc9fef3. The [Kafka chapter](course/system-design/chapter-follow-a-record-through-apache-kafka.html)
+now teaches record order, saved positions, SQL retries and historical prices in
+place. The five practice keys are unchanged. See [runs and limits](labs/kafka-replay/README.md)
+and [review](_course/system-design/REVIEW.md). The three-partition report,
+same-count error and two real compaction histories each passed three times
+on Kafka 4.1.1. PostgreSQL 17.6 verified six bill and receipt states three
+times. The deliberate Java and SQL edits both failed at the predicted check.
+Database delivery is scripted. No distributed transaction or live Kafka-to-SQL
+handoff is claimed.
+
+The full browser run during editing reported 1,093 passes, three skips and
+23 failures. A catalog check ran before regeneration. Eight distinct desktop
+failures also reproduced on untouched dc9fef3. Four course issues were
+addressed by restoring missing prerequisite links, exercising the optional
+diagram as well as the main one, and opening the right disclosures in two
+SQL tests. A targeted rerun passed 36/36 across desktop and both mobile
+profiles in Chromium. The full suite was not rerun from scratch. Four
+unrelated homepage expectations (years, AI label, availability and email
+action) still need review against the current site direction.
+
+Next test an active peer taking over a shared database effect. A durable
+archive and expiry of delete markers are unverified. Keep the six-area
+[skills map](_course/PROFESSIONAL-SKILLS.md) open.
+
 ## 20 December 2026 · Local services, first-hand evidence and booking decisions
 
 The approved green calendar cover is now the visual reference for the Polish offer.

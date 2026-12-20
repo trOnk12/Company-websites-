@@ -37,3 +37,89 @@ of failure, and rebuilding a multi-partition keyed view are separate exercises.
 - [Kafka 4.1.1 client source](https://github.com/apache/kafka/blob/4.1.1/clients/src/main/java/org/apache/kafka/clients/consumer/KafkaConsumer.java) documents the distinction between the current position and the broker’s committed position, and the delivery implications of manual commits.
 - [Java SE 21 `Files.createFile`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html#createFile(java.nio.file.Path,java.nio.file.attribute.FileAttribute...)) specifies that the check for existence and creation are atomic.
 - Gwen Shapira et al., [*Kafka: The Definitive Guide*, 2nd edition, chapter 4](https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/ch04.html), explains consumer groups and committed offsets. This exercise runs both crash boundaries against a pinned broker.
+
+## Rebuild a dated price list
+
+The [price lab](https://pachulski.dev/labs/kafka-replay/rebuild.html) has the setup,
+expected observations and commands. The browser replays a fixed table. The two
+Java programs use the disposable loopback broker from the handoff lab. Download
+both sources into the unpacked Kafka distribution and run with JDK 21.
+
+```sh
+javac -proc:none -cp 'libs/*' Rebuild.java Compaction.java
+java -cp 'libs/*:.' Rebuild
+java -cp 'libs/*:.' Rebuild --same-count
+java -cp 'libs/*:.' Compaction
+java -cp 'libs/*:.' Compaction 7
+```
+
+On 20 December 2026 each of the four scenarios passed three times with fresh
+topics on Kafka 4.1.1 (be816b82d25370ce), OpenJDK 21.0.13.1 and ECJ targeting
+Java 21. The command above uses javac for learners. Read the ends in P0, P1,
+P2 order. A dash in the table means the key is absent.
+
+| Run | End offsets, exclusive | A | B | C | D |
+| --- | --- | --- | --- | --- | --- |
+| New ends used for noon | 4, 3, 1 | 15 | 5 | 11 | 6 |
+| New ends, only C changed | 4, 2, 0 | 15 | – | 11 | – |
+| Both repaired reports | 3, 2, 0 | 15 | – | 9 | – |
+
+Each run asserted a second reader could start at 3, 2, 0 and recover the
+matching live row. Changing the repair call to pass live instead of cut
+produced `AssertionError: Wrong report {A=15, C=11}` with --same-count.
+Restoring cut passed. The writer paused for capture, every key stayed in
+one partition and the history was intact. This is a manually assigned
+reader with one record per poll. Concurrent writers would need a separate
+consistency argument. No SQL destination or group handoff runs in this test.
+
+### Observe actual compaction
+
+One fresh partition per trial. C is written at offset 1 and updated at 2.
+The topic uses compact, segment.ms 1000 and min.cleanable.dirty.ratio 0.01.
+D at 3 triggers a segment roll. The reader retries until offset 1 is gone,
+with a 90-second wait budget and a separate bound on each read. A timeout
+fails the run. Selected output from one run of each variant follows.
+
+```text
+Saved before cleaning, end 2: {0=A=15, 1=C=9}
+After cleaning, end 4: {0=A=15, 2=C=11, 3=D=6}
+Same end 2 after cleaning: {0=A=15}
+PASS: saved copy still has C=9
+Saved before cleaning, end 2: {0=A=15, 1=C=7}
+After cleaning, end 4: {0=A=15, 2=C=11, 3=D=6}
+Same end 2 after cleaning: {0=A=15}
+PASS: saved copy still has C=7
+```
+
+The same retained records are compatible with two noon prices. The separate
+copy survives only inside this process. A production archive needs durable
+storage and a tested retention policy. Expiry of a deletion marker and
+recovery from a durable snapshot remain separate checks.
+
+## Repeat a shipment charge in PostgreSQL
+
+Use the [guided SQL exercise](https://pachulski.dev/labs/kafka-replay/receipt.html)
+and [receipt.sql](receipt.sql). With a fresh connection to a disposable database
+run `psql -X -d course_lab -f receipt.sql`, substituting the database name.
+Three final runs on PostgreSQL 17.6 with psql 17.12 each gave these six checks.
+
+| Trial | Bill | Receipt rows |
+| --- | ---: | ---: |
+| A. Repeat an unguarded addition | 16 | 0 |
+| B. Save the ID alone, then retry | 10 | 1 |
+| C. Discard the unfinished receipt | 10 | 0 |
+| C. Retry the pair | 13 | 1 |
+| D. Deliver E7 again | 13 | 1 |
+| E. Deliver E8 for the same amount | 16 | 2 |
+
+Removing the WHERE EXISTS condition failed B with 13 and one receipt instead
+of 10 and one. The script asserts the wrong intermediate outcomes too, so a
+broken demonstration fails. The paired statement and the database are real.
+ROLLBACK models lost uncommitted work. Delivery order is scripted. No Kafka
+group or network failure is part of this SQL run.
+
+Sources for the two labs include the Apache Kafka 4.1 consumer, design and
+topic configuration documentation linked in the price lab, Shapira et al.,
+*Kafka: The Definitive Guide*, 2nd ed., chapter 4, and PostgreSQL 17's
+transaction and INSERT documentation linked from the SQL lab. The prices,
+bills and experiments are original examples.

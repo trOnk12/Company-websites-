@@ -9,7 +9,7 @@ takeaway: A circuit breaker refuses work while open and limits the probes that t
 
 The previous puzzle let callers share one storage lookup. Storage is a dependency, the part the map service relies on to answer. A later caller could start a new lookup after the first failed. Suppose those new attempts keep failing. The first failure arrives at 5 ms, the second at 10 ms, and the next caller arrives at 50 ms.
 
-Every attempt that reaches failing storage takes up time on a worker. How can the service stop sending new work for a while and then test whether storage can answer again?
+A retry budget can limit how often a caller tries again. Even if nobody retries, each new caller can still reach failing storage and occupy a worker. How can the service stop sending new work for a while and then test whether storage can answer again?
 
 ## See it
 

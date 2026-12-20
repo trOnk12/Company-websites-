@@ -9,7 +9,7 @@ takeaway: Evenly distributed request counts can hide an uneven distribution of w
 
 The previous puzzle changed what the service checks before it sells a ticket. Now change what the service checks before it assigns a map read.
 
-Two workers, A and B, can each answer one request at a time. They can serve the same map. Assign each arrival to a worker immediately. If that worker is busy, the request waits behind its earlier work. This model keeps the request on its assigned worker until it finishes.
+Two workers, A and B, can each answer one request at a time. They can serve the same map. Count each read as in flight from its arrival until the caller gets an answer, including time spent waiting. Assign each arrival to a worker immediately. If that worker is busy, the request waits behind its earlier work. This model keeps the request on its assigned worker until it finishes.
 
 | Read | Arrival | Time it needs once a worker starts |
 | --- | ---: | ---: |

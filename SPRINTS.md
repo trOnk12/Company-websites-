@@ -343,3 +343,16 @@ The [PostgreSQL drill](labs/read-path/postgres-cancel.md) observes the lock wait
 ## Linux · find a listener that outlives its parent descriptor
 
 The [socket drill](labs/linux-open-file/README.md#the-helper-still-owns-the-listener) compares a helper that inherits a listener with one that starts without it. It checks the namespace, two process IDs, descriptor links and actual bind outcomes. A container or service-manager run remains open.
+
+## Distributed system design · reconstruct the price at noon
+
+The [three-partition exercise](labs/kafka-replay/rebuild.html) starts with
+the customer's disputed price. Reproduce the wrong value, repair all three
+ends and verify resumption. [Two compacted histories](labs/kafka-replay/README.md#observe-actual-compaction)
+show why a saved offset can outlive the evidence. Next test an already active
+group member taking over a transactional SQL effect.
+
+The [SQL companion](labs/kafka-replay/receipt.html) now reproduces a duplicate
+charge and a lost one on PostgreSQL 17.6. The four introductory lessons keep
+their original keys. Diagnosis, routing, shared reads and circuit breaking
+now name the prior knowledge they use so readers can reopen those lessons.

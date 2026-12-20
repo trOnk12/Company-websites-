@@ -139,7 +139,7 @@ test('committing the losing reservation exposes two grants despite the same free
 test('a count of zero, an empty update and updating the free count to zero are distinct', async ({ page }) => {
   await page.goto('/course/system-design/03-conditional-write.html');
   const depth = page.locator('details.depth-puzzle').filter({ hasText: 'How can zero be a result or a row count?' });
-  await depth.locator('summary').click();
+  await depth.locator(':scope > summary').click();
   const run = depth.getByRole('button', { name: 'Run SQL' });
   const tables = depth.getByRole('table');
   const cells = tables.getByRole('cell');
@@ -271,6 +271,7 @@ test('a dependent read rejects a replica until it applies the confirmed position
 
 test('an older Raft log still loses the vote after adding more old entries', async ({ page }) => {
   await page.goto('/course/system-design/10-consensus.html');
+  await page.getByRole('link', { name: 'Run SQL', exact: true }).click();
   const exercise = page.locator('[data-sql-exercise]');
   const run = exercise.getByRole('button', { name: 'Run SQL' });
   const votes = exercise.locator('tbody tr td:last-child');

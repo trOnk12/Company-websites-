@@ -11,7 +11,7 @@ At 12:00:00.000 the service begins handling `GET /lots/west`. It needs a databas
 
 The service keeps a **connection pool**: a small collection of open database connections that requests borrow and return. This request asks the pool immediately, but every connection is already borrowed.
 
-The service records four moments on the same clock:
+A request ID ties four measurements to this one request. Without it, a busy service could pair one caller’s arrival with another caller’s reply. The service records all four moments on the same clock.
 
 | Moment | Time from request start |
 | --- | ---: |
