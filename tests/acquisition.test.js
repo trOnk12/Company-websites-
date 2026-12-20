@@ -51,6 +51,7 @@ test('service milestones, repeated attempts and the campaign survive the worksho
     expect(Number(params.get('s'))).toBeGreaterThan(0);
     expect(decodeURIComponent(params.toString())).not.toMatch(/SECRET|gmail|@|mailto|subject/);
   }
+  await page.click('footer summary');
   await page.click('#services-optout');
   await page.reload();
   await expect(page.locator('#services-optout')).toContainText('Włącz');

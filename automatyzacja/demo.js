@@ -7,6 +7,11 @@ const scenarios = {
     town: 'Wschowa',
     area: '45 m²',
   },
+  partial: {
+    message: 'Dzień dobry, ile kosztuje montaż klimatyzacji w mieszkaniu we Wschowie?',
+    service: 'Montaż klimatyzacji',
+    town: 'Wschowa',
+  },
   incomplete: {
     message: 'Dzień dobry, poproszę o wycenę montażu klimatyzacji.',
     service: 'Montaż klimatyzacji',

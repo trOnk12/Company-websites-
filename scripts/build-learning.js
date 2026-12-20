@@ -176,7 +176,7 @@ function checkCard(card, terms) {
 
 const FAVICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>`;
 
-function page({ title, description, canonical, body, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
+function page({ title, description, canonical, body, imageWidth = 1200, imageHeight = 630, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
   const nav = [['Work', `${base}#work`], ['AI', `${base}#ai`], ['Courses', `${base}course/`], ['Learning', `${base}learning/`], ['Contact', `${base}#contact`]]
     .map(([n, h]) => `<li><a href="${h}"${n.toLowerCase() === current ? ' aria-current="page"' : ''}>${n}</a></li>`).join('\n          ');
   const header = portalHeader || `<header class="site-header">
@@ -203,8 +203,8 @@ function page({ title, description, canonical, body, image = `${SITE}/og-image.p
   <meta property="og:url" content="${canonical}">
   <meta property="og:site_name" content="Mateusz Pachulski">
   <meta property="og:image" content="${image}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="${imageWidth}">
+  <meta property="og:image:height" content="${imageHeight}">
   <meta property="og:image:alt" content="${imageAlt}">
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -230,7 +230,11 @@ ${body}
     <div class="wrap footer-inner">
 ${footer || `      <p class="small">Drafted with AI from my own learning sessions. Each card says what I checked myself.</p>
       <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>`}${lang === 'pl' && !analyticsImage ? `
-      <p class="small">GoatCounter zlicza wejścia, źródła ruchu i działania na stronie bez analitycznych cookies. W zestawieniach widać przybliżony region, język, przeglądarkę i szerokość ekranu. <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">Prywatność</a> <span id="services-control" hidden><button type="button" class="button" data-ui="action" data-variant="secondary" id="services-optout">Wyłącz pomiar usług dla firm</button> <span id="services-opt-status" role="status"></span></span></p>` : ''}
+      <details class="course-extras small" data-ui="disclosure" data-variant="plain">
+        <summary>Prywatność</summary>
+        <p>W <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> widzę źródła odwiedzin, kliknięcia i użycie przykładów, a także przybliżony region, język, przeglądarkę i szerokość ekranu. Statystyki działają bez plików cookie. Nie obejmują treści wiadomości.</p>
+        <span id="services-control" hidden><button type="button" class="button" data-ui="action" data-variant="secondary" id="services-optout">Wyłącz statystyki</button> <span id="services-opt-status" role="status"></span></span>
+      </details>` : ''}
     </div>
   </footer>
 </body>

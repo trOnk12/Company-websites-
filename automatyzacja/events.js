@@ -47,7 +47,7 @@
   if (toggle) {
     document.querySelector('#services-control').hidden = false;
     const label = () => {
-      toggle.textContent = optedOut ? 'Włącz pomiar usług dla firm' : 'Wyłącz pomiar usług dla firm';
+      toggle.textContent = optedOut ? 'Włącz statystyki' : 'Wyłącz statystyki';
     };
     label();
     toggle.addEventListener('click', () => {
@@ -84,7 +84,9 @@
     const link = event.target.closest('a[href]');
     if (!link) return;
     const destination = new URL(link.href);
-    if (destination.origin === location.origin && destination.pathname === path && destination.hash === '#kontakt') {
+    if (destination.origin === location.origin && path === service && destination.pathname === '/korepetycje/') {
+      first('open-tutoring-example');
+    } else if (destination.origin === location.origin && destination.pathname === path && destination.hash === '#kontakt') {
       first('jump-contact-' + pages.get(path));
     } else if (destination.protocol === 'mailto:' && link.closest('#kontakt')) {
       if (seen.has('b2b/contact-intent/' + suffix)) first('contact-repeat');
@@ -108,6 +110,6 @@
   });
   document.querySelector('#demo-scenarios')?.addEventListener('submit', event => {
     const scenario = event.submitter?.value;
-    if (scenario === 'complete' || scenario === 'incomplete') count(`b2b/demo-${scenario}/${suffix}`, true);
+    if (['complete','partial','incomplete'].includes(scenario)) count(`b2b/demo-${scenario}/${suffix}`, true);
   });
 })();

@@ -17,7 +17,9 @@ const components = {
         </button>
         <ul class="home-menu" id="home-menu" popover>${services ? `
           <li><a href="${esc(base)}automatyzacja/"${servicePage === 'automatyzacja' ? ' aria-current="page"' : ''}>Oferta dla firm</a></li>
-          <li><a href="${esc(base)}automatyzacja/case-study/"${servicePage === 'case-study' ? ' aria-current="page"' : ''}>Case study</a></li>
+          <li><a href="${esc(base)}automatyzacja/#przycisk">Korepetycje · przed i po</a></li>
+          <li><a href="${esc(base)}automatyzacja/case-study/warsztat/"${servicePage === 'workshop' ? ' aria-current="page"' : ''}>Warsztat Podnośnik</a></li>
+          <li><a href="${esc(base)}automatyzacja/case-study/"${servicePage === 'case-study' ? ' aria-current="page"' : ''}>Salon Aurora</a></li>
 ${brandLink ? `
           <li><a href="${esc(base)}automatyzacja/marka/"${servicePage === 'marka' ? ' aria-current="page"' : ''}>Marka i strona www</a></li>` : ''}
           <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>

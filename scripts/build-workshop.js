@@ -5,56 +5,37 @@ const { render } = require('./design-system');
 
 const WORKSHOP_PATH = 'automatyzacja/case-study/warsztat/';
 
-function workshopPreview() {
-  return `<figure class="workshop-feature">
-    <figcaption>
-      <p class="eyebrow">Przykład dla fikcyjnego warsztatu</p>
-      <h2>Od formularza do skrzynki warsztatu</h2>
-      <p>Kierowca wybiera usługę. Mechanik dostaje zgłoszenie z danymi auta i decyduje, kiedy może je przyjąć.</p>
-      ${render('action', 'text', { text: 'Wypróbuj formularz warsztatu', href: 'case-study/warsztat/#demo-warsztatu' })}
-    </figcaption>
-    <div class="workshop-ticket">
-      <p class="workshop-brand">Warsztat Podnośnik</p>
-      <p class="small">Podgląd skrzynki warsztatu</p>
-      <p><strong>Wymiana oleju · Škoda Fabia 2016</strong><br>Preferowany dzień: środa<br>Do kontaktu z kierowcą</p>
-    </div>
-  </figure>`;
-}
-
 function workshopPage() {
   const sectionLinks = render('section-nav', 'links', {
     label: 'Na tej stronie', links: [
       { text: 'Wypróbuj zgłoszenie', href: '#demo-warsztatu' },
-      { text: 'Obejrzyj przepływ', href: '#film' },
-      { text: 'Poznaj założenia', href: '#brief' },
+      { text: 'Zobacz nagranie', href: '#film' },
+      { text: 'Decyzje projektowe', href: '#brief' },
     ],
   });
   return L.page({
     title: 'Warsztat Podnośnik · projekt strony i obsługi zgłoszeń',
     description: 'Case study dla fikcyjnego warsztatu. Wypróbuj ścieżkę od strony kierowcy do firmowej skrzynki i zobacz, kiedy mechanik musi dopytać.',
     canonical: `${L.SITE}/${WORKSHOP_PATH}`, base: '../../../', lang: 'pl', feed: false,
-    styleVersion: 'portal-8', script: ['../../events.js', 'preview.js'], analyticsImage: false,
-    image: `${L.SITE}/automatyzacja/og.png`,
-    imageAlt: 'Mateusz Pachulski · zapytania gotowe do wyceny',
-    portalHeader: render('site-header', 'menu', { base: '../../../', lang: 'pl', services: true }),
-    body: `<article class="wrap service-page">
+    styleVersion: 'portal-8', styles: ['../../uslugi.css?v=1'], script: ['../../events.js?v=2', 'preview.js?v=2'], analyticsImage: false,
+    image: `${L.SITE}/automatyzacja/og.png`, imageWidth: 1800, imageHeight: 800,
+    imageAlt: 'Strony WWW dla małych firm. Lgiń i Wschowa.',
+    portalHeader: render('site-header', 'menu', { base: '../../../', lang: 'pl', services: true, servicePage: 'workshop' }),
+    body: `<article class="wrap service-page garage">
       <header class="service-intro case-intro">
-        <p class="eyebrow">Projekt koncepcyjny · fikcyjny warsztat samochodowy</p>
+        <p class="byline">Projekt koncepcyjny &nbsp; / &nbsp; Fikcyjny warsztat</p>
         <h1>Warsztat Podnośnik</h1>
-        <p class="lede">Kierowca chce sprawdzić, czy warsztat wymieni olej w jego aucie, i zapytać o środę. Zaprojektowałem stronę na telefon oraz zgłoszenie, które warsztat może obsłużyć w swojej skrzynce.</p>
+        <p class="lede">„Da radę w środę po 16?” Mechanik ma wtedy pół godziny. Na wymianę oleju potrzebuje 45 minut. Jak odpowiedzieć, żeby kierowca nie przyjechał na próżno?</p>
         ${sectionLinks}
       </header>
 
       <section id="demo-warsztatu" class="section service-section" aria-labelledby="workshop-demo-title">
-        <h2 id="workshop-demo-title">Co widzi kierowca i co dostaje warsztat</h2>
-        <p class="workshop-lede">Wypróbuj wymianę oleju z danymi auta i przypadek, w którym tych danych brakuje. Wersja pokazowa używa wyłącznie przykładowych danych, a każde zgłoszenie pozostaje w tej karcie przeglądarki.</p>
+        <h2 id="workshop-demo-title">Od telefonu kierowcy do skrzynki warsztatu</h2>
+        <p class="workshop-lede">Zmień dzień lub wybierz „Podam przez telefon”. To próba na fikcyjnych danych. Niczego nie wysyłasz ani nie rezerwujesz.</p>
         <div class="workshop-split" id="workshop-recording">
-          <div class="workshop-ticket workshop-site">
-            <p class="workshop-role">Strona kierowcy</p>
-            <p class="workshop-brand">Podnośnik <span>· serwis aut</span></p>
-            <p class="small">Okolice Wschowy · pn.–pt. 8.00–17.00 <span class="workshop-example">(dane przykładowe)</span></p>
-            <h3>Zapytaj o serwis auta</h3>
-            <p>Wymieniamy olej i filtry, sprawdzamy hamulce i diagnozujemy usterki. Po zgłoszeniu oddzwonimy w godzinach pracy.</p>
+          <div class="workshop-site">
+            <p class="byline">01 &nbsp; / &nbsp; Na stronie warsztatu</p>
+            <h3>Zapytaj o termin</h3>
             <form id="workshop-form" aria-label="Przykładowe zgłoszenie serwisowe" hidden>
               <div class="workshop-field">
                 <label for="workshop-service">Usługa</label>
@@ -70,81 +51,72 @@ function workshopPage() {
                   <option value="unknown">Podam przez telefon</option>
                 </select>
               </div>
-              <p class="small workshop-sample">Preferowany dzień: środa. Kontakt: przykładowy numer do oddzwonienia.</p>
+              <div class="workshop-field">
+                <label for="workshop-day">Kiedy możesz przyjechać?</label>
+                <select id="workshop-day" name="day">
+                  <option value="wed">Środa po 16.00</option>
+                  <option value="thu">Czwartek po 16.00</option>
+                  <option value="fri">Piątek po 16.00</option>
+                </select>
+              </div>
+              <p class="small">Do oddzwonienia &nbsp; ••• ••• ••7</p>
               ${render('action', 'primary', { text: 'Pokaż, co dostanie warsztat', submitValue: 'preview' })}
             </form>
             ${render('status', 'idle', { id: 'workshop-status', text: '' })}
-            <div id="workshop-jump" hidden>${render('action', 'text', { text: 'Zobacz podgląd skrzynki', href: '#skrzynka' })}</div>
-            <p id="workshop-fallback">Przykład zgłoszenia: wymiana oleju w Škodzie Fabii z 2016 r., preferowana środa, kontakt telefoniczny. Warsztat sprawdza grafik i oddzwania.</p>
+            <p id="workshop-fallback">Przykład zgłoszenia: wymiana oleju w Škodzie Fabii z 2016 r., środa po 16. Mechanik sprawdza grafik i oddzwania z propozycją czwartku o 16.15.</p>
           </div>
-          <div class="workshop-ticket workshop-inbox" id="skrzynka" tabindex="-1">
-            <p class="workshop-role">Skrzynka firmowa</p>
-            <h3>Przyjęcia serwisowe</h3>
-            <p>Na działającej stronie wysłanie formularza tworzy e-mail w firmowej skrzynce. Tutaj widzisz jego podgląd.</p>
-            <div class="workshop-message">
-              <p id="workshop-idle">Przykład zawiera usługę, auto, dzień i kontakt. Jeśli brakuje informacji o aucie, pracownik dopyta podczas rozmowy.</p>
-              <div id="workshop-message" hidden>
-                <p class="small">Ostatnie zgłoszenie w podglądzie</p>
-                <p><strong id="workshop-subject"></strong></p>
-                <dl>
-                  <div><dt>Auto</dt><dd id="workshop-inbox-car"></dd></div>
-                  <div><dt>Preferowany dzień</dt><dd>Środa</dd></div>
-                  <div><dt>Kontakt</dt><dd>Przykładowy numer telefonu</dd></div>
-                </dl>
-                <p id="workshop-next"></p>
-              </div>
+          <div class="workshop-inbox" id="skrzynka" tabindex="-1" role="region" aria-label="Skrzynka warsztatu i propozycja odpowiedzi">
+            <div id="workshop-idle">
+              <p class="byline">02 &nbsp; / &nbsp; Przed zmianą</p>
+              <h3>„Da radę w środę?”</h3>
+              <p>Mechanik musi zapytać o usługę i samochód, zanim otworzy kalendarz.</p>
+              <p>Zobacz, co zmienia wybór usługi i podanie modelu auta w formularzu.</p>
+            </div>
+            <div id="workshop-message" hidden>
+              <p class="byline"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M1 3l9 6 9-6"/></svg> 02 &nbsp; / &nbsp; E-mail do warsztatu</p>
+              <h3 id="workshop-subject"></h3>
+              <p><span id="workshop-inbox-car"></span><br><span id="workshop-request"></span> · tel. ••• ••• ••7</p>
+              <h4>Grafik mechanika po 16.00</h4>
+              <ul id="workshop-slots"></ul>
+              <p id="workshop-next"></p>
+              <h4>Co powiedzieć kierowcy</h4>
+              <blockquote id="workshop-reply"></blockquote>
+              ${render('action', 'text', { text: 'Zmień zgłoszenie', href: '#workshop-service' })}
             </div>
           </div>
         </div>
       </section>
 
-      <section id="film" class="section service-section case-evidence" aria-labelledby="workshop-video-title">
-        <h2 id="workshop-video-title">Gdzie wpada zgłoszenie?</h2>
-        <div>
-          <video class="workshop-video" controls playsinline preload="none" width="800" height="600" aria-label="Niemy pokaz formularza kierowcy i skrzynki warsztatu">
-            <source src="zgloszenie.mp4" type="video/mp4">
-            <a href="zgloszenie.mp4">Otwórz nagranie</a>
-          </video>
-          <p>W nagraniu zobaczysz tę samą ścieżkę w działającym demo.</p>
-          <ol>
-            <li>Kierowca wybiera usługę i dane auta. W demo środa i przykładowy numer są już uzupełnione.</li>
-            <li>Na stronie widzi informację, że warsztat potwierdzi termin. W firmowej skrzynce pojawia się temat i szczegóły zgłoszenia.</li>
-            <li>Gdy danych auta brakuje, wiadomość prosi pracownika o dopytanie podczas rozmowy. Warsztat sprawdza kalendarz i oddzwania z propozycją.</li>
-          </ol>
-        </div>
-      </section>
-
       <section id="brief" class="section service-section case-evidence" aria-labelledby="workshop-brief-title">
-        <h2 id="workshop-brief-title">Zlecenie i hipotezy o klientach</h2>
+        <h2 id="workshop-brief-title">Dlaczego nie dałem kierowcy przycisku „Rezerwuj”?</h2>
         <div>
-          <p><strong>Firma w tym scenariuszu.</strong> Niezależny warsztat pod Wschową, dwa stanowiska. Właściciel pracuje przy autach i przegląda jedną firmową skrzynkę między zleceniami. Gdy ktoś pyta wieczorem przez komunikator, informacje o samochodzie i terminie często trzeba doprecyzować. To założenia projektowe.</p>
-          <p><strong>Kasia, dojeżdża autem do pracy.</strong> Wie, że potrzebuje wymiany oleju. Wieczorem porównuje warsztaty na telefonie. Chce od razu poznać zakres usług i zaproponować dzień bez rozmowy.</p>
-          <p><strong>Piotr, pierwszy raz w tym warsztacie.</strong> Wie, że auto robi nietypowy hałas, i ma tylko ogólny opis. Potrzebuje kontaktu z człowiekiem. Wybiera diagnostykę, a szczegóły ustala podczas rozmowy.</p>
-          <p>Persony są roboczymi hipotezami. Właściciela zapytałbym, które dane i kanały faktycznie są potrzebne. Kierowcom dałbym obie sprawy do załatwienia na swoich telefonach i obserwował, gdzie szukają pomocy.</p>
+          <p>W tym projekcie właściciel ma dwa stanowiska i odbiera też zlecenia przez telefon. Kiedy Kasia po pracy szuka terminu, mechanik może właśnie wpisać kogoś do papierowego zeszytu. Strona tego nie wie.</p>
+          <p>Dlatego Kasia proponuje dzień. Właściciel dostaje jedno zgłoszenie na firmowy e-mail. Sprawdza swój grafik i oddzwania. Dopiero wtedy wpisuje wizytę. Czasy w przykładzie pochodzą z fikcyjnego grafiku.</p>
+          <p>Piotr pożyczył auto i nie pamięta rocznika. Może wybrać „Podam przez telefon”. Mechanik od razu wie, o co dopytać. Gdyby pole było obowiązkowe, Piotr mógłby wpisać przypadkowy rok.</p>
+          ${render('disclosure','plain',{labelHtml:'Co jeśli wiadomość nie dotrze?',bodyHtml:'<p>Na stronie klienta pokazałbym numer telefonu również poza formularzem. Gdy serwer nie przyjmie zgłoszenia, kierowca zobaczy błąd i zachowa wypełnione pola. Przed startem sprawdziłbym odbiór próbnej wiadomości w firmowej skrzynce i reakcję strony po odłączeniu sieci.</p>'})}
         </div>
       </section>
-
-      <section class="section service-section case-evidence" aria-labelledby="workshop-decisions-title">
-        <h2 id="workshop-decisions-title">Od wizytówki do zapytania</h2>
-        <div>
-          <p><strong>Punkt wyjścia w scenariuszu.</strong> Kierowca trafia z map na wizytówkę z numerem telefonu i ogólnym opisem napraw. Wieczorem odkłada kontakt albo wysyła wiadomość typu „da się w środę?”. Właściciel musi ustalić usługę, auto i możliwość oddzwonienia.</p>
-          <p><strong>Decyzje w projekcie.</strong> Na pierwszym ekranie pokazuję zakres usług, godziny i następny krok. Prośba o termin kończy się propozycją dnia. Kalendarz warsztatu weryfikuje pracownik, bo diagnostyki i prostej wymiany oleju nie da się wpisać w identyczne okna.</p>
-          <p><strong>Pierwsze wdrożenie.</strong> Mobilna strona, formularz, stały format wiadomości na jednej firmowej skrzynce i widoczny telefon jako alternatywa. Walidacja i dostarczanie wiadomości wymagają serwera. Jeśli wiadomość nie dotrze, strona pokaże błąd i numer telefonu. Na start pola porządkują dane według stałych reguł. Ewentualny szkic AI ma sens później, jeśli ręczne odpowiedzi wciąż zabierają czas.</p>
-          <p><strong>Przekazanie właścicielowi.</strong> Strona na jego domenie, wiadomości na jego koncie i instrukcja zmiany godzin, usług oraz adresu odbiorczego. Przed startem testujemy pełne zgłoszenie, brak danych oraz awarię dostarczenia.</p>
-        </div>
-      </section>
-
       <section class="section service-section case-evidence" aria-labelledby="workshop-metrics-title">
-        <h2 id="workshop-metrics-title">Jak sprawdziłbym wynik</h2>
+        <h2 id="workshop-metrics-title">Po czym poznam, że to działa?</h2>
         <div>
-          <p><strong>Test prototypu.</strong> Na własnym telefonie poproś użytkownika o znalezienie wymiany oleju, zaproponowanie środy i powiedzenie, czy termin jest już ustalony. Następnie poproś o zapytanie o usterkę bez szczegółowych danych. Zapisz wykonanie zadania, pierwszy wybór i momenty zawahania.</p>
-          <p><strong>Pomiar w prawdziwym warsztacie.</strong> Przez cztery tygodnie przed uruchomieniem zapisuj w tej samej ewidencji wszystkie odebrane zapytania ze strony oraz sprawy, w których trzeba dopytać o podstawowe informacje. Po uruchomieniu porównaj liczbę odebranych zapytań i odsetek spraw wymagających dopytania w oknach tej samej długości w odczytach po 30 i 90 dniach. Odnotuj zmianę reklamy, sezon i liczbę zapytań. Kliknięcie formularza to osobna miara od zgłoszenia, które warsztat faktycznie otrzymał.</p>
-          <p>Status projektu: działający prototyp. Pomiar użytkowników i wyniki sprzedażowe czekają na pilotaż.</p>
+          <p>Po próbie zapytałbym kierowcę, czy może już jechać do warsztatu. Jeśli tak zrozumiał komunikat, poprawiłbym go przed uruchomieniem strony.</p>
+          <p>Przez cztery tygodnie przed zmianą i cztery tygodnie po niej policzyłbym, w ilu sprawach mechanik mógł od razu zaproponować godzinę. Porównałbym ich udział we wszystkich zapytaniach ze strony. Osobno sprawdziłbym liczbę umówionych wizyt.</p>
+          <p>To prototyp. Nie mierzyłem sprzedaży ani czasu pracy warsztatu.</p>
         </div>
       </section>
-
+      <section id="film" class="section service-section case-evidence" aria-labelledby="workshop-video-title">
+        <h2 id="workshop-video-title">Gdzie trafia zgłoszenie?</h2>
+        <div>
+          <p>W 18 sekund zobaczysz, co trafia na e-mail warsztatu i jak brak jednej informacji zmienia rozmowę.</p>
+          <video class="workshop-video" controls playsinline preload="none" width="648" height="918" poster="podglad.png" aria-label="Wymiana oleju z danymi auta i bez nich, pokaz bez dźwięku">
+            <source src="zgloszenie.mp4?v=2" type="video/mp4">
+            <a href="zgloszenie.mp4?v=2">Otwórz nagranie</a>
+          </video>
+          ${render('disclosure','plain',{labelHtml:'Przeczytaj opis nagrania',bodyHtml:'<p>Kierowca chce wymienić olej w Škodzie Fabii z 2016 roku w środę po 16. Na e-mail warsztatu przychodzą usługa, auto, dzień i numer do oddzwonienia. W grafiku zostało 30 minut, a potrzeba 45. Mechanik proponuje czwartek o 16.15.</p><p>Za drugim razem kierowca wybiera „Podam przez telefon”. Mechanik dopytuje o model i rocznik, zanim zaproponuje godzinę.</p>'})}
+        </div>
+      </section>
       <section id="kontakt" class="section service-section service-contact" aria-labelledby="workshop-contact-title">
-        <div><h2 id="workshop-contact-title">Chcesz pokazać mi, jak klienci trafiają do Twojej firmy?</h2><p>Podeślij stronę lub wizytówkę i wskaż najczęstsze pytanie klientów. Zaczniemy od jednej ścieżki na telefonie.</p></div>
+        <div><h2 id="workshop-contact-title">Co musisz wiedzieć przed oddzwonieniem?</h2><p>Podeślij stronę lub wizytówkę i wskaż najczęstsze pytanie klientów. Sprawdzę, czy na telefonie łatwo je zadać.</p></div>
         ${render('action', 'primary', { text: 'Porozmawiajmy o Twojej stronie', href: '../../#kontakt' })}
       </section>
     </article>`,
@@ -152,4 +124,4 @@ function workshopPage() {
   });
 }
 
-module.exports = { WORKSHOP_PATH, workshopPage, workshopPreview };
+module.exports = { WORKSHOP_PATH, workshopPage };

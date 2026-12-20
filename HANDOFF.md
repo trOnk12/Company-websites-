@@ -2,6 +2,29 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 20 December 2026 · Local services, first-hand evidence and booking decisions
+
+The approved green calendar cover is now the visual reference for the Polish offer.
+Keep the English portfolio and tutoring funnel separate. Services use the existing component
+registry and their own uslugi.css. Edit the generators and rebuild before checking the HTML.
+
+The first project is the owner's tutoring page. The two PNGs are the same 320 × 290 CSS px
+crop at y=470 from Chromium, touch, 320 × 760, DPR 1, fonts ready. The original HTML blob
+ef393a5ffa916d8dec686eaf7d632d6edad7c62d put the bottom edge at 718.64. On 6e3fbf0 it is
+673.05. The fixed bar starts at 691 in both. Both controls opened the calendar. Do not report
+this as a change in conversion. Use the analytics-off tutoring link for portfolio traffic.
+
+Podnośnik and Aurora remain fictional. Example schedules and durations are illustrative.
+The 18-second silent workshop video uses four captures of the new form and inbox at 432 CSS px,
+with and without vehicle details. Refresh the poster, transcript and film if the scenario changes.
+The installer now asks for just the missing area if it already knows the town. Aggregate events
+include demo-partial and open-tutoring-example. No real bookings, e-mails or calendar writes.
+
+All 66 checks in automation, acquisition and tutoring passed on desktop and two Chromium mobile
+profiles. They exercise all 12 workshop and 27 salon choices, menu, privacy and campaign behavior.
+Build, course, design, automation, learning and internal link checks passed. FFmpeg decoded the
+entire H.264 video. No observed client outcomes yet. The broader suite limitations recorded below remain.
+
 ## 20 December 2026 · Keep the maths inquiry focused
 
 Removed the separate Kotlin sales pitch. Past teaching reviews still identify their subject.

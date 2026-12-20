@@ -1,0 +1,199 @@
+/* Polish services only. Same type, ink and paper as the local business cover. */
+@font-face {
+  font-family: Caveat;
+  src: url('../fonts/caveat-var.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+body.portal-ui {
+  --pine: #103d32;
+  --lime: #e3ef9d;
+  --brick: #a53b22;
+  --ui-primary: #164e40;
+  --ui-primary-hover: #103d32;
+  --ui-panel: #103d32;
+  --ui-canvas: #fffaf0;
+  --ui-surface: #fffef9;
+  --ui-ink: #19362f;
+  --ui-muted: #495e56;
+  --ui-border: #b6c1b6;
+  --ui-tint: #eaf0e5;
+  --ink: var(--ui-ink);
+  --muted: var(--ui-muted);
+  --accent-deep: var(--ui-primary);
+  --bg: var(--ui-canvas);
+  --surface: var(--ui-surface);
+  --rule: var(--ui-border);
+  --focus: var(--brick);
+  font-variant-numeric: lining-nums;
+}
+.service-page h2 { letter-spacing: -.03em; text-wrap: balance; }
+.service-page .section { padding-block: clamp(2rem,4.6vw,3.8rem); }
+.service-page p { text-wrap: pretty; }
+.service-page .button { min-height: 46px; }
+.service-page .small { color: var(--ui-muted); }
+.service-page :is(a,select,button,summary) { scroll-margin-block: 1.5rem; }
+.byline, .cover-art > p {
+  margin: 0 0 .85rem;
+  color: #3b6455;
+  font: 700 .8rem/1.35 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.cover { overflow: hidden; background: var(--pine); color: var(--ui-canvas); }
+.cover-art { position: relative; padding-block: clamp(3rem,6vw,5.25rem) clamp(4rem,8vw,7.25rem); }
+.cover-art > p { font-size: clamp(.8rem, 1.5vw, 1.15rem); color: #c1dacc; margin-left: .2em; }
+.cover-art h1 {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  color: inherit;
+  font: 600 min(7.7vw,5.65rem)/1.15 var(--serif);
+  letter-spacing: -.043em;
+  word-spacing: .035em;
+}
+.cover-art h1 em {
+  display: block;
+  width: fit-content;
+  margin: .14em 0 0 .55em;
+  position: relative;
+  font: 600 1em/1.05 Caveat,cursive;
+  color: var(--lime);
+  letter-spacing: -.012em;
+  transform: rotate(-4deg);
+}
+/* The local Caveat subset lacks ł. Keep the actual letter in the accessible heading. */
+.letter-l { position: relative; display: inline-block; vertical-align: baseline; width: .21em; color: transparent; }
+.letter-l::before,.letter-l::after { position: absolute; content: ""; top: 26%; left: 36%; height: 62%; width: .065em; background: var(--lime); border-radius: 65%; transform: rotate(12deg); }
+.letter-l::after { top: 42%; height: 31%; transform: rotate(64deg); width: .052em; }
+.cover-art h1 svg { position: absolute; width: 93%; left: 5%; top: 98%; }
+.paper-month {
+  position: absolute;
+  left: 64%;
+  top: -1%;
+  width: 7em;
+  padding: .64em .52em 1em;
+  transform: rotate(10deg);
+  transform-origin: 50% 30%;
+  color: var(--pine);
+  background: #fff9ed;
+  box-shadow: -1rem .7rem 2rem #09261d5e;
+  font-size: clamp(4rem,7.9vw,6.1rem);
+  pointer-events: none;
+  user-select: none;
+}
+.paper-month strong { display: block; margin: 0 0 .42em; font: 650 .52em/1 Caveat,cursive; color: var(--brick); }
+.paper-month > div { display: grid; grid-template-columns: repeat(7,1fr); border: solid #c9c4af; border-width: 1px 0 0 1px; }
+.paper-month span { position: relative; text-align: center; font-size: .32em; line-height: 2.26; border: solid #c9c4af; border-width: 0 1px 1px 0; }
+.paper-month span:nth-child(-n+7) { font: .22em/2 var(--mono); text-transform: uppercase; }
+.paper-month svg { position: absolute; width: 133%; left: -18%; top: -3%; color: #bd4325; }
+.intro-line { display: grid; gap: 1.25rem 3rem; padding-block: clamp(1.7rem,4vw,3.3rem); align-items: center; }
+.intro-line p { max-width: 48ch; font-size: clamp(1.18rem,2.1vw,1.48rem); line-height: 1.4; margin: 0; }
+.intro-line .actions { margin: 0; gap: .35rem 1.2rem; }
+.field-report, .cases article { display: grid; gap: 1.25rem 2rem; }
+.field-report p:last-child, .cases article p:last-of-type { margin-bottom: 0; }
+.proof { display: grid; align-content: start; gap: 1.25rem .8rem; }
+.proof figure { margin: 0; min-width: 0; }
+.proof figcaption { display: flex; align-items: baseline; gap: .6rem; font-weight: 700; }
+.proof figcaption span { font: 650 1.46rem/1.4 Caveat,cursive; color: var(--brick); }
+.proof figure + figure span { color: var(--pine); }
+.proof img { display: block; max-width: 100%; height: auto; border: 1px solid var(--ui-border); }
+.proof .small { grid-column: 1 / -1; margin: 0; max-width: 62ch; }
+.cases article { border-top: 1px solid var(--rule); padding: 1.6rem 0 1.25rem; gap: .65rem 2rem; }
+.cases article:last-child { padding-bottom: 0; }
+.cases h3 { font: 700 1rem/1.4 var(--sans); color: #395e50; }
+.cases article p:first-child { font: 600 clamp(1.32rem,2.25vw,1.75rem)/1.3 var(--serif); margin-bottom: .7rem; }
+.cases article p { max-width: 53ch; }
+.service-section > p { max-width: 56ch; }
+.service-section > h2 { max-width: 29ch; }
+.service-examples { display: block; }
+.service-examples li { border: 0; border-top: 1px solid var(--rule); padding: 0; border-radius: 0; background: transparent; }
+.service-examples li:last-child { border-bottom: 1px solid var(--rule); }
+.service-page .course-extras, .site-footer .course-extras { padding: 0; max-width: 55ch; }
+.service-page .course-extras > summary, .site-footer .course-extras > summary {
+  cursor: pointer; min-height: 44px; padding-block: .8rem; color: var(--pine); font-weight: 650; line-height: 1.4;
+}
+.service-page .course-extras[open] { padding-bottom: .8rem; }
+.service-demo { margin-top: .75rem; }
+.service-demo .feature-panel { border: 0; border-radius: 0; box-shadow: none; }
+.service-demo .feature-panel > p { max-width: 64ch; color: #e3eee6; }
+.service-demo .feature-panel h2 { font-size: 1.4rem; }
+.service-demo .demo-scenarios button[aria-pressed=true] { background: var(--lime); color: var(--pine); border-color: var(--lime); }
+.service-demo .demo-scenarios button:focus-visible { outline-color: #fff; }
+.service-demo .workflow-card { border-radius: 0; }
+.service-offers { padding-inline-start: 0; }
+.service-contact { display: grid; align-items: center; gap: 1rem; }
+.service-contact h2 { max-width: 24ch; }
+.service-contact .actions { margin: 0; }
+.service-contact p { margin-bottom: 0; }
+.case-intro { padding-block: clamp(1.75rem,4vw,3.6rem) 1.5rem; }
+.case-intro .lede { max-width: 54ch; line-height: 1.46; }
+.case-intro .section-links { margin: .8rem 0 0; }
+.workshop-split { margin-top: 1.65rem; gap: clamp(1.6rem,6vw,4.5rem); }
+.workshop-site, .workshop-inbox { background: transparent; min-width: 0; border: 0; }
+.workshop-site h3, .workshop-inbox h3 { font-size: clamp(1.55rem,3vw,2rem); margin: .2rem 0 1.2rem; letter-spacing: -.035em; }
+.workshop-inbox .byline { display: flex; gap: .6rem; align-items: center; }
+.workshop-site form:not([hidden]) { display: grid; gap: .8rem; }
+.workshop-site form p { margin: 0; }
+.workshop-site .button { justify-content: center; }
+.workshop-field select { min-width: 0; width: 100%; min-height: 46px; background: white; }
+.workshop-site .operation-status:not(:empty) { margin: .8rem 0 0; }
+.workshop-site .operation-status:empty { margin: 0; }
+.workshop-inbox { scroll-margin-top: 1.2rem; }
+.workshop-inbox h4 { font: 700 1rem/1.4 var(--sans); margin: 1.35rem 0 .5rem; }
+.workshop-inbox blockquote { margin: 0; color: var(--pine); font: 600 1.2rem/1.4 var(--serif); }
+#workshop-slots { list-style: none; padding: 0; margin: 0 0 .7rem; }
+#workshop-slots li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .35rem; padding: .36rem 0; border-top: 1px solid var(--rule); }
+#workshop-slots li:last-child { border-bottom: 1px solid var(--rule); }
+#workshop-slots span { font-weight: 700; font-size: .92rem; }
+#workshop-slots .wanted { color: var(--brick); }
+#workshop-slots .match { color: var(--pine); font-weight: 700; }
+#workshop-next { margin-bottom: .6rem; }
+.aurora-phone-after .operation-status { border-top: 1px solid #aeb9af; padding-top: .7rem; line-height: 1.5; font-size: 1rem; }
+.aurora-phone { border: 1px solid var(--ui-border); box-shadow: none; border-radius: 0; padding: clamp(1rem,3vw,2rem); background: var(--ui-surface); }
+.aurora-phone .button { width: 100%; justify-content: center; }
+.aurora-phone .aurora-message { font-size: 1.19rem; }
+.aurora-phone .aurora-reply { font-size: 1rem; }
+.case-stage { box-shadow: none; border-radius: 0; background: var(--pine); }
+@media (min-width: 41rem) {
+  .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cases article { grid-template-columns: .62fr 1.38fr; }
+}
+@media (min-width: 48rem) {
+  .intro-line, .service-contact { grid-template-columns: 1.45fr 1fr; }
+  .intro-line .actions, .service-contact .actions { flex-direction: column; align-items: start; }
+}
+@media (min-width: 61rem) {
+  .field-report { grid-template-columns: .85fr 1.45fr; grid-template-rows: auto 1fr; }
+  .field-report .proof { grid-area: 1 / 2 / span 2 / 3; }
+}
+@media (max-width: 45.99rem) {
+  .workshop-inbox { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+  .workshop-inbox:has(#workshop-message[hidden]) { display: none; }
+  .cover-art { padding-block: 2.65rem 3.8rem; }
+  .cover-art h1 { font-size: 8.45vw; }
+  .cover-art h1 em { margin-left: .1em; }
+  .paper-month { top: 3%; left: 66.5%; font-size: 8.4vw; padding-bottom: 2em; transform: rotate(8deg); }
+  .paper-month strong { font-size: .55em; }
+  .cover-art > p { font-size: clamp(.72rem,2.6vw,.88rem); }
+}
+@media (max-width: 40.99rem) {
+  .proof { justify-items: start; }
+  .proof figure { max-width: 100%; }
+  .proof .small { max-width: 320px; }
+}
+
+.service-page .operation-status:not(:empty) { font-family: var(--sans); }
+.service-page .case-intro .section-links a { border: 0; padding: 0; text-decoration: underline; }
+.service-page .case-intro .section-links { gap: .1rem 1.2rem; }
+.workshop-inbox:focus { outline-offset: 6px; }
+.workshop-inbox h3 { margin-bottom: .65rem; }
+.aurora-input select { font-size: 1rem; }
+#aurora-result:not(:empty) { background: transparent; color: var(--pine); border: 0; border-top: 1px solid var(--rule); padding: .8rem 0 0; }
+#aurora-result strong { display: block; font-family: var(--serif); margin: .55rem 0; }
+@media (forced-colors: active) {
+  .letter-l { color: inherit; width: auto; }
+  .letter-l::before,.letter-l::after { display:none; }
+}
+.workshop-video { width: min(100%, 22rem); border: 1px solid var(--ui-border); }
