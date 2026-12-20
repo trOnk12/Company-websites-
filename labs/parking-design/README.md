@@ -52,3 +52,7 @@ Each simulated second adds arrivals, completes available work and bounds the rem
 ## Defend the design
 
 Complete the [three case studies and review rubric](cases.md), then the [JVM graduation project](../jvm/README.md#jvm-backend-graduation-project). Retain your first sketch, the observed result and your revised decision so a reviewer can see which evidence changed your mind.
+
+## Check the replies as well as the owner
+
+Run `python3 labs/parking-design/confirmations.py` without installing packages. The ordered SQLite model uses one connection and two actions per driver. It checks all six orders for each of three write and reply rules. AABB and BBAA hide both bugs. The other four orders expose both of them. A previously booked space stays booked in 18 control runs. See [the exercise](https://pachulski.dev/labs/parking-design/#confirmations) and [the finding](https://pachulski.dev/measured/findings/#two-confirmations). These are deterministic schedules, not a traffic estimate or an AI evaluation.

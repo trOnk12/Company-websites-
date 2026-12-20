@@ -82,3 +82,20 @@ test('the parking display fences the previous writer in either arrival order', a
     }
   }
 });
+
+test('both replies agree with the stored owner only under the correct rule or serial access', async ({page}) => {
+  const form = page.locator('#check-replies');
+  const output = page.locator('#reply-trace');
+  for (const order of ['ABAB','ABBA','AABB','BAAB','BABA','BBAA']) {
+    await form.locator('[name=order]').selectOption(order);
+    for (const policy of ['blind','ignore','check']) {
+      const serial = ['AABB','BBAA'].includes(order);
+      const winner = order[serial ? 0 : policy === 'blind' ? 3 : 2] === 'A' ? 'Ada' : 'Ben';
+      await form.locator('[name=policy]').selectOption(policy);
+      await form.locator('button').click();
+      await expect(output).toContainText('Saved owner: ' + winner);
+      await expect(output).toContainText(serial || policy === 'check' ? 'The replies match' : 'Two drivers');
+      if (!serial && policy !== 'blind') await expect(output).toContainText('changes 0 rows');
+    }
+  }
+});

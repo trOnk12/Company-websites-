@@ -176,7 +176,7 @@ function checkCard(card, terms) {
 
 const FAVICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>`;
 
-function page({ title, description, canonical, body, imageWidth = 1200, imageHeight = 630, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
+function page({ alternates = {}, archive = false, title, description, canonical, body, imageWidth = 1200, imageHeight = 630, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
   const nav = [['Work', `${base}#work`], ['AI', `${base}#ai`], ['Courses', `${base}course/`], ['Learning', `${base}learning/`], ['Contact', `${base}#contact`]]
     .map(([n, h]) => `<li><a href="${h}"${n.toLowerCase() === current ? ' aria-current="page"' : ''}>${n}</a></li>`).join('\n          ');
   const header = portalHeader || `<header class="site-header">
@@ -196,7 +196,7 @@ function page({ title, description, canonical, body, imageWidth = 1200, imageHei
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="${esc(description)}">
-  <meta name="author" content="Mateusz Pachulski">
+  <meta name="author" content="Mateusz Pachulski">${archive ? '\n  <meta name="robots" content="noindex,follow">' : ''}
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:type" content="article">
@@ -211,14 +211,14 @@ function page({ title, description, canonical, body, imageWidth = 1200, imageHei
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src ${script ? "'self'" : "'none'"}; style-src 'self'; font-src 'self'; img-src 'self' data: ${GOATCOUNTER}; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
   <title>${esc(title)}</title>
-  <link rel="canonical" href="${canonical}">
+  <link rel="canonical" href="${canonical}">${Object.entries(alternates).map(([code, url]) => `\n  <link rel="alternate" hreflang="${esc(code)}" href="${esc(url)}">`).join('')}
 ${feed ? `  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="${base}learning/feed.xml">\n` : ''}  <link rel="icon" href="${FAVICON}">
   <link rel="preload" as="font" type="font/woff2" href="${base}fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="${base}fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="${base}style.css${styleVersion ? `?v=${encodeURIComponent(styleVersion)}` : ''}">${styles.map(href => `\n  <link rel="stylesheet" href="${esc(href)}">`).join('')}${script ? [].concat(script).map(src => `\n  <script src="${src}" defer></script>`).join('') : ''}
 </head>
 <body${portalHeader ? ' class="portal-ui"' : ''}>
-  <a class="skip-link" href="#main">${lang === 'pl' ? 'Przejdź do treści' : 'Skip to content'}</a>
+  <a class="skip-link" href="#main">${lang === 'pl' ? 'Przejdź do treści' : lang === 'nl' ? 'Naar de inhoud' : 'Skip to content'}</a>
 
   ${header}
 
@@ -229,11 +229,11 @@ ${body}
   <footer class="site-footer">
     <div class="wrap footer-inner">
 ${footer || `      <p class="small">Drafted with AI from my own learning sessions. Each card says what I checked myself.</p>
-      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>`}${lang === 'pl' && !analyticsImage ? `
-      <details class="course-extras small" data-ui="disclosure" data-variant="plain">
-        <summary>Prywatność</summary>
-        <p>W <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> widzę źródła odwiedzin, kliknięcia i użycie przykładów, a także przybliżony region, język, przeglądarkę i szerokość ekranu. Statystyki działają bez plików cookie. Nie obejmują treści wiadomości.</p>
-        <span id="services-control" hidden><button type="button" class="button" data-ui="action" data-variant="secondary" id="services-optout">Wyłącz statystyki</button> <span id="services-opt-status" role="status"></span></span>
+      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>`}${['pl','nl'].includes(lang) && !analyticsImage ? `
+      <details id="statystyki" class="course-extras small" data-ui="disclosure" data-variant="plain">
+        <summary>${lang === 'nl' ? 'Privacy' : 'Prywatność'}</summary>
+        ${lang === 'nl' ? '<p>Met <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> meet ik hoe bezoekers hier komen, welke links ze openen en hoe ze het voorbeeld gebruiken. Ik zie ook de regio bij benadering, taal, browser en schermbreedte. De statistieken bevatten geen berichttekst en gebruiken geen cookies.</p>' : '<p>W <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> widzę źródła odwiedzin, kliknięcia i użycie przykładów, a także przybliżony region, język, przeglądarkę i szerokość ekranu. Statystyki działają bez plików cookie. Nie obejmują treści wiadomości.</p>'}
+        <span id="services-control" hidden><button type="button" class="button" data-ui="action" data-variant="secondary" id="services-optout">${lang === 'nl' ? 'Statistieken uitschakelen' : 'Wyłącz statystyki'}</button> <span id="services-opt-status" role="status"></span></span>
       </details>` : ''}
     </div>
   </footer>
@@ -309,9 +309,8 @@ function sitemap(cards) {
     { loc: `${SITE}/learning/`, freq: 'weekly', prio: '0.8' },
     { loc: `${SITE}/korepetycje/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/automatyzacja/`, freq: 'monthly', prio: '0.9' },
-    { loc: `${SITE}/automatyzacja/case-study/`, freq: 'monthly', prio: '0.8' },
-    { loc: `${SITE}/${require('./build-workshop').WORKSHOP_PATH}`, freq: 'monthly', prio: '0.8' },
     ...(require('./build-automation').BRAND_PAGE_PUBLIC ? [{ loc: `${SITE}/automatyzacja/marka/`, freq: 'monthly', prio: '0.8' }] : []),
+    { loc: `${SITE}/automatyzacja/nl/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/measured/`, freq: 'weekly', prio: '0.8' },
     ...fs.readdirSync(path.join(ROOT, 'measured'), { withFileTypes: true })
       .filter(d => d.isDirectory() && fs.existsSync(path.join(ROOT, 'measured', d.name, 'index.html')))

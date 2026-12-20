@@ -1,12 +1,15 @@
-// Fixed navigation events. Never include contact text, arbitrary campaign data, or full URLs.
+// Fixed actions only. Never include contact text, arbitrary campaign data, or full URLs.
 (() => {
   'use strict';
   const service = '/automatyzacja/';
+  const dutch = service + 'nl/';
   const cases = '/automatyzacja/case-study/';
   const workshop = `${cases}warsztat/`;
-  const pages = new Map([[service, 'offer'], [cases, 'case-study'], [workshop, 'workshop']]);
+  const pages = new Map([[service, 'offer'], [dutch, 'offer-nl'], [cases, 'case-study'], [workshop, 'workshop']]);
   const path = location.pathname.replace(/(?:\/index\.html|\/?$)/, '/');
   if (!pages.has(path)) return;
+  const nl = path === dutch;
+  const review = nl || path === service;
 
   const search = new URLSearchParams(location.search);
   const campaign = [search.get('utm_content'), search.get('utm_campaign')]
@@ -47,7 +50,9 @@
   if (toggle) {
     document.querySelector('#services-control').hidden = false;
     const label = () => {
-      toggle.textContent = optedOut ? 'Włącz statystyki' : 'Wyłącz statystyki';
+      toggle.textContent = nl
+        ? (optedOut ? 'Statistieken inschakelen' : 'Statistieken uitschakelen')
+        : (optedOut ? 'Włącz statystyki' : 'Wyłącz statystyki');
     };
     label();
     toggle.addEventListener('click', () => {
@@ -55,7 +60,7 @@
       try {
         localStorage.setItem(optKey, optedOut ? '1' : '0');
       } catch {
-        document.querySelector('#services-opt-status').textContent = 'Ustawienie działa tylko do zamknięcia tej strony.';
+        document.querySelector('#services-opt-status').textContent = nl ? 'Deze keuze geldt totdat je de pagina sluit.' : 'Ustawienie działa tylko do zamknięcia tej strony.';
       }
       label();
     });
@@ -80,11 +85,23 @@
   if (campaign || media) count(`b2b/visit-${pages.get(path)}/${suffix}`, false);
   else count(path, false);
 
+  if (review) {
+    document.querySelector('#book-test')?.addEventListener('click', () => first('booking-test'));
+    document.querySelector('#book-fix')?.addEventListener('click', () => first('booking-fix'));
+    // A clipboard write can fail. The page signals success after the write resolves.
+    document.addEventListener('review:copied', () => first('contact-copy'));
+  }
+
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (!link) return;
     const destination = new URL(link.href);
-    if (destination.origin === location.origin && path === service && destination.pathname === '/korepetycje/') {
+    const fromOffer = review && destination.origin === location.origin;
+    if (fromOffer && destination.pathname === location.pathname && destination.hash === '#przyklad') {
+      first('jump-example');
+    } else if (fromOffer && destination.pathname === (nl ? dutch + 'reservering.pdf' : service + 'przeglad-rezerwacji.pdf')) {
+      first('open-report');
+    } else if (fromOffer && destination.pathname === '/korepetycje/') {
       first('open-tutoring-example');
     } else if (destination.origin === location.origin && destination.pathname === path && destination.hash === '#kontakt') {
       first('jump-contact-' + pages.get(path));
@@ -92,7 +109,7 @@
       if (seen.has('b2b/contact-intent/' + suffix)) first('contact-repeat');
       first('contact-intent');
       count(`b2b/contact-email/${suffix}`, true);
-    } else if (destination.origin === location.origin && path === service && destination.pathname === cases) {
+    } else if (fromOffer && destination.pathname === cases) {
       count(`b2b/open-case-study/${suffix}`, true);
     } else if (destination.origin === location.origin && path !== workshop && destination.pathname === workshop) {
       count(`b2b/open-workshop/${suffix}`, true);

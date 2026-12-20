@@ -3,6 +3,52 @@
 <form id="parking"><label>Available spaces <select name="spaces"><option>1</option><option>2</option></select></label><label>First request <select name="first"><option>Ada</option><option>Ben</option></select></label><button class="button primary">Run both requests</button></form>
 <output id="race-output" aria-live="polite">Ready to race.</output><details><summary>What ran on my device?</summary><p>Two connections to a temporary IndexedDB database each open a read-write transaction over the inventory and claims stores. Their overlapping writes are serialized by the browser. Inspect the final state below after each run. PostgreSQL uses a different locking mechanism, explored in the isolation exercise.</p></details>
 <p class="lab-return"><a href="../../course/system-design/03-conditional-write.html#try-it">Return to lesson · Conditional writes</a></p></section>
+<section id="confirmations" class="lab-card">
+  <h2>One owner. Can both phones still say “Confirmed”?</h2>
+  <p>Ada and Ben both see space 1 as free. Ada books it. Ben taps Reserve on his old screen. The database refuses to replace Ada, but the app shows success whenever the database command finishes without an error.</p>
+  <p><strong>Predict the first run.</strong> Whose name is saved? What does each phone say? Now change just the reply rule.</p>
+  <div id="reply-controls" hidden>
+    <form id="check-replies">
+      <label>Order of actions
+        <select name="order">
+          <option value="ABAB">Both look, Ada books first</option>
+          <option value="ABBA">Both look, Ben books first</option>
+          <option value="AABB">Ada finishes before Ben looks</option>
+          <option value="BAAB">Ben looks, then Ada books</option>
+          <option value="BABA">Ben looks, Ada looks, Ben books</option>
+          <option value="BBAA">Ben finishes before Ada looks</option>
+        </select>
+      </label>
+      <label>Write and reply rule
+        <select name="policy">
+          <option value="ignore">Keep the owner, ignore the count</option>
+          <option value="check">Confirm only one changed row</option>
+          <option value="blind">Replace the owner</option>
+        </select>
+      </label>
+      <button class="button primary" data-ui="action" data-variant="primary" type="submit">Check both phones</button>
+    </form>
+    <output id="reply-trace" aria-live="polite" aria-atomic="true">Ready to compare replies.</output>
+  </div>
+  <details data-ui="disclosure" data-variant="plain">
+    <summary>Why can a successful command still mean “full”?</summary>
+    <p>Ada changes one row. Ben changes zero rows. The command ran correctly both times. If the app ignores the count, it confirms both bookings even though only Ada has a space.</p>
+    <p>Here <code>owner</code> holds a name. <code>NULL</code> means nobody has the space. The last line of SQL checks that the space is still free when the database writes the name. The question mark is where the driver’s name goes.</p>
+    <pre><code>UPDATE slots
+SET owner = ?
+WHERE id = 1
+  AND owner IS NULL</code></pre>
+    <p>In the Python example each statement commits on its own. Read the number of rows the update changed before sending a reply.</p>
+    <pre><code>changed = db.execute(sql, (name,)).rowcount
+if changed == 1:
+    return "Confirmed"
+return "Full"</code></pre>
+    <p>With a larger transaction, wait for a successful commit as well. If the transaction rolls back, even a count of one cannot justify a confirmation.</p>
+    <p><strong>Try to fool your test.</strong> Let Ada finish before Ben looks. All three rules appear to work. Let both look first and run all three again. Test that exactly one person receives a confirmation and that the name matches the saved owner.</p>
+    <p>The browser replays a two-step model. Each person looks once and then attempts to book if they saw a free space. A separate <a href="confirmations.py" download>Python and SQLite check</a> executes all six possible orders. Save the file and run <code>python3 confirmations.py</code>. Four orders expose the faulty replies. This count describes the model, not the odds of a failure on a live site.</p>
+    <p>Read how <a href="https://www.sqlite.org/lang_update.html">SQLite selects rows</a> and how Python reports <a href="https://docs.python.org/3.12/library/sqlite3.html#sqlite3.Cursor.rowcount">rowcount</a>.</p>
+  </details>
+</section>
 <section class="lab-card" id="retry"><h2>What if the reply disappears?</h2><p>Ada sends a request, loses the response and tries again. There are two spaces here so a second charge against inventory is visible. Choose where the interruption happens and which identity the second call uses.</p>
 <form id="replay"><label>Lose the reply <select name="cut"><option value="after">After commit</option><option value="before">Before commit (abort)</option></select></label><label>Retry with <select name="identity"><option value="same">The same request ID</option><option value="new">A new request ID</option></select></label><button class="button primary">Run retry</button></form><output id="retry-output" aria-live="polite">Ready to send.</output>
 <p class="lab-return"><a href="../../course/system-design/04-retry-identity.html#try-it">Return to lesson · Retry identity</a></p></section>

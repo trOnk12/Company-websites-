@@ -2,6 +2,29 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 20 December 2026 · One feature review in Polish and Dutch
+
+Base 592355d. The [PL](automatyzacja/) and [NL](automatyzacja/nl/) pages share
+`scripts/build-automation.js` and `scripts/review-copy.js`. One scenario for
+249 PLN includes a written result and one follow-up test. Visitors make an
+inquiry only. Keep the existing URL, English CV, course keys and tutoring.
+The two former examples remain reachable by old links with noindex. Root
+working notes are excluded from the Pages build. See [campaign events](SITE-STRATEGY.md).
+
+The [lab](labs/parking-design/#confirmations) adds an ordered reply test.
+Edit `scripts/lab-templates/reservation.html` and rebuild. The SQLite script
+covers 18 orders and policies plus 18 occupied-space controls. The [finding](measured/findings/#two-confirmations)
+is a lab result. No new AI benchmark number was assigned.
+
+Checks before deployment included matching all 18 browser model traces to
+SQLite, the two 100-run booking samples, generator equality for both offers,
+the archived pages and the reservation lab, design and service checks, plus
+internal links across 365 HTML pages using the previous Pages artifact with
+these changes applied. Local mobile rendering used QtWebEngine. A source
+checkout was unavailable. The partial snapshot cannot validate course exports
+or run the full catalog rebuild. Run `npm run verify` on a full checkout
+with Playwright browsers. No change to saved progress or automated posting.
+
 ## 20 December 2026 · Kafka replay and independent SQL checks
 
 Based on main dc9fef3. The [Kafka chapter](course/system-design/chapter-follow-a-record-through-apache-kafka.html)

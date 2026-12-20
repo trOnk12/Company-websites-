@@ -136,3 +136,47 @@ byId('dispatch').onsubmit = async event => {
     button.disabled = false;
   }
 };
+
+// A small, ordered model. Compare every trace with confirmations.py (SQLite).
+function traceReplies(order, policy) {
+  const people = { A: 'Ada', B: 'Ben' };
+  const sawFree = new Map();
+  const confirmed = [];
+  let owner = null;
+  const lines = [];
+  for (const id of order) {
+    const name = people[id];
+    if (!sawFree.has(id)) {
+      sawFree.set(id, owner === null);
+      lines.push(name + ' looks: ' + (owner ? 'full' : 'free'));
+      continue;
+    }
+    if (!sawFree.get(id)) {
+      lines.push(name + ' sees Full. No write.');
+      continue;
+    }
+    const changed = policy === 'blind' || owner === null;
+    if (changed) owner = name;
+    const ok = policy === 'ignore' || changed;
+    if (ok) confirmed.push(name);
+    lines.push(name + (changed ? ' changes 1 row' : ' changes 0 rows') + ' → ' + (ok ? 'Confirmed' : 'Full'));
+  }
+  const matches = confirmed.length === 1 && confirmed[0] === owner;
+  return { owner, confirmed, matches, lines };
+}
+
+const checkReplies = byId('check-replies');
+if (checkReplies) {
+  const result = byId('reply-trace');
+  checkReplies.addEventListener('change', () => { result.textContent = 'Prediction changed. Run again to check.'; });
+  checkReplies.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(checkReplies);
+    const trace = traceReplies(data.get('order'), data.get('policy'));
+    result.textContent = [...trace.lines, 'Saved owner: ' + trace.owner,
+      'Confirmed: ' + trace.confirmed.join(', '), trace.matches
+        ? 'The replies match the owner in this order.'
+        : 'Two drivers got a confirmation for one space.'].join('\n');
+  });
+  byId('reply-controls').hidden = false;
+}

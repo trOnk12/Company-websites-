@@ -2,7 +2,6 @@
 
 const L = require('./build-learning');
 const DS = require('./design-system');
-const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
 
 const APPOINTMENT_FIELDS = [
   { key: 'service', label: 'Usługa', options: ['Strzyżenie', 'Koloryzacja', 'Konsultacja'] },
@@ -15,140 +14,141 @@ function appointmentSummary() {
     `<div><dt>${L.esc(label)}</dt><dd>${L.esc(options[0])}</dd></div>`).join('')}</dl>`;
 }
 
-// Decorative calendar from the cover. The heading and actions remain live text.
-function calendar() {
-  const dates = ['Pn','Wt','Śr','Cz','Pt','So','Nd', ...Array.from({ length: 28 }, (_, i) => i + 1)];
-  return `<div class="paper-month" aria-hidden="true">
-    <strong>Wolny termin?</strong>
-    <div>${dates.map(d => `<span>${d}${d === 17 ? '<svg viewBox="0 0 87 70" fill="none"><path d="M61 9 C43 4 -8 19 7 47 C20 74 82 57 81 27 C79 -2 31 8 15 26" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>' : ''}</span>`).join('')}</div>
+// The booking slips illustrate the precise failure reproduced by tests/booking-review.py.
+function ticket(name, number, copy) {
+  return `<div class="slip">
+    <div><span>${copy.receipt}</span><span>0${number}</span></div>
+    <strong>${name}</strong>
+    <div class="slot">${copy.day} <b>18.00</b></div>
+    <div class="stamp">${copy.confirmed}</div>
   </div>`;
 }
 
-function automationPage() {
-  const render = DS.render;
+function automationPage(lang = 'pl') {
+  const nl = lang === 'nl';
+  const base = nl ? '../../' : '../';
+  const assets = nl ? '../' : '';
+  const review = L.SITE + '/automatyzacja/';
+  const copy = require('./review-copy')[lang];
+  const { render } = DS;
   const email = 'm.pachulski94@gmail.com';
-  const subject = 'Strona lub obsługa zapytań w mojej firmie';
-  const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}`;
-  const initial = prepareInquiry(scenarios.complete);
+  const mailto = `mailto:${email}?subject=${encodeURIComponent(copy.service)}&body=${encodeURIComponent(copy.email)}`;
+  const controls = (id, text) => render('action', 'secondary', { text }).replace('<button ', `<button id="${id}" `);
   const demo = render('feature-panel', 'dark', {
-    title: 'Od wiadomości do wyceny',
-    titleId: 'demo-title',
-    bodyHtml: `<p>Wybierz wiadomość. To przykład bez wysyłki.</p>
-      <form class="actions demo-scenarios" id="demo-scenarios" aria-label="Wybierz przykładowe zapytanie" hidden>
-        ${render('action', 'secondary', { text: 'Pełne dane', submitValue: 'complete' })}
-        ${render('action', 'secondary', { text: 'Bez metrażu', submitValue: 'partial' })}
-        ${render('action', 'secondary', { text: 'Brakuje danych', submitValue: 'incomplete' })}
-      </form>
-      <div class="workflow-card">
-        <p class="workflow-label">Wiadomość klienta</p>
-        <blockquote id="demo-message">${L.esc(scenarios.complete.message)}</blockquote>
-        <p class="workflow-label">Co wiadomo z e-maila</p>
-        <dl id="demo-record">
-          <dt>Usługa</dt><dd data-field="service">${L.esc(initial.service)}</dd>
-          <dt>Miejscowość</dt><dd data-field="town">${L.esc(initial.town)}</dd>
-          <dt>Metraż</dt><dd data-field="area">${L.esc(initial.area)}</dd>
-        </dl>
-        ${render('status', 'idle', { id: 'demo-result', text: initial.step })}
-      </div>`,
+    title: copy.slot, titleId: 'godzina',
+    bodyHtml: `<p>${copy.capacity}</p>
+        <div id="booking-controls" hidden>
+          <div class="switches">
+            ${controls('book-test', copy.before)}
+            ${controls('book-fix', copy.after)}
+          </div>
+          <dl class="ledger" aria-hidden="true">
+            <div><dt>${copy.anna}</dt><dd id="anna"></dd></div>
+            <div><dt>${copy.bartek}</dt><dd id="bartek"></dd></div>
+            <div><dt>${copy.owner}</dt><dd id="owner"></dd></div>
+          </dl>
+          ${render('status', 'idle', { id: 'outcome' })}
+        </div>
+        <div id="static-outcome">
+          <p>${copy.beforeResult}</p>
+          <p>${copy.afterResult}</p>
+        </div>`,
   });
 
   return L.page({
-    title: 'Projektowanie stron i automatyzacja dla małych firm – Mateusz Pachulski',
-    description: 'Pomagam małym firmom ze Wschowy i zdalnie poprawić stronę na telefonie oraz uprościć obsługę zapytań i rezerwacji.',
-    canonical: `${L.SITE}/automatyzacja/`, base: '../', lang: 'pl', feed: false, styleVersion: 'portal-8', styles: ['uslugi.css?v=1'], script: ['demo.js?v=2', 'events.js?v=2'], analyticsImage: false,
-    image: `${L.SITE}/automatyzacja/og.png`, imageWidth: 1800, imageHeight: 800, imageAlt: 'Strony WWW dla małych firm. Lgiń i Wschowa. Kartka kalendarza z zakreśloną środą.',
-    portalHeader: render('site-header', 'menu', { base: '../', lang: 'pl', services: true, brandLink: BRAND_PAGE_PUBLIC }),
-    body: `<article class="service-page offer">
-      <header class="service-intro">
-        <div class="cover">
-          <div class="wrap cover-art">
-            <p>Lgiń &nbsp; / &nbsp; Wschowa</p>
-            <h1 aria-label="Strony WWW dla małych firm">Strony WWW <em>dla ma<span class="letter-l">ł</span>ych firm<svg aria-hidden="true" viewBox="0 0 295 20" fill="none"><path d="M5 17 Q101 1 257 5 Q293 6 288 8 Q216 8 139 15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></em></h1>
-            ${calendar()}
+    title: copy.title,
+    description: copy.description,
+    canonical: nl ? review + 'nl/' : review, base, lang,
+    alternates: { pl: review, nl: review + 'nl/' }, feed: false, styleVersion: 'portal-8',
+    styles: [assets + 'przeglad.css?v=1'], script: [assets + 'przeglad.js?v=1', assets + 'events.js?v=3'], analyticsImage: false,
+    image: review + (nl ? 'nl/appcheck.png' : 'przeglad.png'),
+    imageAlt: copy.imageAlt,
+    portalHeader: render('site-header', 'menu', { base, lang, services: true, brandLink: BRAND_PAGE_PUBLIC }),
+    body: `<article class="review">
+      <header class="review-hero">
+        <div class="wrap review-grid">
+          <div>
+            <div class="langs"><span class="label">${copy.service}</span>
+              ${nl ? '<a href="../" lang="pl" hreflang="pl">Polski</a>' : '<a href="nl/" lang="nl" hreflang="nl">Nederlands</a>'}
+            </div>
+            <h1>${copy.headline}</h1>
+            <p class="pitch">${copy.pitch}</p>
+            <p class="fee">${copy.price}</p>
+            <div class="review-actions">
+              ${render('action', 'primary', { text: copy.availability, href: '#kontakt' })}
+              ${render('action', 'text', { text: copy.example, href: '#przyklad' })}
+            </div>
           </div>
-        </div>
-        <div class="wrap intro-line">
-          <p>Projektuję i poprawiam strony. Klient pyta o termin z telefonu, a Ty dostajesz e-mail z informacjami potrzebnymi do odpowiedzi.</p>
-          <div class="actions">
-            ${render('action', 'primary', { text: 'Opowiedz mi o swojej firmie', href: '#kontakt' })}
-            ${render('action', 'text', { text: 'Zobacz projekt warsztatu', href: 'case-study/warsztat/' })}
+          <div class="tickets" aria-hidden="true">
+            ${ticket('Ania', 1, copy)}${ticket('Bartek', 2, copy)}
+            <svg viewBox="0 0 310 90" fill="none" focusable="false"><path d="M65 76Q6 73 10 14M2 31Q10 10 11 13L23 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <span>${copy.note}</span>
           </div>
         </div>
       </header>
+
       <div class="wrap">
-      <section id="przycisk" class="section service-section field-report" aria-labelledby="own-case">
-        <div>
-          <p class="byline">Z mojej strony &nbsp; / &nbsp; Korepetycje</p>
-          <h2 id="own-case">Kto zasłonił przycisk? Ja.</h2>
-          <p>Chciałem, żeby numer telefonu był zawsze pod ręką. Przykleiłem więc pasek kontaktu do dołu ekranu. Na małym telefonie zakrył ponad połowę przycisku do wyboru dnia.</p>
-          <p>Skróciłem opis o dwie linijki i zmieniłem „Zaproponuj termin” na „Zaproponuj dzień”. Pasek został. Cały przycisk widać od razu.</p>
-        </div>
-        <div class="proof">
-          <figure><figcaption>Przed <span>28 px pod paskiem</span></figcaption><img src="przed.png" width="320" height="290" alt="Pasek SMS, Zadzwoń i WhatsApp zasłania napis Zaproponuj termin."></figure>
-          <figure><figcaption>Po <span>18 px odstępu</span></figcaption><img src="po.png" width="320" height="290" alt="Przycisk Zaproponuj dzień widać w całości nad tym samym paskiem."></figure>
-          <p class="small">Dwa zrzuty z testu w Chromium. Ten sam fragment ekranu 320 × 760 px, bez przewijania.</p>
-        </div>
-        <div class="check-proof">
-          ${render('disclosure','plain',{labelHtml:'Jak to sprawdziłem?',bodyHtml:'<p>W obu wersjach pasek zaczynał się na wysokości 691 px od góry. Dolna krawędź przycisku przesunęła się z 719 na 673 px. Sprawdziłem też, czy przycisk otwiera kalendarz. Nie mam jeszcze danych o wpływie poprawki na zapisy.</p>'})}
-          ${render('action','text',{text:'Otwórz stronę korepetycji',href:'../korepetycje/?analytics=off'})}
-        </div>
-      </section>
-      <section class="section service-section cases" id="projekty" aria-labelledby="projects-title">
-        <p class="byline">Dwa projekty dla fikcyjnych firm</p>
-        <h2 id="projects-title">Co dzieje się po kliknięciu?</h2>
-        <article>
-          <h3>Warsztat Podnośnik</h3>
-          <div><p>„Wymienicie olej w środę po 16?”</p>
-            <p>Mechanik ma jeszcze pół godziny. Sprawdź, co zaproponuje, gdy na wymianę potrzebuje 45 minut.</p>
-            ${render('action','text',{text:'Sprawdź grafik warsztatu',href:'case-study/warsztat/#demo-warsztatu'})}</div>
-        </article>
-        <article>
-          <h3>Salon Aurora</h3>
-          <div><p>„Macie coś wolnego po pracy?”</p>
-            <p>Na strzyżenie wystarczy godzina. Na koloryzację potrzeba dwóch. Zmień usługę i zobacz, kiedy salon może przyjąć Martę.</p>
-            ${render('action','text',{text:'Porównaj przed i po',href:'case-study/'})}</div>
-        </article>
-      </section>
-      <section class="section service-section" aria-labelledby="process-demo-title">
-        <h2 id="process-demo-title">Co odpisać na „Ile kosztuje montaż?”</h2>
-        <p>Instalator dostaje e-mail w Gmailu. Jeśli brakuje danych do wyceny, w tym samym wątku może czekać gotowe pytanie do klienta. Instalator czyta je i sam decyduje o wysłaniu.</p>
-        ${render('action','text',{text:'Zobacz, jak to działa',href:'#demo'})}
-        <div id="demo" class="service-demo">${demo}</div>
-      </section>
-${examplesSection()}
-${servicesSection()}
-${BRAND_PAGE_PUBLIC ? `
-      <section class="section service-section" aria-labelledby="brand-title">
-        <h2 id="brand-title">Potrzebujesz też strony?</h2>
-        <p>Robię marki i strony www z faktów o firmie, z kontrolą, która wyłapuje frazesy i zmyślone liczby.</p>
-        ${render('action', 'secondary', { text: 'Marka i strona z dowodami', href: 'marka/' })}
-      </section>` : ''}
+        <section class="review-grid chapter" id="przyklad" aria-labelledby="sample-title">
+          <div>
+            <p class="label">${copy.demo}</p>
+            <h2 id="sample-title">${copy.sampleTitle}</h2>
+            <p>${copy.scenario}</p>
+            <p>${copy.fault}</p>
+            <p>${copy.fix}</p>
+            ${render('action', 'text', { text: copy.report, href: nl ? 'reservering.pdf' : 'przeglad-rezerwacji.pdf' })}
+          </div>
+          <div class="example">
+            ${demo}
+            ${render('disclosure', 'plain', {
+              labelHtml: copy.method,
+              bodyHtml: `<p>${copy.evidence}</p>
+              <p>${copy.limit} <a href="https://github.com/trOnk12/Company-websites-/blob/main/tests/booking-review.py">${copy.source}</a>.</p>`,
+            })}
+          </div>
+        </section>
 
-      <section class="section service-section service-contact" id="kontakt" aria-labelledby="service-contact-title">
-        <div>
-          <h2 id="service-contact-title">Co ma załatwić klient na Twojej stronie?</h2>
-          <p>Podeślij link i jedno zadanie, np. „Spróbuj umówić wymianę opon z telefonu”. Jeśli dopiero planujesz stronę, wystarczy opis usługi i miejscowość. Zanim zaczniemy, ustalimy zakres i cenę.</p>
-        </div>
-        <p class="actions">
-          ${render('action', 'primary', { text: 'Napisz do mnie', href: mailto })}
-          <a class="text-action" href="mailto:${email}">${email}</a>
-        </p>
-      </section>
+        <section class="review-grid chapter process" id="zakres" aria-labelledby="scope-title">
+          <div>
+            <p class="label">${copy.scope}</p>
+            <h2 id="scope-title">${copy.scopeTitle}</h2>
+            <p>${copy.scopeIntro}</p>
+            <p class="fineprint">${copy.limits}</p>
+          </div>
+          <ol class="steps">
+            <li><h3>${copy.step1}</h3><p>${copy.detail1}</p></li>
+            <li><h3>${copy.step2}</h3><p>${copy.detail2}</p></li>
+            <li><h3>${copy.step3}</h3><p>${copy.detail3}</p></li>
+          </ol>
+        </section>
+
+        <section class="chapter byline" aria-labelledby="author-title">
+          <h2 id="author-title">Mateusz Pachulski</h2>
+          <div><p>${copy.about}</p>
+          <p><a href="${base}measured/004-ai-written-tests/" hreflang="en">${copy.study}</a> · <a href="${base}#work" hreflang="en">Portfolio (EN)</a></p></div>
+        </section>
       </div>
-    </article>`,
-    footer: `<p class="small"><a href="../" lang="en">Mateusz Pachulski · English portfolio</a></p>`,
-  });
-}
 
-function servicesSection() {
-  return `<section class="section service-section" aria-labelledby="services-title">
-    <h2 id="services-title">Co mogę dla Ciebie zrobić</h2>
-    <ul class="service-steps service-offers">
-      <li><h3>Strona na telefon</h3><p>Od pierwszego szkicu po publikację na Twojej domenie. Na obecnej stronie mogę poprawić jeden problem i pokazać różnicę na dwóch zrzutach ekranu.</p></li>
-      <li><h3>Formularz i skrzynka</h3><p>Ustalimy, co musisz wiedzieć przed oddzwonieniem. Podłączę formularz do Twojego e-maila i sprawdzimy razem, czy próbne zgłoszenie dotarło.</p></li>
-      <li><h3>Lekcja AI dla właściciela</h3><p>Na fikcyjnym zapytaniu przygotujemy odpowiedź. Sprawdzimy, czy AI nie dopisało ceny lub terminu. Dostaniesz instrukcję i przykład do powtórzenia.</p></li>
-    </ul>
-  </section>`;
+      <section id="kontakt" class="review-contact" aria-labelledby="contact-title">
+        <div class="wrap review-grid">
+          <div>
+            <p class="label">${copy.availability}</p>
+            <h2 id="contact-title">${copy.question}</h2>
+            <p>${copy.contact}</p>
+          </div>
+          <div>
+            <blockquote>${copy.quote}</blockquote>
+            <div class="review-actions">
+              ${render('action', 'primary', { text: copy.write, href: mailto })}
+              <span id="copy-tools" hidden>${controls('copy-address', copy.copy)}</span>
+            </div>
+            <p class="address" id="address">${email}</p>
+            ${render('status', 'idle', { id: 'copy-result' })}
+          </div>
+        </div>
+      </section>
+    </article>`,
+    footer: `<p class="small"><a href="${base}" lang="en">Mateusz Pachulski · English portfolio</a></p>`,
+  });
 }
 
 function casePage() {
@@ -165,7 +165,7 @@ function casePage() {
     title: 'Case study: prostsze zapytanie o wizytę w salonie – Mateusz Pachulski',
     description: 'Przykład projektu dla fikcyjnego salonu Aurora. Porównaj kontakt z telefonu przed i po zmianie.',
     canonical: `${L.SITE}/automatyzacja/case-study/`, base: '../../', lang: 'pl', feed: false,
-    styleVersion: 'portal-8', styles: ['../uslugi.css?v=1'], script: ['../events.js?v=2', 'preview.js?v=2'], analyticsImage: false,
+    styleVersion: 'portal-8', styles: ['../uslugi.css?v=1'], archive: true, script: ['../events.js?v=3', 'preview.js?v=2'], analyticsImage: false,
     image: `${L.SITE}/automatyzacja/case-study/og.png`,
     imageAlt: 'Aurora, fikcyjny salon. Otwarta wiadomość i formularz z trzema polami pokazane obok siebie.',
     portalHeader: render('site-header', 'menu', { base: '../../', lang: 'pl', services: true, servicePage: 'case-study' }),
@@ -215,51 +215,16 @@ function casePage() {
         </div>
       </section>
       <section class="section service-section service-contact" id="kontakt" aria-labelledby="case-contact">
-        <div><h2 id="case-contact">O co najczęściej dopytujesz przed wizytą?</h2><p>Podeślij link i napisz, na którym kroku klienci najczęściej potrzebują pomocy.</p></div>
-        ${render('action', 'primary', { text: 'Porozmawiajmy o Twojej stronie', href: contact })}
+        <div><h2 id="case-contact">Budujesz własną aplikację?</h2><p>To archiwalny projekt koncepcyjny. Dziś sprawdzam, czy wybrana funkcja działa tak, jak planujesz.</p></div>
+        ${render('action', 'primary', { text: 'Zapytaj o przegląd aplikacji', href: contact })}
       </section>
     </article>`,
-    footer: '<p class="small"><a href="../">Oferta dla firm</a> · <a href="warsztat/">Projekt warsztatu</a></p>',
+    footer: '<p class="small"><a href="../">Przegląd aplikacji</a> · <a href="warsztat/">Projekt warsztatu</a></p>',
   });
 }
 
-// Przykłady na /automatyzacja/: każdy od problemu klienta, tylko automatyzacje działające i przetestowane
-// na prawdziwych kontach (12.2026, _automatyzacja/README.md: flow w nawiasie).
-const EXAMPLE_GROUPS = [
-  {
-    title: 'Obsługa klientów',
-    items: [
-      { problem: '„Ciągle dopytuję o to samo.”', does: 'W Gmailu pod pytaniem o wizytę pojawia się szkic odpowiedzi z prośbą o brakujący termin.', you: 'Czytasz szkic i klikasz „Wyślij”. Nic nie wychodzi samo.', flow: '03' },
-      { problem: '„Klienci zapominają o wizytach.”', does: 'Dzień przed wizytą gość wydarzenia w Kalendarzu Google dostaje e-mail z godziną i miejscem.', you: 'Dodajesz klienta jako gościa. Bez adresu gościa przypomnienie nie wychodzi.', flow: '02' },
-      { problem: '„Mam mało opinii w Google.”', does: 'Po wizycie klient dostaje podziękowanie z linkiem do opinii. Przy nowej opinii dostajesz szkic odpowiedzi, a przy ocenie 3 lub niższej osobny alarm.', you: 'Zatwierdzasz odpowiedź na opinię. Nic nie publikuje się samo.', flow: '08, 06' },
-      { problem: '„Po rezerwacji przepisuję dane i wysyłam instrukcję.”', does: 'Po rezerwacji w Calendly powstaje karta w Notion. Gmail wysyła instrukcję przygotowania do wizyty. Do newslettera trafia tylko ktoś, kto się zgodził.', you: 'Sprawdzasz kartę przed wizytą.', flow: '05' },
-    ],
-  },
-  {
-    title: 'Tworzenie treści',
-    items: [
-      { problem: '„Nie mam czasu ani pomysłu na posty.”', does: 'Wpisujesz w Notion temat, np. „Jak przygotować włosy do koloryzacji”. AI dopisuje opis, hashtagi i 3 pierwsze zdania do wyboru, a post czeka na akceptację.', you: 'Poprawiasz, wybierasz zdjęcie i publikujesz.', flow: '07' },
-      { problem: '„Nie wiem, co w tym tygodniu jest najważniejsze.”', does: 'Rano w dni robocze dostajesz plan dnia z kalendarza i skrzynki, a w poniedziałek raport tygodnia z 3 wnioskami.', you: 'Wybierasz, komu odpisać najpierw i które zadania przełożyć.', flow: '04, 09' },
-    ],
-  },
-];
-
-function examplesSection() {
-  return `
-      <section class="section service-section" aria-labelledby="examples-title">
-        <h2 id="examples-title">Co mogę zautomatyzować</h2>
-        <p>Przykłady z testów na moich kontach. Rozwiń pytanie, żeby zobaczyć, co trzeba zrobić samemu.</p>
-        ${EXAMPLE_GROUPS.map(group => `<h3 class="examples-group">${L.esc(group.title)}</h3>
-        <ul class="service-examples">
-          ${group.items.map(item => `<li>${DS.render('disclosure','plain',{
-            labelHtml: L.esc(item.problem), bodyHtml: `<p>${L.esc(item.does)}</p><p>${L.esc(item.you)}</p>`,
-          })}</li>`).join('\n          ')}
-        </ul>`).join('\n        ')}
-      </section>`;
-}
-
 // Strona /automatyzacja/marka/ jest schowana (decyzja Mateusza 13.12.2026). Zmień na true, żeby ją przywrócić:
-// zbuduje się strona, wróci link z /automatyzacja/, pozycja w menu i wpis w sitemap.
+// zbuduje się strona, wróci pozycja w menu i wpis w sitemap.
 const BRAND_PAGE_PUBLIC = false;
 
 // Pytania wywiadu: te same co w skillu marka-z-dowodami (references/wywiad.md) i w automacie wywiadu (flow 10).
@@ -400,4 +365,4 @@ function brandPage() {
   });
 }
 
-module.exports = { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, casePage, brandPage, INTERVIEW, AB_TEST, EXAMPLE_SOURCES };
+module.exports = { BRAND_PAGE_PUBLIC, automationPage, casePage, brandPage, INTERVIEW, AB_TEST, EXAMPLE_SOURCES };

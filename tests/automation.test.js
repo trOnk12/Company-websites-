@@ -2,60 +2,87 @@
 
 const { expect, test } = require('@playwright/test');
 
-test('the service switches between a ready inquiry and a draft for missing information', async ({ page }) => {
+test('the review compares both outcomes and links to the actual report', async ({page,request}) => {
   await page.goto('/automatyzacja/');
-  const demo = page.getByRole('region', { name: 'Od wiadomości do wyceny' });
-  const result = demo.getByRole('status');
-  await expect(demo.getByText('Wschowa', { exact: true })).toBeVisible();
-
-  const incomplete = demo.getByRole('button', { name: 'Brakuje danych' });
-  await incomplete.press('Enter');
-  await expect(incomplete).toBeFocused();
-  await expect(incomplete).toHaveAttribute('aria-pressed', 'true');
-  await expect(demo.getByText('Do uzupełnienia', { exact: true })).toHaveCount(2);
-  await expect(result).toContainText('proszę podać miejscowość i metraż');
-
-  await demo.getByRole('button', { name: 'Bez metrażu' }).click();
-  await expect(result).toContainText('proszę podać metraż lokalu');
-  await expect(result).not.toContainText('miejscowość');
-  await expect(demo.getByText('Wschowa', { exact: true })).toBeVisible();
-  await demo.getByRole('button', { name: 'Pełne dane' }).click();
-  await expect(result).toContainText('Przekaż ekipie do wyceny');
-  await expect(demo.getByText('45 m²', { exact: true })).toBeVisible();
-  await expect(page.getByRole('banner').getByRole('link', { name: 'Kontakt' })).toHaveAttribute('href', '#kontakt');
-});
-
-test.describe('service page without scripts', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('the complete example and direct contact remain readable', async ({ page }) => {
-    await page.goto('/automatyzacja/');
-    await page.getByRole('link', { name: 'Zobacz, jak to działa' }).click();
-    const demo = page.getByRole('region', { name: 'Od wiadomości do wyceny' });
-    await expect(demo.getByText('45 m²', { exact: true })).toBeVisible();
-    await expect(demo.getByRole('status')).toContainText('Przekaż ekipie do wyceny');
-    await expect(demo.getByRole('button', { name: 'Brakuje danych' })).toHaveCount(0);
-    await expect(page.locator('#kontakt a[href^="mailto:"]')).toHaveCount(2);
-  });
-});
-
-test('the service page shows need-based examples and the brand page stays hidden', async ({ page, request }) => {
-  await page.goto('/automatyzacja/');
-  const examples = page.getByRole('region', { name: 'Co mogę zautomatyzować' });
-  await expect(examples.getByRole('heading', { name: 'Obsługa klientów' })).toBeVisible();
-  await expect(examples.getByRole('heading', { name: 'Tworzenie treści' })).toBeVisible();
-  await expect(examples.locator('.service-examples li')).toHaveCount(6);
-  const reminder = examples.getByText('Klienci zapominają o wizytach.');
-  await expect(reminder).toBeVisible();
-  await reminder.click();
-  await expect(examples.getByText(/Bez adresu gościa/)).toBeVisible();
-  await expect(page.locator('a[href*="marka"]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Budujesz z AI?');
+  await expect(page.locator('.fee')).toContainText('249 zł');
+  const before = page.locator('#book-test');
+  const after = page.locator('#book-fix');
+  const status = page.locator('#outcome');
+  await expect(before).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#owner')).toHaveText('Bartek');
+  await expect(status).toContainText('Dwa potwierdzenia');
+  await after.press('Enter');
+  await expect(after).toBeFocused();
+  await expect(before).toHaveAttribute('aria-pressed','false');
+  await expect(after).toHaveAttribute('aria-pressed','true');
+  await expect(status).toContainText('Jedno potwierdzenie');
+  await expect(page.locator('#owner')).toHaveText('Ania');
+  await expect(page.locator('#bartek')).toHaveText('Termin zajęty');
+  await before.click();
+  await expect(page.locator('#bartek')).toHaveText('Potwierdzono');
+  await expect(page.locator('#owner')).toHaveText('Bartek');
+  await page.locator('.example summary').click();
+  await expect(page.locator('.example details')).toContainText('100 ze 100 prób');
+  const pdf = await request.get('/automatyzacja/przeglad-rezerwacji.pdf');
+  expect(pdf.ok()).toBe(true);
+  expect((await pdf.body()).subarray(0,5).toString()).toBe('%PDF-');
+  const social = await request.get('/automatyzacja/przeglad.png');
+  expect(social.ok()).toBe(true);
+  const bytes = await social.body();
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200,630]);
   expect((await request.get('/automatyzacja/marka/')).status()).toBe(404);
 });
 
+test('the review still explains both outcomes and provides contact without scripts', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(new URL('/automatyzacja/', baseURL).href);
+  await expect(page.locator('#booking-controls')).toBeHidden();
+  await expect(page.locator('#static-outcome')).toContainText('Po poprawce termin ma Ania');
+  await expect(page.locator('#copy-tools')).toBeHidden();
+  const link = page.getByRole('link',{name:'Napisz e-mail'});
+  const target = new URL(await link.getAttribute('href'));
+  expect(target.protocol).toBe('mailto:');
+  expect(target.pathname).toBe(await page.locator('#address').textContent());
+  expect(target.searchParams.get('body')).toContain('Chcę sprawdzić');
+  await page.close();
+});
+
+test('the service menu keeps campaign and privacy flags on the same page', async ({page}) => {
+  await page.goto('/automatyzacja/?utm_content=F71&analytics=off');
+  const nav = page.getByRole('banner');
+  await nav.getByRole('button',{name:'Menu'}).click();
+  await expect(nav.getByText('Przykład z rezerwacją')).toHaveAttribute('href','#przyklad');
+  await expect(nav.locator('a[href*="case-study"]')).toHaveCount(0);
+  await nav.getByText('Zakres i cena').click();
+  await expect(page).toHaveURL(/utm_content=F71&analytics=off#zakres$/);
+  for (const path of ['/automatyzacja/case-study/', '/automatyzacja/case-study/warsztat/']) {
+    await page.goto(path);
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
+  }
+});
+
+test('the receipts, contact and simulation fit phone and desktop screens', async ({page}) => {
+  await page.goto('/automatyzacja/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320,360,390,412,768,834,1024,1440]) {
+    await page.setViewportSize({width,height:760});
+    const layout = await page.evaluate(() => {
+      const [a,b]=Array.from(document.querySelectorAll('.slot b'), tag=>tag.getBoundingClientRect());
+      const buttons = Array.from(document.querySelectorAll('.review button,.review-actions a'));
+      return {margin:b.left-a.right, left:a.left, right:b.right, overflow:document.documentElement.scrollWidth-innerWidth,
+        targets:buttons.filter(x=>x.offsetWidth).every(x=>x.offsetHeight>=44)};
+    });
+    expect(layout.overflow).toBeLessThanOrEqual(0);
+    expect(layout.margin).toBeGreaterThan(0);
+    expect(layout.left).toBeGreaterThan(0);
+    expect(layout.right).toBeLessThan(width);
+    expect(layout.targets).toBe(true);
+  }
+});
+
 test('Aurora lets a visitor compare one booking and see the changed details locally', async ({ page }) => {
-  await page.goto('/automatyzacja/?utm_content=F02');
-  await page.getByRole('link', { name: 'Porównaj przed i po' }).click();
+  await page.goto('/automatyzacja/case-study/?utm_content=F02');
   await expect(page).toHaveURL(/\/case-study\/\?utm_content=F02$/);
   await expect(page.getByText('Dzień dobry, są wolne miejsca po pracy?')).toBeVisible();
   const form = page.getByRole('form', { name: 'Przykładowe zapytanie do salonu' });
@@ -75,13 +102,12 @@ test('Aurora lets a visitor compare one booking and see the changed details loca
   await expect(page.getByRole('status')).toContainText('w przyszłym tygodniu w czwartek');
   await form.getByLabel('Dzień').selectOption({ label: 'Czwartek' });
   await expect(page.getByRole('status')).not.toContainText('Sobota');
-  await page.getByRole('link', { name: 'Porozmawiajmy o Twojej stronie' }).click();
+  await page.getByRole('link', { name: 'Zapytaj o przegląd aplikacji' }).click();
   await expect(page).toHaveURL(/\/automatyzacja\/\?utm_content=F02#kontakt$/);
 });
 
 test('the workshop shows both sides of a request and preserves the campaign', async ({ page }) => {
-  await page.goto('/automatyzacja/?utm_content=F02&analytics=off');
-  await page.getByRole('link', { name: 'Zobacz projekt warsztatu' }).click();
+  await page.goto('/automatyzacja/case-study/warsztat/?utm_content=F02&analytics=off');
   await expect(page).toHaveURL(/\/case-study\/warsztat\/\?utm_content=F02&analytics=off$/);
   await expect(page.getByRole('heading', { name: 'Warsztat Podnośnik' })).toBeVisible();
 
@@ -117,7 +143,7 @@ test('the workshop shows both sides of a request and preserves the campaign', as
   await expect(message).not.toContainText('16.30');
   await expect(message).toContainText('Jaki to model i rocznik?');
   await expect(page.locator('#skrzynka')).toBeFocused();
-  await page.getByRole('link', { name: 'Porozmawiajmy o Twojej stronie' }).click();
+  await page.getByRole('link', { name: 'Zapytaj o przegląd aplikacji' }).click();
   await expect(page).toHaveURL(/\/automatyzacja\/\?utm_content=F02&analytics=off#kontakt$/);
 });
 
@@ -133,39 +159,6 @@ test('the workshop example and video transcript are available without scripts', 
   expect(video.ok()).toBe(true);
   expect(video.headers()['content-type']).toBe('video/mp4');
   await page.close();
-});
-
-test('the local cover, screenshots and links work at narrow and wide sizes', async ({page}) => {
-  await page.goto('/automatyzacja/');
-  await page.evaluate(() => document.fonts.ready);
-  await expect(page.getByRole('heading', { name: 'Strony WWW dla małych firm' })).toBeVisible();
-  await expect(page.locator('#przycisk img')).toHaveCount(2);
-  expect(await page.locator('#przycisk img').evaluateAll(imgs => imgs.every(i=>i.naturalWidth===320))).toBe(true);
-  await expect(page.locator('footer')).not.toContainText(/Wyłącz pomiar usług dla firm/);
-  for (const width of [320,360,412,768,1024,1440]) {
-    await page.setViewportSize({width,height:760});
-    const edge = await page.evaluate(() => {
-      const title=document.querySelector('.cover-art h1').getBoundingClientRect();
-      const month=document.querySelector('.paper-month').getBoundingClientRect();
-      return {margin:month.left-title.right, overflow:document.documentElement.scrollWidth-innerWidth};
-    });
-    expect(edge.overflow).toBeLessThanOrEqual(0);
-    expect(edge.margin).toBeGreaterThanOrEqual(0);
-  }
-  await page.locator('#przycisk summary').click();
-  await expect(page.locator('#przycisk details')).toContainText('691 px');
-  await expect(page.locator('#przycisk a')).toHaveAttribute('href','../korepetycje/?analytics=off');
-});
-
-test('all three projects have direct menu destinations', async ({page}) => {
-  await page.goto('/automatyzacja/');
-  await page.getByRole('button',{name:'Menu'}).click();
-  const nav = page.getByRole('banner');
-  await expect(nav.getByText('Korepetycje · przed i po')).toHaveAttribute('href',/automatyzacja\/#przycisk$/);
-  await expect(nav.getByText('Salon Aurora')).toHaveAttribute('href',/case-study\/$/);
-  await nav.getByText('Warsztat Podnośnik').click();
-  await page.getByRole('button',{name:'Menu'}).click();
-  await expect(nav.locator('a[aria-current="page"]')).toHaveText('Warsztat Podnośnik');
 });
 
 test('each fictional inquiry yields a fitting time or asks for the missing car', async ({page}) => {
@@ -213,4 +206,19 @@ test('each fictional inquiry yields a fitting time or asks for the missing car',
     expect(end-start).toBe(minutes);
   }
   expect(posted).toEqual([]);
+});
+
+test('the Dutch review works across the language switch', async ({page}) => {
+  await page.goto('/automatyzacja/?utm_content=F74&analytics=off&private=discard');
+  await page.getByRole('link', {name:'Nederlands',exact:true}).click();
+  await expect(page).toHaveURL(/\/nl\/\?utm_content=F74&analytics=off$/);
+  await expect(page.locator('html')).toHaveAttribute('lang','nl');
+  await expect(page.locator('#outcome')).toContainText('Twee bevestigingen');
+  await page.locator('#book-fix').click();
+  await expect(page.locator('#bartek')).toHaveText('Volgeboekt');
+  await expect(page.locator('#outcome')).toContainText('Eén bevestiging');
+  const contact = new URL(await page.locator('#kontakt a[href^="mailto:"]').getAttribute('href'));
+  expect(contact.searchParams.get('body')).toContain('Ik bouw');
+  await page.getByRole('link', {name:'Polski',exact:true}).click();
+  await expect(page).toHaveURL(/automatyzacja\/\?utm_content=F74&analytics=off$/);
 });

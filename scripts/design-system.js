@@ -10,23 +10,23 @@ const components = {
     html: (_, { base, home = false, current = false, services = false, servicePage = 'automatyzacja', brandLink = false, lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
     <div class="wrap header-inner">
       <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
-      <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : 'Sections'}">
-        ${services ? '<a class="button primary" href="#kontakt">Kontakt</a>' : `<a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>`}
+      <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : lang === 'nl' ? 'Navigatie' : 'Sections'}">
+        ${services ? `<a class="button primary" href="#kontakt">${lang === 'nl' ? 'Contact' : 'Kontakt'}</a>` : `<a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>`}
         <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
           <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
         </button>
         <ul class="home-menu" id="home-menu" popover>${services ? `
-          <li><a href="${esc(base)}automatyzacja/"${servicePage === 'automatyzacja' ? ' aria-current="page"' : ''}>Oferta dla firm</a></li>
-          <li><a href="${esc(base)}automatyzacja/#przycisk">Korepetycje · przed i po</a></li>
-          <li><a href="${esc(base)}automatyzacja/case-study/warsztat/"${servicePage === 'workshop' ? ' aria-current="page"' : ''}>Warsztat Podnośnik</a></li>
-          <li><a href="${esc(base)}automatyzacja/case-study/"${servicePage === 'case-study' ? ' aria-current="page"' : ''}>Salon Aurora</a></li>
+          <li><a href="${servicePage === 'automatyzacja' ? '#main' : esc(base) + 'automatyzacja/'}"${servicePage === 'automatyzacja' ? ' aria-current="page"' : ''}>${lang === 'nl' ? 'App-check' : 'Przegląd aplikacji'}</a></li>
+          <li><a href="${servicePage === 'automatyzacja' ? '' : esc(base) + 'automatyzacja/'}#przyklad">${lang === 'nl' ? 'Voorbeeld van een boeking' : 'Przykład z rezerwacją'}</a></li>
+          <li><a href="${servicePage === 'automatyzacja' ? '' : esc(base) + 'automatyzacja/'}#zakres">${lang === 'nl' ? 'Werkwijze en prijs' : 'Zakres i cena'}</a></li>
 ${brandLink ? `
           <li><a href="${esc(base)}automatyzacja/marka/"${servicePage === 'marka' ? ' aria-current="page"' : ''}>Marka i strona www</a></li>` : ''}
           <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
-          <li><a href="${esc(base)}course/">Kursy techniczne (EN)</a></li>` : `
+          <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>` : `
           <li><a href="${esc(base)}#work">Portfolio</a></li>
           <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
-          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">Web design &amp; automation (PL)</a></li>
+${home ? '          <li><a href="automatyzacja/" hreflang="pl">Web design &amp; automation (PL)</a></li>' : `          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="${esc(base)}automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>`}
           <li><a href="${esc(base)}measured/">Measured: AI tools tested</a></li>
           <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
           <li><a href="${esc(base)}#contact">Contact</a></li>`}

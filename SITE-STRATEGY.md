@@ -1,10 +1,18 @@
-# Website audiences and proposed service
+# Website audiences and current service
+
+## Current pilot · 20 December 2026
+
+[Polish review](automatyzacja/) and [Dutch review](automatyzacja/nl/) share a single scope and total of 249 PLN. The customer has a working test copy of a project built with AI, needs one behaviour checked and can make their own change. Each review covers one agreed example, a short report including the actual result even if the check passes and one repeat within 14 days. The two older concepts are archived. Do not send new traffic to them.
+
+Use `?utm_content=F71&utm_source=facebook` on the Page profile. F72 is for the booking post, F73 for Polish LinkedIn and F74 for Dutch LinkedIn. Codes describe placement, never a person. GoatCounter events under `b2b/` record `visit-offer` or `visit-offer-nl`, `jump-example`, `booking-test`, `booking-fix`, `open-report`, `jump-contact-offer` or `jump-contact-offer-nl`, `contact-copy`, `contact-intent` and `contact-email`. The initial visible test is the baseline. A visitor can go straight to the fix. Opening the composer or copying the address does not prove a message was sent.
+
+Review inquiries, agreed scopes, paid work, time to finish and retests separately. Compare the total time spent with the fee. Preserve analytics=off across the language switch. All prior service concepts and example placements below are historical.
 
 ## What to measure now
 
 | Route | Internet signals | Outcome to record separately |
 |---|---|---|
-| Polish services and case study | An offer or case visit, a case link, the enquiry demo choice, and a click to compose an email. B2B campaign codes use the existing F series. | A confirmed inquiry with a real need, an estimate sent, a paid engagement and actual time spent. Use the same time window for visits and inquiries. |
+| Previous case study | An archived visit, a demo choice, and a click to compose an email. B2B campaign codes use the existing F series. | A confirmed inquiry with a real need, an estimate sent, a paid engagement and actual time spent. Use the same time window for visits and inquiries. |
 | Polish tutoring | The existing M-series campaign, visit, timetable and contact-intent events. | A conversation received, first paid lesson and return within 14 days. Record the source only when the code was supplied or the person confirms it. |
 | English courses | Existing lesson and quiz signals. Guided practice additionally counts the first opening of each hint or solution on a page and a checked exercise. | A correct answer to the changed scenario without help. Opening a hint and ticking one's own completion provide different evidence. |
 

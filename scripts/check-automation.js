@@ -2,8 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { scenarios, prepareInquiry } = require('../automatyzacja/demo');
-const L = require('./build-learning');
-const { EXAMPLE_GROUPS, BRAND_PAGE_PUBLIC, automationPage, casePage, brandPage, INTERVIEW, AB_TEST } = require('./build-automation');
+const { BRAND_PAGE_PUBLIC, automationPage, casePage, brandPage, INTERVIEW, AB_TEST } = require('./build-automation');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -26,41 +25,129 @@ assert.equal(partial.town, 'Wschowa');
 assert.match(partial.step, /proszę podać metraż lokalu/);
 
 const html = automationPage();
-assert.match(html, /id="demo-scenarios"[^>]+hidden/);
-assert.match(html, /data-field="town">Wschowa/);
-assert.match(html, /href="#kontakt">Kontakt/);
-assert.match(html, /property="og:image" content="https:\/\/pachulski.dev\/automatyzacja\/og.png"/);
-assert.deepEqual(EXAMPLE_GROUPS.map(g => g.title), ['Obsługa klientów', 'Tworzenie treści']);
-for (const g of EXAMPLE_GROUPS) for (const item of g.items) {
-  assert.ok(html.includes(L.esc(item.problem)), `Example missing on the page: ${item.problem}`);
-  assert.ok(item.does && item.you && item.flow, `Example needs what it does, what stays with the owner and its tested flow: ${item.problem}`);
+assert.match(html, /<html lang="pl">/);
+assert.match(html, /rel="canonical" href="https:\/\/pachulski\.dev\/automatyzacja\/"/);
+assert.match(html, /property="og:image" content="https:\/\/pachulski\.dev\/automatyzacja\/przeglad\.png"/);
+const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+assert.match(main.replace(/<[^>]+>/g, ' ').replaceAll('&nbsp;', ' '), /\b249\s+zł/);
+for (const id of ['przyklad', 'kontakt']) {
+  assert.ok(html.includes(`href="#${id}"`), `Missing link to #${id}`);
+  assert.equal(main.split(`id="${id}"`).length, 2, `Expected a unique #${id} destination`);
 }
+for (const id of ['book-test', 'book-fix', 'copy-address', 'services-optout']) {
+  assert.match(html, new RegExp(`<button[^>]+id="${id}"`));
+}
+assert.match(main, /href="przeglad-rezerwacji\.pdf"/);
+assert.match(main, /href="\.\.\/measured\/004-ai-written-tests\/"/);
+assert.match(main, /id="booking-controls"[^>]*hidden/);
+assert.match(main, /id="static-outcome">[\s\S]*Przed poprawką[\s\S]*Po poprawce/);
+assert.match(main, /id="copy-tools"[^>]*hidden/);
+const email = main.match(/id="kontakt"[\s\S]*href="mailto:([^?"]+@[^?"]+)/);
+assert.ok(email, 'Expected a direct contact link');
+assert.ok(main.includes(`id="address">${email[1]}<`), 'The visible address and mailto destination must match');
+assert.match(html, /<script src="przeglad\.js(?:\?[^"]*)?" defer>/);
+assert.match(html, /<script src="events\.js(?:\?[^"]*)?" defer>/);
+assert.doesNotMatch(html, /id="demo-scenarios"|<img[^>]+goatcounter\.com\/count/);
 if (BRAND_PAGE_PUBLIC) assert.match(html, /href="marka\/">Marka i strona z dowodami/);
 else assert.doesNotMatch(html, /automatyzacja\/marka\/|href="marka\/"/, 'Hidden brand page is still linked from /automatyzacja/');
 
 const caseStudy = casePage();
-assert.match(html, /href="case-study\/"/);
 assert.match(caseStudy, /fikcyjny salon Aurora/);
 assert.match(caseStudy, /href="\.\.\/#kontakt"/);
 
 const events = fs.readFileSync(path.join(__dirname, '../automatyzacja/events.js'), 'utf8');
-function countEvents(url, navigator = {}, target = 'case-study/') {
-  const received = [];
+function analytics(url, { navigator = {}, optedOut = false, target = 'case-study/' } = {}) {
   const page = new URL(url);
-  const listeners = {};
+  const received = [];
+  const handlers = {};
   const exampleLink = { href: new URL(target, page).href };
+  const button = selector => ({
+    addEventListener(name, handler) { handlers[selector + ':' + name] = handler; },
+  });
   vm.runInNewContext(events, {
-    location: page, navigator, URL, URLSearchParams, Image: class {
-      set src(value) { received.push(new URL(value).searchParams.get('p')); }
+    location: page, navigator, URL, URLSearchParams,
+    localStorage: { getItem: key => key === 'services-analytics-optout' && optedOut ? '1' : null },
+    Image: class {
+      set src(value) {
+        const pixel = new URL(value);
+        assert.equal(pixel.origin + pixel.pathname, 'https://tronk12.goatcounter.com/count');
+        assert.equal(this.referrerPolicy, 'no-referrer');
+        assert.doesNotMatch(decodeURIComponent(pixel.search), /SECRET|private|mailto|subject|@/i);
+        received.push(pixel.searchParams.get('p'));
+      }
     },
     document: {
       querySelectorAll: () => [exampleLink],
-      querySelector: () => null,
-      addEventListener: (name, handler) => { listeners[name] = handler; },
+      querySelector: selector => ['#book-test', '#book-fix', '#copy-address'].includes(selector) ? button(selector) : null,
+      addEventListener: (name, handler) => { handlers[name] = handler; },
     },
   });
-  listeners.click?.({ target: { closest: () => exampleLink } });
-  return { received, href: exampleLink.href };
+  return {
+    received, href: exampleLink.href,
+    click(href = exampleLink.href) {
+      const link = { href: new URL(href, page).href, closest: selector => selector === '#kontakt' };
+      handlers.click?.({ target: { closest: () => link } });
+    },
+    press: selector => handlers[selector + ':click']?.(),
+    copied: () => handlers['review:copied']?.({ detail: 'SECRET' }),
+  };
+}
+
+const offer = 'https://pachulski.dev/automatyzacja/';
+const dutch = automationPage('nl');
+assert.deepEqual(Object.keys(require('./review-copy').nl), Object.keys(require('./review-copy').pl));
+for (const language of [html, dutch]) {
+  assert.doesNotMatch(language, /undefined|\$\{|href="[^"]*case-study/);
+  assert.ok(language.includes('hreflang="nl" href="' + offer + 'nl/"'));
+  assert.ok(language.includes('hreflang="pl" href="' + offer + '"'));
+}
+assert.ok(dutch.includes('rel="canonical" href="' + offer + 'nl/"'));
+assert.match(dutch, /<html lang="nl">/);
+assert.match(dutch, /249 PLN/);
+assert.match(dutch, /href="reservering\.pdf"/);
+const toDutch = analytics(offer + '?utm_content=F71&utm_source=facebook&analytics=off&note=SECRET', {target:'nl/'});
+assert.equal(toDutch.href, offer + 'nl/?utm_content=F71&utm_source=facebook&analytics=off');
+const nlVisit = analytics(offer + 'nl/?utm_content=F74&utm_source=linkedin', {target:'../'});
+nlVisit.press('#book-fix');
+nlVisit.click('reservering.pdf');
+nlVisit.copied();
+assert.deepEqual(nlVisit.received, ['b2b/visit-offer-nl/F74','b2b/booking-fix/F74','b2b/open-report/F74','b2b/contact-copy/F74']);
+assert.equal(nlVisit.href, offer + '?utm_content=F74&utm_source=linkedin');
+for (const code of ['F71', 'F72', 'F73']) {
+  const visit = analytics(offer + `?utm_content=${code.toLowerCase()}&utm_source=SECRET&note=private`);
+  visit.click('https://example.org/automatyzacja/przeglad-rezerwacji.pdf');
+  visit.click('https://example.org/automatyzacja/#przyklad');
+  visit.press('#copy-address');
+  assert.deepEqual(visit.received, ['b2b/visit-offer/' + code]);
+  for (let i = 0; i < 2; i++) {
+    visit.click('#przyklad');
+    visit.press('#book-test');
+    visit.press('#book-fix');
+    visit.click('przeglad-rezerwacji.pdf');
+    visit.click('#kontakt');
+    visit.copied();
+    visit.click('mailto:private@example.org?subject=SECRET');
+  }
+  assert.deepEqual(visit.received, [
+    'visit-offer', 'jump-example', 'booking-test', 'booking-fix', 'open-report', 'jump-contact-offer',
+    'contact-copy', 'contact-intent', 'contact-email', 'contact-repeat', 'contact-email',
+  ].map(name => `b2b/${name}/${code}`));
+}
+
+for (const options of [{ optedOut: true }, { navigator: { doNotTrack: '1' } },
+  { navigator: { doNotTrack: 'yes' } }, { navigator: { webdriver: true } }]) {
+  const visit = analytics(offer + '?utm_content=F71', options);
+  visit.click('#przyklad');
+  visit.press('#book-test');
+  visit.copied();
+  assert.deepEqual(visit.received, []);
+}
+
+// Archived examples keep their original events and carry only allowlisted tags to the offer.
+function countEvents(url, navigator = {}, target) {
+  const visit = analytics(url, { navigator, target });
+  visit.click();
+  return visit;
 }
 assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?utm_content=F02&note=private').received,
   ['b2b/visit-offer/F02', 'b2b/open-case-study/F02']);
@@ -74,6 +161,9 @@ assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/?utm_content=F
   ['b2b/visit-offer/F02', 'b2b/open-workshop/F02']);
 assert.deepEqual(countEvents('https://pachulski.dev/automatyzacja/case-study/warsztat/?utm_content=F02', {}, '../../#kontakt').received,
   ['b2b/visit-workshop/F02', 'b2b/workshop-contact/F02']);
+const disabledReturn = countEvents(offer + 'case-study/?utm_content=F72&analytics=off&note=private', {}, '../#kontakt');
+assert.equal(disabledReturn.href, offer + '?utm_content=F72&analytics=off#kontakt');
+assert.deepEqual(disabledReturn.received, []);
 assert.match(countEvents('https://pachulski.dev/automatyzacja/?utm_source=facebook', {}, 'case-study/warsztat/').href,
   /\?utm_source=facebook$/);
 
@@ -93,4 +183,4 @@ for (const phrase of ['indywidualne podejście', 'z pasją', 'kompleksow', 'najw
   const visible = brand.replace(/<[^>]+>/g, ' ').replace(/„[^”]*”/g, ' ');
   assert.ok(!visible.toLowerCase().includes(phrase), `Stock phrase on the brand page: ${phrase}`);
 }
-console.log('Checked complete and incomplete work orders, a single missing field, the static example and the brand page.');
+console.log('Checked the booking review, campaign events, privacy controls, archived examples and brand page.');

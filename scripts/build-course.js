@@ -669,6 +669,7 @@ function build() {
   const sample = cs.find(c => c.id === 'system-design');
   if (sample) out.set(path.join(L.ROOT, 'design-system', 'index.html'), designSystemPage(sample));
   out.set(path.join(L.ROOT, 'automatyzacja', 'index.html'), require('./build-automation').automationPage());
+  out.set(path.join(L.ROOT, 'automatyzacja', 'nl', 'index.html'), require('./build-automation').automationPage('nl'));
   out.set(path.join(L.ROOT, 'automatyzacja', 'case-study', 'index.html'), require('./build-automation').casePage());
   const { WORKSHOP_PATH, workshopPage } = require('./build-workshop');
   out.set(path.join(L.ROOT, WORKSHOP_PATH, 'index.html'), workshopPage());

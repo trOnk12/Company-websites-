@@ -17,6 +17,7 @@ const MIME_TYPES = {
   '.txt':  'text/plain; charset=utf-8',
   '.svg':  'image/svg+xml',
   '.ico':  'image/x-icon',
+  '.pdf':  'application/pdf',
   '.png':  'image/png',
   '.jpg':  'image/jpeg',
   '.mp4':  'video/mp4',
