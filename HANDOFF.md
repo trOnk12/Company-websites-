@@ -2,6 +2,15 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 20 December 2026 · Keep the maths inquiry focused
+
+Removed the separate Kotlin sales pitch. Past teaching reviews still identify their subject.
+Privacy now has one plain disclosure in the footer and one opt-out checkbox. The saved preference,
+campaign and event keys are unchanged. Protected visits show a single inactive state.
+All 33 tutoring checks passed across three Chromium profiles, including disable, reload, re-enable,
+form privacy and mobile contact handoff. Course build, course, design, automation, learning and
+internal link checks passed. Native delivery remains outside the website's visibility.
+
 ## 20 December 2026 · Phone inquiry and acquisition measurement
 
 The Polish tutoring page now shows a single set of contact choices in the message preview.

@@ -183,10 +183,30 @@ test('tutoring analytics records safe campaign and funnel events, never form tex
     expect(hit.url.href).not.toContain('1234');
     expect(hit.headers.referer).toBeUndefined();
   }
-  await page.click('#analytics-optout');
+  await expect(page.locator('#pytania')).not.toContainText(/GoatCounter|statystyk/);
+  await expect(page.locator('#kotlin, a[href*="Kotlin"]')).toHaveCount(0);
+  await expect(page.locator('footer #analytics-optout')).toBeHidden();
+  await page.click('#prywatnosc > summary');
+  const optout = page.getByRole('checkbox', {name:'Pomiń moje wizyty w tej przeglądarce'});
+  await expect(optout).not.toBeChecked();
+  await optout.check();
+  await expect(page.locator('#analytics-status')).toBeEmpty();
   await page.reload();
   await page.click('#propose');
   expect(hits).toHaveLength(14);
+  await page.click('#prywatnosc > summary');
+  await expect(optout).toBeChecked();
+  await optout.uncheck();
+  await page.reload();
+  await expect.poll(() => hits.length).toBe(16);
+});
+
+test('privacy shows one clear state on a visit with analytics disabled', async ({page}) => {
+  await page.goto('/korepetycje/?analytics=off');
+  await page.locator('footer summary').click();
+  await expect(page.locator('#analytics-choice')).toBeHidden();
+  await expect(page.locator('#analytics-status')).toHaveText('Statystyki są wyłączone dla tej wizyty.');
+  await expect(page.locator('main')).not.toContainText(/GoatCounter|Uczę też programowania/);
 });
 
 test('the first screen keeps the day picker above the contact bar on a narrow phone', async ({ browser, baseURL }) => {
