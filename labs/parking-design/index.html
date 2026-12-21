@@ -128,6 +128,28 @@ return "Full"</code></pre>
   <p>Both requests pause after reading. The program lets A write first and restarts the server only after both replies arrive. A crash during a write and a lost reply are separate problems. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10">HTTP 409</a> and the <a href="https://docs.python.org/3/library/http.server.html">local test server’s limits</a>.</p>
   <p class="lab-return"><a href="#retry">Next, lose a reply after a successful booking</a></p>
 </section>
+<section class="lab-card" id="late-cancel">
+  <h2>Did the cancellation reach the database?</h2>
+  <p>Ada taps “Cancel” on Friday ticket 41. Her phone gets no reply. She changes her mind and tries to buy the same seat at the box office. Later her phone repeats the old cancellation. Can she still use her new ticket?</p>
+  <p>Start with the <a href="../../course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket">editable SQL exercise</a> to see which row changes. Then move the crash one line in the server. A commit is the step that makes a change final. Both runs lose the reply.</p>
+  <ol>
+    <li><strong>Before commit.</strong> The server changes 41 in an unfinished transaction and stops. Predict whether the clerk can sell ticket 42.</li>
+    <li><strong>After commit.</strong> The cancellation is final. Ada buys 42. Predict how many rows the retry changes if it looks for Ada in Friday B12. Now make it look for Ada’s ticket 41.</li>
+    <li><strong>Change the buyer.</strong> Ben buys 42 instead. Which mistake would you miss if you tested only Ben?</li>
+  </ol>
+  <p>Save <a href="late_cancel.py" download>the local server and test</a>. Run it with Python 3.10+ and SQLite 3.24+ in the download folder. It uses a temporary database and connects only to this computer.</p>
+  <pre><code>python3 late_cancel.py</code></pre>
+  <p>Read “Sale” as the clerk’s reply. A 201 means sold and a 409 means taken. “Retry” counts the rows changed by the second cancellation. In the history, <code>42/Ada/1</code> means Ada can use ticket 42. A final 0 means cancelled.</p>
+  <details data-ui="disclosure" data-variant="plain">
+    <summary>Compare the six runs</summary>
+    <p><strong>Before commit, both rules.</strong> The restarted service reads 41 as active. The clerk gets 409. There is no 42. The retry changes one row, ticket 41. Saturday ticket 43 stays active.</p>
+    <p><strong>After commit, Ada buys 42.</strong> The clerk gets 201. Matching buyer, show and seat cancels 42. Matching buyer and ticket 41 changes zero rows. The new sale survives only with the second rule.</p>
+    <p><strong>After commit, Ben buys 42.</strong> Both rules keep 42. Ben’s name protects him by accident. Repeat a test with the same buyer to catch the bad rule.</p>
+    <p>One changed row can mean the correct cancellation of 41 or the loss of 42. Compare the ticket numbers in the final history. In a real incident, look up the original ticket and account before interpreting a zero count. A missing ticket can also match zero rows.</p>
+  </details>
+  <p>The program reads the saved rows from another server process after the retry. It tests a process exit on either side of commit. A power cut during commit, a refund and the identity checks for a real account need separate tests.</p>
+  <p>See <a href="https://www.sqlite.org/atomiccommit.html">SQLite’s crash recovery</a> and <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">how AWS handles late requests</a>.</p>
+</section>
 <section class="lab-card" id="retry"><h2>What if the reply disappears?</h2><p>Ada sends a request, loses the response and tries again. There are two spaces here so a second charge against inventory is visible. Choose where the interruption happens and which identity the second call uses.</p>
 <form id="replay"><label>Lose the reply <select name="cut"><option value="after">After commit</option><option value="before">Before commit (abort)</option></select></label><label>Retry with <select name="identity"><option value="same">The same request ID</option><option value="new">A new request ID</option></select></label><button class="button primary">Run retry</button></form><output id="retry-output" aria-live="polite">Ready to send.</output>
 <p class="lab-return"><a href="../../course/system-design/04-retry-identity.html#try-it">Return to lesson · Retry identity</a></p></section>

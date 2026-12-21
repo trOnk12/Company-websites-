@@ -69,3 +69,24 @@ From this directory run `python3 http_confirmations.py` with Python 3.10 or late
 | Start occupied, all three rules | both skip | 409, 409 | C | None |
 
 The script asserts the faulty outcomes too. A successful run demonstrates the two defects and the repair. It does not measure live failure rates, test interrupted commits, charge a card or expose a public server. Unlike the JVM exercise above, it holds write order fixed and isolates the difference between a safe stored name and an honest reply.
+
+## Which ticket did the retry cancel?
+
+Run `python3 late_cancel.py` from this folder. The standard library starts a local HTTP server on an unused loopback port. Each schedule gets its own SQLite file. The client must see a disconnect, and the child must exit at the selected point. A different failure fails the check. A new process reads the file, accepts a second purchase attempt and handles the retry. A third process reads all the tickets. No sleeps decide the order.
+
+Before running, predict the status of the attempted sale and the active IDs in each row. Ticket 41 is Ada's original Friday B12. Ticket 42 is the attempted replacement and 43 is her Saturday B12. Both rules check the buyer and require an active ticket. The seat rule matches Friday B12. The ticket rule matches 41.
+
+| Exit relative to commit | Buyer of 42 | Rule | Sale | Retry changes | Active after restart |
+| --- | --- | --- | --- | --- | --- |
+| After | Ada | Seat | 201 | 42 | 43 |
+| After | Ada | Ticket | 201 | None | 42, 43 |
+| After | Ben | Seat | 201 | None | 42, 43 |
+| After | Ben | Ticket | 201 | None | 42, 43 |
+| Before | Ada | Seat | 409 | 41 | 43 |
+| Before | Ada | Ticket | 409 | 41 | 43 |
+
+The two rows with a single active Saturday ticket after a 409 have no Friday replacement in history. In the first row the clerk did issue 42. A final total of one cannot tell the histories apart.
+
+**Break the repair.** In a copy of the script, change only `condition = "id = 41"` to `condition = "event = 'Friday' AND seat = 'B12'"`. Leave the expectations intact. The second schedule should reject a retry count of 1 where 0 was expected. Restore the line and check all six histories again.
+
+The database keeps the cancelled row, and ticket numbers are never reused in this fixture. A real service must also verify the account, preserve the original target through offline retries and treat refunds separately. These are sequential operations with server exits on either side of commit. They do not measure simultaneous requests, disk failure during commit or real payment effects.

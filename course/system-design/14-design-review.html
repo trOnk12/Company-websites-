@@ -72,7 +72,7 @@
         <p id="builds-on-14"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
         <ul><li data-block="5"><details><summary>Puzzle 5: Where does the next page of history begin?</summary><p>A cursor must contain every field needed to identify one exact place in the sort order.</p><p><a href="05-history.html">Review puzzle 5</a></p></details></li><li data-block="11"><details><summary>Puzzle 11: What happens when payment succeeds after the hold expires?</summary><p>A late charge must not reclaim a released seat. Save one refund obligation, then keep it pending until the payment provider confirms the refund outcome.</p><p><a href="11-payment.html">Review puzzle 11</a></p></details></li></ul>
         <p class="small">Starting from zero? The blocks under this puzzle are 4 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="05-history.html">5</a> → <a href="11-payment.html">11</a>. Know them already? Start here.</p>
-      </aside>
+      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../android/00-a-running-app-is-a-process.html"><b>process</b></a> <span class="small">Android from the foundation, puzzle 0: A running app is a process</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>In the previous puzzle you checked which receipts survived by reading them one by one. Do the same here with tickets. The ticket service is the part of the app that accepts purchases. It saves each successful purchase in a database, where it can look up the ticket again later.</p>
@@ -198,6 +198,63 @@ RETURNING id;
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
+      <details class="depth-puzzle" id="go-deeper-why-did-ada-lose-her-new-ticket">
+        <summary><span class="depth-label">Go deeper</span>Why did Ada lose her new ticket?</summary>
+        <div class="depth-content">
+<p>Ada taps “Cancel” on ticket 41 for Friday B12. This <b>cancellation</b> takes away her right to use ticket 41 and frees the seat. The server saves the change and stops before replying. At the box office she changes her mind. The clerk sees a free seat and sells her ticket 42 for Friday B12. Back online, her phone sends the old cancellation again.</p>
+<p>The usher sees one buyer and one chair. The phone is trying to cancel one particular ticket. Before running the code, write down which ticket the phone means and which ticket the repeated request will actually cancel.</p>
+<p>Each row below records a sale. The columns give the ticket number, show, seat, buyer and whether the ticket still works. A 1 means yes. A 0 means no. Ticket 43 is for Saturday. It should survive every run.</p>
+<p><code>UPDATE ticket</code> changes rows in the ticket table. <code>SET active = 0</code> cancels a ticket. <code>WHERE</code> selects which rows to change. Joining the conditions with “and” requires all of them to hold. <code>RETURNING id</code> shows the number on each ticket the retry changed. The last query lists the tickets the usher will accept.</p>
+<div class="lesson-sql" data-sql-exercise>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> ticket (
+  id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>,
+  event TEXT <span class="hljs-keyword">NOT NULL</span>,
+  seat TEXT <span class="hljs-keyword">NOT NULL</span>,
+  buyer TEXT <span class="hljs-keyword">NOT NULL</span>,
+  active <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span>
+);
+<span class="hljs-keyword">CREATE</span> <span class="hljs-keyword">UNIQUE</span> INDEX one_active_seat
+<span class="hljs-keyword">ON</span> ticket(event, seat) <span class="hljs-keyword">WHERE</span> active <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;
+
+<span class="hljs-comment">-- Ada&#x27;s first cancellation already went through.</span>
+<span class="hljs-keyword">INSERT INTO</span> ticket <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">41</span>, <span class="hljs-string">&#x27;Friday&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">0</span>);
+<span class="hljs-keyword">INSERT INTO</span> ticket <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">42</span>, <span class="hljs-string">&#x27;Friday&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">1</span>);
+<span class="hljs-keyword">INSERT INTO</span> ticket <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">43</span>, <span class="hljs-string">&#x27;Saturday&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">1</span>);
+
+<span class="hljs-comment">-- The phone repeats the cancellation of ticket 41.</span>
+<span class="hljs-keyword">UPDATE</span> ticket <span class="hljs-keyword">SET</span> active <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-keyword">WHERE</span> buyer <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span> <span class="hljs-keyword">AND</span> active <span class="hljs-operator">=</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">AND</span> event <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Friday&#x27;</span> <span class="hljs-keyword">AND</span> seat <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;B12&#x27;</span>
+RETURNING id;
+
+<span class="hljs-keyword">SELECT</span> id, event, seat <span class="hljs-keyword">FROM</span> ticket
+<span class="hljs-keyword">WHERE</span> active <span class="hljs-operator">=</span> <span class="hljs-number">1</span> <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+<details class="recall"><summary>Which ticket did the retry change?</summary><p>Result 1 shows 42. Every condition matches Ada's new Friday ticket. Result 2 shows only 43. The seat rule still holds because even zero tickets satisfy “at most one”. Ada has a new ticket she can no longer use.</p></details>
+<details class="recall"><summary>Would a test with Ben buying 42 find the mistake?</summary><p>Click “Edit SQL” and change only the buyer on row 42 to Ben. Run again. Nothing matches Ada's name on Friday among the active tickets. Both 42 and 43 survive, so this test alone misses the bug.</p></details>
+<details class="recall"><summary>How do you keep 42 even when Ada buys it?</summary><p>Click “Restore original SQL” if you changed the buyer. Use the repair below in the SQL editor. Keep the buyer and active checks. Run again. Result 1 is empty because 41 is already cancelled. Result 2 contains 42 and 43. Save those two IDs as your test expectation.</p></details>
+<p>Here is the repair. Replace the four lines of the repeated request, including the line that returns the ID.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">UPDATE</span> ticket <span class="hljs-keyword">SET</span> active <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-keyword">WHERE</span> buyer <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span> <span class="hljs-keyword">AND</span> active <span class="hljs-operator">=</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">AND</span> id <span class="hljs-operator">=</span> <span class="hljs-number">41</span>
+RETURNING id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>Give each sale its own number and never reuse it. Keep that number with the pending cancellation on the phone. The server gets the buyer from the signed-in account. If it receives a cancellation twice, the second attempt cannot cancel a later purchase.</p>
+<p>What if the server stopped before it saved the cancellation? Would the clerk even be able to sell 42? <a href="/labs/parking-design/#late-cancel">Crash the local server and check both timings</a>. The browser starts with three saved rows. The local program actually stops the process.</p>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
       <details class="depth-puzzle" id="go-deeper-can-a-bigger-queue-make-a-feed-deadline">
         <summary><span class="depth-label">Go deeper</span>Can a bigger queue make a feed deadline?</summary>
         <div class="depth-content">
@@ -238,7 +295,7 @@ RETURNING id;
 <p class="fb ok opt-2"><b>Right.</b> One chair has two active claimants.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.sqlite.org/partialindex.html#unique_partial_indexes">SQLite · Unique partial indexes</a> — “SQLite requires every entry in the index to be unique.”</li><li><a href="https://www.sqlite.org/lang_upsert.html">SQLite · UPSERT</a> — explains which uniqueness checks can skip an insert.</li><li><a href="https://www.sqlite.org/lang_returning.html">SQLite · RETURNING</a> — describes returning the rows the statement changes.</li><li><a href="https://www.sqlite.org/isolation.html">SQLite · Isolation</a> — explains how separate connections take turns writing to one database.</li><li><a href="https://sre.google/sre-book/handling-overload/">Site Reliability Engineering · Handling Overload</a> — capacity, load and serving limits. The seat and feed numbers here are original exercises.</li></ul></details>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.sqlite.org/partialindex.html#unique_partial_indexes">SQLite · Unique partial indexes</a> — “SQLite requires every entry in the index to be unique.”</li><li><a href="https://www.sqlite.org/lang_upsert.html">SQLite · UPSERT</a> — explains which uniqueness checks can skip an insert.</li><li><a href="https://www.sqlite.org/lang_returning.html">SQLite · RETURNING</a> — describes returning the rows the statement changes.</li><li><a href="https://www.sqlite.org/isolation.html">SQLite · Isolation</a> — explains how separate connections take turns writing to one database.</li><li><a href="https://sre.google/sre-book/handling-overload/">Site Reliability Engineering · Handling Overload</a> — capacity, load and serving limits. The seat and feed numbers here are original exercises.</li><li><a href="https://www.sqlite.org/lang_update.html">SQLite · UPDATE</a> — “the UPDATE statement affects zero rows” when the condition matches nothing.</li><li><a href="https://www.sqlite.org/atomiccommit.html#testing_atomic_commit_behavior">SQLite · Atomic Commit</a> — how SQLite tests interrupted transactions.</li><li><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders’ Library · Making retries safe</a> — see “Late arriving requests”.</li><li>Martin Kleppmann, <em>Designing Data-Intensive Applications</em>, first edition, chapter 12, “Correctness”. The ticket numbers and failure schedules are original examples.</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Check the exact event and seat on each active ticket. Let the database enforce one active claim per pair and check what the second buyer receives.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">Now hold total capacity fixed. Can changing only the assignment of individual reads cut a driver's wait?</p>

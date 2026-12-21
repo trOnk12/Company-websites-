@@ -2,6 +2,14 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 21 December 2026 · Preserve the replacement ticket and locate the surviving listener
+
+Based on main `834323e`. [Puzzle 14](https://pachulski.dev/course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket) now lets the learner change the buyer and repair the actual SQL. Run `python3 labs/parking-design/late_cancel.py`. Three identical six-case runs and the failing mutation are recorded in [the review](_course/system-design/REVIEW.md). The child exits immediately before or after commit. Interruption inside commit, concurrent resale and real payment effects remain untested.
+
+[Linux exercise 8](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-8) adds one practice ID after the seven existing ones. Run `python3 labs/linux-open-file/activation.py` on Linux with systemd-socket-activate. Both modes passed five times. See [the trace](labs/linux-open-file/README.md#who-accepts-calls-when-the-worker-is-gone). A deployed unit and a constrained container remain separate checks. The [six-area map](_course/PROFESSIONAL-SKILLS.md) remains open, including AOSP target traces and a real Docker Engine run.
+
+Course build and lint, design, learning, automation, brand and 345-page link checks passed, including 143 exported topics. The broad browser run found eight failures in the old no-script check on Learning cards. The test now verifies the exact local copy script, empty inline content and restrictive script policy on fenced-code cards. Other cards still require no scripts. All 138 targeted checks passed after the change across desktop and two mobile Chromium profiles. The broad run and rerun overlap. No independent reader rating yet.
+
 ## 21 December 2026 · Readable code snippets
 
 The existing Highlight.js 11.11.1 dependency now highlights Markdown fences at

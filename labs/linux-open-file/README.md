@@ -78,3 +78,42 @@ its own stop policy remains a separate check.
 - [Python 3.12 subprocess](https://docs.python.org/3.12/library/subprocess.html#subprocess.Popen) documents `pass_fds`, a sequence of descriptors to “keep open between the parent and child”.
 - [Linux descriptor links](https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html) shows how a socket's inode appears under each process's `fd` directory.
 - Michael Kerrisk, [*The Linux Programming Interface*](https://man7.org/tlpi/), covers descriptor lifetime and child process startup.
+
+## Who accepts calls when the worker is gone?
+
+[Predict first in the practice chapter](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-8).
+On Linux with Python 3.9+, readable /proc entries for your own processes and
+`systemd-socket-activate` on PATH, run `python3 activation.py`. No unit files,
+privileges or preselected ports are needed. The script starts and stops its
+own local launcher. It binds a fresh IPv4 loopback listener for each run,
+hands it over as descriptor 3 and closes the test process's copy.
+
+The worker reports its process ID, the socket number behind descriptor 3,
+whether that socket is listening and the network namespace. The client
+closes first. Compare the number to the original listener **in that run**.
+The numbers are assigned at runtime.
+
+| Observation | Default | With `--accept` |
+| --- | --- | --- |
+| First worker PID compared with launcher | Same | Different |
+| Worker descriptor 3 | Original listener | Connection for one client |
+| Worker reports listening | 1 | 0 |
+| Bind immediately after worker exit | Succeeds | EADDRINUSE |
+| Proof of service | Replacement reads a byte | Another worker replies before the launcher stops. Replacement then reads a byte. |
+
+On 21 December 2026 both paths passed five consecutive runs with Linux
+6.18.64, systemd 257.13 and Python 3.12.16. In the first default run process
+9 used listener 58110. With `--accept`, launcher 10 kept listener 58120,
+worker 11 reported socket 56133 and worker 12 answered the second request.
+The probe verified that launcher 10 retained a descriptor for 58120 after
+worker 11 exited. A failed bind alone would not have identified the owner.
+
+This checks the activation utility on one host. It does not start a system
+service, demonstrate a deployed unit's stop policy or cross a container
+network boundary. Keep the listener identity separate from a reused
+descriptor number when investigating a real service.
+
+- [systemd-socket-activate(1)](https://man7.org/linux/man-pages/man1/systemd-socket-activate.1.html) says the launcher can “pass the connection socket”.
+- [sd_listen_fds(3)](https://man7.org/linux/man-pages/man3/sd_listen_fds.3.html) describes the inherited descriptors beginning at 3.
+- [proc_pid_fd(5)](https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html) shows the format of socket links.
+- Michael Kerrisk, *The Linux Programming Interface*, chapters 56 and 60, for listening sockets and server design.

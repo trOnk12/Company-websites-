@@ -102,6 +102,59 @@ The drill sends exactly two buyers, so both fit the two-ticket capacity. It omit
 
 This drill tests two database connections. The service must still handle a lost reply after commit and payment after a hold expires. Those cases are covered in the earlier booking and payment puzzles.
 
+## Go deeper: Why did Ada lose her new ticket?
+
+Ada taps “Cancel” on ticket 41 for Friday B12. This **cancellation** takes away her right to use ticket 41 and frees the seat. The server saves the change and stops before replying. At the box office she changes her mind. The clerk sees a free seat and sells her ticket 42 for Friday B12. Back online, her phone sends the old cancellation again.
+
+The usher sees one buyer and one chair. The phone is trying to cancel one particular ticket. Before running the code, write down which ticket the phone means and which ticket the repeated request will actually cancel.
+
+Each row below records a sale. The columns give the ticket number, show, seat, buyer and whether the ticket still works. A 1 means yes. A 0 means no. Ticket 43 is for Saturday. It should survive every run.
+
+`UPDATE ticket` changes rows in the ticket table. `SET active = 0` cancels a ticket. `WHERE` selects which rows to change. Joining the conditions with “and” requires all of them to hold. `RETURNING id` shows the number on each ticket the retry changed. The last query lists the tickets the usher will accept.
+
+```sql run
+CREATE TABLE ticket (
+  id INTEGER PRIMARY KEY,
+  event TEXT NOT NULL,
+  seat TEXT NOT NULL,
+  buyer TEXT NOT NULL,
+  active INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX one_active_seat
+ON ticket(event, seat) WHERE active = 1;
+
+-- Ada's first cancellation already went through.
+INSERT INTO ticket VALUES (41, 'Friday', 'B12', 'Ada', 0);
+INSERT INTO ticket VALUES (42, 'Friday', 'B12', 'Ada', 1);
+INSERT INTO ticket VALUES (43, 'Saturday', 'B12', 'Ada', 1);
+
+-- The phone repeats the cancellation of ticket 41.
+UPDATE ticket SET active = 0
+WHERE buyer = 'Ada' AND active = 1
+  AND event = 'Friday' AND seat = 'B12'
+RETURNING id;
+
+SELECT id, event, seat FROM ticket
+WHERE active = 1 ORDER BY id;
+```
+
+- Which ticket did the retry change?::Result 1 shows 42. Every condition matches Ada's new Friday ticket. Result 2 shows only 43. The seat rule still holds because even zero tickets satisfy “at most one”. Ada has a new ticket she can no longer use.
+- Would a test with Ben buying 42 find the mistake?::Click “Edit SQL” and change only the buyer on row 42 to Ben. Run again. Nothing matches Ada's name on Friday among the active tickets. Both 42 and 43 survive, so this test alone misses the bug.
+- How do you keep 42 even when Ada buys it?::Click “Restore original SQL” if you changed the buyer. Use the repair below in the SQL editor. Keep the buyer and active checks. Run again. Result 1 is empty because 41 is already cancelled. Result 2 contains 42 and 43. Save those two IDs as your test expectation.
+
+Here is the repair. Replace the four lines of the repeated request, including the line that returns the ID.
+
+```sql
+UPDATE ticket SET active = 0
+WHERE buyer = 'Ada' AND active = 1
+  AND id = 41
+RETURNING id;
+```
+
+Give each sale its own number and never reuse it. Keep that number with the pending cancellation on the phone. The server gets the buyer from the signed-in account. If it receives a cancellation twice, the second attempt cannot cancel a later purchase.
+
+What if the server stopped before it saved the cancellation? Would the clerk even be able to sell 42? [Crash the local server and check both timings](https://pachulski.dev/labs/parking-design/#late-cancel). The browser starts with three saved rows. The local program actually stops the process.
+
 ## Go deeper: Can a bigger queue make a feed deadline?
 
 A feed is the list of recent posts a reader sees. Suppose the service saves a separate feed entry for every follower when an author publishes. The writer is the part of the service that saves those entries. Its queue holds the entries still waiting to be saved. One author has 2,000,000 followers. Each follower needs one saved entry before they can see the post. The deadline is ten seconds.
@@ -139,3 +192,7 @@ Pass when you can state the promise, produce evidence that breaks it, and defend
 - [SQLite · RETURNING](https://www.sqlite.org/lang_returning.html) — describes returning the rows the statement changes.
 - [SQLite · Isolation](https://www.sqlite.org/isolation.html) — explains how separate connections take turns writing to one database.
 - [Site Reliability Engineering · Handling Overload](https://sre.google/sre-book/handling-overload/) — capacity, load and serving limits. The seat and feed numbers here are original exercises.
+- [SQLite · UPDATE](https://www.sqlite.org/lang_update.html) — “the UPDATE statement affects zero rows” when the condition matches nothing.
+- [SQLite · Atomic Commit](https://www.sqlite.org/atomiccommit.html#testing_atomic_commit_behavior) — how SQLite tests interrupted transactions.
+- [AWS Builders’ Library · Making retries safe](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) — see “Late arriving requests”.
+- Martin Kleppmann, *Designing Data-Intensive Applications*, first edition, chapter 12, “Correctness”. The ticket numbers and failure schedules are original examples.

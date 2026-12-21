@@ -44,3 +44,14 @@ The first reader scored the scheduler exercise 4/10. The exercise did not say wh
 ## 19 December 2026 · Trace an inherited TCP listener
 
 The fresh reader scored the exercise 8/10 after seeing the lesson with its answer. The final wording names the descriptor explicitly, asks for the ownership and bind result in each run, and says which original processes still hold the socket. Five runs in each mode verified the prediction, and both of the earlier close-order exercises passed.
+
+## 21 December 2026 · A worker exits but the port stays busy
+
+Practice chapter 7 now ends with a separate activation check. It builds on
+the existing shared-descriptor drill. The learner compares the two socket
+numbers and proves who handles a second call before stopping the test
+launcher. A descriptor number alone would be ambiguous. The [run record](../../labs/linux-open-file/README.md#who-accepts-calls-when-the-worker-is-gone)
+contains the two observed handoffs and limits. Desktop and both mobile
+Chromium profiles exercised a hint and both answer paths and progress across
+reload for the last two activities. Clarity lint passed. No independent
+learner score or deployed system service result is claimed.

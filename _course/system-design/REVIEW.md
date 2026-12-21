@@ -136,3 +136,19 @@ Puzzle 00 now shows the three-line question before the setup. A worked row conne
 ## 4 December 2026 · A value of zero and an update of zero rows
 
 The fresh learner scored puzzle 03 at 8/10 overall and the optional drill at 9/10. They predicted all four results and answered all three existing quiz questions. The review prompted explanations of the setup and result column names, an ordinary read during an unfinished write, and the alternative for the two-row duty check. The technical reviewer independently ran the exact SQLite worker and checked the edits, reset behavior and assertions. Their feedback qualified the warning about a separate count. The diagram, slug and main questions were retained.
+
+## 21 December 2026 · Cancel one sale, preserve its replacement
+
+The old seat test could pass while a stale cancellation removed a later
+purchase. The new optional step compares the exact ID returned by the
+update with the tickets still valid for entry. A test with Ben alone misses
+the defect. The browser test changes the buyer, restores Ada and executes
+the displayed repair verbatim. It also checks the previous completion list
+after a reload. The chapter and local lab had no page-width overflow at
+320, 390 and 1440 pixels. Inspected both 320-pixel views.
+
+Three runs of all six [process exit schedules](../../labs/parking-design/README.md#which-ticket-did-the-retry-cancel)
+produced identical output on Python 3.12.16 and SQLite 3.55.0. Replacing
+the ID condition with the seat condition failed on the second schedule,
+which expected zero changes and saw one. Clarity lint passed. No new
+diagram, independent learner score, payment or mid-commit result.

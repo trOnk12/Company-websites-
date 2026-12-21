@@ -99,3 +99,43 @@ test('both replies agree with the stored owner only under the correct rule or se
     }
   }
 });
+
+test('a late cancellation must spare the new ticket even when the buyer is unchanged', async ({ page }) => {
+  const lab = page.locator('#late-cancel');
+  await lab.getByText('Compare the six runs').click();
+  await expect(lab.getByText(/Ben’s name protects/)).toBeVisible();
+  const script = await page.request.get('/labs/parking-design/late_cancel.py');
+  expect(script.ok()).toBeTruthy();
+  expect(await script.text()).toContain('def run(path, rule, crash, buyer)');
+  const key = 'course:system-design:done';
+  const saved = ['00-promise', '03-conditional-write'];
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [key, saved]);
+  await lab.getByRole('link', { name: 'editable SQL exercise' }).click();
+  const section = page.locator('#go-deeper-why-did-ada-lose-her-new-ticket');
+  const sql = section.locator('[data-sql-exercise]');
+  const run = sql.getByRole('button', { name: 'Run SQL' });
+  const result = sql.locator('[data-output] table');
+  const editor = sql.getByRole('textbox');
+  const surviving = ['42', 'Friday', 'B12', '43', 'Saturday', 'B12'];
+  await run.click();
+  await expect(result.first().getByRole('cell')).toHaveText(['42']);
+  await expect(result.last().getByRole('cell')).toHaveText(['43', 'Saturday', 'B12']);
+  await sql.getByRole('button', { name: 'Edit SQL' }).click();
+  const original = await editor.inputValue();
+  await editor.fill(original.replace("42, 'Friday', 'B12', 'Ada'", "42, 'Friday', 'B12', 'Ben'"));
+  await run.click();
+  await expect(result.last().getByRole('cell')).toHaveText(surviving);
+  await expect(result.first().getByRole('cell')).toHaveCount(0);
+  await sql.getByRole('button', { name: 'Restore original SQL' }).click();
+  await expect(editor).toHaveValue(original);
+  const repair = await section.locator('pre code').last().textContent();
+  await editor.fill(original.replace(/UPDATE ticket[^;]+;/, repair));
+  await run.click();
+  await expect(result.last().getByRole('cell')).toHaveText(surviving);
+  await expect(result.first().getByRole('cell')).toHaveCount(0);
+  await page.reload();
+  await expect(run).toBeVisible();
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key)).toEqual(saved);
+  await section.getByRole('link', { name: /Crash the local server/ }).click();
+  await expect(page).toHaveURL(/\/labs\/parking-design\/#late-cancel$/);
+});

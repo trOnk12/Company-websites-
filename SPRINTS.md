@@ -13,6 +13,13 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 21 December 2026 · Retried cancellations and socket activation
+
+- [x] Repair a cancellation by sale ID in puzzle 14. Force a disconnect before or after commit, repeat with another buyer and verify all ticket IDs after restart.
+- [x] Add an eighth Linux resource exercise. Compare two activation modes and prove the replacement serves a request. Preserve the earlier practice IDs.
+- [x] Rebuild the course and vaults. Check both drills, links, presentation, progress and the local snippet-script restriction.
+- [ ] Obtain independent learner evidence, test concurrent resale with payment reconciliation and repeat the socket check under a deployed unit's stop policy.
+
 ## Code presentation (21 December 2026)
 
 - [x] Reuse Highlight.js at build time for course and learning fences; readable plain text fallback.
