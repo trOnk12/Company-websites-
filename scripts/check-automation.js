@@ -125,7 +125,7 @@ nlVisit.click('reservering.pdf');
 nlVisit.copied();
 assert.deepEqual(nlVisit.received, ['b2b/visit-offer-nl/F74','b2b/booking-fix/F74','b2b/open-report/F74','b2b/contact-copy/F74']);
 assert.equal(nlVisit.href, offer + '?utm_content=F74&utm_source=linkedin');
-for (const code of ['F71', 'F72', 'F73']) {
+for (const code of ['F71', 'F72', 'F73', 'F75', 'F76']) {
   const visit = analytics(offer + `?utm_content=${code.toLowerCase()}&utm_source=SECRET&note=private`);
   visit.click('https://example.org/automatyzacja/przeglad-rezerwacji.pdf');
   visit.click('https://example.org/automatyzacja/#przyklad');

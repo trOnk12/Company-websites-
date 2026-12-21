@@ -2,6 +2,7 @@
 title: One tap, two trips and three passing tests
 date: 2026-12-21
 status: budding
+review: F75
 blocks: [sysdesign/retry-without-charging-twice]
 tags: [mobile, AI tools, Playwright]
 summary: An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.

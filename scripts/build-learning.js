@@ -160,6 +160,7 @@ function checkCard(card, terms) {
   if (meta.date && !/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) fail(file, 'date must be YYYY-MM-DD');
   if (meta.status && !STATUSES.includes(meta.status)) fail(file, `status must be one of ${STATUSES.join(', ')}`);
   if (!Array.isArray(meta.tags) || !meta.tags.length) fail(file, 'frontmatter needs tags: [a, b]');
+  if (meta.review && !/^F[0-9]{2,3}$/.test(meta.review)) fail(file, 'invalid review campaign code');
   const titles = sections.map(s => s.title);
   for (const r of REQUIRED) if (!titles.includes(r)) fail(file, `missing section "## ${r}"`);
   const sources = sections.find(s => s.title === 'Sources');
@@ -268,7 +269,12 @@ ${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
       <p class="lede">${inline(meta.summary, ctx)}</p>
       ${buildsOn(meta.blocks, card.file)}
 ${body}
-${back}    </article>`,
+${back}${meta.review ? `      <section aria-labelledby="more-notes">
+        <h2 id="more-notes">Follow the experiments</h2>
+        <p>Get new <a href="./">engineering notes</a> in your reader with the <a href="feed.xml" type="application/atom+xml">Atom feed</a>, or <a href="https://github.com/trOnk12">follow Mateusz on GitHub</a>.</p>
+        <p>Need a second pair of eyes on one flow in your app? <a href="../#contact">Describe the failing step in English</a> or see the review in <a hreflang="pl" href="../automatyzacja/?utm_content=${meta.review}">Polish</a> or <a hreflang="nl" href="../automatyzacja/nl/?utm_content=${meta.review}">Dutch</a>.</p>
+      </section>
+` : ''}    </article>`,
   });
 }
 
@@ -283,13 +289,14 @@ function indexPage(cards) {
         </li>`).join('\n');
   return page({
     title: 'Learning – Mateusz Pachulski',
-    description: 'Short cards on things I learned as an Android engineer: the gap I had, what made it click, and how I checked it.',
+    description: 'Hands-on engineering notes about AI coding tools, Android, Kotlin and mobile systems. Reproduce the failure, inspect the evidence and test the fix.',
     canonical: `${SITE}/learning/`,
     body: `    <section class="hero" aria-labelledby="learning-heading">
       <div class="wrap narrow">
         <p class="eyebrow">Learning log</p>
         <h1 id="learning-heading">Things I didn’t understand, until I did</h1>
-        <p class="lede">I learn by finding the piece I’m missing and fitting it into what I already know. Each card is one of those pieces: the gap, what made it click, and how I checked it. They start as seedlings and grow when I come back to them.</p>
+        <p class="lede">I test what happens between a phone and a server when something goes wrong. Each note includes the question that tripped me up and a way to check the answer.</p>
+        <p>Follow new notes on mobile systems and AI tools. Add the <a href="feed.xml" type="application/atom+xml">Atom feed</a> to your reader or <a href="https://github.com/trOnk12">follow me on GitHub</a>.</p>
       </div>
     </section>
     <section class="section" aria-labelledby="cards-heading">
@@ -342,7 +349,7 @@ function feed(cards) {
   <author><name>Mateusz Pachulski</name></author>
 ${cards.map(c => `  <entry>
     <title>${esc(c.meta.title)}</title>
-    <link href="${SITE}/learning/${c.slug}"/>
+    <link href="${SITE}/learning/${c.slug}.html"/>
     <id>${SITE}/learning/${c.slug}</id>
     <updated>${c.meta.date}T00:00:00Z</updated>
     <summary>${esc(c.meta.summary)}</summary>
