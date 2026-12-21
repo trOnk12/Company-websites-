@@ -20,6 +20,8 @@ Status meanings:
 
 ## Completion rule
 
+For SQL and system design, [two real HTTP replies and a restart](../labs/parking-design/http_confirmations.py) test three policies under one fixed schedule. Predict which driver will receive a false confirmation, then compare both responses with a fresh process reading the same SQLite file. Change the reply rule to accept zero changed rows and show which assertion fails. Repeat with an occupied space. [Instructions and answer key](../labs/parking-design/README.md#reconcile-two-http-replies-after-a-restart). A restart after both responses leaves crash recovery during commit and payment reconciliation open.
+
 The [conditional-write SQL bridge](system-design/03-conditional-write.md) records foundational transfer evidence for SQL and system design. The learner predicts four results from the same lot, removes only the write guard to reproduce a negative counter and repairs the query before testing one remaining space. This controlled SQLite example does not qualify performance or concurrent application behavior.
 
 For SQL and system design, the [restore verification exercise](system-design/13-recovery.md) tests exact receipt IDs and amounts in both directions. The [native drill](../labs/postgres-isolation/README.md#restore-a-receipt-deleted-by-mistake) supplies two recovery targets and a later sale to reconcile. The production acceptance evidence is a timed restore from remote storage and agreement with the verified sales history at reopening.

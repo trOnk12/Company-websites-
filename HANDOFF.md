@@ -2,6 +2,36 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 21 December 2026 · Service links and the two-client booking exercise
+
+Base 63b7383. Keep the English CV and course paths in the opening section. The
+menu and footer link to the Polish and Dutch review. Both pages explain the
+single scenario, report and one retest after the customer's change. Email
+opens a draft asking about feasibility and timing. Leave the personal LinkedIn
+profile alone. No new business account, public announcement or outreach in
+this iteration. Campaign codes do not establish that a post was published.
+
+[After a restart](https://pachulski.dev/labs/parking-design/#after-restart)
+adds a Python standard library exercise with two HTTP clients, two SQLite
+connections and a fresh server process. Three repeated runs matched the
+[expected table](labs/parking-design/README.md#reconcile-two-http-replies-after-a-restart).
+Accepting zero rows in a test copy trips the reply assertion even though
+A still owns the space. Both requests finish before shutdown. Interrupted
+commits, payments and resale across restarts remain open. No progress keys
+changed. Edit the HTML in `scripts/lab-templates/reservation.html`.
+
+Reconstructed build inputs from the Pages artifact and matching Git blobs.
+Course lint, generator checks (341 outputs, including 15 vaults), design,
+service, brand (15 tests), learning (7 cards) and 365 pages with 142 exported
+topics passed. Local QtWebEngine checks covered PL, NL, the home navigation
+and the lab at eight widths from 320 to 1440 px, with the home tracking image
+omitted locally. Review caught a duplicate restart ID and narrow-screen
+overflow in the legacy menu. Both were fixed and retested. The original Start
+over control keeps its ID. 23 browser-independent checks ran with the bundled
+Playwright 1.62.1 runner. Ten browser cases could not launch Chromium here.
+Run `npm ci`, `npm run install:browsers` and `npm run verify` on a full checkout
+to check the pinned version and the native popover in Chromium.
+
 ## 20 December 2026 · One feature review in Polish and Dutch
 
 Base 592355d. The [PL](automatyzacja/) and [NL](automatyzacja/nl/) pages share

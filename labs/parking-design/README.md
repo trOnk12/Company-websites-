@@ -56,3 +56,16 @@ Complete the [three case studies and review rubric](cases.md), then the [JVM gra
 ## Check the replies as well as the owner
 
 Run `python3 labs/parking-design/confirmations.py` without installing packages. The ordered SQLite model uses one connection and two actions per driver. It checks all six orders for each of three write and reply rules. AABB and BBAA hide both bugs. The other four orders expose both of them. A previously booked space stays booked in 18 control runs. See [the exercise](https://pachulski.dev/labs/parking-design/#confirmations) and [the finding](https://pachulski.dev/measured/findings/#two-confirmations). These are deterministic schedules, not a traffic estimate or an AI evaluation.
+
+## Reconcile two HTTP replies after a restart
+
+From this directory run `python3 http_confirmations.py` with Python 3.10 or later. [Predict the result](https://pachulski.dev/labs/parking-design/#after-restart) before reading the table. The program starts two clients against a loopback server. Each handler reads through its own SQLite connection. Both reads finish before A writes, then B writes. Each write commits separately. After collecting both replies, the program stops the server process, starts another on the same file and reads the owner over HTTP.
+
+| Rule | A and B changed rows | A and B HTTP status | Owner after restart | False promise |
+| --- | --- | --- | --- | --- |
+| Overwrite, check count | 1, 1 | 200, 200 | B | A |
+| Guard write, ignore count | 1, 0 | 200, 200 | A | B |
+| Guard write, check count | 1, 0 | 200, 409 | A | None |
+| Start occupied, all three rules | both skip | 409, 409 | C | None |
+
+The script asserts the faulty outcomes too. A successful run demonstrates the two defects and the repair. It does not measure live failure rates, test interrupted commits, charge a card or expose a public server. Unlike the JVM exercise above, it holds write order fixed and isolates the difference between a safe stored name and an honest reply.

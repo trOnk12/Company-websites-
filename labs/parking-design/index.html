@@ -103,6 +103,31 @@ return "Full"</code></pre>
     <p>Read how <a href="https://www.sqlite.org/lang_update.html">SQLite selects rows</a> and how Python reports <a href="https://docs.python.org/3.12/library/sqlite3.html#sqlite3.Cursor.rowcount">rowcount</a>.</p>
   </details>
 </section>
+<section class="lab-card" id="after-restart">
+  <h2>After a restart, can you tell who got a false promise?</h2>
+  <p>You are helping a driver with a booking. The server has restarted. Its only record says Ada owns the last space. Ben shows you a screenshot saying “Confirmed”. Can both be telling the truth?</p>
+  <p><strong>Predict.</strong> Two requests see a free space. Ada writes first. Ben’s update changes zero rows. The server treats a finished command as a success. Write down what each phone receives and whose name a fresh server will read.</p>
+  <p><strong>Run.</strong> Save <a href="http_confirmations.py" download>the two-client experiment</a> and run this command in the download folder with Python 3.10 or later. No packages or accounts are needed.</p>
+  <pre><code>python3 http_confirmations.py</code></pre>
+  <p>Look at the second run. A is Ada and B is Ben. Each phone is a separate HTTP client. In this example <code>200 confirmed</code> promises a space and <code>409 full</code> means the request conflicts with an existing booking. “Rows changed” comes from the database, “HTTP reply” is what the client actually received.</p>
+  <details data-ui="disclosure" data-variant="plain">
+    <summary>Compare the replies with the saved name</summary>
+    <ol>
+      <li><strong>Overwrite.</strong> Both writes change one row. Both phones get a confirmation. Ben replaces Ada, so the new server reads B. Checking the row count alone misses the error.</li>
+      <li><strong>Protect the name.</strong> The extra SQL condition stops Ben from replacing Ada. The new server reads A. Ben still receives a confirmation because the server ignores the zero. This explains the screenshot.</li>
+      <li><strong>Protect the promise.</strong> The same database change now produces a different reply. Ben gets <code>409 full</code>. Ada alone gets <code>200 confirmed</code>. The new server still reads A.</li>
+    </ol>
+    <p>Notice that a test which only reads the final name cannot tell runs two and three apart. Collect both replies before you stop the server. Then start a new process on the same file and check that the only confirmed name matches the stored name.</p>
+  </details>
+  <p><strong>Break it yourself.</strong> In a copy of the file, replace <code>changed == 1</code> with <code>changed &gt;= 0</code> in the reply rule. Which phone gets a different reply? Does the saved owner change? Write your prediction, then run the copy.</p>
+  <details data-ui="disclosure" data-variant="plain">
+    <summary>Read the failure and repair the rule</summary>
+    <p>Look for an <code>AssertionError</code> in the <code>check</code> case. The test stopped because a reply differed from the expected one. Ben got <code>200 confirmed</code> instead of <code>409 full</code>. Zero now counts as success. Ada still owns the space. Restore <code>changed == 1</code> and run again.</p>
+    <p>Why also start with C in the space? A rule that always picks one winner could pass a race for a free space. When C already owns it, both requests must fail and C must keep it.</p>
+  </details>
+  <p>Both requests pause after reading. The program lets A write first and restarts the server only after both replies arrive. A crash during a write and a lost reply are separate problems. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10">HTTP 409</a> and the <a href="https://docs.python.org/3/library/http.server.html">local test server’s limits</a>.</p>
+  <p class="lab-return"><a href="#retry">Next, lose a reply after a successful booking</a></p>
+</section>
 <section class="lab-card" id="retry"><h2>What if the reply disappears?</h2><p>Ada sends a request, loses the response and tries again. There are two spaces here so a second charge against inventory is visible. Choose where the interruption happens and which identity the second call uses.</p>
 <form id="replay"><label>Lose the reply <select name="cut"><option value="after">After commit</option><option value="before">Before commit (abort)</option></select></label><label>Retry with <select name="identity"><option value="same">The same request ID</option><option value="new">A new request ID</option></select></label><button class="button primary">Run retry</button></form><output id="retry-output" aria-live="polite">Ready to send.</output>
 <p class="lab-return"><a href="../../course/system-design/04-retry-identity.html#try-it">Return to lesson · Retry identity</a></p></section>
