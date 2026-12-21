@@ -48,11 +48,16 @@ test.describe('Learning log', () => {
       const sources = await page.locator('#sources ~ ul a, #sources + ul a').evaluateAll(as => as.map(a => a.href));
       expect(sources.length).toBeGreaterThan(0);
       sources.forEach(s => expect(s).toMatch(/^https:\/\//));
-      // Honest about how it was made, and still no scripts.
+      // Only cards with code fences may load the local copy control.
       await expect(page.locator('footer')).toContainText('Drafted with AI');
-      expect(await page.locator('script').count()).toBe(0);
+      const markdown = fs.readFileSync(path.join(ROOT, '_learning', slug + '.md'), 'utf8');
+      const hasCode = /^```/m.test(markdown);
+      const scripts = await page.locator('script').evaluateAll(nodes =>
+        nodes.map(node => ({ src: node.getAttribute('src'), defer: node.defer, text: node.textContent })));
+      expect(scripts).toEqual(hasCode ? [{ src: '../snippets.js', defer: true, text: '' }] : []);
       const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', el => el.content);
-      expect(csp).toContain("script-src 'none'");
+      const directives = csp.split(';').map(d => d.trim()).filter(d => d.startsWith('script-src'));
+      expect(directives).toEqual([hasCode ? "script-src 'self'" : "script-src 'none'"]);
     });
   }
 
