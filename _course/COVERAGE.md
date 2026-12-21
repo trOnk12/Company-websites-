@@ -4,7 +4,7 @@ Editorial review, 21 November 2026. The scope is the 13 catalog courses, their p
 
 The cross-course [verifiable engineering skills map](PROFESSIONAL-SKILLS.md) now tracks AOSP, Linux, Docker, Kafka, SQL and distributed system design from foundations through runnable failures and professional acceptance evidence.
 
-The [December catalog review](LESSON-REVIEW.md) covers 15 courses, 205 main-path puzzle openings and quizzes, and all 140 practice lessons that existed at its baseline. The [security roadmap](security/ROADMAP.md) includes a verified local logging exercise and separate device and deployment evidence still to collect.
+The [December catalog review](LESSON-REVIEW.md) covers 15 courses, 205 main-path puzzle openings and quizzes, and all 140 practice lessons that existed at its baseline. The [security roadmap](security/ROADMAP.md) includes a verified local logging exercise and an [eight-case TLS 1.3 rotation lab](../labs/tls-pinning/README.md). Actual Android trust configuration and deployment evidence remain open.
 
 The [distributed recovery puzzle](system-design/13-recovery.md) gives SQL and system design learners a checked transfer exercise. They distinguish wrong IDs, wrong amounts and a matching restore, then identify the evidence for a sale confirmed after the stopping point. Remote-backup recovery and full service interruption timing remain open.
 

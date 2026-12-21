@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="When does certificate pinning actually stop HTTPS? Predict eight TLS 1.3 results and reproduce them with a local OpenSSL and Python lab.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Why would a valid certificate fail? · TLS pinning lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/tls-pinning/">
+  <meta property="og:title" content="Why would a valid certificate fail? Eight real TLS checks">
+  <meta property="og:description" content="Test trust, hostname verification, leaf public-key pins and rotation. Predict the result, run it locally, see whether HTTP ever reaches the server.">
+  <meta property="og:url" content="https://pachulski.dev/labs/tls-pinning/">
+  <meta property="og:type" content="article">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../lab.css">
+  <script src="predict.js" defer></script>
+</head>
+<body>
+<main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/security/chapter-keys-and-protected-data-on-a-phone.html#lesson-3">Security</a></nav>
+    <header class="lab-intro">
+      <h1>Why would a valid certificate fail?</h1>
+      <p class="lede">Your checkout app works on Friday. The server rotates its certificate on Monday. The browser still connects. The app does not. Find the check that stops it.</p>
+      <p>Start with the <a href="../../course/security/08-tls-the-blocks-together.html">TLS foundation lesson</a> if the handshake is unfamiliar. This exercise uses only generated certificates and a local test endpoint.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="gate">
+      <h2 id="gate">1. Three separate decisions</h2>
+      <p>The app expects <code>checkout.test</code>. A server presents a certificate containing a public key and its authorized names. A certificate authority (CA) signs that certificate. During TLS, the server also proves possession of the private key matching the certified public key.</p>
+      <ol>
+        <li><strong>Trust:</strong> Can the client validate the certificate to an authority it trusts, including signatures and validity?</li>
+        <li><strong>Name:</strong> Is the certificate authorized for the expected name, checkout.test?</li>
+        <li><strong>Pin:</strong> If the app has a pin policy, is the public key in the allowed set?</li>
+      </ol>
+      <p>The first two are standard TLS identity validation checks. They do not require a pin. The third is an additional client policy; it cannot replace the first two. This lab checks only the server's own certificate (the leaf certificate). Android's network security configuration can match pins against public keys anywhere in the validated chain.</p>
+      <pre><code>Trusted authority? ─ no ─ stop
+        │ yes
+Expected name? ──── no ─ stop
+        │ yes
+Pin allowed? ────── no ─ stop
+        │ yes / no policy
+      Send HTTP</code></pre>
+      <p>These are logical conditions, not a promise about which internal TLS check executes first. In this example, a failed pin is found after the successful TLS handshake but before the application sends its HTTP request.</p>
+    </section>
+    <section class="lab-card" aria-labelledby="keys">
+      <h2 id="keys">2. Change the certificate or change the key?</h2>
+      <p>Imagine the expected key is A. Its certificate has a serial number and expiry date. Renewing the certificate can change those fields and the issuer's signature while retaining A. A new key B changes the public key itself.</p>
+      <p>A leaf public-key pin is a SHA-256 hash of the encoded public key and its algorithm description. That encoding is called SubjectPublicKeyInfo (SPKI). Base64 is just a text representation of the hash. It is not encryption.</p>
+      <pre><code>Certificate 101: key A, serial 101
+Certificate 102: key A, serial 102
+Certificate 103: key B, serial 103
+
+Hash the whole certificate:
+  101 differs from 102
+
+Hash the public-key encoding:
+  101 matches 102
+  103 differs</code></pre>
+      <p>Predict which renewed certificate still works with a pin to A. The real lab generates all three certificates and checks these relationships. It does not derive a trusted pin by asking an untrusted connection what key it has.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check the renewal prediction</summary>
+        <p>101 and 102 both match the pin to A. 103 needs B to be allowed. The certificates are different even when their SPKI pins match.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">3. Predict the failure before sending the request</h2>
+      <p>All certificates are valid in time, and the endpoints possess the corresponding private keys. The two test roots are Root A and Root B; endpoint keys A, B and X are separate from the roots. Only the named roots are trusted for each case.</p>
+      <div id="prediction-controls" hidden>
+        <form id="prediction-form" aria-label="Predict a TLS result">
+          <label>Scenario
+            <select id="scenario">
+              <option value="original">Original certificate</option>
+              <option value="renewed">Renewed certificate, same key</option>
+              <option value="old">New key, old app</option>
+              <option value="backup">New key, backup pin</option>
+              <option value="normal">Other trusted issuer, no pins</option>
+              <option value="pinned">Other trusted issuer, pins A/B</option>
+              <option value="name">Incorrect hostname, correct pin</option>
+              <option value="chain">Untrusted issuer, correct pin</option>
+            </select>
+          </label>
+          <p id="scenario-description" aria-live="polite"></p>
+          <label>What happens?
+            <select id="prediction" required>
+              <option value="">Choose your prediction</option>
+              <option value="accepted">HTTP reaches the server</option>
+              <option value="chain-rejected">Certificate trust check fails</option>
+              <option value="name-rejected">Hostname check fails</option>
+              <option value="pin-rejected">Public-key pin check fails</option>
+            </select>
+          </label>
+          <button type="submit" class="button primary" data-ui="action" data-variant="primary">Check prediction</button>
+        </form>
+        <div id="result" role="status" aria-atomic="true"></div>
+        <p class="small">This local browser model checks the three conditions. The downloaded program below performs the actual TLS handshakes.</p>
+      </div>
+      <div id="prediction-fallback">
+        <p>Predict each scenario before opening the table. Assume the expected name and Root A are used unless stated otherwise.</p>
+        <ol>
+          <li>Original A, pin A.</li><li>Renewed certificate with A, pin A.</li>
+          <li>Rotated key B, only pin A.</li><li>Rotated key B, pins A and B.</li>
+          <li>Certificate with X signed by Root B; both roots trusted, no pins.</li>
+          <li>Same X and trust configuration, pins A and B.</li>
+          <li>Certificate for other.test, key A, pin A.</li>
+          <li>Certificate signed by untrusted Root B, key A, pin A.</li>
+        </ol>
+      </div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare all eight observed results</summary>
+        <div class="table-wrap">
+          <table>
+            <caption>Real TLS 1.3 trials; HTTP requests counted by the endpoint.</caption>
+            <thead><tr><th scope="col">Scenario</th><th scope="col">Result</th><th scope="col">HTTP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Original A</th><td>Accepted</td><td>1</td></tr>
+              <tr><th scope="row">Renewed A</th><td>Accepted</td><td>1</td></tr>
+              <tr><th scope="row">B, only pin A</th><td>Pin fails</td><td>0</td></tr>
+              <tr><th scope="row">B, pins A/B</th><td>Accepted</td><td>1</td></tr>
+              <tr><th scope="row">Trusted X, no pins</th><td>Accepted</td><td>1</td></tr>
+              <tr><th scope="row">Trusted X, pins A/B</th><td>Pin fails</td><td>0</td></tr>
+              <tr><th scope="row">Wrong name, A</th><td>Name fails</td><td>0</td></tr>
+              <tr><th scope="row">Untrusted root, A</th><td>Trust fails</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Look at rows 5 and 6. The presented name, certificate chain and private-key proof are valid in both. The client explicitly trusts the alternative CA in this local test. Only the extra pin policy differs. This models an unexpected but otherwise valid credential; it is not an interception of a real service.</p>
+        <p>Rows 7 and 8 have the correct public key but fail standard identity validation. A pin cannot repair either failure.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">4. Run the real TLS experiment</h2>
+      <p>Save <a href="rotation.py" download>rotation.py</a> to your machine. It uses Python 3.12 and the OpenSSL command-line tool. Every connection goes to 127.0.0.1 (this computer). The program creates two temporary roots and six endpoint certificates; only the test connection context trusts them. It never installs a CA into your device, browser or operating system.</p>
+      <pre><code class="language-bash">python3 rotation.py
+python3 rotation.py --single-pin</code></pre>
+      <p>The first command must pass all eight trials. The second removes the backup from the policy for the rotation test. Predict which assertion should fail. All temporary keys and certificates are deleted when the program exits normally.</p>
+      <p>Here is the crucial ordering from the runnable program:</p>
+      <pre><code class="language-python">with client.wrap_socket(raw,
+        server_hostname=HOST) as channel:
+    received_pin = spki_pin(
+        channel.getpeercert(binary_form=True))
+    if pins is not None and received_pin not in pins:
+        verdict = "pin-rejected"
+    else:
+        channel.sendall(REQUEST)</code></pre>
+      <p><code>client</code> is a TLS context that requires certificate validation and hostname verification. <code>raw</code> is the TCP connection. The call that wraps it performs the TLS handshake before entering the block. <code>spki_pin</code> reads the public-key encoding from the peer's certificate and computes the hash. The server records any actual HTTP bytes it receives.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>See the failing rotation and the evidence</summary>
+        <pre><code>rotate A-&gt;B, old client:
+  pin-rejected; TLS=TLSv1.3; requests=0
+rotate A-&gt;B, backup:
+  accepted; TLS=TLSv1.3; requests=1
+wrong name, correct pin:
+  name-rejected; TLS=-; requests=0</code></pre>
+        <p>Removing B from the backup policy makes the second rotation trial fail: it expected acceptance but got pin-rejected. That distinguishes a meaningful recovery test from a script that always prints PASS.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="release">
+      <h2 id="release">5. Decide whether to deploy pins</h2>
+      <p>Pinning narrows the set of credentials your app accepts. It is not a general cure for a compromised endpoint or a compromised pinned private key. It also introduces a release dependency. Android's security guidance recommends against routine pinning because server-side certificate changes can strand installed clients.</p>
+      <p>If a documented threat justifies it, rehearse a switch from A to B while the oldest supported app already trusts both pins. Verify the actual future certificate chain on that app, not just a successful request from a browser. Decide in advance what to do if the backup key is unavailable or compromised. Do not repair a failure by disabling hostname or certificate validation.</p>
+      <p>This experiment verifies leaf-key rotation and request gating using Python/OpenSSL. It does not validate Android's platform trust defaults, debug overrides, certificate-chain pin matching, expiry behavior, or a real rollout. Those require an Android device and the actual app configuration.</p>
+      <h3>Sources</h3>
+      <ul>
+        <li><a href="https://developer.android.com/privacy-and-security/security-ssl">Android: security with network protocols</a> — why routine pinning can break connectivity.</li>
+        <li><a href="https://developer.android.com/privacy-and-security/security-config">Android: network security configuration</a> — key encoding, pin sets and backup keys.</li>
+        <li><a href="https://docs.python.org/3.12/library/ssl.html">Python 3.12 ssl documentation</a> — certificate validation and hostname verification.</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9525.html">RFC 9525</a> — how a client matches a service name.</li>
+      </ul>
+      <a href="../../course/security/chapter-keys-and-protected-data-on-a-phone.html#lesson-3">Return to the pinning lesson</a>
+    </section>
+  </article>
+</main>
+</body>
+</html>
