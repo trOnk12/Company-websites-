@@ -28,4 +28,20 @@ for (const file of files) {
   }
 }
 
+const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+assert.ok(home.includes(render('site-header', 'menu', { base: '', home: true })), 'Rebuild the homepage menu');
+const intro = home.match(/<section id="top"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert.ok(intro && intro.includes('id="home-courses-heading"'), 'Keep the courses in the portfolio intro');
+assert.doesNotMatch(intro, /href="automatyzacja\//, 'Keep the service in navigation only');
+for (const [area, block] of [
+  ['menu', /<header\b[^>]*>([\s\S]*?)<\/header>/],
+  ['footer', /<footer\b[^>]*>([\s\S]*?)<\/footer>/],
+]) {
+  const section = home.match(block)?.[1];
+  assert.ok(section, `Missing homepage ${area}`);
+  const links = [...section.matchAll(/<a\b[^>]*href="(automatyzacja\/[^"]*)"[^>]*>/g)];
+  assert.deepEqual(links.map(match => [match[1], match[0].match(/hreflang="([^"]+)"/)?.[1]]),
+    [['automatyzacja/', 'pl'], ['automatyzacja/nl/', 'nl']], `Check both review links in the homepage ${area}`);
+}
+
 console.log(`Checked ${Object.keys(components).length} components, their live variants and ${files.length} pages.`);

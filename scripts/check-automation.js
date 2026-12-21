@@ -105,6 +105,18 @@ assert.ok(dutch.includes('rel="canonical" href="' + offer + 'nl/"'));
 assert.match(dutch, /<html lang="nl">/);
 assert.match(dutch, /249 PLN/);
 assert.match(dutch, /href="reservering\.pdf"/);
+for (const [page, scope, prompt] of [
+  [html, /249 zł.*jeden scenariusz.*raport.*jeden ponowny test po Twojej poprawce/, 'Buduję … w …'],
+  [dutch, /249 PLN.*één scenario.*rapport.*één hertest na jouw aanpassing/, 'Ik bouw … met …'],
+]) {
+  assert.match(page.match(/<p class="fee">(.+?)<\/p>/)[1], scope);
+  const contact = page.match(/id="kontakt"[\s\S]*?href="(mailto:[^"]+)"/);
+  assert.ok(contact, 'The inquiry must open an email draft');
+  const link = new URL(contact[1].replaceAll('&amp;', '&'));
+  assert.equal(link.pathname, email[1]);
+  assert.ok(page.includes(`id="address">${link.pathname}<`));
+  assert.ok(link.searchParams.get('body')?.includes(prompt));
+}
 const toDutch = analytics(offer + '?utm_content=F71&utm_source=facebook&analytics=off&note=SECRET', {target:'nl/'});
 assert.equal(toDutch.href, offer + 'nl/?utm_content=F71&utm_source=facebook&analytics=off');
 const nlVisit = analytics(offer + 'nl/?utm_content=F74&utm_source=linkedin', {target:'../'});

@@ -25,8 +25,8 @@ ${brandLink ? `
           <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>` : `
           <li><a href="${esc(base)}#work">Portfolio</a></li>
           <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
-${home ? '          <li><a href="automatyzacja/" hreflang="pl">Web design &amp; automation (PL)</a></li>' : `          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">App review (PL)</a></li>
-          <li><a href="${esc(base)}automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>`}
+          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="${esc(base)}automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
           <li><a href="${esc(base)}measured/">Measured: AI tools tested</a></li>
           <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
           <li><a href="${esc(base)}#contact">Contact</a></li>`}
