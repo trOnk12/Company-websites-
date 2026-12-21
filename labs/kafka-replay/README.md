@@ -185,3 +185,41 @@ payment processor or a distributed exactly-once transaction.
 - [Kafka 4.1 delivery semantics](https://kafka.apache.org/41/design/design/#message-delivery-semantics).
 - [SQLite transaction](https://www.sqlite.org/lang_transaction.html) and [UPSERT](https://www.sqlite.org/lang_upsert.html).
 - Martin Kleppmann, *Designing Data-Intensive Applications*, first edition, chapter 11, stream processing and fault tolerance.
+
+## Rebuild a cache after a deletion marker expires
+
+[Lesson 7](https://pachulski.dev/course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-7)
+and the [expired-deletion exercise](rebuild.html#expired-delete) reuse the
+price-list model from lesson 4. With the disposable broker started, compile
+`TombstoneExpiry.java` with the Kafka 4.1.1 libraries and run it without
+arguments, then again with argument `7`. A second argument optionally selects
+a different local broker port. Each run creates and deletes its own topic.
+
+The program proves that a reader saved A=15, B=4 at next offset 2, reads
+the B deletion at 2 before cleaning, and later sees neither B record in a
+complete scan from 0 to a captured exclusive end. The writer is idle during
+each scan. Short segment rolls plus repeated C=6 updates let the real cleaner
+revisit the earlier records. A timeout is a failed observation, not proof.
+
+| Original B | Resume when deletion still readable | Resume after disappearance | Empty rebuild from 0 |
+| --- | --- | --- | --- |
+| 4 | A=15 | A=15, B=4, C=6 | A=15, C=6 |
+| 7 | A=15 | A=15, B=7, C=6 | A=15, C=6 |
+
+In three runs on 21 December 2026 (Kafka 4.1.1, JDK 21, local KRaft
+broker), every run observed the old value disappear before the marker did.
+Both B records were absent by the scan ending at 8. This end is observed,
+not guaranteed. Starting with an empty map at the saved offset 2 also
+skips A. The code asserts the full contents of all three reconstructed maps.
+The deliberately unsafe resume advances to the same end as the repair.
+
+This is not a live-service cutover protocol. A topic that also deletes by
+time or size may no longer cover every live key. A rebuild that overlaps
+cleaning might read an older value and miss its deletion. Production needs
+a bounded, validated rebuild or an authoritative snapshot plus sufficient
+retained changes, a consistent handover of state with offsets, and coverage
+of live writes. Kafka does not promise deletion exactly at the configured
+retention time. See the [compaction guarantees](https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide)
+and [topic configuration](https://kafka.apache.org/41/configuration/topic-configs/#delete.retention.ms).
+For broader log-based recovery reasoning, see Martin Kleppmann,
+*Designing Data-Intensive Applications*, first edition, chapter 11.

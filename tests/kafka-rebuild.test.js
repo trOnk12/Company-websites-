@@ -113,3 +113,38 @@ test('active peer exercise keeps existing progress and exposes three real handof
   await expect(old).toBeChecked();
   await expect(section.getByRole('checkbox')).toBeChecked();
 });
+
+test('expired deletion drill returns to lesson seven and preserves older progress', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(chapter);
+  const old = page.locator('section[aria-labelledby="lesson-4"]').getByRole('checkbox');
+  await old.check();
+  const seventh = chapter.replace('#lesson-4', '#lesson-7');
+  await page.goto(seventh);
+  const lesson = page.locator('section[aria-labelledby="lesson-7"]');
+  await lesson.getByRole('link', { name: 'expired-deletion lab' }).click();
+  await expect(page).toHaveURL(lab + '#expired-delete');
+  await page.getByText('Compare the three checkout states').click();
+  await expect(page.getByText(/Only the second is correct/)).toBeVisible();
+  await page.getByText('Inspect the observed broker results').click();
+  await expect(page.getByText(/Both fresh rebuilds contain A=15 and C=6/)).toBeVisible();
+  const source = await page.getByRole('link', { name: 'TombstoneExpiry.java' }).getAttribute('href');
+  expect(await (await page.request.get(new URL(source, page.url()).href)).text()).toContain('require(skipped.equals(Map.of("C","6"))');
+  await page.getByRole('link', { name: 'Return to the deleted-product exercise' }).click();
+  await expect(page).toHaveURL(seventh);
+  await expect(old).toBeChecked();
+  const checkpoint = lesson.getByRole('checkbox');
+  await checkpoint.check();
+  await page.reload();
+  await expect(checkpoint).toBeChecked();
+});
+
+test('expired deletion prediction fits a phone with JavaScript disabled', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto(lab + '#expired-delete');
+    await page.getByText('Compare the three checkout states').press('Enter');
+    await expect(page.getByText(/Only the second is correct/)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  } finally { await page.close(); }
+});

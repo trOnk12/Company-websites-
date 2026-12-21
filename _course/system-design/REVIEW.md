@@ -172,3 +172,15 @@ checks included the new exercise, the existing handoff and compaction
 material, and both old and new practice progress on desktop and two
 emulated phones. No independent learner score or production payment
 result is claimed.
+
+## 21 December 2026 · Deleted products after an outage
+
+The seventh Kafka practice lesson starts from the same price-list model as
+lesson 4. The example separates deletion-marker expiry from historical price
+loss. It defines what the reader actually receives before asking for the
+three maps, and the answer tests full key/value sets instead of offset
+equality. The real broker experiment waits for observed disappearance
+rather than treating a clock reading as evidence. The short expiry setting
+applies only to a disposable topic. Current-state recovery while new writes
+arrive and production cutover are not established by this test. No prior
+lesson is reordered. See the [recorded runs](../../labs/kafka-replay/README.md#rebuild-a-cache-after-a-deletion-marker-expires).

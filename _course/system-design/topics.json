@@ -185,6 +185,23 @@
         },
         "source": "https://kafka.apache.org/41/design/design/#message-delivery-semantics",
         "sourceTitle": "Kafka 4.1 · Offset commits and external storage"
+      },
+      {
+        "title": "Why does a deleted product return after a long outage?",
+        "explanation": "A shop removes a product, but a checkout computer has been offline. When it reconnects, it receives the latest prices. It also still offers the removed product. Why?\n\nReuse the price list from lesson 4. In a compacted topic Kafka can remove earlier values for the same key. A record with a null value tells a reader to remove that key. Kafka may later remove this deletion record too. The setting `delete.retention.ms` controls how long Kafka retains deletion markers during cleaning. The cleaner runs in the background, so crossing that time does not mean a marker vanished at an exact instant.",
+        "example": "The checkout saves A=15, B=4 and the next offset 2. At offset 2 the shop writes B=null. If the checkout reads that change, it removes B. But imagine it stays offline until cleaning removes both the original B=4 and B=null. The remaining records include A=15 and an update C=6 at a position after 2. No remaining record mentions B.\n\nResume with `state = saved.copy()`. Applying the remaining records at or after 2 adds C but never removes B. Instead, start a new empty map and read all retained records up to the same end. Now B is absent. This works here because every item still on sale has a retained latest value, nothing changes during the scan, and the topic only uses compaction.",
+        "exercise": "Predict both complete maps, first if the checkout resumes from 2 and then if it rebuilds from an empty map. What happens if you start empty but still seek to 2? Would comparing the next offsets detect the incorrect result?\n\nFollow the [expired-deletion lab](https://pachulski.dev/labs/kafka-replay/rebuild.html#expired-delete). It checks a retained deletion, waits for actual cleaning, and reads both ways from a real Kafka 4.1.1 broker. Change the original B price to 7 and repeat.",
+        "hints": [
+          "The program only removes a key when it reads a null value for it. Does it receive one for B after cleaning?",
+          "A new map reading from 2 cannot see A at 0. What must pair with a checkpoint?"
+        ],
+        "answer": "Resuming the old cache gives A=15, B=4, C=6. Rebuilding from offset 0 into an empty map gives A=15, C=6. Starting empty at 2 gives C=6 only; A was not in the replay range. All three readers can reach the same next offset. Compare keys and prices, not only progress.\n\nA checkout should either prove that its durable copy and checkpoint are still a valid starting point or rebuild from a trusted source. Keep the replacement separate until verification, then switch the state and checkpoint together. During a live rebuild, define the boundary, protect against deletion markers disappearing during the scan, and account for later updates before serving the new copy. A fixed offline-time limit alone does not prove a particular cache is valid.",
+        "transfer": {
+          "prompt": "The cached B price was 7 instead of 4. After the same deletion and cleaning, what should both readers produce? Can the surviving records tell you what price B used to have?",
+          "answer": "The resumed map contains B=7; the empty-map rebuild still has only A=15 and C=6. The retained records no longer distinguish the two earlier prices. For historical proof, retain the promised history or a suitable dated copy and all needed subsequent changes."
+        },
+        "source": "https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide",
+        "sourceTitle": "Kafka 4.1 · Log compaction guarantees"
       }
     ]
   },

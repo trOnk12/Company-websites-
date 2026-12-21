@@ -110,6 +110,49 @@ java -cp 'libs/*:.' Compaction 7</code></pre>
       <p>The <a href="https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#endOffsets(java.util.Collection)">Kafka 4.1 reader documentation</a> says about an unwritten partition, “the end offset is 0.” The <a href="https://kafka.apache.org/41/design/design/">design guide</a> explains why a null value can mark a deletion and why offsets survive cleaning. See the <a href="https://kafka.apache.org/41/configuration/topic-configs/">topic settings</a> for the segment and cleaner controls. See also Shapira and coauthors, <a href="https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/ch04.html">Kafka: The Definitive Guide, 2nd edition, chapter 4</a>, on starting from a chosen offset.</p>
       <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-4">Return to the price exercise</a>
     </section>
+    <section class="lab-card" aria-labelledby="expired-delete">
+      <h2 id="expired-delete">5. The checkout still sells a deleted item</h2>
+      <p>At the end of yesterday the checkout saved A=15 and B=4, with next offset 2. Today the supplier removed B. The checkout was offline for so long that the deletion record was cleaned away along with the old B price.</p>
+      <pre><code>Saved list  A=15, B=4    next offset=2
+
+Before cleaning          After cleaning
+0  A=15                  0  A=15
+1  B=4                   1  (gone)
+2  B=null                2  (gone)
+3  C=6                   3+ C=6</code></pre>
+      <p>Kafka keeps writing C=6 at newer offsets in this experiment to make more segments available for cleaning. The exact final offset can vary. A deletion record has a key and a null value (not the four letters "null").</p>
+      <p>Predict the final keys and prices for three checkouts:</p>
+      <ol>
+        <li>Keep the old list and read from 2.</li>
+        <li>Start empty and read from the beginning.</li>
+        <li>Start empty but read from 2.</li>
+      </ol>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the three checkout states</summary>
+        <p>1. A=15, B=4, C=6. 2. A=15, C=6. 3. C=6. Only the second is correct. The first never receives the missing deletion; the third skips A. All three could reach the same end.</p>
+      </details>
+      <h3>Run the real failure</h3>
+      <p>Use the same disposable Kafka 4.1.1 broker from step 3. Save <a href="TombstoneExpiry.java" download>TombstoneExpiry.java</a> beside <code>libs</code>. Run these commands from that folder:</p>
+      <pre><code>javac -proc:none -cp 'libs/*' TombstoneExpiry.java
+java -cp 'libs/*:.' TombstoneExpiry
+java -cp 'libs/*:.' TombstoneExpiry 7</code></pre>
+      <p>The program reads the actual deletion before expiry, then observes the real broker until both B records are gone. It uses three seconds of deletion-marker retention and short segment rolls on a temporary topic, not a recommended production configuration. The program fails explicitly if cleaning is not observed. It does not treat elapsed time as proof.</p>
+      <p>Here is the entire state-change rule (Java):</p>
+      <pre><code>if (r.value() == null) state.remove(r.key());
+else state.put(r.key(), r.value());</code></pre>
+      <p>When no remaining record mentions B, neither line can remove that key. Now change the starting price to 7 using the second command and predict what B becomes in each result.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Inspect the observed broker results</summary>
+        <pre><code>Saved at next offset 2: {A=15, B=4}
+Resume saved cache: {A=15, B=4, C=6}
+Rebuild empty cache: {A=15, C=6}
+PASS: resuming stale state silently resurrects B</code></pre>
+        <p>With the original price 7, only the stale result changes: it contains B=7. Both fresh rebuilds contain A=15 and C=6. Three runs on 21 December 2026 reproduced the failure; each saw the delete marker before it disappeared.</p>
+      </details>
+      <p>In a running service, do not erase a serving cache in place. Rebuild separately from a trusted source, validate the exact keys and values at the same boundary, apply later changes and switch the state and next offsets together. This experiment stops its writer and uses one partition; it does not prove safe cutover during live writes.</p>
+      <p>Read the official Kafka <a href="https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide">compaction guarantees</a> and <a href="https://kafka.apache.org/41/configuration/topic-configs/">delete retention setting</a>: a sufficiently slow reader can miss deletion markers. The setting is not an exact deletion deadline. The program deletes its topic on exit. Stop the disposable broker when done.</p>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-7">Return to the deleted-product exercise</a>
+    </section>
   </article>
 </main>
 </body>
