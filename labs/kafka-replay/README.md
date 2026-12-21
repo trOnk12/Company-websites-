@@ -123,3 +123,65 @@ topic configuration documentation linked in the price lab, Shapira et al.,
 *Kafka: The Definitive Guide*, 2nd ed., chapter 4, and PostgreSQL 17's
 transaction and INSERT documentation linked from the SQL lab. The prices,
 bills and experiments are original examples.
+
+## Keep the bill correct when an active peer takes over
+
+The [sixth Kafka practice lesson](https://pachulski.dev/course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-6)
+asks for predictions. Follow the [active-peer lab](handoff.html#active-peer)
+to start a disposable local Kafka 4.1.1 broker, then copy both
+`ActivePeer.java` and `shared_bill.py` into the unpacked Kafka directory.
+JDK 21, Python 3.9+ and SQLite 3.24+ are required. No extra SQL driver is needed.
+
+```sh
+javac -proc:none -cp 'libs/*' ActivePeer.java
+java -cp 'libs/*:.' ActivePeer
+```
+
+The optional argument is the local broker port. Each case creates a new
+two-partition topic, group and temporary SQLite database. A is a separate
+Java process. B joins the group while A is alive. The code waits until they
+each own one partition before publishing. E8 adds 5 in B and commits offset
+1 before A adds E7's 3. A halts after the SQL transaction, on either side of
+its Kafka offset commit. Kafka reassigns A's partition to the already active
+B, which keeps polling. B checks both checkpoints before replaying E7 or
+reading E9. The original partition numbers may change. The event IDs and
+amounts do not.
+
+| Rule | A's checkpoint at exit | B's received IDs | Final bill | Final offsets (A, B) |
+| --- | --- | --- | --- | --- |
+| Add regardless of receipt insert | 0 | E8, E7, E9 | 23 | 2, 1 |
+| Add only on new receipt | 0 | E8, E7, E9 | 20 | 2, 1 |
+| Add only on new receipt | 1 | E8, E9 | 20 | 2, 1 |
+
+All three runs retain the same receipts: E7=3, E8=5, E9=2.
+In the first run the count of three receipts and both final offsets conceal
+the extra addition. The SQL writes commit together, but the unsafe version
+ignores the result of the receipt insert. Here is a trace from the safe run:
+
+```text
+Both active: A=0 B=1, checkpoints 0/0
+B partition=1 offset=0 id=E8 receipt/new-addition=1 1
+A partition=0 offset=0 id=E7 receipt/new-addition=1 1
+A exits after SQL commit, offset checkpoint 0
+Same B now owns both partitions; A checkpoint=0 B checkpoint=1; total=18
+B partition=0 offset=0 id=E7 receipt/new-addition=0 0
+B partition=0 offset=1 id=E9 receipt/new-addition=1 1
+B received [E8, E7, E9], final checkpoints A=2 B=1; E7=3 E8=5 E9=2; total=20
+```
+
+On 21 December 2026, two complete runs passed using Kafka 4.1.1, OpenJDK
+21.0.13.1, Python 3.12.16 and SQLite 3.55.0. The mutated program failed
+on the guarded run with "incorrect receipt/addition for E7" (0 new
+receipts and 1 addition).
+
+Test the guard by replacing the `added = ...` line in a copy of
+`shared_bill.py` with `added = 1`. The repaired case must reject E7's
+second addition. Restore the code. The run deliberately orders application
+writes and uses a single broker on loopback. A networked SQL database with
+concurrent writers, stale ownership of work during a rebalance and broker
+failure require additional tests. This is a local SQLite effect, not a
+payment processor or a distributed exactly-once transaction.
+
+- [Kafka 4.1 delivery semantics](https://kafka.apache.org/41/design/design/#message-delivery-semantics).
+- [SQLite transaction](https://www.sqlite.org/lang_transaction.html) and [UPSERT](https://www.sqlite.org/lang_upsert.html).
+- Martin Kleppmann, *Designing Data-Intensive Applications*, first edition, chapter 11, stream processing and fault tolerance.

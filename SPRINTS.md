@@ -13,6 +13,13 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 21 December 2026 · A live Kafka peer and a shared bill
+
+- [x] Run a real two-member group on Kafka 4.1.1. B handles E8 while A is alive, then B takes over after A stops.
+- [x] Check both partitions' offsets and the exact SQL receipts and total under three schedules. Reject the removed receipt guard.
+- [x] Add an optional local lab and append the sixth Kafka practice lesson with its own progress ID.
+- [ ] Repeat under overlapping writes and stale ownership, then with networked SQL and broker failure. Reproduce expired deletion markers in a separate exercise.
+
 ## 21 December 2026 · Retried cancellations and socket activation
 
 - [x] Repair a cancellation by sale ID in puzzle 14. Force a disconnect before or after commit, repeat with another buyer and verify all ticket IDs after restart.

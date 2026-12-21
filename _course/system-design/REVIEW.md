@@ -152,3 +152,23 @@ produced identical output on Python 3.12.16 and SQLite 3.55.0. Replacing
 the ID condition with the seat condition failed on the second schedule,
 which expected zero changes and saw one. Clarity lint passed. No new
 diagram, independent learner score, payment or mid-commit result.
+
+## 21 December 2026 · Shared bill and an already active Kafka peer
+
+The sixth practice lesson in the Kafka chapter extends the earlier receipt
+and handoff cases. It begins with a three-charge bill and states the
+expected total before introducing the two consumer processes. The learner
+predicts each saved offset and amount, changes the insertion guard and
+then moves A's offset commit. It provides the exact files and command to
+reproduce the process failure. The table and native answer disclosure fit
+a 320 px viewport with JavaScript disabled.
+Two runs of all three real group handoffs passed on Kafka 4.1.1, JDK 21,
+Python 3.12.16 and SQLite 3.55.0. Under the unsafe rule all receipts and both
+offsets were correct, but the bill was 23 instead of 20. The guarded version
+kept 20. A mutant shared_bill.py that always adds failed at B's replay of
+E7 with insert/addition result 0/1 instead of 0/0. See the [run record](../../labs/kafka-replay/README.md#keep-the-bill-correct-when-an-active-peer-takes-over).
+Clarity lint, links and generated pages passed. The 24 targeted Chromium
+checks included the new exercise, the existing handoff and compaction
+material, and both old and new practice progress on desktop and two
+emulated phones. No independent learner score or production payment
+result is claimed.

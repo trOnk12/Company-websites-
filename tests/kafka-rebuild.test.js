@@ -80,3 +80,36 @@ test('shipment charges lead to the checked SQL script and back to the same lesso
   await page.getByRole('link', { name: 'Return to the shipment exercise' }).click();
   await expect(page).toHaveURL(third);
 });
+
+test('active peer exercise keeps existing progress and exposes three real handoff outcomes', async ({page}) => {
+  const lesson6 = chapter.replace('#lesson-4', '#lesson-6');
+  await page.goto(chapter);
+  const old = page.locator('section[aria-labelledby="lesson-5"] input');
+  await old.check();
+  await page.goto(lesson6);
+  const section = page.locator('section[aria-labelledby="lesson-6"]');
+  await expect(section.getByRole('checkbox')).not.toBeChecked();
+  await section.getByText('Hint 1', {exact:true}).click();
+  await section.getByText('Compare your answer', {exact:true}).click();
+  await expect(section.getByText(/produces 23/)).toBeVisible();
+  await section.getByText('Check your reasoning', {exact:true}).click();
+  await expect(section.getByText(/B starts at 1/)).toBeVisible();
+  await section.getByRole('checkbox').check();
+  await section.getByRole('link',{name:'active-peer billing lab'}).click();
+  await expect(page).toHaveURL('/labs/kafka-replay/handoff.html#active-peer');
+  const lab = page.locator('#active-peer');
+  await lab.getByText('Compare the three handoffs').click();
+  await expect(lab.getByRole('cell',{name:'23',exact:true})).toBeVisible();
+  await expect(lab.getByRole('cell',{name:'20',exact:true})).toHaveCount(2);
+  for (const [file, fragment] of [['ActivePeer.java','Runtime.getRuntime().halt(23)'], ['shared_bill.py','inserted == 1']]) {
+    const link = lab.getByRole('link',{name:file,exact:true});
+    const response = await page.request.get(new URL(await link.getAttribute('href'),page.url()).href);
+    expect(response.ok()).toBeTruthy();
+    expect(await response.text()).toContain(fragment);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await lab.getByRole('link',{name:'Return to the shared bill exercise'}).click();
+  await page.reload();
+  await expect(old).toBeChecked();
+  await expect(section.getByRole('checkbox')).toBeChecked();
+});

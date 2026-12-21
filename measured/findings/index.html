@@ -142,6 +142,12 @@
         <p>In a separate test, Kafka removed the old price. Starting C at 7 instead of 9 left exactly the same records after cleaning. The saved noon copies still distinguished the two histories.</p>
         <p class="small"><a href="../../labs/kafka-replay/rebuild.html">Rebuild the prices and test what survives cleaning</a></p>
       </article>
+      <article class="report-entry" id="kafka-shared-bill">
+        <p class="eyebrow">Kafka · run here</p>
+        <h3>Correct receipts and offsets hid an extra charge.</h3>
+        <p>Two active Kafka readers shared a SQLite bill. After one reader exited, the other received E7 again. Both rules stored three unique receipts and the same offsets. Adding despite an existing receipt gave 23. Checking the insert gave 20.</p>
+        <p class="small"><a href="../../labs/kafka-replay/handoff.html#active-peer">Reproduce both readers and all three exits</a></p>
+      </article>
       <article class="report-entry">
         <p class="eyebrow">Kafka · run here</p>
         <h3>The same final Kafka offset hid two E7 receipts.</h3>

@@ -62,6 +62,51 @@ B received [E7@0, E8@1], stored effects [E7, E7, E8], final checkpoint 2</code><
         <p>The process exits while the broker and the local filesystem stay up. The file is the entire simulated receipt. The <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-3">SQL exercise</a> shows how to store the event ID and update a database total in the same transaction.</p>
         <p class="small"><a href="https://kafka.apache.org/41/design/design/#message-delivery-semantics">Kafka delivery semantics</a> · <a href="https://kafka.apache.org/41/getting-started/quickstart/">Kafka quickstart</a> · <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-5">Back to the chapter</a></p>
       </section>
+      <section class="lab-card" id="active-peer" aria-labelledby="active-peer-heading">
+        <h2 id="active-peer-heading">What if B is already working?</h2>
+        <p>Start with bill 10. There are three charges. E7 adds 3, E8 adds 5 and E9 adds 2. A and B are both reading from Kafka. They share the same database file. B processes E8 while A is alive. Then A commits E7 in SQL and stops before committing its next offset to Kafka.</p>
+        <p>The partition originally assigned to A has E7 at offset 0 and E9 at offset 1. The one assigned to B has E8 at offset 0. The broker decides which partition numbers they get.</p>
+        <ol>
+          <li>Write down the bill and the next offsets just before A stops. B will take over A’s partition.</li>
+          <li>Suppose the retry of E7 finds a receipt already saved. What happens if the program tries to insert E7 again but adds 3 regardless?</li>
+          <li>Now make the addition depend on the number of receipts inserted. Predict the final total, receipt IDs and checkpoint for each partition.</li>
+        </ol>
+        <p>A receipt is one saved row for a particular event. This SQL tries to create it.</p>
+        <pre><code>INSERT INTO receipt(id, amount)
+VALUES (?, ?)
+ON CONFLICT(id) DO NOTHING;</code></pre>
+        <p>The question marks are the event ID and its amount. If E7 is already present, the insert changes zero rows. Read that count in Python before the transaction commits.</p>
+        <pre><code>if inserted == 1:
+    db.execute(
+        "UPDATE bill SET total = total + ? "
+        "WHERE id = 1", (amount,)
+    )</code></pre>
+        <p>The update adds to the current saved total. The insert and update share a transaction. If it fails, SQLite can discard both writes. This is the rule that makes a repeat harmless. The bad version removes the condition but still saves only one receipt.</p>
+        <details data-ui="disclosure" data-variant="plain">
+          <summary>Compare the three handoffs</summary>
+          <p>At the moment A exits, E8 and E7 have both been saved. The bill is 18. B has saved checkpoint 1. In the first two runs A has saved 0, and in the last run it has saved 1.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Rule</th><th scope="col">B reads on takeover</th><th scope="col">Bill</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Add regardless</th><td>E7, E9</td><td>23</td></tr>
+                <tr><th scope="row">Check receipt insert</th><td>E7, E9</td><td>20</td></tr>
+                <tr><th scope="row">Check insert, A saves offset 1</th><td>E9</td><td>20</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Every run keeps the same three receipt rows and ends at checkpoints 2 and 1 for the original A and B partitions. The first run charged E7 twice despite those correct counts. Keep the receipt IDs and amounts, and compare the bill against 10 + 3 + 5 + 2.</p>
+        </details>
+        <h3>Run the actual consumers</h3>
+        <p>With the disposable Kafka 4.1.1 broker above running, save <a href="ActivePeer.java" download>ActivePeer.java</a> and <a href="shared_bill.py" download>shared_bill.py</a> beside <code>libs</code>. Use JDK 21, Python 3.9+ and SQLite 3.24+. Run in that directory.</p>
+        <pre><code>javac -proc:none -cp 'libs/*' ActivePeer.java
+java -cp 'libs/*:.' ActivePeer</code></pre>
+        <p>The program waits for both assignments before publishing. B saves E8 before A saves E7. A is a separate Java process. B continues polling while A exits and Kafka assigns it both partitions. Both use the same temporary SQLite file. The output shows each receipt insert count and whether the bill was updated. A successful run deletes its temporary topics, groups and databases.</p>
+        <p><strong>Break the repair.</strong> In a copy of <code>shared_bill.py</code>, replace the line beginning <code>added =</code> with <code>added = 1</code>. Predict which assertion stops the next run. Restore the original and repeat.</p>
+        <p>In the guarded run, B sees E7 again. Its receipt insert changes zero rows, but the mutant adds 3. The program fails at that record, before saving the next position.</p>
+        <p>This controls the order of application writes to expose a process failure. It does not measure concurrent database write contention, broker failure or production network latency. See <a href="https://kafka.apache.org/41/design/design/#message-delivery-semantics">Kafka delivery semantics</a>, <a href="https://www.sqlite.org/lang_transaction.html">SQLite transactions</a> and <a href="https://www.sqlite.org/lang_upsert.html">SQLite conflict handling</a>.</p>
+        <p><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-6">Return to the shared bill exercise</a></p>
+      </section>
     </article>
   </main>
 </body>
