@@ -38,7 +38,7 @@ test('price replay explains every cutoff and preserves the original chapter chec
     }
   }
   for (const [name, code] of [['Rebuild.java', 'scan(parts,start,cut,prices)'], ['Compaction.java', 'retained.containsKey(1L)']]) {
-    const source = await page.getByRole('link', { name }).getAttribute('href');
+    const source = await page.getByRole('link', { name, exact: true }).getAttribute('href');
     const file = await page.request.get(new URL(source, page.url()).href);
     expect(await file.text()).toContain(code);
   }
@@ -52,7 +52,8 @@ test('the record table and answer work on a narrow screen without JavaScript', a
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
   try {
     await page.goto(lab);
-    await expect(page.locator('form')).toBeHidden();
+    await expect(page.getByLabel('Report boundaries')).toBeHidden();
+    await expect(page.getByLabel('Choose a cutover policy')).toBeHidden();
     await expect(page.getByRole('table')).toBeVisible();
     await page.getByText('Compare the three results').click();
     await expect(page.getByText(/Only A=15 and C=11 remain/)).toBeVisible();
@@ -145,6 +146,53 @@ test('expired deletion prediction fits a phone with JavaScript disabled', async 
     await page.goto(lab + '#expired-delete');
     await page.getByText('Compare the three checkout states').press('Enter');
     await expect(page.getByText(/Only the second is correct/)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  } finally { await page.close(); }
+});
+
+test('live rebuild checks all four cutover policies and preserves lesson seven', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(chapter.replace('#lesson-4','#lesson-7'));
+  const seventh = page.locator('section[aria-labelledby="lesson-7"]').getByRole('checkbox');
+  await seventh.check();
+  const eighth = chapter.replace('#lesson-4','#lesson-8');
+  await page.goto(eighth);
+  const section = page.locator('section[aria-labelledby="lesson-8"]');
+  await section.getByRole('link',{ name: 'live rebuild lab' }).click();
+  await expect(page).toHaveURL(lab+'#live-rebuild');
+  const result = page.locator('#live-result');
+  for (const [policy,expected] of [
+    ['early','A=15, C=6 · next 4'], ['blind','A=17, D=8 · next 7'],
+    ['mixed','A=17, D=8 · next 8'], ['guard','A=19, D=8 · next 8']
+  ]) {
+    await page.getByLabel('Switch policy').selectOption(policy);
+    await expect(result).toBeEmpty();
+    await page.getByRole('button',{name:'Try cutover'}).click();
+    await expect(result).toContainText(expected);
+  }
+  await expect(result).toContainText('After D is removed: A=19, next 9');
+  await page.getByText('Inspect the actual cutover trace').click();
+  await expect(page.getByText(/Stale cutover accepted: 7/)).toBeVisible();
+  const source = await page.getByRole('link',{name:'LiveRebuild.java'}).getAttribute('href');
+  expect(await (await page.request.get(new URL(source,page.url()).href)).text()).toContain('serving.compareAndSet(expected,candidate)');
+  await page.getByRole('link',{name:'Return to the live rebuild exercise'}).click();
+  await expect(page).toHaveURL(eighth);
+  await expect(seventh).toBeChecked();
+  const checkpoint = section.getByRole('checkbox');
+  await checkpoint.check();
+  await page.reload();
+  await expect(checkpoint).toBeChecked();
+});
+
+test('live rebuild prediction works without JavaScript at 320px', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320,height: 640 },reducedMotion:'reduce' });
+  try {
+    await page.goto(lab+'#live-rebuild');
+    await expect(page.locator('#live-form')).toBeHidden();
+    await page.getByText('Compare the two maps at the first cut').press('Enter');
+    await expect(page.getByText(/Installing the replacement now brings C back/)).toBeVisible();
+    await page.getByText('Check the four policies').press('Enter');
+    await expect(page.getByText(/The guarded switch gives A=19/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   } finally { await page.close(); }
 });

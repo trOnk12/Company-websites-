@@ -223,3 +223,57 @@ retention time. See the [compaction guarantees](https://kafka.apache.org/41/desi
 and [topic configuration](https://kafka.apache.org/41/configuration/topic-configs/#delete.retention.ms).
 For broader log-based recovery reasoning, see Martin Kleppmann,
 *Designing Data-Intensive Applications*, first edition, chapter 11.
+
+## Replace a live price cache without regressing its position
+
+[Lesson 8](https://pachulski.dev/course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-8)
+and the [live rebuild exercise](rebuild.html#live-rebuild) continue the same
+price history. With the disposable broker started, compile and run:
+
+```sh
+javac -proc:none -cp 'libs/*' LiveRebuild.java
+java -cp 'libs/*:.' LiveRebuild
+java -cp 'libs/*:.' LiveRebuild 21
+java -cp 'libs/*:.' LiveRebuild 19 9092 --unsafe-switch
+```
+
+The program creates and removes its unique temporary topic. It pauses a
+replacement reader after offset 0, waits for a separate worker to write
+and apply offsets 4–6 to the active view, then finishes the initial
+four-record replay. It next catches the candidate up to 7, deliberately
+writes and applies offset 7 before the comparison, and tests the result.
+Both readers fetch actual Kafka records. The serving state is a Java
+reference to an immutable map and its matching next offset, not a network
+service or disk database.
+
+| Point | Active view | Candidate |
+| --- | --- | --- |
+| First replay finished | 7: A=17, D=8 | 4: A=15, C=6 |
+| Attempted switch | 8: A=19, D=8 | 7: A=17, D=8 |
+| Retry caught up | 8: A=19, D=8 | 8: A=19, D=8 |
+| After D removed | 9: A=19 | Installed view at 8 remains immutable |
+
+On 21 December 2026 three executions on Kafka 4.1.1 and JDK 21 passed
+(19, 21, 19 as the late price). In the 21 case the final price is 21.
+The unsafe switch failed with
+`AssertionError: Stale cutover accepted: 7 {A=17, D=8}`.
+The program also asserts that an earlier request's view remains unchanged
+after later updates. The browser model separately tests the mixed
+map-from-7/checkpoint-8 failure. It is not a second broker run.
+
+The two readers deliberately retain every record for a short test, and
+the scan rejects missing offsets. Valid compaction gaps require a different
+reader, and expiry concurrent with scanning must be addressed separately.
+The schedule proves one coordinated, in-process handover with a real
+partition, not durability, fault tolerance under process death, availability
+under sustained load, or cross-partition consistency. A production candidate
+needs independently verified state against a trusted boundary, bounded
+comparison retries, and either a durable transaction coupling the state and
+checkpoint or an explicitly recoverable snapshot scheme. The same guard
+must govern every publisher; another process cannot coordinate by using
+this Java object.
+
+- [Kafka 4.1 compaction guarantees](https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide).
+- [Java 21 AtomicReference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html).
+- Martin Kleppmann, *Designing Data-Intensive Applications*, first edition,
+  chapter 11, stream processing.

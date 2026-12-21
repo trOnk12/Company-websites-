@@ -1,5 +1,5 @@
 'use strict';
-const form = document.querySelector('form');
+const form = document.querySelector('#interactive form');
 const result = document.getElementById('result');
 const logs = [
   [['A',12], ['A',15], ['C',9], ['C',11]],
@@ -29,4 +29,31 @@ form.addEventListener('submit', event => {
   const verdict = correct ? 'Noon prices match. Resume at 3, 2, 0.' :
     prices.size === 2 ? 'The count matches, but the prices or keys differ.' : 'The count differs from the noon list.';
   result.textContent = [entries.join(', ') + '.', verdict, ...hints].join(' ');
+});
+
+// A small, deterministic browser model of the separate real-broker fixture.
+const liveForm = document.getElementById('live-form');
+const liveResult = document.getElementById('live-result');
+const changes = [['A',15], ['B',4], ['B',null], ['C',6],
+  ['A',17], ['C',null], ['D',8], ['A',19], ['D',null]];
+function pricesAt(end) {
+  const view = new Map();
+  for (const [key, price] of changes.slice(0,end)) {
+    if (price === null) view.delete(key);
+    else view.set(key,price);
+  }
+  return [...view].sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => k+'='+v).join(', ');
+}
+document.getElementById('live-controls').hidden = false;
+liveForm.addEventListener('change', () => { liveResult.textContent = ''; });
+liveForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const choice = document.getElementById('live-policy').value;
+  const [mapEnd,next,reason] = {
+    early: [4,4,'C returns and D disappears.'],
+    blind: [7,7,'A goes back to 17 even though the active reader reached 8.'],
+    mixed: [7,8,'The map skips A=19 because replay resumes at 8.'],
+    guard: [8,8,'The stale comparison fails. Catch up to 8, then switch. After D is removed: '+pricesAt(9)+', next 9.']
+  }[choice];
+  liveResult.textContent = pricesAt(mapEnd)+' · next '+next+'. '+reason;
 });

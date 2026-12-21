@@ -153,6 +153,76 @@ PASS: resuming stale state silently resurrects B</code></pre>
       <p>Read the official Kafka <a href="https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide">compaction guarantees</a> and <a href="https://kafka.apache.org/41/configuration/topic-configs/">delete retention setting</a>: a sufficiently slow reader can miss deletion markers. The setting is not an exact deletion deadline. The program deletes its topic on exit. Stop the disposable broker when done.</p>
       <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-7">Return to the deleted-product exercise</a>
     </section>
+    <section class="lab-card" aria-labelledby="live-rebuild">
+      <h2 id="live-rebuild">6. Do not swap in yesterday's prices</h2>
+      <p>The checkout is open. Its active reader installs each new price in a serving map. A second reader starts again from zero to prepare a replacement. Customers must not go backwards when it takes over.</p>
+      <p>Each map has a matching next offset. That is the first position it has not yet applied. Both readers read the same list of records below, from one Kafka partition.</p>
+      <pre><code>Offset  Change
+0       A=15
+1       B=4
+2       B=null
+3       C=6
+-------- first end: 4
+4       A=17
+5       C=null
+6       D=8
+-------- second end: 7
+7       A=19
+-------- third end: 8
+8       D=null</code></pre>
+      <p>The active map starts at next offset 4. The replacement reads only offset 0, then pauses. While it waits, the active reader applies 4, 5 and 6. Finish the replacement through the first end (4). Predict its map and the active map before opening the answer.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the two maps at the first cut</summary>
+        <p>Active at 7: A=17, D=8. Replacement at 4: A=15, C=6. Installing the replacement now brings C back and removes D.</p>
+      </details>
+      <p>Next, the replacement catches up to 7. Before it can switch, the active reader applies A=19 at 7 and reaches 8. Which map and offset should a new request see?</p>
+      <div id="live-controls" hidden>
+        <form id="live-form" aria-label="Choose a cutover policy">
+          <label>Switch policy
+            <select id="live-policy">
+              <option value="early">Install at 4</option>
+              <option value="blind">Install at 7 without checking</option>
+              <option value="mixed">Install map at 7, keep offset 8</option>
+              <option value="guard">Check, catch up and retry</option>
+            </select>
+          </label>
+          <button type="submit" class="button primary" data-ui="action" data-variant="primary">Try cutover</button>
+        </form>
+        <output id="live-result" role="region" aria-label="Cutover result" aria-live="polite"></output>
+      </div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check the four policies</summary>
+        <p>Install at 4: A=15, C=6. Install at 7: A=17, D=8. Keeping offset 8 with that map incorrectly skips A=19. The guarded switch gives A=19, D=8 at 8, then A=19 at 9 when D is removed.</p>
+      </details>
+      <h3>Why checking before swapping is not enough</h3>
+      <p>In Java, a <code>View</code> holds the map and offset. Its map is a copy that cannot be changed. One <code>AtomicReference</code> points to the view serving requests. Each request reads the reference once.</p>
+      <pre><code>View expected = serving.get();
+candidate = read(rebuild, p, candidate,
+                 expected.next());
+boolean installed =
+    serving.compareAndSet(expected, candidate);</code></pre>
+      <p><code>read</code> applies the next missing records up to the captured end. <code>compareAndSet</code> checks the exact old object and replaces it in one operation. If the active reader installs a different object first, this call returns false and leaves that view in place. Catch up against the newly observed view before retrying. The active reader uses the same comparison when publishing its own updates.</p>
+      <h3>Reproduce the schedule on Kafka 4.1.1</h3>
+      <p>Use the disposable broker from step 3. Save <a href="LiveRebuild.java" download>LiveRebuild.java</a> beside <code>libs</code>. Run:</p>
+      <pre><code>javac -proc:none -cp 'libs/*' LiveRebuild.java
+java -cp 'libs/*:.' LiveRebuild
+java -cp 'libs/*:.' LiveRebuild 21
+java -cp 'libs/*:.' LiveRebuild 19 9092 --unsafe-switch</code></pre>
+      <p>The last command deliberately replaces the guarded swap with an unconditional write. It must fail. The other runs assert all prices and next offsets, including one update after the handover. The worker thread (a separate flow of execution) writes real Kafka records at the two controlled points; the rebuilding reader does not guess when they arrived.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Inspect the actual cutover trace</summary>
+        <pre><code>Active 7 {A=17, D=8}; premature swap would install 4 {A=15, C=6}
+Race: candidate 7 {A=17, D=8}; active 8 {A=19, D=8}
+Stale comparison rejected; serving 8 {A=19, D=8}
+Safe cutover 8 {A=19, D=8}
+After cutover 9 {A=19}
+PASS: snapshot and next offset moved together</code></pre>
+        <p>The unsafe run fails with <code>Stale cutover accepted: 7 {A=17, D=8}</code>. Change the late price to 21. Only A changes in the final two views; none of the next offsets do.</p>
+      </details>
+      <p>This experiment deliberately retains the whole short history, so a missing offset is an error. Real compacted logs can have gaps. It verifies an in-memory single-partition handover, not durable recovery after process death or uninterrupted network traffic. Under continuous updates, the replacement might never catch up: keep serving the existing copy and bound the retries, or coordinate a short handover between publishers. A shared multi-process store needs its own atomicity and writer-ownership rules.</p>
+      <p>Sources: the <a href="https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide">Kafka log compaction guarantees</a> and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html">Java 21 AtomicReference documentation</a>. Stop the disposable broker when done.</p>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-8">Return to the live rebuild exercise</a>
+    </section>
   </article>
 </main>
 </body>

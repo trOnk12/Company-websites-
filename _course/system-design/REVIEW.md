@@ -184,3 +184,18 @@ rather than treating a clock reading as evidence. The short expiry setting
 applies only to a disposable topic. Current-state recovery while new writes
 arrive and production cutover are not established by this test. No prior
 lesson is reordered. See the [recorded runs](../../labs/kafka-replay/README.md#rebuild-a-cache-after-a-deletion-marker-expires).
+
+## 21 December 2026 · A stale replacement after a live update
+
+Lesson 8 keeps the same product and key model but changes the recovery
+assumption: the old copy is still serving and updates continue. The
+first decision compares the actual maps, not vocabulary. The second
+shows why equality at offset 7 cannot justify a later unconditional switch.
+The Java snippet explains the identity comparison and pairs the immutable
+prices with their next offset. The browser covers four policies and the
+real-broker trace covers three controlled runs plus a failing unsafe
+switch. The response from an earlier request remains coherent.
+[Run record and limits](../../labs/kafka-replay/README.md#replace-a-live-price-cache-without-regressing-its-position).
+This is a local in-memory safety check; it does not claim independent
+learner review, a durable checkpoint, a cross-partition cut or live
+service availability under load. Existing identifiers were not reordered.

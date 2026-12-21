@@ -202,6 +202,23 @@
         },
         "source": "https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide",
         "sourceTitle": "Kafka 4.1 · Log compaction guarantees"
+      },
+      {
+        "title": "How do you replace a cache while new prices arrive?",
+        "explanation": "In lesson 7 we rebuilt a price list in an empty map. This time the checkout must stay open. It keeps serving the existing map while a second reader builds a replacement. Each copy must carry the next offset it has actually applied. Otherwise the checkout could resume from a position that belongs to a different copy.\n\nFor this exercise all records remain available. One partition holds the ordered changes, and one process serves the checkout. The old reader has applied A=15 and C=6, with next offset 4. The replacement reader starts at 0 and captures 4 as its first stopping point. It reads into a separate map, not the one being served.",
+        "example": "While the replacement is still reading, Kafka receives A=17 at offset 4, C=null at 5, and D=8 at 6. The active reader applies all three. Customers now see A=17 and D=8 at next offset 7. The replacement finishes reading below 4. It has A=15 and C=6. Swapping it in now would bring C back and hide D.\n\nThe replacement reads offsets 4 through 6. Both copies now have the same prices at next offset 7. But before it can switch, another price arrives: A=19 at offset 7. The active reader publishes next offset 8. Checking equality and then switching without a guard would still allow the old price to return.\n\nJava's `AtomicReference<View>` holds one reference to a view: an unchangeable map plus its next offset. `compareAndSet(expected, candidate)` installs the candidate only if the reference still points to the exact object named by expected. Save that object before catching up to its offset. If the comparison fails, read through the newer active offset and try again. A request reads the reference once, so it gets the map and its matching offset together.",
+        "exercise": "Read the four stages in the [live rebuild lab](https://pachulski.dev/labs/kafka-replay/rebuild.html#live-rebuild). Predict the price list when the replacement is installed at 4, when an unguarded switch installs it at 7 after the active view reached 8, and when the guarded switch retries. What would happen if you installed the map from 7 but retained the next offset 8? Then predict what happens when D is removed at offset 8 after the safe switch.\n\nRun the Java fixture on the local broker. It forces the new writes while the replacement is incomplete and immediately before switching. Use the unsafe flag to reproduce a failing assertion.",
+        "hints": [
+          "The value of C disappears only when you apply the record at 5. Which view has seen it?",
+          "If the saved next offset is 8, the reader will not apply the A=19 record at 7 again."
+        ],
+        "answer": "At 4 the replacement has A=15 and C=6. At 7 it has A=17 and D=8. After the failed comparison it reads offset 7, reaches 8 and installs A=19, D=8. Installing the map from 7 with next offset 8 would permanently skip that A update unless a later update replaces it.\n\nAfter the safe switch, removing D from offset 8 leaves A=19 at next offset 9. The next reader must use the installed view, not a reference held before the swap. This test proves the guarded handover for a single in-memory map with intact history and coordinated writers. It does not prove a disk checkpoint survives a crash or that a multi-partition snapshot is globally consistent.",
+        "transfer": {
+          "prompt": "Change the late price from 19 to 21, without changing any offsets. Predict the guarded result at next offset 8 and the result after removing D. What must a continuous writer do if the candidate keeps losing the comparison?",
+          "answer": "At 8 the view is A=21, D=8; at 9 it is A=21. A continuously changing active view may prevent the switch from ever succeeding. Bound attempts and leave the old copy serving, or briefly coordinate the publishers to establish a safe handover point. Do not ignore a failed comparison."
+        },
+        "source": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html#compareAndSet(V,V)",
+        "sourceTitle": "Java 21 · AtomicReference.compareAndSet"
       }
     ]
   },
