@@ -6,7 +6,7 @@ const path = require('node:path');
 const { components, render } = require('./design-system');
 
 const root = path.join(__dirname, '..');
-const files = ['index.html', 'course/index.html', 'design-system/index.html', 'automatyzacja/index.html', 'automatyzacja/nl/index.html', 'automatyzacja/case-study/warsztat/index.html', ...(require('./build-automation').BRAND_PAGE_PUBLIC ? ['automatyzacja/marka/index.html'] : []), 'measured/index.html', 'measured/findings/index.html', 'measured/001-caveman/index.html', 'measured/004-ai-written-tests/index.html'];
+const files = ['index.html', 'course/index.html', 'design-system/index.html', 'automatyzacja/index.html', 'automatyzacja/nl/index.html', 'automatyzacja/case-study/warsztat/index.html', ...(require('./build-automation').BRAND_PAGE_PUBLIC ? ['automatyzacja/marka/index.html'] : []), 'measured/index.html', 'measured/findings/index.html', 'measured/001-caveman/index.html', 'measured/004-ai-written-tests/index.html', 'measured/005-compose-accessibility/index.html', 'measured/006-mcp-preview/index.html', 'measured/007-rollback/index.html'];
 const guide = fs.readFileSync(path.join(root, 'design-system/index.html'), 'utf8');
 
 for (const [component, { variants }] of Object.entries(components)) {

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My MCP tool made a fixed button look broken · Measured #006 · Mateusz Pachulski</title>
+<meta name="description" content="A smaller response hid a Compose accessibility fix. Adding 516 bytes across six MCP replies eliminated three false alarms.">
+<meta name="author" content="Mateusz Pachulski">
+<meta property="og:title" content="My MCP tool made a fixed button look broken"><meta property="og:description" content="A smaller response hid a Compose accessibility fix. Adding 516 bytes across six MCP replies eliminated three false alarms.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://pachulski.dev/measured/006-mcp-preview/">
+<meta property="og:image" content="https://pachulski.dev/measured/006-mcp-preview/og.png">
+<meta property="og:image:alt" content="My MCP tool made a fixed button look broken">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<link rel="canonical" href="https://pachulski.dev/measured/006-mcp-preview/">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../005-compose-accessibility/lab.css">
+<script defer src="../../snippets.js"></script><script defer src="../005-compose-accessibility/lab.js"></script>
+</head><body class="portal-ui"><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button home-nav-courses" href="../../course/">Courses</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../course/me.html" lang="en">Your learning</a></li>
+          <li><a href="../../automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="../../automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
+          <li><a href="../../measured/">Measured: AI tools tested</a></li>
+          <li><a href="../../#ai" lang="en">How I use AI</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+<main id="main"><article class="experiment"><div class="reading">
+<header class="paper-intro"><p class="eyebrow"><a href="../">Measured</a> / 006 &nbsp;·&nbsp; MCP · Python SDK 2.4.0</p>
+<h1>My MCP tool made a fixed button look broken</h1>
+<p class="byline">Mateusz Pachulski &nbsp;·&nbsp; 21 December 2026</p>
+<p>I changed one line of Kotlin to give a Compose search button its missing label. The Compose test passed after the edit. The screenshot looked exactly the same.</p>
+<p>I asked my MCP tool for the button from each preview. Both times it returned this object.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;button&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Button&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;actions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;OnClick&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;mergingSemantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>Where had the label gone between the preview and the reply?</p></header>
+<section><h2>The line we threw away</h2><p>In the repaired preview, the button handles the click and its child icon supplies the name. The server found both nodes. In button-only mode, this branch in <code>server.py</code> discarded the child’s semantics.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">result = {<span class="hljs-string">&quot;button&quot;</span>: own}
+<span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> direct:
+    result[<span class="hljs-string">&quot;descendants&quot;</span>] = descendants
+<span class="hljs-keyword">return</span> result</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>Including the child made the Kotlin edit visible in the reply.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Diff</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Diff code"><code class="hljs language-diff"><span class="hljs-deletion">- &quot;descendants&quot;: []</span>
+<span class="hljs-addition">+ &quot;descendants&quot;: [{&quot;role&quot;:&quot;Image&quot;,&quot;contentDescription&quot;:&quot;Search&quot;}]</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>In this format, an empty list means the server looked under the button and found no child semantics in the export. If the field is missing, the client can’t tell whether the server looked.</p><div class="repair"><h3>Does the client see the fix?</h3><p class="note">The first two columns show the name visible in the reply for K2. The total counts JSON-RPC response bytes for three previews, each rendered twice.</p>
+ <div role="group" aria-label="Does the client see the fix?" hidden data-switch="replay" class="switch"><button aria-controls="replay-0" aria-pressed="true" type="button" class="button" data-ui="action" data-variant="secondary">Button only</button><button aria-controls="replay-1" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">With children</button><button aria-controls="replay-2" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Full tree</button></div>
+ <p class="operation-status" data-ui="status" data-variant="idle" id="replay-status" role="status" aria-atomic="true"></p>
+ <div id="replay-0" data-pane="replay"><p class="eyebrow">Button only</p><div class="branch"><div><b>Before fix</b>Absent</div><div><b>After fix</b>Absent</div><div><b>Total bytes</b>2,438 B</div></div>
+    <p class="result fail">3 false alarms. The fix is invisible.</p></div><div id="replay-1" data-pane="replay"><p class="eyebrow">With children</p><div class="branch"><div><b>Before fix</b>Absent</div><div><b>After fix</b>Search</div><div><b>Total bytes</b>2,954 B</div></div>
+    <p class="result pass">All six outcomes agree with the Compose tests.</p></div><div id="replay-2" data-pane="replay"><p class="eyebrow">Full tree</p><div class="branch"><div><b>Before fix</b>Absent</div><div><b>After fix</b>Search</div><div><b>Total bytes</b>27,716 B</div></div>
+    <p class="result pass">All six outcomes agree with the Compose tests.</p></div>
+ <p class="note">Replay of recorded results. The browser does not run the test.</p></div></section>
+<section><h2>Follow one reply to the client</h2><p>A Model Context Protocol (MCP) tool can return an object in <code>structuredContent</code>. It can also send blocks in <code>content</code>, including images and text. A host decides what to pass to the model. Imagine a host that builds its prompt like this.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">text = [b.text <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> reply.content <span class="hljs-keyword">if</span> b.<span class="hljs-built_in">type</span> == <span class="hljs-string">&quot;text&quot;</span>]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>I deliberately made the server return the compact object with an empty list of blocks. The SDK client received all six objects. The line above produced six empty lists. Nothing in that loop raised an error. A <a href="https://github.com/MoonshotAI/kimi-code/issues/2554">closed Kimi Code issue</a> describes a similar loss at the adapter boundary. This example uses our own adapter.</p>
+<p>The <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">MCP tools specification</a> recommends including a JSON text copy for older clients. On Python SDK 2.4.0, returning the compact data as a typed <code>dict[str, object]</code> produced both representations automatically in this test. Building a raw <code>CallToolResult</code> gave me control over which ones to include.</p></section>
+<section><h2>What did a smaller reply cost?</h2><p>I used three real Android CLI previews before and after the edit. The Android project has one button per preview. One gets its name from an icon, one loses that name until the repair, and one puts the name on the parent. I checked the evidence against the six recorded Compose test outcomes.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">Format, six replies</th><th scope="col">Bytes</th><th scope="col">Structured reader</th><th scope="col">Text-only reader</th></tr></thead><tbody><tr><th scope="row">PNG only</th><td>47,076</td><td>No input</td><td>No input</td></tr><tr><th scope="row">Full trees and JSON text copies</th><td>27,716</td><td>6/6</td><td>6/6</td></tr><tr><th scope="row">Button alone and text copies</th><td>2,438</td><td>3/6</td><td>3/6</td></tr><tr><th scope="row">Button plus child semantics, structured only</th><td>1,932</td><td>6/6</td><td>No input</td></tr><tr><th scope="row">Button plus child semantics and text copies</th><td>2,954</td><td>6/6</td><td>6/6</td></tr></tbody></table></div>
+<p>Each score counts name checks that agreed with Compose. “No input” means the channel contained no data for that reader to score. The PNG replies carried images, which neither reader interprets.</p>
+<p>Using only the button’s own properties falsely flagged three of the five correctly named samples. It missed the name on the first icon twice and on the repaired icon once. Keeping the child evidence cost <b>516 bytes across all six replies</b> with text copies enabled. The compact format was still 89.3% smaller than the full trees with the same fallback.</p>
+<p>The totals count JSON-RPC response bytes, including newlines. Token billing was outside the experiment. The client recovered all six PNGs byte for byte. All six source images were identical.</p></section>
+<section><h2>Reject a broken reply. Keep the broken button.</h2><p>The <a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0">18 December SDK release</a> added provisional client middleware. I used it to check the compact result before either reader saw it. The middleware checks that the reply completed, then calls these two helpers from <code>guard.py</code>.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">data = raw.get(<span class="hljs-string">&quot;structuredContent&quot;</span>)
+require_shape(data)
+require_text_mirror(raw, data)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>For these fixtures, the first helper requires a button with the expected role, click action and merge flag, and a list containing at most one image. A description on either node must be a string. The second helper requires one text block whose decoded JSON matches the object. Asking for a text mirror is a local choice for these two readers.</p>
+<p>I replayed eight calls using the broken button and its repair. The guard rejected six replies that omitted the child list, omitted the text copy or supplied a conflicting copy. It accepted both complete replies. The first accurately described an unnamed button. The second included the new “Search” label.</p>
+<p>Five more calls went to a separate test server. It removed the button, changed its click action, substituted a string for the child object, or supplied a numeric description on the button or child. Every faulty object came with an accurate text copy. All five failed the shape check. These thirteen guard calls are separate from the byte measurements.</p></section>
+<section><h2>Repeat the experiment</h2><p>Extract the lab into a fresh directory on Linux with Python 3.12. Run the commands there. The replay writes new responses over the extracted recordings.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run.py
+.venv/bin/python guard.py
+<span class="hljs-built_in">sha256sum</span> -c check-1</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The script starts a real MCP server subprocess and a client using Python SDK 2.4.0, protocol revision 2026-07-28. A relay records the responses. Each measurement run makes 42 tool calls across seven formats. The byte totals exclude discovery, tool listing and requests. The two extra formats exercise the SDK’s automatic dictionary serialization and a deliberately conflicting text mirror. The three archived run summaries agree. The checksum manifest covers one full set of replies and the results file recorded with Python 3.12.16. Other Python patch versions can change the version string in the results file.</p>
+<p>This is a test of the information delivered to two client adapters. No language model ran in this experiment. The check looks for an exact “Search” description in a controlled single-action example. A general checker would have to handle nested actions, text and cleared semantics. <a href="https://developer.android.com/develop/ui/compose/accessibility/semantics">Compose tests use the merged tree by default</a>. TalkBack can group information differently.</p>
+<p>Here’s the regression test I’d keep. Give the tool a known broken input and its repair. Check that the consumer can still tell them apart after every change to the response format.</p></section>
+<section><h2>Code and recorded runs</h2><a download class="button primary" data-ui="action" data-variant="primary" href="MCP-Preview-Lab.zip">Download the lab</a><p class="note">Check the README before running. The archive includes the source, setup instructions and captured results.</p>
+<p><a href="../005-compose-accessibility/">Two identical buttons. One accessibility bug.</a> · <a href="../007-rollback/">The Java rollback test</a></p></section>
+</div></article></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a href="../">All experiments</a><a href="../../">Mateusz Pachulski</a></div></footer>
+<img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2F006-mcp-preview%2F" alt="" width="1" height="1">
+</body></html>

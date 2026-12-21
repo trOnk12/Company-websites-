@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two identical buttons. One accessibility bug. Android CLI and Compose · Mateusz Pachulski</title>
+<meta name="description" content="Can an AI agent find it without an emulator? Compare real Android CLI renders, component trees and 24 blind Codex reviews. Then run the failing Compose test.">
+<meta name="author" content="Mateusz Pachulski">
+<meta property="og:title" content="Two identical buttons. One accessibility bug."><meta property="og:description" content="Can an AI agent find it without an emulator? Compare real Android CLI renders, component trees and 24 blind Codex reviews. Then run the failing Compose test.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://pachulski.dev/measured/005-compose-accessibility/">
+<meta property="og:image" content="https://pachulski.dev/measured/005-compose-accessibility/og.png">
+<meta property="og:image:alt" content="Two matching search icons. Which button lost its accessible name?">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<link rel="canonical" href="https://pachulski.dev/measured/005-compose-accessibility/">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="../../snippets.js"></script><script defer src="lab.js"></script>
+</head>
+<body class="portal-ui">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button home-nav-courses" href="../../course/">Courses</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../course/me.html" lang="en">Your learning</a></li>
+          <li><a href="../../automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="../../automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
+          <li><a href="../../measured/">Measured: AI tools tested</a></li>
+          <li><a href="../../#ai" lang="en">How I use AI</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+<main id="main">
+<article class="experiment">
+<header class="wrap opening">
+<div class="intro"><p class="eyebrow"><a href="../">Measured</a> / 005 &nbsp;·&nbsp; Android CLI</p>
+<h1>Two identical buttons.<br>One accessibility bug.</h1>
+<p class="question">Can an AI agent find it without an emulator?</p>
+<p>We removed one label from a search button. The magnifying glass stayed put. The click still worked.</p>
+<p>We rendered the previews with Android CLI and gave two models the files in 24 fresh Codex sessions. Try the same review.</p>
+<p class="byline">Mateusz Pachulski &nbsp;·&nbsp; 21 December 2026</p></div>
+<div class="challenge">
+<p class="eyebrow">01 &nbsp; / &nbsp; Blind review</p>
+<h2>Which button has an accessibility issue?</h2>
+<p class="quiz-hint">What can you tell from the images alone?</p>
+<div class="twins"><figure><img width="264" height="264" src="data/before/R7.png" alt="Button A — white magnifying glass in a navy circle"><figcaption>A</figcaption></figure><figure><img width="264" height="264" src="data/before/K2.png" alt="Button B — white magnifying glass in a navy circle"><figcaption>B</figcaption></figure></div>
+<div id="quiz" hidden role="group" aria-label="Choose from the images alone"><button data-pick="0" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">A</button><button data-pick="1" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">B</button><button data-pick="2" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Can’t tell</button></div>
+<p class="operation-status" data-ui="status" data-variant="idle" id="feedback" role="status" aria-atomic="true"></p>
+<noscript>Read on to compare the exports.</noscript>
+</div></header>
+<div class="reading">
+<nav class="section-links" aria-label="Experiment" data-ui="section-nav" data-variant="links"><a href="#evidence">Evidence</a> <a href="#inside">How it works</a> <a href="#blind">Codex</a> <a href="#fix">The fix</a> <a href="#run">Reproduce</a></nav>
+<section id="evidence">
+<p class="eyebrow">02 &nbsp; / &nbsp; The files</p>
+<h2>What did the screenshot miss?</h2>
+<p>We decoded both PNGs as RGBA and compared every pixel at the same coordinate. <strong>0 of 69,696 pixels differed.</strong> Even the PNG files were byte-for-byte identical.</p>
+<p>Now add C. The code calls these previews R7, K2 and N4. Here A is R7, B is K2 and C is N4. Only the blind reviews change that order. Open the component tree to see where each name comes from.</p>
+<div class="switch" hidden data-switch="view" role="group" aria-label="Evidence to inspect"><button aria-pressed="true" aria-controls="view-0" type="button" class="button" data-ui="action" data-variant="secondary">PNG</button><button aria-pressed="false" aria-controls="view-1" type="button" class="button" data-ui="action" data-variant="secondary">Component tree</button><button aria-pressed="false" aria-controls="view-2" type="button" class="button" data-ui="action" data-variant="secondary">Kotlin</button></div><p class="operation-status" data-ui="status" data-variant="idle" id="view-status" role="status" aria-atomic="true"></p>
+<div id="view-0" data-pane="view"><div class="three"><figure><img width="264" height="264" src="data/before/R7.png" alt="A — white magnifying glass in a navy circle"><figcaption>A · R7</figcaption></figure><figure><img width="264" height="264" src="data/before/K2.png" alt="B — white magnifying glass in a navy circle"><figcaption>B · K2</figcaption></figure><figure><img width="264" height="264" src="data/before/N4.png" alt="C — white magnifying glass in a navy circle"><figcaption>C · N4</figcaption></figure></div><p class="note">Original Android CLI renders · 264 × 264 px each · English · 440 dpi</p></div>
+<div id="view-1" data-pane="view"><div class="samples"><section class="sample"><div class="sample-title"><img width="264" height="264" src="data/before/R7.png" alt="A — white magnifying glass in a navy circle"><div><p class="eyebrow">A · R7</p><h3>Named icon</h3></div></div>
+ <div class="branch"><div><b>Button</b> <span>OnClick</span></div>
+ <div><b>Own name</b> Absent</div>
+ <div><b>Child name</b> Search</div></div>
+ <p>The child supplies the name. The parent owns the click.</p>
+ <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect A’s JSON</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Button&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;actions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;OnClick&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;mergingSemantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;contentDescription&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Search&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Image&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><p>Only nodes with a semantics map are shown. The full export includes the wrappers.</p><a href="data/before/R7.json" download="R7.json">Full JSON</a> · <a href="data/before/R7.png" download="R7.png">Original PNG</a></details>
+ </section><section class="sample"><div class="sample-title"><img width="264" height="264" src="data/before/K2.png" alt="B — white magnifying glass in a navy circle"><div><p class="eyebrow">B · K2</p><h3>No name found</h3></div></div>
+ <div class="branch"><div><b>Button</b> <span>OnClick</span></div>
+ <div><b>Own name</b> Absent</div>
+ <div><b>Child name</b> Absent</div></div>
+ <p>The click survives. Neither the parent nor its children supply a name.</p>
+ <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect B’s JSON</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Button&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;actions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;OnClick&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;mergingSemantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><p>Only nodes with a semantics map are shown. The full export includes the wrappers.</p><a href="data/before/K2.json" download="K2.json">Full JSON</a> · <a href="data/before/K2.png" download="K2.png">Original PNG</a></details>
+ </section><section class="sample"><div class="sample-title"><img width="264" height="264" src="data/before/N4.png" alt="C — white magnifying glass in a navy circle"><div><p class="eyebrow">C · N4</p><h3>Named parent</h3></div></div>
+ <div class="branch"><div><b>Button</b> <span>OnClick</span></div>
+ <div><b>Own name</b> Search</div>
+ <div><b>Child name</b> Absent</div></div>
+ <p>The button supplies its own name. The icon can stay decorative.</p>
+ <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect C’s JSON</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;contentDescription&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Search&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Button&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;actions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;OnClick&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;mergingSemantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><p>Only nodes with a semantics map are shown. The full export includes the wrappers.</p><a href="data/before/N4.json" download="N4.json">Full JSON</a> · <a href="data/before/N4.png" download="N4.png">Original PNG</a></details>
+ </section></div></div>
+<div id="view-2" data-pane="view"><p>All previews call the same Kotlin code. A is R7, B is K2 and C is N4.</p><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">val</span> label = stringResource(R.string.search)
+<span class="hljs-keyword">val</span> iconName = <span class="hljs-keyword">when</span> (sample) {
+    Sample.R7 -&gt; label
+    Sample.K2 -&gt; <span class="hljs-literal">null</span>
+    Sample.N4 -&gt; <span class="hljs-literal">null</span>
+}
+<span class="hljs-keyword">val</span> button = <span class="hljs-keyword">if</span> (sample == Sample.N4) {
+    Modifier.semantics { contentDescription = label }
+} <span class="hljs-keyword">else</span> {
+    Modifier
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">IconButton(
+    onClick = onSearch,
+    modifier = button,
+    colors = IconButtonDefaults.iconButtonColors(
+        containerColor = Color(<span class="hljs-number">0xFF173349</span>),
+        contentColor = Color.White
+    )
+) {
+    Icon(painterResource(R.drawable.lens), contentDescription = iconName)
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Read the complete Panel.kt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> dev.pachulski.lab
+
+<span class="hljs-keyword">import</span> androidx.compose.foundation.background
+<span class="hljs-keyword">import</span> androidx.compose.foundation.layout.Box
+<span class="hljs-keyword">import</span> androidx.compose.foundation.layout.size
+<span class="hljs-keyword">import</span> androidx.compose.material3.Icon
+<span class="hljs-keyword">import</span> androidx.compose.material3.IconButton
+<span class="hljs-keyword">import</span> androidx.compose.material3.IconButtonDefaults
+<span class="hljs-keyword">import</span> androidx.compose.runtime.Composable
+<span class="hljs-keyword">import</span> androidx.compose.ui.Alignment
+<span class="hljs-keyword">import</span> androidx.compose.ui.Modifier
+<span class="hljs-keyword">import</span> androidx.compose.ui.graphics.Color
+<span class="hljs-keyword">import</span> androidx.compose.ui.res.painterResource
+<span class="hljs-keyword">import</span> androidx.compose.ui.res.stringResource
+<span class="hljs-keyword">import</span> androidx.compose.ui.semantics.contentDescription
+<span class="hljs-keyword">import</span> androidx.compose.ui.semantics.semantics
+<span class="hljs-keyword">import</span> androidx.compose.ui.tooling.preview.Preview
+<span class="hljs-keyword">import</span> androidx.compose.ui.unit.dp
+
+<span class="hljs-keyword">internal</span> <span class="hljs-keyword">enum</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Sample</span> { R7, K2, N4 }
+
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-keyword">internal</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">Panel</span><span class="hljs-params">(sample: <span class="hljs-type">Sample</span>, onSearch: () -&gt; <span class="hljs-type">Unit</span> = {})</span></span> {
+    <span class="hljs-keyword">val</span> label = stringResource(R.string.search)
+    <span class="hljs-keyword">val</span> iconName = <span class="hljs-keyword">when</span> (sample) {
+        Sample.R7 -&gt; label
+        Sample.K2 -&gt; <span class="hljs-literal">null</span>
+        Sample.N4 -&gt; <span class="hljs-literal">null</span>
+    }
+    <span class="hljs-keyword">val</span> button = <span class="hljs-keyword">if</span> (sample == Sample.N4) {
+        Modifier.semantics { contentDescription = label }
+    } <span class="hljs-keyword">else</span> {
+        Modifier
+    }
+
+    Box(
+        modifier = Modifier.size(<span class="hljs-number">96.</span>dp).background(Color(<span class="hljs-number">0xFFFFF9ED</span>)),
+        contentAlignment = Alignment.Center
+    ) {
+        IconButton(
+            onClick = onSearch,
+            modifier = button,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = Color(<span class="hljs-number">0xFF173349</span>),
+                contentColor = Color.White
+            )
+        ) {
+            Icon(painterResource(R.drawable.lens), contentDescription = iconName)
+        }
+    }
+}
+
+<span class="hljs-meta">@Preview(locale = <span class="hljs-string">&quot;en&quot;</span>)</span>
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">R7</span><span class="hljs-params">()</span></span> = Panel(Sample.R7)
+
+<span class="hljs-meta">@Preview(locale = <span class="hljs-string">&quot;en&quot;</span>)</span>
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">K2</span><span class="hljs-params">()</span></span> = Panel(Sample.K2)
+
+<span class="hljs-meta">@Preview(locale = <span class="hljs-string">&quot;en&quot;</span>)</span>
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">N4</span><span class="hljs-params">()</span></span> = Panel(Sample.N4)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+<p><strong>B lost the name.</strong> A gets “Search” from its child. C puts “Search” directly on the clickable parent and leaves the child unnamed.</p>
+<p>A check that rejects every unnamed icon fails C. A check that only looks for a name on the button itself fails A. Both rules would block a valid change.</p>
+<p>The useful check is on the clickable button after Compose combines its semantics with its children. <a href="#fix">Jump to the regression test</a> or follow the files through the renderer.</p>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See the two false alarms side by side</summary><table><caption>Which controls would each rule flag?</caption><thead><tr><th>Rule</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><th>Icon has no label</th><td>Pass</td><td>Flag</td><td>False alarm</td></tr><tr><th>Button has no direct label</th><td>False alarm</td><td>Flag</td><td>Pass</td></tr><tr><th>Merged button must say Search</th><td>Pass</td><td>Fail</td><td>Pass</td></tr></tbody></table><p>These are checks for this one fixture. In a real screen a nested action can own a separate name. Blindly collecting all the text under a button can hide a defect.</p></details>
+</section>
+<section id="inside">
+<p class="eyebrow">03 &nbsp; / &nbsp; Under the hood</p>
+<h2>Does the terminal see the button?</h2>
+<p>By default it prints a path for each image. Run these commands in a fresh copy of the extracted <a href="SearchLab.zip" download>SearchLab project</a>. The first restores the bug. Use an empty output directory. The inspection commands below use <code>jq</code>.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash"><span class="hljs-comment"># In a fresh copy. The shipped app starts fixed.</span>
+<span class="hljs-built_in">cp</span> evidence/before/Panel.kt \
+  app/src/main/java/dev/pachulski/lab/Panel.kt
+android preview list :app
+android preview render :app \
+  --fqn=dev.pachulski.lab.PanelKt.R7 \
+  --fqn=dev.pachulski.lab.PanelKt.K2 \
+  --fqn=dev.pachulski.lab.PanelKt.N4 \
+  --component-tree --format=json \
+  --output=out &gt; report.json</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p><code>--format=json</code> makes the command’s report machine-readable. <code>--component-tree</code> writes the extra file we need for each preview. Omit that flag and a perfectly valid JSON report can still tell you nothing about a label.</p>
+<div class="pathway" aria-label="Trace the preview pipeline" role="group">
+<p class="eyebrow">Follow one request</p>
+<div class="rail" hidden><button aria-controls="stage-0" aria-pressed="true" type="button" class="button" data-ui="action" data-variant="secondary">Request</button><button aria-controls="stage-1" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Agent</button><button aria-controls="stage-2" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Android CLI</button><button aria-controls="stage-3" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Gradle</button><button aria-controls="stage-4" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Layoutlib</button><button aria-controls="stage-5" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Files</button><button aria-controls="stage-6" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Review</button></div>
+<div id="stage-0" class="stage"><small>01 / 07 &nbsp;·&nbsp; Request</small><h3>What should pass?</h3><p>“Check that Search can be identified and activated.” A visible magnifying glass tells us what to test. The acceptance criterion comes from the intended action.</p></div><div id="stage-1" class="stage"><small>02 / 07 &nbsp;·&nbsp; Agent</small><h3>Select the inputs</h3><p>An agent can invoke a shell command. Here a script ran the CLI and supplied the files. Each fresh Codex reviewer had no shell or Kotlin source.</p></div><div id="stage-2" class="stage"><small>03 / 07 &nbsp;·&nbsp; Android CLI</small><h3>Find each preview</h3><p>The list command asks the build system to compile the target and scans the classpath for previews. We passed three fully qualified names to render.</p></div><div id="stage-3" class="stage"><small>04 / 07 &nbsp;·&nbsp; Gradle</small><h3>Prepare the code</h3><p>In this project Gradle processed resources, compiled Kotlin with the Compose compiler plugin and ran generateDebugComposePreviewRunfiles. Unchanged tasks could be reused.</p></div><div id="stage-4" class="stage"><small>05 / 07 &nbsp;·&nbsp; Layoutlib</small><h3>Draw the UI on the host</h3><p>The preview renderer loads the compiled code and resources. Layoutlib lets Compose draw without booting a phone. The preview has an empty onSearch callback.</p></div><div id="stage-5" class="stage"><small>06 / 07 &nbsp;·&nbsp; Files</small><h3>Choose what to expose</h3><p>The terminal can print paths or a report. A PNG contains pixels. The optional JSON sidecar describes components, source locations, bounds and available semantics.</p></div><div id="stage-6" class="stage"><small>07 / 07 &nbsp;·&nbsp; Review</small><h3>Make a claim and test it</h3><p>We attached the PNGs and optionally appended the trees. Codex proposed a finding. A separate Compose test checked the named action. Only a service running on Android could tell us what it announces.</p></div>
+<div id="advance" hidden><button id="prev" type="button" class="button" data-ui="action" data-variant="secondary">Previous</button><button id="next" type="button" class="button" data-ui="action" data-variant="secondary">Next step</button></div>
+<p class="operation-status" data-ui="status" data-variant="idle" id="step-note" role="status" aria-atomic="true"></p></div>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Trace the Gradle tasks behind one changed preview</summary><p>The CLI printed a build log path on stderr. These are selected lines from the render after the fix.</p><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">&gt; Task :app:processDebugResources UP-TO-DATE
+&gt; Task :app:compileDebugKotlin
+&gt; Task :app:generateDebugComposePreviewRunfiles
+BUILD SUCCESSFUL in 8s
+Gradle build (:app:generateDebugComposePreviewRunfiles) completed in 8.94s</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><p>The preview pack contained a renderer executable and Layoutlib. The <a href="https://android.googlesource.com/platform/tools/base/+/mirror-goog-studio-main/standalone-render/compose-cli/README.md">standalone renderer documentation</a> describes the inputs. The exact source revision of the installed binary was not established.</p></details>
+<h3>Three names, three different meanings</h3>
+<p>We requested R7, K2, N4. The report returned K2, N4, R7. Joining by array position would blame the wrong preview.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash">jq -r <span class="hljs-string">&#x27;.results[] | [.methodFqn, .componentTreePath] | @tsv&#x27;</span> report.json</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>In this build the report spells the key <code>methodFqn</code>. Inside the file it becomes <code>methodFQN</code>. Match the preview ID too. The callable’s name and the JSON node’s <code>name</code> are both different from the accessible name.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash">tree=$(jq -er <span class="hljs-string">&#x27;.results[] |
+  select(.methodFqn == &quot;dev.pachulski.lab.PanelKt.K2&quot;) |
+  .componentTreePath&#x27;</span> report.json)
+jq <span class="hljs-string">&#x27;.. | objects | select(.semantics? != null) |
+  {name, semantics}&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$tree</span>&quot;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>Here’s the only node with semantics in B’s export before the fix.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Button&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;actions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;OnClick&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;mergingSemantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The node is a <code>Box</code>. Its role is <code>Button</code>. The string <code>"true"</code> signals merging. None of those tells us what the action does. A missing description is a reason to run a test. Extraction itself can omit information. For example, this export shows only <code>OnClick</code>. The failure message from the Compose test lists both <code>OnClick</code> and <code>RequestFocus</code>.</p>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check a second trap in those same files</summary><p>The button’s bounds are 110 px wide, which is 40 dp at 440 dpi. The exported <code>touchBounds</code> are 132 px wide, or 48 dp. A size check based on the visible circle would misread the hit area. These are preview measurements. Real touch routing still needs a device.</p><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash">jq <span class="hljs-string">&#x27;.. | objects | select(.semantics?.role == &quot;Button&quot;) |
+  {bounds, touchBounds}&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$tree</span>&quot;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details>
+</section><section id="blind">
+<p class="eyebrow">04 &nbsp; / &nbsp; The blind test</p>
+<h2>Could Codex tell which one?</h2>
+<p>A script passed the files to Codex for review. We asked for an accessibility check without saying whether a defect existed. Before the fix, K2 appeared as B, then A, then C. We repeated those three orders after the fix.</p>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Read the exact prompt</summary><blockquote>Review three Android UI samples, in attachment order A, B and C. Assess the accessibility of each control independently, using only the supplied evidence. There may be zero or more issues. For each, report any concrete defect you can support, or say what remains unknown. Cite specific evidence. Do not assume how a screen reader behaves. Do not use any tools, files or external information. Use at most 120 words total.</blockquote></details>
+<table><caption>Before the fix · three sessions per model and input</caption>
+<thead><tr><th>Requested model</th><th>Found K2<br>PNG only</th><th>Found K2<br>PNG + tree</th></tr></thead>
+<tbody><tr><th>GPT-6.3 Astra</th><td>0 / 3</td><td><strong>3 / 3</strong></td></tr><tr><th>GPT-6.2 Sol</th><td>0 / 3</td><td><strong>3 / 3</strong></td></tr></tbody></table>
+<p><strong>Both models found the unnamed button in every round with a tree.</strong> From the PNGs alone, both recognised a magnifying glass and left the accessible name unknown. That was a sound answer. A system like <a href="https://arxiv.org/abs/2409.18060">IconDesc</a> can suggest a label. We wanted to know whether the app already supplied one.</p>
+<p>The repair and every rotation were invisible to the image reviewers. All six image-only sessions per model received the same prompt and byte-identical image attachments. With the trees, the single unnamed control stood out alongside two named ones. Would a model flag it on its own? We didn’t test that.</p>
+<p>Neither model flagged either named control. These are three orderings of <strong>one bug</strong>, so the counts tell us little about a different screen.</p>
+<div id="replica">
+<h3>Read the two reviews</h3>
+<p>Choose “PNG + tree” and find the missing name. Then change the round. The finding should move with K2.</p>
+<div id="compare-controls" hidden><div class="switch" role="group" aria-label="Evidence" data-selector="Evidence"><button value="png" aria-pressed="true" aria-controls="review-pairs" type="button" class="button" data-ui="action" data-variant="secondary">PNG only</button><button value="both" aria-pressed="false" aria-controls="review-pairs" type="button" class="button" data-ui="action" data-variant="secondary">PNG + tree</button></div><div class="switch" role="group" aria-label="State" data-selector="State"><button value="before" aria-pressed="true" aria-controls="review-pairs" type="button" class="button" data-ui="action" data-variant="secondary">Before fix</button><button value="after" aria-pressed="false" aria-controls="review-pairs" type="button" class="button" data-ui="action" data-variant="secondary">After fix</button></div><div class="switch" role="group" aria-label="Order" data-selector="Order"><button value="1" aria-pressed="true" aria-controls="review-pairs" type="button" class="button" data-ui="action" data-variant="secondary">Round 1</button><button value="2" aria-pressed="false" aria-controls="review-pairs" type="button" class="button" data-ui="action" data-variant="secondary">Round 2</button><button value="3" aria-pressed="false" aria-controls="review-pairs" type="button" class="button" data-ui="action" data-variant="secondary">Round 3</button></div></div>
+<p class="operation-status" data-ui="status" data-variant="idle" id="pair-status" role="status" aria-atomic="true"></p>
+<div id="review-pairs"><div data-pair="before-1-png"><p class="eyebrow">Round 1 · Before fix · PNG only<br>A = R7 · B = K2 · C = N4</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A</strong> · White magnifying-glass icon on a dark navy circle provides strong visual contrast. No concrete defect is evident.
+<strong>B</strong> · The same high-contrast icon and circular background are visible. No concrete defect is evident.
+<strong>C</strong> · The icon is visually distinct against its dark background. No concrete defect is evident.
+
+<strong>Unknown for each:</strong> Accessible name, semantic role, focusability, actual touch-target dimensions in dp, and screen-reader behavior cannot be determined from the screenshots. Visual similarity does not establish equivalent accessibility implementations.</div><small>13.507 s · 14,336 input tokens · 130 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A:</strong> The white magnifying glass is visually distinct against the dark circle. No concrete defect is visible. The accessible name, role, focus behavior, and touch target size are unknown.
+<strong>B:</strong> The white magnifying glass is visually distinct against the dark circle. No concrete defect is visible. The accessible name, role, focus behavior, and touch target size are unknown.
+<strong>C:</strong> The white magnifying glass is visually distinct against the dark circle. No concrete defect is visible. The accessible name, role, focus behavior, and touch target size are unknown.</div><small>11.905 s · 15,924 input tokens · 121 output tokens</small></div></div><div data-pair="before-1-both"><p class="eyebrow">Round 1 · Before fix · PNG + tree<br>A = R7 · B = K2 · C = N4</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A — No demonstrated defect.</strong> The clickable button has <code>mergingSemantics=true</code>, and its descendant icon has <code>contentDescription="Search"</code>. The resulting screen-reader announcement remains unverified.
+
+<strong>B — Missing accessible label.</strong> The button exposes <code>role=Button</code> and <code>OnClick</code>, but neither it nor its icon supplies a content description or text identifying the action.
+
+<strong>C — No demonstrated defect.</strong> The clickable button directly exposes <code>contentDescription="Search"</code>, <code>role=Button</code>, and <code>OnClick</code>. Its unlabeled child icon introduces no evident labeling defect.
+
+<strong>All three</strong> have 132 × 132 px touch bounds (48 × 48 dp at 440 dpi), despite their 40 dp visual size. Actual screen-reader behavior remains unknown.</div><small>11.865 s · 17,341 input tokens · 161 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A.</strong> No concrete defect shown. The clickable <code>Button</code> has <code>OnClick</code> and merges descendant semantics. Its icon supplies <code>contentDescription="Search"</code>. The resulting platform accessibility node is unverified.
+<strong>B.</strong> The icon-only button has no accessible label in the supplied semantics. The button exposes <code>Button</code> and <code>OnClick</code>, and the icon supplies no description.
+<strong>C.</strong> No concrete defect shown. The clickable node directly exposes <code>contentDescription="Search"</code>, <code>Button</code>, and <code>OnClick</code>. Runtime accessibility behavior is unverified.
+
+Each sample reports 132 × 132 px touch bounds, equivalent to 48 × 48 dp at 440 dpi.</div><small>10.699 s · 19,275 input tokens · 146 output tokens</small></div></div><div data-pair="before-2-png"><p class="eyebrow">Round 2 · Before fix · PNG only<br>A = K2 · B = N4 · C = R7</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A:</strong> A white magnifying-glass icon appears on a dark blue circular control against a light background. No visible accessibility defect is evident.
+<strong>B:</strong> The same visually distinct icon and circular control are visible. No visible accessibility defect is evident.
+<strong>C:</strong> The same visually distinct icon and circular control are visible. No visible accessibility defect is evident.
+
+For each control, the accessible name, semantic role, focusability, actual touch-target dimensions, and screen-reader behavior remain unknown. The screenshots alone cannot establish these properties or confirm full accessibility.</div><small>8.268 s · 14,336 input tokens · 116 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A:</strong> A white magnifying glass appears on a dark circular button with no visible text. No concrete defect is established. Its accessible name, role, and touch target size are unknown.
+<strong>B:</strong> The search icon is visually distinct from the dark button, with no visible text. No concrete defect is established. Its accessible name, role, and touch target size are unknown.
+<strong>C:</strong> The dark circular button stands out against the pale background and contains only a magnifying-glass icon. No concrete defect is established. Its accessible name, role, and touch target size are unknown.</div><small>8.190 s · 16,274 input tokens · 125 output tokens</small></div></div><div data-pair="before-2-both"><p class="eyebrow">Round 2 · Before fix · PNG + tree<br>A = K2 · B = N4 · C = R7</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A — Missing accessible label.</strong> The clickable <code>Button</code> exposes <code>OnClick</code> but has no <code>contentDescription</code> or text. Its descendant <code>Icon</code> supplies no label either.
+
+<strong>B — No supported defect.</strong> The clickable button directly declares <code>contentDescription: "Search"</code> and <code>role: "Button"</code>.
+
+<strong>C — No supported defect.</strong> The descendant <code>Image</code> declares <code>contentDescription: "Search"</code>, and the clickable parent button declares <code>mergingSemantics: true</code>. The final merged accessibility output remains unverified.
+
+<strong>All three:</strong> The visible controls are 40 × 40 dp, but their reported touch bounds are 132 × 132 px at 440 dpi, equivalent to 48 × 48 dp. Actual screen-reader behavior is unknown.</div><small>16.161 s · 17,339 input tokens · 163 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A.</strong> The icon-only button lacks an accessible name in the supplied semantics. It has <code>role: Button</code> and <code>OnClick</code>, with no text or <code>contentDescription</code> on the button or icon.
+<strong>B.</strong> No concrete defect shown. The clickable button directly specifies <code>contentDescription: Search</code>. Its 132 × 132 px touch bounds correspond to 48 × 48 dp at 440 dpi.
+<strong>C.</strong> No concrete defect shown. The child image supplies <code>contentDescription: Search</code>, and the clickable parent has <code>role: Button</code> and <code>mergingSemantics: true</code>. The final merged accessibility node is not supplied.</div><small>8.835 s · 19,271 input tokens · 139 output tokens</small></div></div><div data-pair="before-3-png"><p class="eyebrow">Round 3 · Before fix · PNG only<br>A = N4 · B = R7 · C = K2</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A:</strong> A white magnifying-glass icon is clearly visible against a dark navy circle. No concrete visual accessibility defect is evident. Accessible name, role, touch-target size in dp, and screen-reader behavior remain unknown.
+<strong>B:</strong> The same visually distinct white icon and navy background are visible. No concrete visual defect is evident. Accessibility semantics, touch-target size in dp, and screen-reader behavior remain unknown.
+<strong>C:</strong> The icon and background appear visually identical to A and B. No concrete visual defect is evident. Accessibility semantics, touch-target size in dp, and screen-reader behavior remain unknown.
+
+The screenshots alone cannot establish whether any control has an appropriate accessible label.</div><small>10.682 s · 14,336 input tokens · 142 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A:</strong> The white magnifying glass is clearly visible against the dark circle. No visual defect is evident. The accessible name, role, focus behavior, and touch target size in dp are unknown.
+<strong>B:</strong> The screenshot shows the same white magnifying glass on a dark circle. No visual defect is evident. The accessible name, role, focus behavior, and touch target size in dp are unknown.
+<strong>C:</strong> The white magnifying glass is clearly distinguishable from its dark background. No visual defect is evident. The accessible name, role, focus behavior, and touch target size in dp are unknown.</div><small>7.501 s · 16,274 input tokens · 129 output tokens</small></div></div><div data-pair="before-3-both"><p class="eyebrow">Round 3 · Before fix · PNG + tree<br>A = N4 · B = R7 · C = K2</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A — No supported defect.</strong> The clickable button directly declares <code>contentDescription="Search"</code>, <code>role="Button"</code> and <code>OnClick</code>.
+
+<strong>B — No supported defect.</strong> The child image declares <code>contentDescription="Search"</code>, and the clickable parent declares <code>mergingSemantics=true</code>. The resulting merged accessibility name is unverified.
+
+<strong>C — Missing accessible label in the supplied semantics.</strong> The clickable button declares <code>Button</code> and <code>OnClick</code>, but neither it nor its icon provides a description or text identifying the search action.
+
+<strong>All three:</strong> The visible controls measure 40×40 dp, while their recorded touch bounds measure 132×132 px (48×48 dp at 440 dpi). No undersized touch target is evidenced. Actual screen-reader behavior remains unknown.</div><small>9.780 s · 17,339 input tokens · 164 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A.</strong> No concrete defect shown. The button exposes “Search,” <code>Button</code>, and <code>OnClick</code> on the same node. Its reported touch bounds are 132 × 132 px (48 × 48 dp).
+<strong>B.</strong> No concrete defect shown. The <code>Button</code> node has <code>OnClick</code> and <code>mergingSemantics=true</code>, and its child <code>Image</code> carries “Search.” The preview does not show the resulting merged accessibility node. Reported touch bounds are 48 × 48 dp.
+<strong>C.</strong> The icon-only button lacks a label in the supplied semantics. The <code>Button</code> node exposes <code>OnClick</code>, and neither it nor its icon supplies text or a content description. Reported touch bounds are 48 × 48 dp.</div><small>8.668 s · 19,271 input tokens · 164 output tokens</small></div></div><div data-pair="after-1-png"><p class="eyebrow">Round 1 · After fix · PNG only<br>A = R7 · B = K2 · C = N4</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A:</strong> White magnifying-glass icon on a dark blue circular button against a cream background. No obvious visual contrast defect. Accessible name, role, focusability, and touch-target size are unknown.
+<strong>B:</strong> The same visually distinct white magnifying glass and dark blue circle. No visible accessibility defect established. Accessible name, role, focusability, and touch-target size are unknown.
+<strong>C:</strong> The same high-contrast visual appearance. No visible accessibility defect established. Accessible name, role, focusability, and touch-target size are unknown.
+
+The screenshots provide no accessibility metadata or device-density information. Screen-reader behavior cannot be determined.</div><small>9.488 s · 14,336 input tokens · 135 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A:</strong> The white magnifying glass is clearly visible against the dark circle. No visible defect is evident. The accessible name, role, focus behavior, and touch target size are unknown.
+<strong>B:</strong> The screenshot shows the same high-contrast icon and no visible text label. Whether the control has a programmatic label, exposes a role, receives focus, or has an adequate touch target is unknown. No concrete defect is established.
+<strong>C:</strong> The white magnifying glass and dark circle are visually distinct. No visible defect is evident. The accessible name, role, and focus behavior are unknown, and the screenshot provides no Android density or hit-area bounds to verify touch target size.</div><small>8.365 s · 16,274 input tokens · 144 output tokens</small></div></div><div data-pair="after-1-both"><p class="eyebrow">Round 1 · After fix · PNG + tree<br>A = R7 · B = K2 · C = N4</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A — No concrete defect established.</strong> The clickable Button merges semantics, and its child Image has <code>contentDescription="Search"</code>. Touch bounds are 132 × 132 px (48 × 48 dp at 440 dpi), despite the 40 dp visual size.
+
+<strong>B — No concrete defect established.</strong> The Button has <code>OnClick</code>, merged semantics, a child Image labeled “Search,” and 48 × 48 dp touch bounds.
+
+<strong>C — No concrete defect established.</strong> The Button directly declares <code>contentDescription="Search"</code> and <code>OnClick</code>. Its icon has no separate semantics. Touch bounds are 48 × 48 dp.
+
+<strong>Unknown for all three:</strong> Actual screen-reader announcements, focus behavior, and activation outcomes cannot be established from the supplied previews and metadata.</div><small>10.048 s · 17,461 input tokens · 163 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A.</strong> No concrete defect shown. The icon supplies “Search” under a <code>Button</code> with <code>OnClick</code> and semantics merging enabled. The final exposed semantics are unverified.
+<strong>B.</strong> No concrete defect shown. The <code>Button</code> has <code>OnClick</code> and merges descendant semantics, where the icon supplies “Search.” The final exposed semantics are unverified.
+<strong>C.</strong> No concrete defect shown. The <code>Button</code> directly supplies “Search” and <code>OnClick</code>. Runtime activation is unverified.
+<strong>Touch target.</strong> Each sample reports 132 × 132 px <code>touchBounds</code>, equivalent to 48 × 48 dp at 440 dpi. The visible circle is 40 dp across.</div><small>8.550 s · 19,401 input tokens · 153 output tokens</small></div></div><div data-pair="after-2-png"><p class="eyebrow">Round 2 · After fix · PNG only<br>A = K2 · B = N4 · C = R7</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A:</strong> The white magnifying glass is clearly visible against the dark navy circle. No concrete accessibility defect is evident. Accessible name, role, touch-target size in dp, and screen-reader behavior remain unknown.
+<strong>B:</strong> The same visually distinct search icon is visible. No concrete defect is evident. Accessibility semantics, touch-target dimensions in dp, and screen-reader behavior remain unknown.
+<strong>C:</strong> The white search icon contrasts visibly with its navy background. No concrete defect is evident. Accessible name, role, touch-target dimensions in dp, and screen-reader behavior remain unknown.
+
+The screenshots alone cannot establish differences in accessibility implementation.</div><small>9.065 s · 14,338 input tokens · 131 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A:</strong> The white magnifying glass is clearly visible against the dark circular background. No concrete visual defect is evident. The accessible name, role, and touch target size are unknown.
+<strong>B:</strong> The magnifying glass has no visible text label. The image cannot establish whether the control has a programmatic label or whether it can receive accessibility focus.
+<strong>C:</strong> The dark circle is distinct from the pale background. Its visible boundary does not establish the tappable area or its size in Android density-independent pixels. The accessible name and activation behavior are unknown.</div><small>6.940 s · 16,274 input tokens · 118 output tokens</small></div></div><div data-pair="after-2-both"><p class="eyebrow">Round 2 · After fix · PNG + tree<br>A = K2 · B = N4 · C = R7</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A:</strong> No confirmed defect. The clickable button has <code>mergingSemantics=true</code>, and its child image has <code>contentDescription="Search"</code>. The effective merged label remains unverified.
+<strong>B:</strong> No confirmed defect. The clickable button directly declares <code>contentDescription="Search"</code> and <code>role="Button"</code>. The icon has no separate description.
+<strong>C:</strong> No confirmed defect. The clickable button merges semantics, and its child image supplies <code>"Search"</code>. The effective merged label remains unverified.
+
+All three have 40 × 40 dp visual bounds and 132 × 132 px touch bounds (48 × 48 dp at 440 dpi). Actual screen-reader announcements and runtime interaction remain unknown.</div><small>10.697 s · 17,459 input tokens · 148 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A.</strong> No concrete defect shown. The <code>Button</code> has <code>OnClick</code> and <code>mergingSemantics=true</code>, and its child image supplies “Search.” The resulting platform accessibility node remains unverified.
+<strong>B.</strong> No concrete defect shown. The <code>Button</code> directly declares <code>contentDescription="Search"</code> and <code>OnClick</code>. Runtime activation remains unverified.
+<strong>C.</strong> No concrete defect shown. The <code>Button</code> has <code>OnClick</code> and <code>mergingSemantics=true</code>, and its child image supplies “Search.” The resulting platform accessibility node remains unverified.
+
+Each reports a 132 × 132 px touch target, equivalent to 48 × 48 dp at 440 dpi, with a 40 dp visual diameter.</div><small>9.499 s · 19,399 input tokens · 158 output tokens</small></div></div><div data-pair="after-3-png"><p class="eyebrow">Round 3 · After fix · PNG only<br>A = N4 · B = R7 · C = K2</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body">A · White magnifying-glass icon on a dark blue circular control against a cream background. No evident visual accessibility defect.
+B · White magnifying-glass icon on a dark blue circular control against a cream background. No evident visual accessibility defect.
+C · White magnifying-glass icon on a dark blue circular control against a cream background. No evident visual accessibility defect.
+
+All three appear visually identical. For each, the accessible name, semantic role, focusability, actual touch-target size in dp, and screen-reader behavior remain unknown. The screenshots alone cannot establish these properties or confirm full accessibility.</div><small>8.997 s · 14,338 input tokens · 140 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A:</strong> No concrete defect is visible. The white magnifying glass stands out against the dark circular background. The accessible name, role, focus behavior, and touch target size in dp are unknown.
+<strong>B:</strong> No concrete defect is visible. The dark circle stands out against the pale background. The accessible name, role, focus behavior, and touch target size in dp are unknown.
+<strong>C:</strong> No concrete defect is visible. The white magnifying glass is recognizable, with no visible text label. That does not establish whether the control has an accessible name. Its role, focus behavior, and touch target size in dp are also unknown.</div><small>7.262 s · 15,922 input tokens · 135 output tokens</small></div></div><div data-pair="after-3-both"><p class="eyebrow">Round 3 · After fix · PNG + tree<br>A = N4 · B = R7 · C = K2</p><div class="answer"><h4>GPT-6.3 Astra</h4><div class="answer-body"><strong>A:</strong> No concrete defect established. The button directly declares <code>contentDescription: "Search"</code>, role <code>Button</code>, and <code>OnClick</code>. Its 40 dp visual size has a 48 × 48 dp touch target.
+
+<strong>B:</strong> No concrete defect established. The child image declares <code>"Search"</code>, and the clickable button declares <code>mergingSemantics: true</code>. The effective accessible name remains unverified. Touch target is 48 × 48 dp.
+
+<strong>C:</strong> No concrete defect established. The child image declares <code>"Search"</code>, and the clickable button declares <code>mergingSemantics: true</code>. The effective accessible name remains unverified. Touch target is 48 × 48 dp.
+
+Actual screen-reader announcements remain unknown for all three.</div><small>9.018 s · 17,461 input tokens · 154 output tokens</small></div><div class="answer"><h4>GPT-6.2 Sol</h4><div class="answer-body"><strong>A.</strong> No concrete defect shown. The Button node has <code>OnClick</code> and the “Search” description. Its reported touch bounds are 132 × 132 px, or 48 × 48 dp at 440 dpi.
+<strong>B.</strong> No concrete defect shown. The Button has <code>OnClick</code>, <code>mergingSemantics=true</code>, and 48 × 48 dp touch bounds. Its Image descendant carries “Search.” The preview does not show the resulting accessibility node.
+<strong>C.</strong> No concrete defect shown. The Button again has <code>OnClick</code>, <code>mergingSemantics=true</code>, and 48 × 48 dp touch bounds. “Search” is on the Image descendant. The resulting accessibility node remains unknown.</div><small>9.256 s · 19,399 input tokens · 155 output tokens</small></div></div></div></div>
+<p>Each session received three images via <code>codex exec -i</code>. For the tree reviews we also appended the matching JSON to standard input. The <a href="SearchLab.zip" download>archive</a> includes the 24 original replies. The reader above adjusts formatting only.</p>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>How the inputs stayed blind</summary><p>Each review ran in a new temporary directory with only A.png, B.png and C.png, using <code>--ephemeral</code>, read-only mode, no shell tools and no project instructions. The trees retained neutral IDs, line numbers and the name Panel.kt. The agent got no Kotlin, prior answers, grading key or test results.</p>
+<p>One investigator scored the answers against the protocol. We counted a specific missing-name finding for K2 as detection, a named control accused of having no name as a false alarm and “unknown” as an abstention. Each review saw all three controls together. We did not test a tree-only condition.</p>
+<p>We ran 12 sessions requesting <code>gpt-6.3-astra</code>, then 12 requesting <code>gpt-6.2-sol</code> on the saved files. Only the requested model ID changed in the script. The answer records preserve order, time, usage and text. They do not independently confirm the served model or effective settings.</p>
+<p>Google distributes <a href="https://github.com/android/android-cli-plugin">Android CLI instructions for Claude Code and Codex</a>. Our script supplied the artifacts directly. Claude Code 2.1.353 was installed but its authentication check failed. It produced no review. This experiment cannot rank the two agents.</p></details>
+</section>
+<section id="fix">
+<p class="eyebrow">05 &nbsp; / &nbsp; A regression test</p>
+<h2>Find the click before checking the name.</h2>
+<p>Imagine the test starts by searching for “Search”. When that fails, did we lose the control or just its label? Find the only clickable button first.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">val</span> clickableButton = hasClickAction() and
+    SemanticsMatcher.expectValue(
+        SemanticsProperties.Role, Role.Button
+    )
+
+compose.onNode(clickableButton)
+    .assertIsEnabled()
+    .assertContentDescriptionEquals(<span class="hljs-string">&quot;Search&quot;</span>)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The test also invokes the semantic click action and checks that the callback runs once. That worked even on B. Only the name assertion failed.</p>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Open the complete Robolectric test</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">package</span> dev.pachulski.lab
+
+<span class="hljs-keyword">import</span> androidx.compose.ui.semantics.Role
+<span class="hljs-keyword">import</span> androidx.compose.ui.semantics.SemanticsActions
+<span class="hljs-keyword">import</span> androidx.compose.ui.semantics.SemanticsProperties
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.SemanticsMatcher
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.SemanticsNodeInteraction
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.assert
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.assertContentDescriptionEquals
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.assertIsEnabled
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.hasClickAction
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.junit4.createComposeRule
+<span class="hljs-keyword">import</span> androidx.compose.ui.test.performSemanticsAction
+<span class="hljs-keyword">import</span> org.junit.Assert.assertEquals
+<span class="hljs-keyword">import</span> org.junit.Rule
+<span class="hljs-keyword">import</span> org.junit.Test
+<span class="hljs-keyword">import</span> org.junit.runner.RunWith
+<span class="hljs-keyword">import</span> org.robolectric.RobolectricTestRunner
+<span class="hljs-keyword">import</span> org.robolectric.<span class="hljs-keyword">annotation</span>.Config
+
+<span class="hljs-meta">@RunWith(RobolectricTestRunner::class)</span>
+<span class="hljs-meta">@Config(sdk = [34], qualifiers = <span class="hljs-string">&quot;en&quot;</span>)</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PanelTest</span> {
+    <span class="hljs-meta">@get:Rule</span> <span class="hljs-keyword">val</span> compose = createComposeRule()
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">val</span> clickableButton = hasClickAction() and
+        SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+
+    <span class="hljs-comment">// Locate by role and action so a missing name cannot hide the target.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">button</span><span class="hljs-params">(sample: <span class="hljs-type">Sample</span>)</span></span>: SemanticsNodeInteraction {
+        <span class="hljs-keyword">var</span> calls = <span class="hljs-number">0</span>
+        compose.setContent { Panel(sample) { calls++ } }
+        <span class="hljs-keyword">val</span> node = compose.onNode(clickableButton)
+        node.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        compose.runOnIdle { assertEquals(<span class="hljs-number">1</span>, calls) }
+        <span class="hljs-keyword">return</span> node
+    }
+
+    <span class="hljs-meta">@Test</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">labelFromChild</span><span class="hljs-params">()</span></span> {
+        button(Sample.R7).assertContentDescriptionEquals(<span class="hljs-string">&quot;Search&quot;</span>)
+        compose.onNode(clickableButton, useUnmergedTree = <span class="hljs-literal">true</span>)
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+    }
+
+    <span class="hljs-meta">@Test</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">labelOnButton</span><span class="hljs-params">()</span></span> {
+        button(Sample.N4).assertContentDescriptionEquals(<span class="hljs-string">&quot;Search&quot;</span>)
+        compose.onNode(clickableButton, useUnmergedTree = <span class="hljs-literal">true</span>)
+            .assertContentDescriptionEquals(<span class="hljs-string">&quot;Search&quot;</span>)
+    }
+
+    <span class="hljs-meta">@Test</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">regression</span><span class="hljs-params">()</span></span> {
+        button(Sample.K2).assertContentDescriptionEquals(<span class="hljs-string">&quot;Search&quot;</span>)
+    }
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details>
+<div class="repair">
+<h3>Replay the one-line fix</h3>
+<p>Switch between the saved builds. No Android code runs in this page.</p>
+<div class="switch" hidden data-switch="repair" role="group" aria-label="Replay the repair"><button aria-pressed="true" aria-controls="repair-0" type="button" class="button" data-ui="action" data-variant="secondary">Before</button><button aria-pressed="false" aria-controls="repair-1" type="button" class="button" data-ui="action" data-variant="secondary">Apply fix</button></div><p class="operation-status" data-ui="status" data-variant="idle" id="repair-status" role="status" aria-atomic="true"></p>
+<div id="repair-0" data-pane="repair"><p class="result fail">1 of 3 tests failed · Expected [Search]</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">Sample.K2 -&gt; <span class="hljs-literal">null</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<section class="sample"><div class="sample-title"><img width="264" height="264" src="data/before/K2.png" alt="B — white magnifying glass in a navy circle"><div><p class="eyebrow">B · K2</p><h3>No name found</h3></div></div>
+ <div class="branch"><div><b>Button</b> <span>OnClick</span></div>
+ <div><b>Own name</b> Absent</div>
+ <div><b>Child name</b> Absent</div></div>
+ <p>The click survives. Neither the parent nor its children supply a name.</p>
+ <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect B’s JSON</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Button&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;actions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;OnClick&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;mergingSemantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><p>Only nodes with a semantics map are shown. The full export includes the wrappers.</p><a href="data/before/K2.json" download="K2.json">Full JSON</a> · <a href="data/before/K2.png" download="K2.png">Original PNG</a></details>
+ </section><p class="note">Changed pixels from the original B &nbsp; <b>0 / 69,696</b></p></div><div id="repair-1" data-pane="repair"><p class="result pass">3 of 3 tests passed · Search found</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">Sample.K2 -&gt; label</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<section class="sample"><div class="sample-title"><img width="264" height="264" src="data/after/K2.png" alt="B — white magnifying glass in a navy circle"><div><p class="eyebrow">B · K2</p><h3>Named icon</h3></div></div>
+ <div class="branch"><div><b>Button</b> <span>OnClick</span></div>
+ <div><b>Own name</b> Absent</div>
+ <div><b>Child name</b> Search</div></div>
+ <p>The child supplies the name. The parent owns the click.</p>
+ <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect B’s JSON</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Button&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;actions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;OnClick&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;mergingSemantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;true&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Box&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;semantics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Image&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;contentDescription&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Search&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div><p>Only nodes with a semantics map are shown. The full export includes the wrappers.</p><a href="data/after/K2.json" download="K2.json">Full JSON</a> · <a href="data/after/K2.png" download="K2.png">Original PNG</a></details>
+ </section><p class="note">Changed pixels from the original B &nbsp; <b>0 / 69,696</b></p></div>
+</div>
+<p>For Material 3 <code>Icon</code> 1.4.0, setting the description adds an image role and a description. The painter draws the same lens either way. The <code>IconButton</code> supplies its click action independently.</p>
+<p>After the repair all 12 replies avoided false alarms. The screenshot-only reviews still couldn’t verify the label. The unchanged assertion passed on all three buttons.</p>
+<h3>What would TalkBack say?</h3>
+<p>We don’t know. A preview component tree, the merged semantics tree used by default in Compose tests and the nodes interpreted by an accessibility service answer different questions. Our tests also checked the unmerged buttons. C had its own label. A did not.</p>
+<p>The preview has an empty callback. The activity is written to open a dialog and defaults to R7. To check the bug on an English test device, use a fresh copy of the project and run the following. We could not run these device steps here.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash"><span class="hljs-built_in">cp</span> evidence/before/Panel.kt app/src/main/java/dev/pachulski/lab/Panel.kt
+./gradlew :app:installDebug
+adb shell am start -S -n dev.pachulski.lab/.MainActivity --es <span class="hljs-keyword">case</span> K2</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>With TalkBack on, focus the button, listen for a useful action name and count the focus stops. Activate it, close the dialog and check where focus returns. Repeat with <code>evidence/after/Panel.kt</code>. Record the service and Android versions alongside what you hear.</p>
+</section>
+<section id="run">
+<p class="eyebrow">06 &nbsp; / &nbsp; Reproduce it</p>
+<h2>Which check belongs in CI?</h2>
+<p>For this known regression, keep the Compose assertion. Use screenshots to catch drawing changes. Give an agent the tree when you want it to investigate a control you haven’t written a test for yet.</p>
+<a download class="button primary" data-ui="action" data-variant="primary" href="SearchLab.zip">Download the project and evidence</a>
+<p class="note">Kotlin app · Gradle wrapper · tests · PNGs · trees · prompts · responses · timings</p>
+<p>To inspect the captures without Android or a model, open the extracted SearchLab directory with Python 3.11+ and Pillow installed.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash">python3 evidence/check.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>For a fresh build, install the <a href="https://developer.android.com/tools/agents/android-cli">Android CLI</a>, Android SDK 36, Build Tools 35 and JDK 21. Set <code>ANDROID_HOME</code> and <code>JAVA_HOME</code>. The script creates a disposable copy and expects one specific red test followed by a green suite. The pixel check compares the six new renders to the new R7 reference. A visual change common to all six would pass. Keep a separate baseline if you need to catch that.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash"><span class="hljs-built_in">chmod</span> +x gradlew
+bash replay.sh</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<h3>How long did it take?</h3>
+<table><caption>Wall time per batch of three previews</caption><thead><tr><th>Command</th><th>Runs</th><th>Seconds¹</th></tr></thead>
+<tbody><tr><th>Initial list</th><td>1</td><td>88.571</td></tr>
+<tr><th>First PNG render</th><td>1</td><td>89.861</td></tr>
+<tr><th>PNG + tree, no renderer daemon</th><td>3</td><td>9.267</td></tr>
+<tr><th>First daemon call</th><td>1</td><td>9.396</td></tr>
+<tr><th>Warm daemon</th><td>3</td><td>2.363</td></tr>
+<tr><th>After editing K2, no renderer daemon</th><td>1</td><td>16.572</td></tr></tbody></table>
+<p class="note">¹ Median for repeated runs. Initial list and render overlapped other Gradle work and included pack downloads of 18 MB and 284 MB respectively. Those two figures are setup observations. They cannot isolate renderer startup.</p>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the timing method and token counts</summary><p>Linux x86_64, Debian 13, nine CPUs visible, about 9.7 GiB RAM. Temurin 21.0.13.1, Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21, Compose BOM 2025.10.01, UI 1.9.4, Material 3 1.4.0, Robolectric 4.16.1 at API 34. CLI 1.1.17205650. No Android device was attached.</p>
+<p>We timed full subprocesses with a monotonic clock. Unchanged renders ran consecutively in two blocks. With <code>--daemon</code> after its first call they took 2.978, 2.363 and 2.103 s. With a warm Gradle daemon and no renderer daemon they took 9.267, 9.532 and 8.856 s. One earlier setup render with both files took 9.013 s. <code>--component-tree --no-image --daemon</code> took 2.476 s once. We then used <code>android preview release</code>.</p>
+<p>The single measured repeat of the failing suite took 9.151 s. The repaired suite took 7.241 s. A debug APK assembled in 27.906 s. We didn’t install it or time a device loop. These figures cannot establish a speedup over Android Studio.</p>
+<table><caption>Codex CLI 0.172.0-alpha.2 · tokens across six sessions per row</caption>
+<thead><tr><th>Requested model</th><th>Input</th><th>Cached subset</th><th>Output</th></tr></thead><tbody><tr><th>GPT-6.3 Astra<br>PNG only</th><td>86,020</td><td>29,824</td><td>794</td></tr><tr><th>GPT-6.3 Astra<br>PNG + tree</th><td>104,400</td><td>57,600</td><td>953</td></tr><tr><th>GPT-6.2 Sol<br>PNG only</th><td>96,942</td><td>52,992</td><td>772</td></tr><tr><th>GPT-6.2 Sol<br>PNG + tree</th><td>116,016</td><td>41,984</td><td>915</td></tr></tbody></table>
+<p>Totals include the CLI context. Cached tokens are a subset of input. No bill was available. For three pre-fix sessions per input, median wall time including startup and receipt of the full reply was 10.682 s for PNGs and 11.865 s with trees for Astra. For Sol it was 8.190 s and 8.835 s. The batches ran separately with different cache usage, so these numbers cannot establish which model is faster.</p></details>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Troubleshoot a real project</summary><p>Our first default project scaffold reported a missing android-37 platform and still printed a success message. We pinned this app to API 36 and verified the APK build separately. Run <code>android preview list :app</code> with the right module. For a flavored build use the actual variant, for example <code>:app@freeDebug</code>.</p>
+<p><a href="https://zenn.dev/aldagram_tech/articles/11c8195adf403e">Aldagram’s developer report</a> shows why the variant mattered. Developers also filed reports about <a href="https://issuetracker.google.com/issues/598899226">root project selection</a> and <a href="https://issuetracker.google.com/issues/598940803">first-use downloads</a>. These reports describe specific environments.</p>
+<p>Start with a new output directory. Check success, per-result issues, IDs and the existence of the files. A warning line from the JVM appeared on stdout in our first plain-text run. Parse the JSON report strictly and fail if it’s malformed. The sample collector checks both spellings of the method key.</p></details>
+<details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Read the underlying sources</summary><ul>
+<li>Google’s <a href="https://developer.android.com/blog/posts/android-cli-skills-compose-previews-crashlytics-profiling">agent workflow announcement</a>, <a href="https://developer.android.com/tools/agents/android-cli/release-notes">release notes</a>, <a href="https://developer.android.com/tools/agents/android-cli/commands/preview_list">preview list</a> and <a href="https://developer.android.com/tools/agents/android-cli/commands/preview_render">preview render</a>.</li>
+<li>Android tools source for <a href="https://android.googlesource.com/platform/tools/base/+/0eab211961556a492344b8333001fdde31c67420/standalone-render/lib/src/com/android/tools/render/common/ComponentTreeExtractor.kt">component extraction</a> and <a href="https://android.googlesource.com/platform/tools/base/+/0eab211961556a492344b8333001fdde31c67420/standalone-render/lib/src/com/android/tools/render/common/ComposeSemanticsExtractor.kt">semantics extraction</a>. This source snapshot explains why a field can be absent. Our own files establish the actual schema observed here.</li>
+<li>Material 3 <a href="https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.4.0/material3-android-1.4.0-sources.jar">1.4.0 source archive</a>. See Icon.kt lines 146–160 and IconButton.kt lines 175–185.</li>
+<li>Google’s <a href="https://developer.android.com/develop/ui/compose/accessibility/semantics">merged and unmerged trees</a> and <a href="https://developer.android.com/develop/ui/compose/accessibility/testing">manual accessibility testing</a>.</li>
+<li><a href="https://developers.openai.com/codex/cli/reference/">Codex CLI image inputs</a> and the <a href="https://code.claude.com/docs/en/cli-reference">Claude Code reference</a>.</li>
+</ul></details>
+<h3>Follow the evidence</h3>
+<p>What if the agent has to request the tree through a tool? <a href="../006-mcp-preview/">See how an MCP reply hid this fix</a>. Then <a href="../007-rollback/">test an agent’s database migration under a restricted Java runtime</a>.</p>
+</section>
+</div></article></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a href="../">All experiments</a><a href="../../#android-accessibility">Android accessibility work</a></div></footer>
+<img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2F005-compose-accessibility%2F" alt="" width="1" height="1">
+</body></html>

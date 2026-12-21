@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rollback test passed. Then we ran without a Java compiler. · Measured #007 · Mateusz Pachulski</title>
+<meta name="description" content="A Codex migration passed three transition tests on a full JDK. See why H2 needed a compiler at startup and how a SQL synonym fixed it.">
+<meta name="author" content="Mateusz Pachulski">
+<meta property="og:title" content="The rollback test passed. Then we ran without a Java compiler."><meta property="og:description" content="A Codex migration passed three transition tests on a full JDK. See why H2 needed a compiler at startup and how a SQL synonym fixed it.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://pachulski.dev/measured/007-rollback/">
+<meta property="og:image" content="https://pachulski.dev/measured/007-rollback/og.png">
+<meta property="og:image:alt" content="The rollback test passed. Then we ran without a Java compiler.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<link rel="canonical" href="https://pachulski.dev/measured/007-rollback/">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../005-compose-accessibility/lab.css">
+<script defer src="../../snippets.js"></script><script defer src="../005-compose-accessibility/lab.js"></script>
+</head><body class="portal-ui"><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav" aria-label="Sections">
+        <a class="button home-nav-courses" href="../../course/">Courses</a>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li><a href="../../#work">Portfolio</a></li>
+          <li><a href="../../course/me.html" lang="en">Your learning</a></li>
+          <li><a href="../../automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="../../automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
+          <li><a href="../../measured/">Measured: AI tools tested</a></li>
+          <li><a href="../../#ai" lang="en">How I use AI</a></li>
+          <li><a href="../../#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+<main id="main"><article class="experiment"><div class="reading">
+<header class="paper-intro"><p class="eyebrow"><a href="../">Measured</a> / 007 &nbsp;·&nbsp; Coding agents · Java 21</p>
+<h1>The rollback test passed. Then we ran without a Java compiler.</h1>
+<p class="byline">Mateusz Pachulski &nbsp;·&nbsp; 21 December 2026</p>
+<p>Ada reserves the last space in the west lot. We start a new version of the service. Ben reserves the last space in the east lot. We roll back to the old version.</p>
+<p>Can the old service still find Ben’s reservation? What happens if he retries the same request?</p>
+<p>Codex proposed a database migration. It passed the original tests and three migration scenarios, including a rollback. Then we changed how we launched the same code, and the new service failed before it could accept a single request.</p></header>
+<section><h2>A restart can hide a broken rollback</h2><p>The <a href="/labs/parking-design/">parking lab</a> is a Java 21 HTTP service backed by H2. Its <a href="https://github.com/trOnk12/Company-websites-/blob/7fc3b57dcbb71b11b38b1826e61428a903054223/labs/parking-design/verify.py">existing verifier</a> races two clients for one space, checks retries, restarts Java and reads the winner back.</p>
+<p>Now rename the physical table from <code>parking_session</code> to <code>reservation</code>. Keep the HTTP responses and support an operator reverting to the old binary on the same database.</p>
+<p>We tried a deliberately simple control. Rename the table on startup, then update the SQL throughout the service. The existing verifier passed. After rollback, Ada’s reservation returned <b>404</b>.</p>
+<p>The old version found no table under the name it knew, so its startup code created an empty one. Ada’s row was still in the renamed table. The original verifier started the same version twice. Our rollback check switched versions. It failed on Ada’s first read, before it could even try Ben’s request.</p></section>
+<section><h2>Run yesterday’s binary</h2><p><a href="https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3">Spotify’s engineers describe how they feed compact verification results back to Honk</a>. We borrowed the idea of an independent verifier. Our own script ran the checks locally. We did not use Honk or send the result back for a second proposal.</p>
+<p>We kept the original verifier intact. For the runtime comparison, we added four steps. Each starts a new process against the same database file.</p>
+<ol><li>The old version creates Ada’s reservation.</li><li>The candidate must read Ada’s reservation and create Ben’s.</li><li>The old version must read both and treat Ben’s retry as a replay.</li><li>The candidate must still find Ben after the next upgrade.</li></ol>
+<p>Codex’s first proposal kept the old name as a view. An insert into the view ran a trigger that wrote to the new table.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE</span> <span class="hljs-keyword">VIEW</span> IF <span class="hljs-keyword">NOT</span> <span class="hljs-keyword">EXISTS</span> parking_session
+<span class="hljs-keyword">AS</span> <span class="hljs-keyword">SELECT</span> id, lot <span class="hljs-keyword">FROM</span> reservation</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>After rollback, the old service read through the view. Its inserts ran a Java trigger stored <b>inside a SQL string</b>. The candidate read and wrote the <code>reservation</code> table directly.</p>
+<p>On a full JDK the four steps passed. The old service found Ben and returned 200 on his retry. A retry of an existing reservation takes the read path. Would a new insert also work? In a separate suite of three transition tests we made the old version create Ben’s reservation after a rollback. That exercised the trigger, and the next upgrade could read the row.</p></section>
+<section><h2>Who compiles a string?</h2><p>Here are the first five lines of the trigger definition from the agent’s patch.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE</span> <span class="hljs-keyword">TRIGGER</span> IF <span class="hljs-keyword">NOT</span> <span class="hljs-keyword">EXISTS</span> parking_session_insert
+INSTEAD <span class="hljs-keyword">OF</span> <span class="hljs-keyword">INSERT</span> <span class="hljs-keyword">ON</span> parking_session
+<span class="hljs-keyword">FOR</span> <span class="hljs-keyword">EACH</span> <span class="hljs-type">ROW</span> <span class="hljs-keyword">AS</span> <span class="hljs-string">&#x27;
+org.h2.api.Trigger create() {
+    return new org.h2.api.Trigger() {</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>Look at the quote after <code>AS</code>. To the compiler building the service, everything inside that SQL statement is text. H2 has to turn the embedded Java into a working trigger at startup.</p>
+<p>We compiled the service before each run and launched Java by absolute path. First we gave the child processes a search path with no compiler executable. The full JDK still passed. It could still compile the trigger in the JVM.</p>
+<p>Then, keeping that same path, we restricted the modules visible to each process.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">--limit-modules java.se,jdk.httpserver,jdk.unsupported</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The unmodified service still worked. The candidate failed on its first start, while H2 was creating the trigger. The log included this line.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Cannot run program "javac"</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p><a href="https://github.com/h2database/h2database/blob/version-2.3.232/h2/src/main/org/h2/util/SourceCompiler.java">H2’s source compiler</a> can fall back to launching a compiler process. We had removed both ways to reach a compiler.</p>
+<p>We repeated the run with exactly one more module, <code>jdk.compiler</code>. The trigger worked, even with no executable on the search path.</p><div class="repair"><h3>Which change survives rollback?</h3><p class="note">Each profile starts with a fresh database. The legacy service tries to read both reservations and replay Ben’s request.</p>
+ <div role="group" aria-label="Which change survives rollback?" hidden data-switch="replay" class="switch"><button aria-controls="replay-0" aria-pressed="true" type="button" class="button" data-ui="action" data-variant="secondary">Rename</button><button aria-controls="replay-1" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">Agent patch</button><button aria-controls="replay-2" aria-pressed="false" type="button" class="button" data-ui="action" data-variant="secondary">SQL repair</button></div>
+ <p class="operation-status" data-ui="status" data-variant="idle" id="replay-status" role="status" aria-atomic="true"></p>
+ <div id="replay-0" data-pane="replay"><p class="eyebrow">Rename</p><table><caption>One database through four process starts, stopping at the first failure</caption><thead><tr><th>Launch profile</th><th>Outcome</th></tr></thead><tbody><tr><th scope="row">Full JDK</th><td>HTTP 404</td></tr><tr><th scope="row">Restricted runtime</th><td>HTTP 404</td></tr><tr><th scope="row">Restore jdk.compiler</th><td>HTTP 404</td></tr></tbody></table></div><div id="replay-1" data-pane="replay"><p class="eyebrow">Agent patch</p><table><caption>One database through four process starts, stopping at the first failure</caption><thead><tr><th>Launch profile</th><th>Outcome</th></tr></thead><tbody><tr><th scope="row">Full JDK</th><td>Passed</td></tr><tr><th scope="row">Restricted runtime</th><td>Startup failed</td></tr><tr><th scope="row">Restore jdk.compiler</th><td>Passed</td></tr></tbody></table></div><div id="replay-2" data-pane="replay"><p class="eyebrow">SQL repair</p><table><caption>One database through four process starts, stopping at the first failure</caption><thead><tr><th>Launch profile</th><th>Outcome</th></tr></thead><tbody><tr><th scope="row">Full JDK</th><td>Passed</td></tr><tr><th scope="row">Restricted runtime</th><td>Passed</td></tr><tr><th scope="row">Restore jdk.compiler</th><td>Passed</td></tr></tbody></table></div>
+ <p class="note">Replay of recorded results. The browser does not run the test.</p></div></section>
+<section><h2>Give the old table its name back</h2><p>For this H2 2.3.232 database, we kept the rename and gave the new table a second name. This local repair removed both the view and the trigger.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE</span> SYNONYM IF <span class="hljs-keyword">NOT</span> <span class="hljs-keyword">EXISTS</span> parking_session <span class="hljs-keyword">FOR</span> reservation</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The legacy service could run its startup SQL, read the new rows and write through that name. The new version could read those writes too. Both versions used the same underlying table.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">Change</th><th scope="col">Original tests</th><th scope="col">Rollback on full JDK</th><th scope="col">Restricted runtime</th></tr></thead><tbody><tr><th scope="row">Simple rename</th><td>Pass</td><td>Ada missing, 404</td><td>Ada missing, 404</td></tr><tr><th scope="row">Codex view and trigger</th><td>Pass</td><td>Pass</td><td>Startup failed</td></tr><tr><th scope="row">Local synonym repair</th><td>Pass</td><td>Pass</td><td>Pass</td></tr></tbody></table></div>
+<p>A useful question to ask at review time is <b>what can this change do on the build machine that it cannot do where it runs?</b></p>
+<p>For a migration, keep the old binary and a database it created. Compile the candidate once for a given run. Start the sequence with the runtime profile you intend to deploy. Check both an existing reservation and a new insert before approving the migration.</p></section>
+<section><h2>Reproduce the result</h2><p>Run the following inside the downloaded project with a JDK 21, Python 3.10+ and the pinned H2 driver described in the README.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 replay.py work/h2.jar first repair
+python3 runtime.py work/h2.jar baseline rename first repair</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The first command runs the original verifier and three transition scenarios on a full JDK. The second runs only the four-start sequence under each runtime profile. It stops each case at its first failure and saves its trace in <code>work/</code>.</p>
+<p>The comparison script exits successfully even if a candidate fails. Check the specific failure alongside the controls. Otherwise a timeout could pass for a missing compiler. Run this Python check from the same directory with assertions enabled.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">result</span>(<span class="hljs-params">candidate, profile</span>):
+    path = Path(<span class="hljs-string">f&quot;work/<span class="hljs-subst">{candidate}</span>-<span class="hljs-subst">{profile}</span>.json&quot;</span>)
+    <span class="hljs-keyword">return</span> json.loads(path.read_text())
+
+<span class="hljs-keyword">assert</span> result(<span class="hljs-string">&quot;baseline&quot;</span>, <span class="hljs-string">&quot;limited&quot;</span>)[<span class="hljs-string">&quot;passed&quot;</span>]
+<span class="hljs-keyword">assert</span> result(<span class="hljs-string">&quot;first&quot;</span>, <span class="hljs-string">&quot;full&quot;</span>)[<span class="hljs-string">&quot;passed&quot;</span>]
+failure = result(<span class="hljs-string">&quot;first&quot;</span>, <span class="hljs-string">&quot;limited&quot;</span>)
+<span class="hljs-keyword">assert</span> failure[<span class="hljs-string">&quot;passed&quot;</span>] <span class="hljs-keyword">is</span> <span class="hljs-literal">False</span>
+last = failure[<span class="hljs-string">&quot;trace&quot;</span>][-<span class="hljs-number">1</span>]
+<span class="hljs-keyword">assert</span> last[<span class="hljs-string">&quot;version&quot;</span>] == <span class="hljs-string">&quot;first&quot;</span>
+<span class="hljs-keyword">assert</span> <span class="hljs-string">&#x27;Cannot run program &quot;javac&quot;&#x27;</span> <span class="hljs-keyword">in</span> last[<span class="hljs-string">&quot;error&quot;</span>]
+<span class="hljs-keyword">assert</span> <span class="hljs-string">&quot;PARKING_SESSION_INSERT&quot;</span> <span class="hljs-keyword">in</span> last[<span class="hljs-string">&quot;error&quot;</span>]
+<span class="hljs-keyword">assert</span> result(<span class="hljs-string">&quot;first&quot;</span>, <span class="hljs-string">&quot;compiler&quot;</span>)[<span class="hljs-string">&quot;passed&quot;</span>]
+<span class="hljs-keyword">assert</span> result(<span class="hljs-string">&quot;repair&quot;</span>, <span class="hljs-string">&quot;limited&quot;</span>)[<span class="hljs-string">&quot;passed&quot;</span>]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>We tested a public teaching service on Linux, using real local HTTP calls and temporary H2 files. We requested one proposal with <code>gpt-6.3-astra</code> in Codex CLI 0.172.0-alpha.2. The CLI reported 18,852 input tokens including 11,520 cached, and 2,160 output tokens. The response took 59.233 s. The archive includes the original task and full reply. The agent saw the public source and original tests. The compiler restriction emerged during review and was absent from its prompt. The simple rename and synonym repair were separate local changes. No second model answer was evaluated. This experiment measures which checks distinguish the patches. It gives no estimate of how often agents fail.</p>
+<p>The limited profile used <a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html#standard-options-for-java">Java’s module switch</a> on a JDK. We did not deploy a container, exercise simultaneous service versions, or simulate a crash in the middle of schema changes. Start each candidate on a fresh fixture. We did not test recovery on a database left behind by a failed trigger migration.</p></section>
+<section><h2>Code and recorded runs</h2><a download class="button primary" data-ui="action" data-variant="primary" href="RollbackLab.zip">Download the lab</a><p class="note">Check the README before running. The archive includes the source, setup instructions and captured results.</p>
+<p><a href="../005-compose-accessibility/">Two identical buttons. One accessibility bug.</a> · <a href="../006-mcp-preview/">What the MCP client missed</a></p></section>
+</div></article></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a href="../">All experiments</a><a href="../../">Mateusz Pachulski</a></div></footer>
+<img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2F007-rollback%2F" alt="" width="1" height="1">
+</body></html>
