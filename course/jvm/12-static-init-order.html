@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,18 +72,21 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 11 ended with initialization: the JVM runs a class's static code once, at its first real use. This Kotlin class compiles without a warning and prints 0, not 20:</p>
-<pre><code class="language-kotlin">class Settings {
-    val doubled = limit * 2
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Settings</span> {
+    <span class="hljs-keyword">val</span> doubled = limit * <span class="hljs-number">2</span>
 
-    companion object {
-        val shared = Settings()
-        val limit = 10
+    <span class="hljs-keyword">companion</span> <span class="hljs-keyword">object</span> {
+        <span class="hljs-keyword">val</span> shared = Settings()
+        <span class="hljs-keyword">val</span> limit = <span class="hljs-number">10</span>
     }
 }
 
-fun main() {
-    println(Settings.shared.doubled)   // prints 0
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+    println(Settings.shared.doubled)   <span class="hljs-comment">// prints 0</span>
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>limit is clearly 10 in the source. Where does the 0 come from? And why doesn't anything crash?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -127,28 +131,34 @@ fun main() {
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>All the static code of a class, every static field's value and every static block, is compiled into one method that the class file calls <code>&lt;clinit&gt;</code> and javap prints as static {}. It is the class's <b>static initializer</b>, and initialization (puzzle 11) means running it, once. For Settings it holds the companion's fields too (Kotlin stores a companion's properties as static fields of the outer class, puzzle 8):</p>
-<pre><code class="language-text">static {};
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">static {};
   Code:
      0: new           #28     // class Settings$Companion
      3: dup
      4: aconst_null
-     5: invokespecial #31     // Method Settings$Companion.&quot;&lt;init&gt;&quot;:(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+     5: invokespecial #31     // Method Settings$Companion."&lt;init&gt;":(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
      8: putstatic     #35     // Field Companion:LSettings$Companion;
     11: new           #2      // class Settings
     14: dup
-    15: invokespecial #36     // Method &quot;&lt;init&gt;&quot;:()V
+    15: invokespecial #36     // Method "&lt;init&gt;":()V
     18: putstatic     #24     // Field shared:LSettings;
     21: bipush        10
     23: putstatic     #12     // Field limit:I
     26: return</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>putstatic</code> writes a static field, the opposite of <code>getstatic</code>. The lines run in the order they're written in the source. Offset 15 runs Settings' constructor, which computes doubled from limit. limit has existed since preparation, holding the default 0, and the <code>putstatic</code> that writes 10 is at offset 23, later. The constructor reads 0, and doubled is 0. Nothing is wrong from the JVM's point of view: the field exists and has a value.</p>
 <p>The rule: <b>inside a static initializer, a static field read before the line that writes it gives its default value</b>: 0, false or null. It isn't an error, so nothing tells you. The same happens in Java (this class prints 0 10):</p>
-<pre><code class="language-java">public class Config {
-    static final Config shared = new Config();
-    static int limit = 10;
-    final int doubled;
-    Config() { doubled = limit * 2; }
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Config</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Config</span> <span class="hljs-variable">shared</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Config</span>();
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-variable">limit</span> <span class="hljs-operator">=</span> <span class="hljs-number">10</span>;
+    <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> doubled;
+    Config() { doubled = limit * <span class="hljs-number">2</span>; }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The fixes, both checked by running them: write limit before shared, and doubled is 20; or make it const val limit = 10, which is copied into the constructor's bytecode at compile time (puzzle 6), so there's no field to read too early, and doubled is 20 in any order. In general, keep a static initializer from calling code that reads other statics of the same class. Both compilers reject the plainest case, a direct read of a later field on an earlier line (kotlinc says &quot;variable 'b' must be initialized&quot;, javac &quot;illegal forward reference&quot;), but neither looks inside a constructor or a function the line calls, which is how Settings slipped past.</p>
 <h3>The edges</h3>
 <ul><li><em>Two classes that need each other.</em> If A's static code uses B, and B's static code uses A, the thread initializing A starts B, and B's read of A sees A's defaults: the JVM treats the second request for A as already under way and doesn't wait for itself. The result depends on which class is touched first.</li><li><em>Threads wait for each other.</em> If another thread is initializing the class, the JVM makes the next thread wait until it finishes. That's why a Kotlin object is a safe way to create one shared instance: its static initializer runs once, even with many threads.</li><li><em>A Kotlin object is initialized at first access</em>, a companion object when its outer class is initialized, matching a Java static initializer, as the Kotlin docs put it.</li></ul>
@@ -160,10 +170,13 @@ fun main() {
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the Settings class and main from the top of this page as Settings.kt. A Kotlin program needs Kotlin's standard library, kotlin-stdlib.jar, in the list after -cp. That file is a <b>jar</b>: one zip file holding class files, which a -cp list can name just like a folder. It sits in the lib folder next to the bin folder that holds kotlinc, so the command finds it from wherever kotlinc is installed (or run the program with the kotlin command, which adds the library for you):</p>
-<pre><code class="language-sh">kotlinc Settings.kt -d out
-java -cp &quot;out:$(dirname &quot;$(command -v kotlinc)&quot;)/../lib/kotlin-stdlib.jar&quot; SettingsKt
-kotlin -cp out SettingsKt
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Settings.kt -d out
+java -<span class="hljs-built_in">cp</span> <span class="hljs-string">&quot;out:<span class="hljs-subst">$(dirname <span class="hljs-string">&quot;<span class="hljs-subst">$(command -v kotlinc)</span>&quot;</span>)</span>/../lib/kotlin-stdlib.jar&quot;</span> SettingsKt
+kotlin -<span class="hljs-built_in">cp</span> out SettingsKt
 javap -classpath out -c -p Settings</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, write down what you expect each java line to print. Then swap the two companion lines and predict the output. Then make limit a const val and predict again.</p>
       </section>
       <section aria-labelledby="check-yourself">

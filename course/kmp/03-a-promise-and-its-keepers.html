@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -98,14 +99,20 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>Common code makes a promise. It declares what it needs, without a body, marked <b><code>expect</code></b>:</p>
-<pre><code class="language-kotlin">// commonMain
-expect fun platformName(): String</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">// commonMain</span>
+<span class="hljs-keyword">expect</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">platformName</span><span class="hljs-params">()</span></span>: String</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Then every platform's source set keeps that promise with an <b><code>actual</code></b> declaration, using its own APIs:</p>
-<pre><code class="language-kotlin">// androidMain
-actual fun platformName(): String = &quot;Android ${Build.VERSION.SDK_INT}&quot;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">// androidMain</span>
+<span class="hljs-keyword">actual</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">platformName</span><span class="hljs-params">()</span></span>: String = <span class="hljs-string">&quot;Android <span class="hljs-subst">${Build.VERSION.SDK_INT}</span>&quot;</span>
 
-// iosMain
-actual fun platformName(): String = UIDevice.currentDevice.systemName() + &quot; &quot; + UIDevice.currentDevice.systemVersion</code></pre>
+<span class="hljs-comment">// iosMain</span>
+<span class="hljs-keyword">actual</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">platformName</span><span class="hljs-params">()</span></span>: String = UIDevice.currentDevice.systemName() + <span class="hljs-string">&quot; &quot;</span> + UIDevice.currentDevice.systemVersion</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Common code calls <code>platformName()</code> like any function. When the compiler builds a target, it plugs in that target's actual. And it checks: if one target has no actual, that target's build fails, so a promise can't be forgotten.</p>
 <p><code>expect</code> and <code>actual</code> work best for small things like this. For bigger platform services, like storage or a network client, the usual choice is an interface in common code with one implementation per platform, handed in from outside: it does the same job, and in a test you can hand in a fake.</p>
       </section>

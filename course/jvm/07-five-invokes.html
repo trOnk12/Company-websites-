@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -116,38 +117,43 @@
         <h2 id="the-building-block">The building block</h2>
 <p>The one rule: the compiler picks the call instruction from what it knows when it compiles, the method and the declared type you call through. Two instructions always run exactly the named method; two let the object choose while the program runs; one is special.</p>
 <p>Here is a Java program with one call of each kind, and the bytecode javac 21 produced for its main method. Don't read it all yet: the sections below go through it one call at a time.</p>
-<pre><code class="language-java">import java.util.ArrayList;
-import java.util.List;
-import java.util.function.IntSupplier;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.function.IntSupplier;
 
-public class Calls {
-    static class Counter {
-        int value;
-        Counter(int value) { this.value = value; }
-        int next() { return value + 1; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Calls</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Counter</span> {
+        <span class="hljs-type">int</span> value;
+        Counter(<span class="hljs-type">int</span> value) { <span class="hljs-built_in">this</span>.value = value; }
+        <span class="hljs-type">int</span> <span class="hljs-title function_">next</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> value + <span class="hljs-number">1</span>; }
     }
 
-    static int increment(int value) { return value + 1; }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">increment</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> { <span class="hljs-keyword">return</span> value + <span class="hljs-number">1</span>; }
 
-    public static void main(String[] args) {
-        int a = increment(7);                 // no object
-        Counter c = new Counter(7);           // a constructor
-        int b = c.next();                     // through a class type
-        List&lt;Counter&gt; all = new ArrayList&lt;&gt;();
-        all.add(c);                           // through an interface type
-        ArrayList&lt;Counter&gt; al = new ArrayList&lt;&gt;();
-        al.add(c);                            // the same add, through a class type
-        IntSupplier s = () -&gt; c.value;        // a lambda
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> increment(<span class="hljs-number">7</span>);                 <span class="hljs-comment">// no object</span>
+        <span class="hljs-type">Counter</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Counter</span>(<span class="hljs-number">7</span>);           <span class="hljs-comment">// a constructor</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> c.next();                     <span class="hljs-comment">// through a class type</span>
+        List&lt;Counter&gt; all = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        all.add(c);                           <span class="hljs-comment">// through an interface type</span>
+        ArrayList&lt;Counter&gt; al = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        al.add(c);                            <span class="hljs-comment">// the same add, through a class type</span>
+        <span class="hljs-type">IntSupplier</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> () -&gt; c.value;        <span class="hljs-comment">// a lambda</span>
         System.out.println(a + b + s.getAsInt() + all.size() + al.size());
     }
 }</code></pre>
-<pre><code class="language-text"> 0: bipush        7
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text"> 0: bipush        7
  2: invokestatic  #7       // Method increment:(I)I
  5: istore_1
  6: new           #13      // class Calls$Counter
  9: dup
 10: bipush        7
-12: invokespecial #15      // Method Calls$Counter.&quot;&lt;init&gt;&quot;:(I)V
+12: invokespecial #15      // Method Calls$Counter."&lt;init&gt;":(I)V
 15: astore_2
 16: aload_2
 17: invokevirtual #18      // Method Calls$Counter.next:()I
@@ -164,6 +170,7 @@ public class Calls {
 54: pop
 55: aload_2
 56: invokedynamic #32,  0  // InvokeDynamic #0:getAsInt:(LCalls$Counter;)Ljava/util/function/IntSupplier;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <h3>Every call uses the stack</h3>
 <p>Every call works the same way on the stack: push the inputs, run the invoke, find the result (if any) on top. At offset 2, <code>invokestatic</code> #7 takes the 7 that <code>bipush</code> pushed and leaves increment's result, which <code>istore_1</code> saves. The constant pool comment tells you the method and its descriptor: (I)I is one int in, one int out.</p>
 <p>A call on an object needs the object too. The object a method is called on is its <b>receiver</b>, and its reference is pushed first, below the arguments. At offset 16, <code>aload_2</code> pushes c (a for reference, the type letter from puzzle 5), then <code>invokevirtual</code> calls next() on it.</p>
@@ -187,13 +194,16 @@ public class Calls {
         <summary><span class="depth-label">Go deeper</span>Where does the receiver end up?</summary>
         <div class="depth-content">
 <p>Inside the called method the receiver arrives in local slot 0. That's why the compiled next() starts with <code>aload_0</code>, then <code>getfield</code>, which reads a field of the object whose reference is on top:</p>
-<pre><code class="language-text">int next();
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">int next();
   Code:
      0: aload_0
      1: getfield      #7       // Field value:I
      4: iconst_1
      5: iadd
      6: ireturn</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>In the listing for main, the 2 after #25 counts the stack slots of the arguments, receiver included (a long or double counts as 2). pop throws away add's true or false result, which main never uses.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
@@ -218,9 +228,12 @@ public class Calls {
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program above as Calls.java, then:</p>
-<pre><code class="language-sh">javac -d out Calls.java
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out Calls.java
 javap -classpath out -c Calls
-javap -classpath out -c -p 'Calls$Counter'</code></pre>
+javap -classpath out -c -p <span class="hljs-string">&#x27;Calls$Counter&#x27;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, mark each call in main with the instruction you expect.</p>
       </section>
       <section aria-labelledby="check-yourself">

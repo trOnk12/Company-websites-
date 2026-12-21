@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -137,28 +138,31 @@
 <p>SQL is the language used to give the database commands. The browser runs these commands using SQLite, a database that runs here on the page. Each run starts empty. The first two commands create the table and add the active seat rule. The next three commands try to add tickets for Ada on Friday, Ben on Friday and a buyer on Saturday.</p>
 <p>For Ben, <code>ON CONFLICT ... DO NOTHING</code> skips the attempt if the database finds a duplicate. Each trial ticket has a different ID, so Ben's only possible duplicate here is the active Friday B12 pair. <code>RETURNING</code> reports the ID only if the database adds a row. An empty result for Ben means he has no newly saved ticket. In a real purchase, apply the seat-taken reply only to a conflict on the seat rule.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE ticket (
-  id INTEGER PRIMARY KEY,
-  event TEXT NOT NULL,
-  seat TEXT NOT NULL,
-  active INTEGER NOT NULL CHECK (active IN (0, 1))
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> ticket (
+  id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>,
+  event TEXT <span class="hljs-keyword">NOT NULL</span>,
+  seat TEXT <span class="hljs-keyword">NOT NULL</span>,
+  active <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">CHECK</span> (active <span class="hljs-keyword">IN</span> (<span class="hljs-number">0</span>, <span class="hljs-number">1</span>))
 );
 
-CREATE UNIQUE INDEX one_active_seat
-ON ticket(event, seat) WHERE active = 1;
+<span class="hljs-keyword">CREATE</span> <span class="hljs-keyword">UNIQUE</span> INDEX one_active_seat
+<span class="hljs-keyword">ON</span> ticket(event, seat) <span class="hljs-keyword">WHERE</span> active <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;
 
-INSERT INTO ticket VALUES (1, 'Friday', 'B12', 1);
--- If Ada cancels, put her UPDATE here, before Ben arrives.
--- Result 1: the ID of Ben's ticket, if he receives one.
-INSERT INTO ticket VALUES (2, 'Friday', 'B12', 1)
-ON CONFLICT DO NOTHING
+<span class="hljs-keyword">INSERT INTO</span> ticket <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">1</span>, <span class="hljs-string">&#x27;Friday&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-number">1</span>);
+<span class="hljs-comment">-- If Ada cancels, put her UPDATE here, before Ben arrives.</span>
+<span class="hljs-comment">-- Result 1: the ID of Ben&#x27;s ticket, if he receives one.</span>
+<span class="hljs-keyword">INSERT INTO</span> ticket <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">2</span>, <span class="hljs-string">&#x27;Friday&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-number">1</span>)
+<span class="hljs-keyword">ON</span> CONFLICT DO NOTHING
 RETURNING id;
-INSERT INTO ticket VALUES (3, 'Saturday', 'B12', 1);
+<span class="hljs-keyword">INSERT INTO</span> ticket <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">3</span>, <span class="hljs-string">&#x27;Saturday&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-number">1</span>);
 
--- Result 2: all active tickets across both shows.
-SELECT id, event, seat FROM ticket WHERE active = 1 ORDER BY id;
--- Result 3: Friday's history, including cancelled tickets.
-SELECT id, active FROM ticket WHERE event = 'Friday' ORDER BY id;</code></pre>
+<span class="hljs-comment">-- Result 2: all active tickets across both shows.</span>
+<span class="hljs-keyword">SELECT</span> id, event, seat <span class="hljs-keyword">FROM</span> ticket <span class="hljs-keyword">WHERE</span> active <span class="hljs-operator">=</span> <span class="hljs-number">1</span> <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> id;
+<span class="hljs-comment">-- Result 3: Friday&#x27;s history, including cancelled tickets.</span>
+<span class="hljs-keyword">SELECT</span> id, active <span class="hljs-keyword">FROM</span> ticket <span class="hljs-keyword">WHERE</span> event <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Friday&#x27;</span> <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -168,9 +172,15 @@ SELECT id, active FROM ticket WHERE event = 'Friday' ORDER BY id;</code></pre>
 <p class="small" role="status"></p><div data-output></div></div>
 <p>Click “Run SQL.” The first result is Ben's attempt. It has zero rows. The second shows active tickets 1 and 3. The last shows Friday history, which has only ticket 1 and its active flag of 1.</p>
 <ol><li><b>Break the rule.</b> Click “Edit SQL” and remove the two lines that create the index. Predict Ben's returned ID and the two Friday rows before running again. Ben now gets 2 and both Friday tickets are active.</li><li><b>Restore the rule.</b> Click “Restore original SQL” and rerun. Verify that Ben gets zero rows and Saturday still has B12.</li><li><b>Change the order.</b> Edit the original SQL and replace the comment that starts “If Ada cancels” with the line below. Predict Ben's result and all Friday rows. Ticket 2 now succeeds. Friday history has ticket 1 with flag 0 and ticket 2 with flag 1.</li></ol>
-<pre><code class="language-sql">UPDATE ticket SET active = 0 WHERE id = 1;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">UPDATE</span> ticket <span class="hljs-keyword">SET</span> active <span class="hljs-operator">=</span> <span class="hljs-number">0</span> <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Try a rule that uses seat alone. In the original code, keep the line that creates the index and replace the next line with this:</p>
-<pre><code class="language-sql">ON ticket(seat) WHERE active = 1;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">ON</span> ticket(seat) <span class="hljs-keyword">WHERE</span> active <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Predict the Saturday result while Ada's Friday ticket is still active. The Saturday insert fails because the rule now treats B12 as the same chair claim for both shows. Restore the original code before continuing.</p>
 <p>The browser exercise tests database decisions in a fixed order. In the next drill, two buyers start together and can arrive in either order.</p>
       </section>
@@ -178,7 +188,10 @@ SELECT id, active FROM ticket WHERE event = 'Friday' ORDER BY id;</code></pre>
         <summary><span class="depth-label">Go deeper</span>What if two buyers arrive together?</summary>
         <div class="depth-content">
 <p>Save the <a href="/labs/parking-design/assigned_seat.py">two-buyer SQLite drill</a> and run it using Python 3.10+ and SQLite 3.35+.</p>
-<pre><code class="language-sh">python3 assigned_seat.py</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 assigned_seat.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The drill sends exactly two buyers, so both fit the two-ticket capacity. It omits a separate capacity check to isolate the seat rule. Each buyer opens their own connection, a way to send commands to the same database. In the first run both buyers try to save B12. Their attempts start together. SQLite takes the writes one at a time and both succeed. In the second run the same two buyers use the active seat rule. After each decision commits, the drill records whether that buyer got a ticket. It then reads the Friday rows on a separate connection and checks that there is exactly one active B12. A Saturday sale and a Friday resale after the winner cancels should both work.</p>
 <details class="recall"><summary>If Ada and Ben trade places in the order the database accepts their writes, what should remain true?</summary><p>Exactly one Friday B12 ticket becomes active. Its owner depends on which write wins, and the other buyer receives no new ticket.</p></details>
 <p>This drill tests two database connections. The service must still handle a lost reply after commit and payment after a hold expires. Those cases are covered in the earlier booking and payment puzzles.</p>

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,10 +103,16 @@
 <p>A <b>memory limit</b> is the most memory the group's processes may use together. <code>docker run --memory 64m</code> writes it. The file it lands in depends on the cgroup version of the machine. Most machines today use cgroup version 2: Docker's documentation lists Ubuntu since 21.10, Debian since 11 and Fedora since 31 (<code>docker info</code> shows Cgroup Version). There the limit is the file memory.max. The test machine behind this page is an exception: it uses the older version 1, which Docker 29 deprecates, so its file is called memory.limit_in_bytes. The values mean the same:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">What</th><th scope="col">Version 2 file</th><th scope="col">Version 1 file (read on the test machine)</th><th scope="col">Value</th></tr></thead><tbody><tr><th scope="row">the limit</th><td>memory.max</td><td>memory.limit_in_bytes</td><td>67108864: 64 MB as the kernel counts it (64 × 1024 × 1024 bytes)</td></tr><tr><th scope="row">in use now</th><td>memory.current</td><td>memory.usage_in_bytes</td><td>700416: about 0.7 MB, used by sleep</td></tr><tr><th scope="row">the limit, for box (no <code>--memory</code>)</th><td>memory.max says max</td><td>memory.limit_in_bytes</td><td>9223372036854771712: a value so large it means no limit</td></tr></tbody></table></div>
 <p>From inside the container, one command reads whichever file exists:</p>
-<pre><code>$ docker exec lim sh -c 'cat /sys/fs/cgroup/memory.max 2&gt;/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes'
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker exec lim sh -c 'cat /sys/fs/cgroup/memory.max 2&gt;/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes'
 67108864</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>When the group's usage reaches the limit, the kernel first tries to take memory back from the group (it counts file data it keeps cached for the group, too). If it can't bring usage down, it kills a process in the group. On the run behind this page, tail (made to keep taking memory) reached 64 MB and the kernel's log said:</p>
-<pre><code>Memory cgroup out of memory: Killed process 11840 (tail) total-vm:66640kB, anon-rss:65024kB, ...</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">Memory cgroup out of memory: Killed process 11840 (tail) total-vm:66640kB, anon-rss:65024kB, ...</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>tail was the container's first process (sh, given one command, handed its PID 1 to tail), so the container stopped: Docker reported exit code 137, which is 128 + 9, the number of the kill signal, and marked it OOMKilled (out of memory). Had the kernel killed a child instead, PID 1 would carry on: the container keeps running, or exits with PID 1's own code, and OOMKilled is still true. The run behind this page did exactly that, with sh as PID 1 running tail, then printing tail's exit code, then sleeping a second: sh printed &quot;sh saw 137&quot;, the container exited 0, and docker inspect said OOMKilled true. How to read exit codes in general is Module 4 (coming soon).</p>
 <p>The trap is what the program sees from inside. <code>free -m</code> printed 16088 MB in the 64 MB container: free reads /proc's memory figures, and those describe the machine. No namespace hides them and the cgroup doesn't change them. A program that looks at the machine's memory to decide how much to use plans for 16 GB, and is killed at 64 MB. How a Java runtime finds its real limit is in Module 6 (coming soon).</p>
 <p>Namespaces and cgroups are separate settings: a container can share the host's PID namespace and still have a memory limit, or have every namespace and no limit at all, as box did.</p>
@@ -117,21 +124,27 @@
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker, as the administrator. Predict the free total, and the two exit codes, before you run.</p>
-<pre><code class="language-sh">docker run -d --name lim --memory 64m alpine:3.20 sleep 1000
-docker exec lim sh -c 'cat /sys/fs/cgroup/memory.max 2&gt;/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes'
-docker exec lim free -m
-docker run --name oom --memory 64m --memory-swap 64m alpine:3.20 sh -c 'tail /dev/zero'; echo $?
-docker inspect -f '{{.State.OOMKilled}} {{.State.ExitCode}}' oom
-sudo dmesg | grep -i &quot;killed process&quot; | tail -1
-docker rm -f lim oom</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker run -d --name lim --memory 64m alpine:3.20 <span class="hljs-built_in">sleep</span> 1000
+docker <span class="hljs-built_in">exec</span> lim sh -c <span class="hljs-string">&#x27;cat /sys/fs/cgroup/memory.max 2&gt;/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes&#x27;</span>
+docker <span class="hljs-built_in">exec</span> lim free -m
+docker run --name oom --memory 64m --memory-swap 64m alpine:3.20 sh -c <span class="hljs-string">&#x27;tail /dev/zero&#x27;</span>; <span class="hljs-built_in">echo</span> $?
+docker inspect -f <span class="hljs-string">&#x27;{{.State.OOMKilled}} {{.State.ExitCode}}&#x27;</span> oom
+<span class="hljs-built_in">sudo</span> dmesg | grep -i <span class="hljs-string">&quot;killed process&quot;</span> | <span class="hljs-built_in">tail</span> -1
+docker <span class="hljs-built_in">rm</span> -f lim oom</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>docker inspect</code> prints a container's details; <code>--memory-swap 64m</code> makes the limit cover swap too (disk space the kernel can use as extra memory), so the test can't escape to the disk. <code>tail /dev/zero</code> reads an endless stream of zero bytes and keeps them all in memory. On the host, the same files are in the container's group folder: on version 2 with the usual systemd setup, /sys/fs/cgroup/system.slice/docker-ID.scope/, with the container's full ID. Output from the run behind this page (version 1, so the second command printed the version 1 file):</p>
-<pre><code>67108864
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">67108864
               total        used        free      shared  buff/cache   available
 Mem:          16088         626       14427          13        1035       15237
 Swap:             0           0           0
 137
 true 137
 [ 2617.638083] Memory cgroup out of memory: Killed process 11840 (tail) total-vm:66640kB, anon-rss:65024kB, file-rss:732kB, shmem-rss:0kB, UID:0 pgtables:168kB oom_score_adj:0</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>

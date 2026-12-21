@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,10 +101,13 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>SHA-256 is a <b>hash function</b>: it reads any number of bytes and returns a 256-bit number, 64 hexadecimal characters. It is built so that the same bytes always give the same number, and no one has found a way to make two different contents with the same one. Written with the algorithm in front, sha256:5891b5b5…, it is a <b>digest</b>: a name made from the content itself.</p>
-<pre><code>$ printf &quot;hello\n&quot; | sha256sum
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ printf "hello\n" | sha256sum
 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  -
-$ printf &quot;hellp\n&quot; | sha256sum
+$ printf "hellp\n" | sha256sum
 bf8c83416f31143ee2fa5db7ebbbb54589626c4c2046a91d28545bc403e3cda6  -</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(<code>sha256sum</code> prints the SHA-256 of its input.) One letter changed, and nothing of the digest stays the same.</p>
 <p>An image names every piece this way. In puzzle 9's saved alpine:3.20, each blob's file name is the digest of its own bytes; <code>sha256sum</code> over the folder printed eight lines whose two columns matched. A layer has two digests, because it exists in two forms:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">What</th><th scope="col">Digest</th><th scope="col">Where it is used</th></tr></thead><tbody><tr><th scope="row">the compressed layer, 3,630,321 bytes</th><td>sha256:25f1d6b1951a…</td><td>its blob's file name; the manifest's list of layers</td></tr><tr><th scope="row">the same layer unpacked, 8,092,160 bytes</th><td>sha256:08bc4e534116…</td><td>the image config's list of layers</td></tr></tbody></table></div>
@@ -120,12 +124,18 @@ bf8c83416f31143ee2fa5db7ebbbb54589626c4c2046a91d28545bc403e3cda6  -</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>With alpine:3.20 pulled. Predict whether the two columns will match on every line, and what the last command prints.</p>
-<pre><code class="language-sh">mkdir a &amp;&amp; docker save alpine:3.20 | tar -x -C a
-cd a/blobs/sha256 &amp;&amp; for f in *; do echo &quot;$(sha256sum &lt; &quot;$f&quot; | cut -c1-12) ${f:0:12}&quot;; done
-docker image inspect -f '{{json .RootFS.Layers}}' alpine:3.20</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh"><span class="hljs-built_in">mkdir</span> a &amp;&amp; docker save alpine:3.20 | tar -x -C a
+<span class="hljs-built_in">cd</span> a/blobs/sha256 &amp;&amp; <span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> *; <span class="hljs-keyword">do</span> <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-subst">$(sha256sum &lt; <span class="hljs-string">&quot;<span class="hljs-variable">$f</span>&quot;</span> | cut -c1-12)</span> <span class="hljs-variable">${f:0:12}</span>&quot;</span>; <span class="hljs-keyword">done</span>
+docker image inspect -f <span class="hljs-string">&#x27;{{json .RootFS.Layers}}&#x27;</span> alpine:3.20</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The loop prints, for each blob, the start of its SHA-256 and the start of its file name. Output from the run behind this page (one line per blob, every one matching; one shown), then the DiffID list:</p>
-<pre><code>25f1d6b1951a 25f1d6b1951a
-[&quot;sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2&quot;]</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">25f1d6b1951a 25f1d6b1951a
+["sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2"]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>To see where the DiffID comes from, unpack the layer and hash it: gunzip -c 25f1d6b1951a… | sha256sum printed 08bc4e534116… on the run behind this page.</p>
       </section>
       <section aria-labelledby="check-yourself">

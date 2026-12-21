@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -131,13 +132,19 @@
         <h2 id="the-building-block">The building block</h2>
 <p>The primary store commits booking 301 and records the change at position 41. The replica receives the same changes, but applying them later lets the write return without waiting for every copy. That creates a period in which the copies disagree.</p>
 <p>Ada’s confirmation contains two facts:</p>
-<pre><code class="language-json">{
-  &quot;bookingId&quot;: 301,
-  &quot;readAfter&quot;: 41
-}</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;bookingId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">301</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;readAfter&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">41</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The booking ID identifies the result. The <b>write position</b> identifies how far a database copy must have applied changes before it can include that result.</p>
 <p>When Ada immediately asks for booking 301, her phone sends the position back:</p>
-<pre><code class="language-text">GET /bookings/301?after=41</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">GET /bookings/301?after=41</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The service may now choose one of three honest actions:</p>
 <ol><li>read from the primary, which has already applied 41;</li><li>use a replica only after it has applied at least 41;</li><li>wait for that replica up to a deadline, then fall back to the primary or report that the read cannot yet be satisfied.</li></ol>
 <p>Sending the request to a random replica is not an honest fourth action. A copy at position 40 can correctly report that booking 301 is absent from <em>its current state</em>, even though the write succeeded on the primary.</p>
@@ -154,52 +161,55 @@
 <p>Before running, predict the four result tables:</p>
 <ol><li>What does the successful write return?</li><li>What does the replica return before applying 41?</li><li>What does the primary return for Ada’s read?</li><li>What does the replica return after applying 41?</li></ol>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE primary_bookings (
-  id INTEGER PRIMARY KEY, owner TEXT, space TEXT, write_position INTEGER
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> primary_bookings (
+  id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>, owner TEXT, space TEXT, write_position <span class="hljs-type">INTEGER</span>
 );
-CREATE TABLE replica_bookings (
-  id INTEGER PRIMARY KEY, owner TEXT, space TEXT, write_position INTEGER
+<span class="hljs-keyword">CREATE TABLE</span> replica_bookings (
+  id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>, owner TEXT, space TEXT, write_position <span class="hljs-type">INTEGER</span>
 );
-CREATE TABLE replica_state (applied_position INTEGER NOT NULL);
-INSERT INTO replica_state VALUES (40);
+<span class="hljs-keyword">CREATE TABLE</span> replica_state (applied_position <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span>);
+<span class="hljs-keyword">INSERT INTO</span> replica_state <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">40</span>);
 
-INSERT INTO primary_bookings VALUES (301, 'Ada', 'B12', 41);
+<span class="hljs-keyword">INSERT INTO</span> primary_bookings <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">301</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-number">41</span>);
 
--- Result 1: the committed result returned to Ada
-SELECT id, write_position FROM primary_bookings WHERE id = 301;
+<span class="hljs-comment">-- Result 1: the committed result returned to Ada</span>
+<span class="hljs-keyword">SELECT</span> id, write_position <span class="hljs-keyword">FROM</span> primary_bookings <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">301</span>;
 
--- Result 2: a replica still applied only through position 40
-WITH request(required_position, booking_id, signed_in_owner) AS (VALUES (41, 301, 'Ada'))
-SELECT CASE
-  WHEN s.applied_position &lt; r.required_position THEN 'replica behind'
-  WHEN EXISTS (
-    SELECT 1 FROM replica_bookings b
-    WHERE b.id = r.booking_id AND b.owner = r.signed_in_owner
-  ) THEN 'booking found'
-  ELSE 'booking not found'
-END AS outcome
-FROM replica_state s, request r;
+<span class="hljs-comment">-- Result 2: a replica still applied only through position 40</span>
+<span class="hljs-keyword">WITH</span> request(required_position, booking_id, signed_in_owner) <span class="hljs-keyword">AS</span> (<span class="hljs-keyword">VALUES</span> (<span class="hljs-number">41</span>, <span class="hljs-number">301</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>))
+<span class="hljs-keyword">SELECT</span> <span class="hljs-keyword">CASE</span>
+  <span class="hljs-keyword">WHEN</span> s.applied_position <span class="hljs-operator">&lt;</span> r.required_position <span class="hljs-keyword">THEN</span> <span class="hljs-string">&#x27;replica behind&#x27;</span>
+  <span class="hljs-keyword">WHEN</span> <span class="hljs-keyword">EXISTS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-number">1</span> <span class="hljs-keyword">FROM</span> replica_bookings b
+    <span class="hljs-keyword">WHERE</span> b.id <span class="hljs-operator">=</span> r.booking_id <span class="hljs-keyword">AND</span> b.owner <span class="hljs-operator">=</span> r.signed_in_owner
+  ) <span class="hljs-keyword">THEN</span> <span class="hljs-string">&#x27;booking found&#x27;</span>
+  <span class="hljs-keyword">ELSE</span> <span class="hljs-string">&#x27;booking not found&#x27;</span>
+<span class="hljs-keyword">END</span> <span class="hljs-keyword">AS</span> outcome
+<span class="hljs-keyword">FROM</span> replica_state s, request r;
 
--- Result 3: route read-after-41 to the primary
-SELECT id FROM primary_bookings
-WHERE id = 301 AND owner = 'Ada';
+<span class="hljs-comment">-- Result 3: route read-after-41 to the primary</span>
+<span class="hljs-keyword">SELECT</span> id <span class="hljs-keyword">FROM</span> primary_bookings
+<span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">301</span> <span class="hljs-keyword">AND</span> owner <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span>;
 
--- The replica now applies the change at position 41.
-INSERT INTO replica_bookings
-SELECT * FROM primary_bookings WHERE write_position = 41;
-UPDATE replica_state SET applied_position = 41;
+<span class="hljs-comment">-- The replica now applies the change at position 41.</span>
+<span class="hljs-keyword">INSERT INTO</span> replica_bookings
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> primary_bookings <span class="hljs-keyword">WHERE</span> write_position <span class="hljs-operator">=</span> <span class="hljs-number">41</span>;
+<span class="hljs-keyword">UPDATE</span> replica_state <span class="hljs-keyword">SET</span> applied_position <span class="hljs-operator">=</span> <span class="hljs-number">41</span>;
 
--- Result 4: the caught-up replica may answer
-WITH request(required_position, booking_id, signed_in_owner) AS (VALUES (41, 301, 'Ada'))
-SELECT CASE
-  WHEN s.applied_position &lt; r.required_position THEN 'replica behind'
-  WHEN EXISTS (
-    SELECT 1 FROM replica_bookings b
-    WHERE b.id = r.booking_id AND b.owner = r.signed_in_owner
-  ) THEN 'booking found'
-  ELSE 'booking not found'
-END AS outcome
-FROM replica_state s, request r;</code></pre>
+<span class="hljs-comment">-- Result 4: the caught-up replica may answer</span>
+<span class="hljs-keyword">WITH</span> request(required_position, booking_id, signed_in_owner) <span class="hljs-keyword">AS</span> (<span class="hljs-keyword">VALUES</span> (<span class="hljs-number">41</span>, <span class="hljs-number">301</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>))
+<span class="hljs-keyword">SELECT</span> <span class="hljs-keyword">CASE</span>
+  <span class="hljs-keyword">WHEN</span> s.applied_position <span class="hljs-operator">&lt;</span> r.required_position <span class="hljs-keyword">THEN</span> <span class="hljs-string">&#x27;replica behind&#x27;</span>
+  <span class="hljs-keyword">WHEN</span> <span class="hljs-keyword">EXISTS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-number">1</span> <span class="hljs-keyword">FROM</span> replica_bookings b
+    <span class="hljs-keyword">WHERE</span> b.id <span class="hljs-operator">=</span> r.booking_id <span class="hljs-keyword">AND</span> b.owner <span class="hljs-operator">=</span> r.signed_in_owner
+  ) <span class="hljs-keyword">THEN</span> <span class="hljs-string">&#x27;booking found&#x27;</span>
+  <span class="hljs-keyword">ELSE</span> <span class="hljs-string">&#x27;booking not found&#x27;</span>
+<span class="hljs-keyword">END</span> <span class="hljs-keyword">AS</span> outcome
+<span class="hljs-keyword">FROM</span> replica_state s, request r;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -255,23 +265,29 @@ FROM replica_state s, request r;</code></pre>
 <div class="dots" aria-hidden="true"><label for="st-freshness-1" title="Step 1"></label><label for="st-freshness-2" title="Step 2"></label><label for="st-freshness-3" title="Step 3"></label><label for="st-freshness-4" title="Step 4"></label></div>
 </figure><p class="gif-link"><a href="gifs/freshness.gif" download>Save this diagram as a GIF</a></p>
 <p>The source observed one free space at second 92. The map cache copied that reading at second 100 and served it at second 115:</p>
-<pre><code class="language-text">information age = 115 - 92 = 23 seconds
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">information age = 115 - 92 = 23 seconds
 time in this cache = 115 - 100 = 15 seconds</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Only the first number tests the product promise. Copying the same observation again cannot restart its age. At second 125, a reading observed at 92 is thirty-three seconds old even if the latest cache copied it at 122.</p>
 <h3>Reproduce the reset-timer failure</h3>
 <p>Before running the SQL, predict which policy displays information older than the thirty-second limit.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE map_entry (observed_second INTEGER, copied_second INTEGER);
-INSERT INTO map_entry VALUES (92, 122);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> map_entry (observed_second <span class="hljs-type">INTEGER</span>, copied_second <span class="hljs-type">INTEGER</span>);
+<span class="hljs-keyword">INSERT INTO</span> map_entry <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">92</span>, <span class="hljs-number">122</span>);
 
-WITH clock(now) AS (VALUES (125))
-SELECT now - observed_second AS information_age,
-       now - copied_second AS time_in_this_cache,
-       CASE WHEN now - copied_second &lt;= 30 THEN 'show' ELSE 'unknown' END
-         AS copy_time_policy,
-       CASE WHEN now - observed_second &lt;= 30 THEN 'show' ELSE 'unknown' END
-         AS observation_time_policy
-FROM map_entry, clock;</code></pre>
+<span class="hljs-keyword">WITH</span> clock(now) <span class="hljs-keyword">AS</span> (<span class="hljs-keyword">VALUES</span> (<span class="hljs-number">125</span>))
+<span class="hljs-keyword">SELECT</span> now <span class="hljs-operator">-</span> observed_second <span class="hljs-keyword">AS</span> information_age,
+       now <span class="hljs-operator">-</span> copied_second <span class="hljs-keyword">AS</span> time_in_this_cache,
+       <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> now <span class="hljs-operator">-</span> copied_second <span class="hljs-operator">&lt;=</span> <span class="hljs-number">30</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">&#x27;show&#x27;</span> <span class="hljs-keyword">ELSE</span> <span class="hljs-string">&#x27;unknown&#x27;</span> <span class="hljs-keyword">END</span>
+         <span class="hljs-keyword">AS</span> copy_time_policy,
+       <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> now <span class="hljs-operator">-</span> observed_second <span class="hljs-operator">&lt;=</span> <span class="hljs-number">30</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">&#x27;show&#x27;</span> <span class="hljs-keyword">ELSE</span> <span class="hljs-string">&#x27;unknown&#x27;</span> <span class="hljs-keyword">END</span>
+         <span class="hljs-keyword">AS</span> observation_time_policy
+<span class="hljs-keyword">FROM</span> map_entry, clock;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -293,8 +309,11 @@ FROM map_entry, clock;</code></pre>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
 <ol><li>Run the SQL and confirm Result 2 says “replica behind”.</li><li>Move both replica-apply statements—the insert and the state update—above Result 2. Predict which result changes.</li><li>In Result 4, change the required position to 42 while the replica’s applied position remains at 41. Predict the outcome even though booking 301 is already on that replica.</li><li>Add the two lines below before Result 4. In that result's request, use position 42, booking 302 and Ada. Predict the result. Then change only Ada to Ben. In an app, the server supplies the signed-in owner from the verified session.</li><li>Write a routing rule with a 200 ms deadline and name the metric emitted for wait, fallback and failure.</li></ol>
-<pre><code class="language-sql">INSERT INTO replica_bookings VALUES (302, 'Ben', 'B13', 42);
-UPDATE replica_state SET applied_position = 42;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">INSERT INTO</span> replica_bookings <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">302</span>, <span class="hljs-string">&#x27;Ben&#x27;</span>, <span class="hljs-string">&#x27;B13&#x27;</span>, <span class="hljs-number">42</span>);
+<span class="hljs-keyword">UPDATE</span> replica_state <span class="hljs-keyword">SET</span> applied_position <span class="hljs-operator">=</span> <span class="hljs-number">42</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>You have passed when you can reproduce the stale read, repair it by routing or waiting, and explain why read-your-writes is narrower than “every read is current”.</p>
       </section>
       <section aria-labelledby="check-yourself">

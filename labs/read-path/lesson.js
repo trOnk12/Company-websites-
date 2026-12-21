@@ -3,9 +3,9 @@
 for (const box of document.querySelectorAll('[data-read-path]')) {
   const example = readPathExamples[box.dataset.readPath];
   const select = box.querySelector('select');
-  const run = box.querySelector('button');
+  const run = box.querySelector('[data-controls] button');
   const output = box.querySelector('[data-output]');
-  const status = box.querySelector('[role="status"]');
+  const status = box.querySelector(':scope > [role="status"]');
   const call = box.querySelector('[data-call]');
   const args = () => example.variants[Number(select.value)][1];
   function updateCall() {

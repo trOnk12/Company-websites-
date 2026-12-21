@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,25 +72,30 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 7 said <code>invokevirtual</code> runs the version of a method that belongs to the receiver's class. Here it is in Kotlin, compiled and run:</p>
-<pre><code class="language-kotlin">open class Counter {
-    open fun next(v: Int) = v + 1
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">open</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Counter</span> {
+    <span class="hljs-keyword">open</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v + <span class="hljs-number">1</span>
 }
 
-class Loud : Counter() {
-    override fun next(v: Int) = v + 10
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Loud</span> : <span class="hljs-type">Counter</span>() {
+    <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v + <span class="hljs-number">10</span>
 }
 
-class Plain {
-    fun next(v: Int) = v + 1
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Plain</span> {
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v + <span class="hljs-number">1</span>
 }
 
-fun use(c: Counter, p: Plain) = c.next(1) + p.next(1)
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">use</span><span class="hljs-params">(c: <span class="hljs-type">Counter</span>, p: <span class="hljs-type">Plain</span>)</span></span> = c.next(<span class="hljs-number">1</span>) + p.next(<span class="hljs-number">1</span>)
 
-fun main() {
-    println(use(Counter(), Plain()))   // 4
-    println(use(Loud(), Plain()))      // 13
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+    println(use(Counter(), Plain()))   <span class="hljs-comment">// 4</span>
+    println(use(Loud(), Plain()))      <span class="hljs-comment">// 13</span>
 }</code></pre>
-<pre><code class="language-text">12: aload_0
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">12: aload_0
 13: iconst_1
 14: invokevirtual #23     // Method Counter.next:(I)I
 17: aload_1
@@ -97,6 +103,7 @@ fun main() {
 19: invokevirtual #26     // Method Plain.next:(I)I
 22: iadd
 23: ireturn</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The same instruction at offset 14 ran Counter's next the first time and Loud's the second. The JVM specification describes which method must be chosen: look in the receiver's class, then its parent, then that one's parent, until a matching method is found. Doing that search on every call would make deep class hierarchies slow. <b>HotSpot</b>, the JVM inside OpenJDK that ran every program in this course, avoids it. And notice offset 19: Plain is a Kotlin class, so it and its next are final, yet the call is still <code>invokevirtual</code>. Did final buy nothing?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -151,9 +158,12 @@ fun main() {
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the Kotlin program at the top of this page as Dispatch.kt, then:</p>
-<pre><code class="language-sh">kotlinc Dispatch.kt -d out
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Dispatch.kt -d out
 javap -classpath out -c -p DispatchKt
 javap -classpath out -c -p Plain Counter</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>In the second listing find both <code>invokevirtual</code> instructions. In the third, compare the flags javap prints for the two next methods (public final vs public).</p>
       </section>
       <section aria-labelledby="check-yourself">

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,39 +72,45 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzles 19 to 23 showed HotSpot changing the code under your feet: interpreted, then compiled at level 3, then level 4, sometimes thrown away and compiled again. Now you want a number: how long does it take to score 100 bookmarks? The obvious way is a loop and a clock:</p>
-<pre><code class="language-java">public class Naive {
-    static int[] visits = new int[100];
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Naive</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span>[] visits = <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[<span class="hljs-number">100</span>];
 
-    static int score(int visits, int stars) {
-        int total = visits * 2 + stars;
-        return total;
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">score</span><span class="hljs-params">(<span class="hljs-type">int</span> visits, <span class="hljs-type">int</span> stars)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> visits * <span class="hljs-number">2</span> + stars;
+        <span class="hljs-keyword">return</span> total;
     }
 
-    static int total(int[] visits) {
-        int sum = 0;
-        for (int v : visits) {
-            sum += score(v, 4);
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">total</span><span class="hljs-params">(<span class="hljs-type">int</span>[] visits)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> v : visits) {
+            sum += score(v, <span class="hljs-number">4</span>);
         }
-        return sum;
+        <span class="hljs-keyword">return</span> sum;
     }
 
-    public static void main(String[] args) {
-        for (int round = 1; round &lt;= 5; round++) {
-            long start = System.nanoTime();
-            for (int i = 0; i &lt; 100_000; i++) {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">round</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>; round &lt;= <span class="hljs-number">5</span>; round++) {
+            <span class="hljs-type">long</span> <span class="hljs-variable">start</span> <span class="hljs-operator">=</span> System.nanoTime();
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">100_000</span>; i++) {
                 total(visits);
             }
-            long nanos = System.nanoTime() - start;
-            System.out.println(&quot;round &quot; + round + &quot;: &quot; + nanos / 100_000.0 + &quot; ns per call&quot;);
+            <span class="hljs-type">long</span> <span class="hljs-variable">nanos</span> <span class="hljs-operator">=</span> System.nanoTime() - start;
+            System.out.println(<span class="hljs-string">&quot;round &quot;</span> + round + <span class="hljs-string">&quot;: &quot;</span> + nanos / <span class="hljs-number">100_000.0</span> + <span class="hljs-string">&quot; ns per call&quot;</span>);
         }
     }
 }</code></pre>
-<pre><code class="language-text">$ java Naive
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java Naive
 round 1: 121.15569 ns per call
 round 2: 32.26973 ns per call
 round 3: 14.67826 ns per call
 round 4: 0.43619 ns per call
 round 5: 0.43616 ns per call</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>A second run: 107.5, 38.5, 17.6, 0.44, 0.44. Can 100 bookmarks really be scored in under half a nanosecond? Which round is the real answer?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -140,52 +147,58 @@ round 5: 0.43616 ns per call</code></pre>
 <p>Rounds 1 to 3 measure <b>warm-up</b>: the start of a run, while methods are still interpreted or compiled at lower levels (puzzles 19 and 20). The JVM is doing what it should; the timing just mixes interpreter, C1 and compile time into one number.</p>
 <p>Rounds 4 and 5 measure almost nothing. total's result is never used: the loop calls total(visits) and drops what it returns. Once C2 compiles main's loop with total and score inlined (puzzle 21), it can see that the whole computation produces a value nobody reads and has no other effect. So it removes it: <b>dead code elimination</b>, a compiler removing code whose result is never used. What's left is an almost empty loop, and 0.44 nanoseconds per &quot;call&quot; is the cost of that.</p>
 <p>The OpenJDK wiki's advice for hand-written benchmarks starts with two rules: &quot;Always include a warmup phase&quot;, and &quot;Always run with&quot; PrintCompilation, to see the compiler isn't working during the timing. Doing all of that correctly by hand is hard, which is why OpenJDK develops a tool for it (not part of the JDK: you add it as a library): <b>JMH</b>, the Java Microbenchmark Harness. A JMH benchmark is a method marked @Benchmark; JMH generates the loop around it:</p>
-<pre><code class="language-java">package bench;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">package</span> bench;
 
-import org.openjdk.jmh.annotations.*;
-import java.util.concurrent.TimeUnit;
+<span class="hljs-keyword">import</span> org.openjdk.jmh.annotations.*;
+<span class="hljs-keyword">import</span> java.util.concurrent.TimeUnit;
 
-@BenchmarkMode(Mode.AverageTime)
-@OutputTimeUnit(TimeUnit.NANOSECONDS)
-@Warmup(iterations = 5, time = 1)
-@Measurement(iterations = 5, time = 1)
-@Fork(1)
-public class ScoreBench {
-    static int[] visits = new int[100];
+<span class="hljs-meta">@BenchmarkMode(Mode.AverageTime)</span>
+<span class="hljs-meta">@OutputTimeUnit(TimeUnit.NANOSECONDS)</span>
+<span class="hljs-meta">@Warmup(iterations = 5, time = 1)</span>
+<span class="hljs-meta">@Measurement(iterations = 5, time = 1)</span>
+<span class="hljs-meta">@Fork(1)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ScoreBench</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span>[] visits = <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[<span class="hljs-number">100</span>];
 
-    static int score(int visits, int stars) {
-        int total = visits * 2 + stars;
-        return total;
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">score</span><span class="hljs-params">(<span class="hljs-type">int</span> visits, <span class="hljs-type">int</span> stars)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> visits * <span class="hljs-number">2</span> + stars;
+        <span class="hljs-keyword">return</span> total;
     }
 
-    static int total(int[] visits) {
-        int sum = 0;
-        for (int v : visits) {
-            sum += score(v, 4);
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">total</span><span class="hljs-params">(<span class="hljs-type">int</span>[] visits)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> v : visits) {
+            sum += score(v, <span class="hljs-number">4</span>);
         }
-        return sum;
+        <span class="hljs-keyword">return</span> sum;
     }
 
-    @Benchmark
-    public void resultDropped() {
+    <span class="hljs-meta">@Benchmark</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">resultDropped</span><span class="hljs-params">()</span> {
         total(visits);
     }
 
-    @Benchmark
-    public int resultReturned() {
-        return total(visits);
+    <span class="hljs-meta">@Benchmark</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">resultReturned</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> total(visits);
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>What JMH does with it:</p>
 <ul><li><em>Warm-up first.</em> @Warmup runs the benchmark for 5 one-second iterations whose results are thrown away, so the measured iterations see C2's code.</li><li><em>Results stay alive.</em> A value the benchmark method returns is passed to a Blackhole, a JMH method that uses the value without doing anything with it. On recent JDKs, JMH asks C2 to treat it as a compiler blackhole (its output says so: Blackhole mode: compiler), so the computation can't be removed. The JMH sample on dead code: &quot;returning the result of the computation will ask JMH to deal with the result to limit dead-code elimination&quot;. resultDropped keeps the mistake on purpose.</li><li><em>A fresh JVM per benchmark.</em> @Fork(1) runs each benchmark in one fresh JVM (JMH's default is 5), so one benchmark's method profiles (puzzles 20 and 21) can't spoil another's compiled code. JMH's sample on forking: &quot;different tests can mix their profiles together, and then render the &quot;uniformly bad&quot; code for every test&quot;.</li></ul>
 <p>The result, run twice (JMH 1.37, the last lines of each run):</p>
-<pre><code class="language-text">Benchmark                  Mode  Cnt   Score   Error  Units
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Benchmark                  Mode  Cnt   Score   Error  Units
 ScoreBench.resultDropped   avgt    5   0.503 ± 0.168  ns/op
 ScoreBench.resultReturned  avgt    5  32.040 ± 2.160  ns/op
 
 Benchmark                  Mode  Cnt   Score   Error  Units
 ScoreBench.resultDropped   avgt    5   0.461 ± 0.054  ns/op
 ScoreBench.resultReturned  avgt    5  31.513 ± 4.237  ns/op</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Scoring 100 bookmarks takes about 32 nanoseconds once compiled; the error column is the spread over the 5 measured iterations. The dropped version reproduces the naive loop's half nanosecond: JMH can't save a benchmark that throws its own result away. Round 2 of the naive run happened to print 32 too, by coincidence: it was a mix of slower and faster code.</p>
 <h3>The edges</h3>
 <ul><li><em>Measure what production runs.</em> JMH measures compiled, warmed code. If your problem is the first request after a deploy, warm-up is the thing to measure, with real requests, not a microbenchmark.</li><li><em>Android:</em> the same traps apply on ART. Jetpack's Microbenchmark library (androidx.benchmark) is the JMH equivalent there; Android's documentation: &quot;The library handles warmup, measures your code performance and allocation counts&quot;.</li><li><em>Constants fold too.</em> The other side of dead code: if the inputs are constants, C2 may compute the answer while compiling. JMH's sample: &quot;the source is predictable, and computation is foldable&quot;. That's why visits is a field here, not a literal.</li><li><em>Don't time the first time.</em> The wiki: &quot;Do not take any code path for the first time in the timing phase&quot;, because C2 may have compiled it as an uncommon trap (puzzle 24).</li><li><em>JMH doesn't explain the number.</em> Its output warns, just above the results: &quot;Do not assume the numbers tell you what you want them to tell.&quot; Profilers do that part (coming in a later module).</li></ul>
@@ -197,46 +210,52 @@ ScoreBench.resultReturned  avgt    5  31.513 ± 4.237  ns/op</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>You need Maven, a Java build tool like Gradle (sdk install maven, or a download from maven.apache.org); pom.xml is its build file. Put ScoreBench.java in src/main/java/bench and save this as pom.xml next to src:</p>
-<pre><code class="language-xml">&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;&gt;
-  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
-  &lt;groupId&gt;bench&lt;/groupId&gt;
-  &lt;artifactId&gt;score-bench&lt;/artifactId&gt;
-  &lt;version&gt;1&lt;/version&gt;
-  &lt;properties&gt;
-    &lt;maven.compiler.release&gt;21&lt;/maven.compiler.release&gt;
-    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
-  &lt;/properties&gt;
-  &lt;dependencies&gt;
-    &lt;dependency&gt;
-      &lt;groupId&gt;org.openjdk.jmh&lt;/groupId&gt;
-      &lt;artifactId&gt;jmh-core&lt;/artifactId&gt;
-      &lt;version&gt;1.37&lt;/version&gt;
-    &lt;/dependency&gt;
-  &lt;/dependencies&gt;
-  &lt;build&gt;
-    &lt;directory&gt;build&lt;/directory&gt;
-    &lt;plugins&gt;
-      &lt;plugin&gt;
-        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
-        &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
-        &lt;version&gt;3.13.0&lt;/version&gt;
-        &lt;configuration&gt;
-          &lt;annotationProcessorPaths&gt;
-            &lt;path&gt;
-              &lt;groupId&gt;org.openjdk.jmh&lt;/groupId&gt;
-              &lt;artifactId&gt;jmh-generator-annprocess&lt;/artifactId&gt;
-              &lt;version&gt;1.37&lt;/version&gt;
-            &lt;/path&gt;
-          &lt;/annotationProcessorPaths&gt;
-        &lt;/configuration&gt;
-      &lt;/plugin&gt;
-    &lt;/plugins&gt;
-  &lt;/build&gt;
-&lt;/project&gt;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">XML</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="XML code"><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">project</span> <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://maven.apache.org/POM/4.0.0&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">modelVersion</span>&gt;</span>4.0.0<span class="hljs-tag">&lt;/<span class="hljs-name">modelVersion</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>bench<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>score-bench<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">maven.compiler.release</span>&gt;</span>21<span class="hljs-tag">&lt;/<span class="hljs-name">maven.compiler.release</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">project.build.sourceEncoding</span>&gt;</span>UTF-8<span class="hljs-tag">&lt;/<span class="hljs-name">project.build.sourceEncoding</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.openjdk.jmh<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>jmh-core<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.37<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">build</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">directory</span>&gt;</span>build<span class="hljs-tag">&lt;/<span class="hljs-name">directory</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">plugins</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">plugin</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.apache.maven.plugins<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>maven-compiler-plugin<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>3.13.0<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">configuration</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">annotationProcessorPaths</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">path</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.openjdk.jmh<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>jmh-generator-annprocess<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.37<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">path</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">annotationProcessorPaths</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">configuration</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">plugin</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">plugins</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">build</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">project</span>&gt;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The annotationProcessorPaths entry is what runs JMH's generator, which writes the loop code around each @Benchmark method: from JDK 23, javac no longer runs annotation processors it merely finds on the class path. Then:</p>
-<pre><code class="language-sh">mvn compile dependency:build-classpath -Dmdep.outputFile=cp.txt
-java -cp build/classes:$(cat cp.txt) org.openjdk.jmh.Main ScoreBench
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">mvn compile dependency:build-classpath -Dmdep.outputFile=cp.txt
+java -<span class="hljs-built_in">cp</span> build/classes:$(<span class="hljs-built_in">cat</span> cp.txt) org.openjdk.jmh.Main ScoreBench
 javac Naive.java &amp;&amp; java Naive</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, predict both JMH scores.</p>
       </section>
       <section aria-labelledby="check-yourself">

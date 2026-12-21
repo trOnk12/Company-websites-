@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -96,15 +97,20 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p><code>docker save</code> writes an image into one <code>tar</code> archive (tar is a format that packs many files, with their names and permissions, into one file, and also the program that packs and unpacks it), so you can open it and look. Inside, each piece of the image is a <b>blob</b>: one file under blobs/sha256/. For alpine:3.20 on the run behind this page:</p>
-<pre><code>$ docker save alpine:3.20 -o alpine.tar &amp;&amp; mkdir img &amp;&amp; tar -xf alpine.tar -C img &amp;&amp; find img -type f | sort
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker save alpine:3.20 -o alpine.tar &amp;&amp; mkdir img &amp;&amp; tar -xf alpine.tar -C img &amp;&amp; find img -type f | sort
 img/blobs/sha256/25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471
 img/blobs/sha256/3a030ca3f633…   (7 more small files under blobs/sha256)
 img/index.json
 img/manifest.json
 img/oci-layout</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Seven of the eight blobs are JSON files, from a few hundred bytes to 73 kB. One is 3,630,321 bytes of gzip-compressed data (squeezed smaller, like a .zip). Unpack it and it is itself a tar archive of 517 entries: bin/, bin/busybox, bin/cat and the rest of Alpine. That archive is a <b>layer</b>: a set of file changes, packed as a tar. Alpine's only layer adds every file, because it starts from nothing.</p>
 <p>The next layer starts from something. On the run behind this page, a container from alpine:3.20, called edit, ran a shell that wrote /notes.txt and deleted /etc/motd, then exited. <code>docker diff</code> lists what it changed, and <code>docker commit</code> turns those changes into a new image, notes:v1:</p>
-<pre><code>$ docker diff edit
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker diff edit
 A /notes.txt
 C /etc
 D /etc/motd
@@ -113,18 +119,25 @@ sha256:6b8731de370cb2444f1fa5df09bd9342f56c4d2d0a79ed346e0e603a7eca4663
 $ docker history notes:v1
 IMAGE          CREATED                  CREATED BY                                      SIZE      COMMENT
 6b8731de370c   Less than a second ago   sh -c echo hello &gt; /notes.txt; rm /etc/motd     12.3kB
-d9e853e87e55   7 months ago             CMD [&quot;/bin/sh&quot;]                                 0B        buildkit.dockerfile.v0
+d9e853e87e55   7 months ago             CMD ["/bin/sh"]                                 0B        buildkit.dockerfile.v0
 &lt;missing&gt;      7 months ago             ADD alpine-minirootfs-3.20.10-x86_64.tar.gz …   8.47MB    buildkit.dockerfile.v0</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>notes:v1 is Alpine's layer, unchanged, plus one new layer of 12.3 kB. (The middle line made no layer: it only changed a setting, as its 0B says.) Saved and unpacked, the new layer holds exactly three entries:</p>
-<pre><code>drwxr-xr-x 0/0               0 2026-11-22 22:15 etc/
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">drwxr-xr-x 0/0               0 2026-11-22 22:15 etc/
 ---------- 0/0               0 1970-01-01 00:00 etc/.wh.motd
 -rw-r--r-- 0/0               6 2026-11-22 22:15 notes.txt</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>notes.txt is the added file. The deletion is the interesting one: a tar archive can't contain &quot;the absence of a file&quot;, so the layer holds an empty file named .wh.motd. That is a <b>whiteout</b>: a file whose name says &quot;delete motd from the layers below&quot;. When the layers are stacked (puzzle 10), the whiteout hides /etc/motd. The bytes of motd are still in layer 1, so deleting a file in a later layer never makes an image smaller.</p>
 <p>Last, the <b>image config</b>: one of the small JSON files. For alpine:3.20 it says, among other things:</p>
-<pre><code class="language-json">&quot;config&quot;: { &quot;Env&quot;: [&quot;PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin&quot;],
-            &quot;Cmd&quot;: [&quot;/bin/sh&quot;], &quot;WorkingDir&quot;: &quot;/&quot; },
-&quot;rootfs&quot;: { &quot;type&quot;: &quot;layers&quot;,
-            &quot;diff_ids&quot;: [&quot;sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2&quot;] }</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-attr">&quot;config&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;Env&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;Cmd&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;/bin/sh&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;WorkingDir&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;rootfs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;layers&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;diff_ids&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2&quot;</span><span class="hljs-punctuation">]</span> <span class="hljs-punctuation">}</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Cmd is the program a container runs when docker run names none: that's why <code>docker run alpine:3.20</code> gives you a shell. rootfs lists the layers, bottom first, each by a long name that puzzle 13 explains; notes:v1's config lists two. docker commit also writes the container's command into the new config, so notes:v1's Cmd is sh -c &quot;echo hello &gt; /notes.txt; rm /etc/motd&quot;, not /bin/sh. That's why the next puzzles always name a program, as in docker run notes:v1 sleep 1000. The remaining small files tie a config and its layers together for downloading; puzzles 15 and 16 open them.</p>
 <p>So an image is: an ordered stack of layers, and a config. Usually layers come from a Dockerfile (Module 3, coming soon), not from <code>docker commit</code>, but each step still records only what changed.</p>
       </section>
@@ -135,17 +148,23 @@ d9e853e87e55   7 months ago             CMD [&quot;/bin/sh&quot;]               
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker. Before the last command, predict how many entries the new layer has and what the deletion looks like.</p>
-<pre><code class="language-sh">docker run --name edit alpine:3.20 sh -c &quot;echo hello &gt; /notes.txt; rm /etc/motd&quot;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker run --name edit alpine:3.20 sh -c <span class="hljs-string">&quot;echo hello &gt; /notes.txt; rm /etc/motd&quot;</span>
 docker diff edit
 docker commit edit notes:v1
-docker history notes:v1
-mkdir n &amp;&amp; docker save notes:v1 | tar -x -C n
-for f in n/blobs/sha256/*; do tar -tvf &quot;$f&quot; 2&gt;/dev/null | grep -q notes.txt &amp;&amp; tar -tvf &quot;$f&quot;; done
-docker rm edit</code></pre>
+docker <span class="hljs-built_in">history</span> notes:v1
+<span class="hljs-built_in">mkdir</span> n &amp;&amp; docker save notes:v1 | tar -x -C n
+<span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> n/blobs/sha256/*; <span class="hljs-keyword">do</span> tar -tvf <span class="hljs-string">&quot;<span class="hljs-variable">$f</span>&quot;</span> 2&gt;/dev/null | grep -q notes.txt &amp;&amp; tar -tvf <span class="hljs-string">&quot;<span class="hljs-variable">$f</span>&quot;</span>; <span class="hljs-keyword">done</span>
+docker <span class="hljs-built_in">rm</span> edit</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The loop looks inside every blob that is a tar archive (gzip-compressed or not) and prints the one that holds notes.txt. With Docker's older way of storing images (puzzle 12) the layers are saved uncompressed, under a different name (puzzle 13). Output from the run behind this page, last command:</p>
-<pre><code>drwxr-xr-x 0/0               0 2026-11-22 22:15 etc/
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">drwxr-xr-x 0/0               0 2026-11-22 22:15 etc/
 ---------- 0/0               0 1970-01-01 00:00 etc/.wh.motd
 -rw-r--r-- 0/0               6 2026-11-22 22:15 notes.txt</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Keep notes:v1: the next puzzles use it.</p>
       </section>
       <section aria-labelledby="check-yourself">

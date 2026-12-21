@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -68,32 +69,35 @@
         <h2 id="the-problem">The problem</h2>
 <p>This course starts from your editor, the one place every Kotlin developer already knows. A <b>class file</b> stores a compiled type and its instructions. You change a constant from one to two, run the program again, and it still prints the old answer. Which file did that run read?</p>
 <p>Here is the whole program. It is Java rather than Kotlin, so that the compiled output stays as small as possible; puzzle 8 reads what kotlinc writes.</p>
-<pre><code class="language-java">public final class Bookmark {
-    static final class Counter {
-        int value;
-        Counter(int value) { this.value = value; }
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Bookmark</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Counter</span> {
+        <span class="hljs-type">int</span> value;
+        Counter(<span class="hljs-type">int</span> value) { <span class="hljs-built_in">this</span>.value = value; }
     }
 
-    static int increment(int value) {
-        return value + 1;
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">increment</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> {
+        <span class="hljs-keyword">return</span> value + <span class="hljs-number">1</span>;
     }
 
-    static void edit(Counter inside) {
-        inside.value = 8;
-        inside = new Counter(99);
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">edit</span><span class="hljs-params">(Counter inside)</span> {
+        inside.value = <span class="hljs-number">8</span>;
+        inside = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Counter</span>(<span class="hljs-number">99</span>);
     }
 
-    public static void main(String[] args) {
-        int original = 7;
-        Counter first = new Counter(original);
-        Counter second = first;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">original</span> <span class="hljs-operator">=</span> <span class="hljs-number">7</span>;
+        <span class="hljs-type">Counter</span> <span class="hljs-variable">first</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Counter</span>(original);
+        <span class="hljs-type">Counter</span> <span class="hljs-variable">second</span> <span class="hljs-operator">=</span> first;
         edit(second);
-        System.out.println(original + &quot; &quot; + increment(original));
-        System.out.println(first.value + &quot; &quot; + second.value);
-        second = null;
+        System.out.println(original + <span class="hljs-string">&quot; &quot;</span> + increment(original));
+        System.out.println(first.value + <span class="hljs-string">&quot; &quot;</span> + second.value);
+        second = <span class="hljs-literal">null</span>;
         System.out.println(first.value);
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>This puzzle needs only increment and the first printed line, 7 8. The rest of the program comes back in puzzles 1 to 3.</p>
       </section>
       <section aria-labelledby="see-it">
@@ -139,16 +143,22 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>A source file is the text you edit. The Java compiler, javac, reads that text and writes a class file containing instructions. The Java Virtual Machine (JVM), the program that runs Java and Kotlin code, executes those instructions. It never reads your source.</p>
-<pre><code class="language-sh">javac -d out Bookmark.java
-java -cp out Bookmark
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out Bookmark.java
+java -<span class="hljs-built_in">cp</span> out Bookmark
 javap -classpath out -c Bookmark</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The first command places the compiled classes in the folder named out. The second, the launcher, looks in out for Bookmark and starts its main method. The third, javap, prints a readable listing of the instructions in a class file. This is what it prints for increment, compiled from value + 1:</p>
-<pre><code class="language-text">static int increment(int);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">static int increment(int);
   Code:
      0: iload_0
      1: iconst_1
      2: iadd
      3: ireturn</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>You don't need to read every line yet (puzzle 1 does). Look at <code>iconst_1</code>: the one from the source is inside the class file as an instruction. Change the source to value + 2 and recompile, and javap shows <code>iconst_2</code> there instead.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Action</th><th scope="col">Addition in the editor</th><th scope="col">Instruction in out/Bookmark.class</th><th scope="col">First printed line</th></tr></thead><tbody><tr><th scope="row">Compile and launch the original</th><td>value + 1</td><td><code>iconst_1</code></td><td>7 8</td></tr><tr><th scope="row">Edit only, then launch from out</th><td>value + 2</td><td><code>iconst_1</code></td><td>7 8</td></tr><tr><th scope="row">Compile the edit into next, launch from out</th><td>value + 2</td><td><code>iconst_1</code> (next has <code>iconst_2</code>)</td><td>7 8</td></tr><tr><th scope="row">Compile the edit into out, launch again</th><td>value + 2</td><td><code>iconst_2</code></td><td>7 9</td></tr></tbody></table></div>
 <p>The third row is the one that fools people: the build succeeded, but into a different folder, and the launch command still names out. To investigate a stale deployment, find the artifact the launcher selected and inspect that artifact's instructions. A screenshot of the corrected source can't establish what ran.</p>
@@ -160,14 +170,20 @@ javap -classpath out -c Bookmark</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program above as Bookmark.java (puzzle 5 shows how to install a JDK if you don't have one), then:</p>
-<pre><code class="language-sh">javac -d out Bookmark.java
-java -cp out Bookmark</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out Bookmark.java
+java -<span class="hljs-built_in">cp</span> out Bookmark</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Now change value + 1 to value + 2. Before each of the next commands, write down the first line you expect:</p>
-<pre><code class="language-sh">java -cp out Bookmark
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">java -<span class="hljs-built_in">cp</span> out Bookmark
 javac -d next Bookmark.java
-java -cp out Bookmark
-java -cp next Bookmark
+java -<span class="hljs-built_in">cp</span> out Bookmark
+java -<span class="hljs-built_in">cp</span> next Bookmark
 javap -classpath out -c Bookmark</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><a href="/labs/jvm-workbench/#00-class-file">Run the browser experiment</a> for the same idea without installing anything, or experiment 1 in the <a href="https://github.com/trOnk12/Company-websites-/tree/main/labs/jvm">JVM source files</a>.</p>
       </section>
       <section aria-labelledby="check-yourself">

@@ -9,7 +9,7 @@ test('run, change, repair and restore the reservation contract in its lesson', a
   await page.getByRole('link', { name: 'Run SQL', exact: true }).click();
   const exercise = page.locator('[data-sql-exercise]');
   const run = exercise.getByRole('button', { name: 'Run SQL' });
-  const status = exercise.getByRole('status');
+  const status = exercise.locator(':scope > [role="status"]');
   await run.click();
   await expect(exercise.getByRole('cell', { name: 'Ada' })).toBeVisible();
   await expect(exercise.getByRole('cell', { name: 'Ben' })).toBeVisible();
@@ -54,7 +54,7 @@ test('outbox failure mutations expose a lost effect and an unsafe duplicate', as
   await exercise.getByRole('button', { name: 'Edit SQL' }).click();
   const editor = exercise.getByRole('textbox', { name: 'SQL to run' });
   const run = exercise.getByRole('button', { name: 'Run SQL' });
-  const status = exercise.getByRole('status');
+  const status = exercise.locator(':scope > [role="status"]');
   const original = await editor.inputValue();
   const delivery = "INSERT INTO dashboard_booking VALUES (41, 301)\nON CONFLICT(event_id) DO NOTHING;";
   const mark = 'UPDATE outbox SET published = 1 WHERE event_id = 41;';

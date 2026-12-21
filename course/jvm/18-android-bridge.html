@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -106,13 +107,16 @@
 <p><em>The same start.</em> In an Android build, kotlinc writes ordinary class files, exactly the bytecode modules 2 and 3 read. javap works on them; the getters, the $default methods and the <code>invokedynamic</code> lambdas are all there.</p>
 <p><em>d8 converts them.</em> The next build step is d8, a tool that, in Android's words, compiles &quot;your project's Java bytecode into DEX bytecode that runs on Android devices&quot;. <b>ART</b> (Android Runtime) is the program on the phone that runs app code; <b>DEX</b> (Dalvik Executable) is the bytecode format it runs. Two differences matter for reading it.</p>
 <p><em>DEX is register-based.</em> Android's description: &quot;The machine is register-based, and frames are fixed in size upon creation.&quot; Each DEX instruction names its inputs and output as numbered <b>registers</b>, slots in the method's frame, instead of taking them from the top of an operand stack. Android's Dalvik bytecode reference describes add-int like this (its own example, not a run of ours):</p>
-<pre><code class="language-text">binop vAA, vBB, vCC
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">binop vAA, vBB, vCC
 90: add-int
 A: destination register or pair (8 bits)
 B: first source register or pair (8 bits)
 C: second source register or pair (8 bits)
 Perform the identified binary operation on the two source registers,
 storing the result in the destination register.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>So one add-int names three registers: where to put the sum, and the two values to add. The JVM's score needed <code>iload_0</code>, <code>iload_1</code> and <code>iadd</code> to do the same, because its add takes both inputs from the stack.</p>
 <p><em>One file, shared tables.</em> All of an app's classes go into one or a few classes.dex files, whose tables of identifiers, such as string_ids, the list of &quot;all the strings used by this file&quot;, serve every class in the file, instead of one constant pool per class.</p>
 <p>The call kinds survive with new names: DEX has invoke-virtual, invoke-super, invoke-direct, invoke-static and invoke-interface, and invoke-custom for call sites linked at run time, the counterpart of <code>invokedynamic</code>.</p>

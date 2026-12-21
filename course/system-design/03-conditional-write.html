@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -130,8 +131,11 @@
 <p>For one attempt, start a transaction, add the booking and try to subtract one from the lot’s free-space count. Put the check “free &gt; 0” in the update that subtracts one. Picture a clerk who writes down Ben’s name in pencil, then erases it if the last spot is already taken. The database’s transaction lets the program undo that booking.</p>
 <p>In PostgreSQL’s default mode, called Read Committed, Ben’s update waits while Ada holds the lock. Once Ada commits, PostgreSQL checks Ben’s “free &gt; 0” against the new value, zero. It changes zero rows. If Ada instead rolls back, Ben can take the space. The program reads the number of rows changed and uses it to decide whether to save Ben’s booking or undo it.</p>
 <p>The two statements below do the work for one booking. Each question mark is a placeholder. The program supplies the booking’s reference and lot name to the first statement, then the same lot name to the update. Since the lot name identifies one row in this example, that update can change at most one row.</p>
-<pre><code class="language-sql">INSERT INTO parking_session(id, lot) VALUES (?, ?);
-UPDATE lot SET free = free - 1 WHERE name = ? AND free &gt; 0;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">INSERT INTO</span> parking_session(id, lot) <span class="hljs-keyword">VALUES</span> (?, ?);
+<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> ? <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="run-the-same-condition-twice">
         <h2 id="run-the-same-condition-twice">Run the same condition twice</h2>
@@ -139,23 +143,26 @@ UPDATE lot SET free = free - 1 WHERE name = ? AND free &gt; 0;</code></pre>
 <p>Each block starts a transaction, adds the driver’s booking, then subtracts one only if the count is still positive. <code>RETURNING</code> shows the new free count for each row the update changed. The word “as” names a result column so you can tell Ada's result from Ben's. The last question pairs each saved driver’s name with the free count for the only lot in the example.</p>
 <p>Before pressing Run SQL, write down three predictions: what Ada’s update shows, what Ben’s update shows and whose name appears at the end.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE lot (name TEXT PRIMARY KEY, free INTEGER);
-CREATE TABLE grant_log (driver TEXT PRIMARY KEY);
-INSERT INTO lot VALUES ('west', 1);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (name TEXT <span class="hljs-keyword">PRIMARY KEY</span>, <span class="hljs-keyword">free</span> <span class="hljs-type">INTEGER</span>);
+<span class="hljs-keyword">CREATE TABLE</span> grant_log (driver TEXT <span class="hljs-keyword">PRIMARY KEY</span>);
+<span class="hljs-keyword">INSERT INTO</span> lot <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">1</span>);
 
-BEGIN;
-INSERT INTO grant_log VALUES ('Ada');
-UPDATE lot SET free = free - 1 WHERE name = 'west' AND free &gt; 0
-RETURNING free AS after_ada;
-COMMIT;
+<span class="hljs-keyword">BEGIN</span>;
+<span class="hljs-keyword">INSERT INTO</span> grant_log <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>);
+<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
+RETURNING <span class="hljs-keyword">free</span> <span class="hljs-keyword">AS</span> after_ada;
+<span class="hljs-keyword">COMMIT</span>;
 
-BEGIN;
-INSERT INTO grant_log VALUES ('Ben');
-UPDATE lot SET free = free - 1 WHERE name = 'west' AND free &gt; 0
-RETURNING free AS after_ben;
-ROLLBACK;
+<span class="hljs-keyword">BEGIN</span>;
+<span class="hljs-keyword">INSERT INTO</span> grant_log <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ben&#x27;</span>);
+<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
+RETURNING <span class="hljs-keyword">free</span> <span class="hljs-keyword">AS</span> after_ben;
+<span class="hljs-keyword">ROLLBACK</span>;
 
-SELECT driver, free FROM grant_log CROSS JOIN lot;</code></pre>
+<span class="hljs-keyword">SELECT</span> driver, <span class="hljs-keyword">free</span> <span class="hljs-keyword">FROM</span> grant_log <span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> lot;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -166,13 +173,16 @@ SELECT driver, free FROM grant_log CROSS JOIN lot;</code></pre>
 <p>The first result contains a row whose value is zero. That is a successful write: Ada took the last space. The second result contains <b>no row</b>. Ben's condition failed. The last result contains Ada and zero free spaces. Ben's rollback removed his provisional grant.</p>
 <p>Run a deliberate mistake: change only Ben’s rollback to a commit. Will the free count show that anything went wrong? It still says zero, but the final query now lists both drivers. This is why the service checks the affected-row count before choosing either branch. The SQL above spells out the application’s two decisions for this exact one-space schedule.</p>
 <p>In the reservation service the condition requires a positive free count and a provisional grant already exists in the same transaction. This is the branch that turns the database result into a reply. The variable named take holds the update with its placeholder ready to fill. Executing it returns its affected-row count, the number of rows it updated.</p>
-<pre><code class="language-java">take.setString(1, lot);
-if (take.executeUpdate() == 0) {
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java">take.setString(<span class="hljs-number">1</span>, lot);
+<span class="hljs-keyword">if</span> (take.executeUpdate() == <span class="hljs-number">0</span>) {
     db.rollback();
-    return new Reply(409, &quot;full&quot;);
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Reply</span>(<span class="hljs-number">409</span>, <span class="hljs-string">&quot;full&quot;</span>);
 }
 db.commit();
-return new Reply(201, lot);</code></pre>
+<span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Reply</span>(<span class="hljs-number">201</span>, lot);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>A count of zero does not automatically undo the provisional grant. The explicit rollback does that. The browser example runs statements in a chosen order on SQLite. The PostgreSQL exercise below uses two live connections to measure the wait that can precede the same decision.</p>
       </section>
       <details class="depth-puzzle" id="go-deeper-how-can-zero-be-a-result-or-a-row-count">
@@ -183,18 +193,21 @@ return new Reply(201, lot);</code></pre>
 <ol><li>The first query uses “count(*)” to count the rows that pass both checks after “WHERE”. It asks for one total, so its answer has one result row even when the total is zero.</li><li>The update tries to subtract one using those same checks. “RETURNING free” gives back the new free count for each row the update touched. How many result rows do you expect, and what would be in them?</li><li>SQLite's “changes()” asks how many rows the preceding write affected. Read it right after the update, before another write. The answer itself is one result row.</li><li>The last “SELECT” reads the saved free count without applying the positive-count check. Predict its value too.</li></ol>
 <p>Press <b>Run SQL</b> and compare the result labels such as “Result 2 · 0 rows” with the values inside each result. Every run starts with a fresh copy of the setup.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE lot (name TEXT PRIMARY KEY, free INTEGER);
-INSERT INTO lot VALUES ('west', 0);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (name TEXT <span class="hljs-keyword">PRIMARY KEY</span>, <span class="hljs-keyword">free</span> <span class="hljs-type">INTEGER</span>);
+<span class="hljs-keyword">INSERT INTO</span> lot <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">0</span>);
 
-SELECT COUNT(*) AS matches
-FROM lot WHERE name = 'west' AND free &gt; 0;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> <span class="hljs-keyword">matches</span>
+<span class="hljs-keyword">FROM</span> lot <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>;
 
-UPDATE lot SET free = free - 1
-WHERE name = 'west' AND free &gt; 0
-RETURNING free;
+<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
+RETURNING <span class="hljs-keyword">free</span>;
 
-SELECT changes() AS changed;
-SELECT free FROM lot WHERE name = 'west';</code></pre>
+<span class="hljs-keyword">SELECT</span> changes() <span class="hljs-keyword">AS</span> changed;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-keyword">free</span> <span class="hljs-keyword">FROM</span> lot <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -216,20 +229,23 @@ SELECT free FROM lot WHERE name = 'west';</code></pre>
 <p>This is optimistic concurrency control: the reader starts work without reserving exclusive access and validates its earlier observation at write time. The inventory statement above checks a different condition. If three spaces remain, two increments of demand can both succeed in sequence. Requiring the exact old version in that case could reject an otherwise valid reservation.</p>
 <p>Two operators both opened version 7. Ada saves first. Predict the result of Ben's save and the capacity that the driver will read afterward.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE lot (
-  name TEXT PRIMARY KEY, capacity INTEGER, version INTEGER
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (
+  name TEXT <span class="hljs-keyword">PRIMARY KEY</span>, capacity <span class="hljs-type">INTEGER</span>, version <span class="hljs-type">INTEGER</span>
 );
-INSERT INTO lot VALUES ('west', 10, 7);
+<span class="hljs-keyword">INSERT INTO</span> lot <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">10</span>, <span class="hljs-number">7</span>);
 
-UPDATE lot SET capacity = 12, version = version + 1
-WHERE name = 'west' AND version = 7
+<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> capacity <span class="hljs-operator">=</span> <span class="hljs-number">12</span>, version <span class="hljs-operator">=</span> version <span class="hljs-operator">+</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> version <span class="hljs-operator">=</span> <span class="hljs-number">7</span>
 RETURNING capacity, version;
 
-UPDATE lot SET capacity = 8, version = version + 1
-WHERE name = 'west' AND version = 7
+<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> capacity <span class="hljs-operator">=</span> <span class="hljs-number">8</span>, version <span class="hljs-operator">=</span> version <span class="hljs-operator">+</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> version <span class="hljs-operator">=</span> <span class="hljs-number">7</span>
 RETURNING capacity, version;
 
-SELECT name, capacity, version FROM lot;</code></pre>
+<span class="hljs-keyword">SELECT</span> name, capacity, version <span class="hljs-keyword">FROM</span> lot;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>

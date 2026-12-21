@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -72,22 +73,25 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>The JVM knows fields, methods and classes, and the five calls from puzzle 7. It has no idea what a Kotlin property is, or a companion object, or a parameter with a default value. Yet Kotlin runs on it. So what did kotlinc write into the class file, and what does a line like visit(b) really call?</p>
-<pre><code class="language-kotlin">class Bookmark(val url: String, var visits: Int) {
-    companion object {
-        fun create(url: String) = Bookmark(url, 0)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Bookmark</span>(<span class="hljs-keyword">val</span> url: String, <span class="hljs-keyword">var</span> visits: <span class="hljs-built_in">Int</span>) {
+    <span class="hljs-keyword">companion</span> <span class="hljs-keyword">object</span> {
+        <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">create</span><span class="hljs-params">(url: <span class="hljs-type">String</span>)</span></span> = Bookmark(url, <span class="hljs-number">0</span>)
     }
 }
 
-fun visit(b: Bookmark, times: Int = 1) {
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">visit</span><span class="hljs-params">(b: <span class="hljs-type">Bookmark</span>, times: <span class="hljs-type">Int</span> = <span class="hljs-number">1</span>)</span></span> {
     b.visits = b.visits + times
 }
 
-fun main() {
-    val b = Bookmark.create(&quot;pachulski.dev&quot;)
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+    <span class="hljs-keyword">val</span> b = Bookmark.create(<span class="hljs-string">&quot;pachulski.dev&quot;</span>)
     visit(b)
-    visit(b, 5)
+    visit(b, <span class="hljs-number">5</span>)
     println(b.visits)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -138,7 +142,9 @@ fun main() {
         <h2 id="the-building-block">The building block</h2>
 <p>The one rule: every Kotlin feature the JVM doesn't have is rewritten into fields, methods and classes, which the JVM does have. The three features in Bookmark.kt show three rewrites.</p>
 <p>kotlinc wrote three class files: Bookmark.class, Bookmark$Companion.class and BookmarkKt.class. The last one holds visit and main: Kotlin puts the functions written at the top of a file into a class named after the file. (This Bookmark is a new Kotlin class, not the Java Bookmark of puzzles 0 to 3.) javap without -c lists the members, with -p to show the private ones:</p>
-<pre><code class="language-text">public final class Bookmark {
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">public final class Bookmark {
   public static final Bookmark$Companion Companion;
   private final java.lang.String url;
   private int visits;
@@ -148,27 +154,37 @@ fun main() {
   public final void setVisits(int);
   static {};
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <h3>A property is a field plus methods</h3>
 <p>Each property became a private field plus a <b>getter</b>, a method that returns the field: <code>getUrl()</code>, <code>getVisits()</code>. The var also got a <b>setter</b>, <code>setVisits(int)</code>, a method that stores its argument in the field. Code outside the class calls these methods; it never reads the field. (javap shows them as final: Kotlin members can't be overridden unless marked open.) These two lines from visit show it (the full listing is in the first Go deeper section):</p>
-<pre><code class="language-text"> 8: invokevirtual #21     // Method Bookmark.getVisits:()I
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text"> 8: invokevirtual #21     // Method Bookmark.getVisits:()I
 13: invokevirtual #25     // Method Bookmark.setVisits:(I)V</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>So b.visits = b.visits + times is two method calls, not two field accesses.</p>
 <p>Java has no property syntax. Java code that uses Bookmark must call <code>getVisits()</code> and <code>setVisits()</code> itself, and it can't touch the field, because the field is private.</p>
 <p>Quick check: does visit ever touch the field visits itself? No. It calls <code>getVisits()</code> to read and <code>setVisits</code> to write.</p>
 <h3>A companion object is a second class</h3>
 <p>The companion became its own class, Bookmark$Companion, with create as an ordinary method. Here object has its Kotlin meaning: a class that has exactly one instance. That instance is still an ordinary object, as in puzzle 2. Bookmark got a static field named Companion holding it. The static {} member is code that runs once, before the class is first used, and creates that instance. So Bookmark.create(...) in Kotlin compiles to:</p>
-<pre><code class="language-text">0: getstatic     #38     // Field Bookmark.Companion:LBookmark$Companion;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">0: getstatic     #38     // Field Bookmark.Companion:LBookmark$Companion;
 3: ldc           #40     // String pachulski.dev
 5: invokevirtual #46     // Method Bookmark$Companion.create:(Ljava/lang/String;)LBookmark;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>In descriptors, L and ; around a name mean a class: LBookmark$Companion; is Bookmark$Companion. Read the static field to get the companion, push the argument, and call create on it with <code>invokevirtual</code>. It's not a static method: the companion is an object. (Java callers can get a real static method; see the third Go deeper section.)</p>
 <p>Quick check: is create a static method of Bookmark? No. It's an ordinary method of the object stored in Bookmark.Companion.</p>
 <h3>A default argument becomes a $default method</h3>
 <p>The JVM has no default values: every call must push every argument. So kotlinc generated a second method, visit$default, and compiled visit(b) as a call to it with two extra values:</p>
-<pre><code class="language-text"> 9: aload_0
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text"> 9: aload_0
 10: iconst_0
 11: iconst_2
 12: aconst_null
 13: invokestatic  #48     // Method visit$default:(LBookmark;IILjava/lang/Object;)V</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The call pushes b, then 0 as a placeholder for times, then 2, then null for a fourth parameter that visit$default never reads (kotlinc reserves it; you can ignore it). In the descriptor, V means the method returns nothing.</p>
 <p>The 2 is the <b>mask</b>: one number that says which arguments were left out. Each argument has its own value, doubling by position: argument 0 counts 1, argument 1 counts 2, argument 2 counts 4, argument 3 counts 8. The mask adds up the values of the arguments that were left out. Here only times, argument 1, is missing, so the mask is 2. (These doubling values are the bits of the number, which is why each argument gets one.) visit$default tests that bit, puts the default 1 into times, and calls the real visit(b, 1). The second Go deeper section traces those instructions.</p>
 <p>You ask the front desk for &quot;visit, the usual amount&quot;. The office has no form for &quot;the usual&quot;. So the desk fills in a standard form with a box ticked: &quot;amount not given&quot;. The clerk who receives it sees the tick, writes in the usual amount, and passes the completed form on. The person you asked never saw your shorthand.</p>
@@ -179,7 +195,9 @@ fun main() {
         <summary><span class="depth-label">Go deeper</span>What are the other instructions in visit?</summary>
         <div class="depth-content">
 <p>This is the whole of visit:</p>
-<pre><code class="language-text">public static final void visit(Bookmark, int);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">public static final void visit(Bookmark, int);
   Code:
      0: aload_0
      1: ldc           #9      // String b
@@ -191,6 +209,7 @@ fun main() {
     12: iadd
     13: invokevirtual #25     // Method Bookmark.setVisits:(I)V
     16: return</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Read it with puzzles 5 and 7. The first three instructions are a check Kotlin adds to public functions: <code>checkNotNullParameter</code> throws at once if b is null, which only a caller written in Java could do. Then b is pushed twice. The upper copy is the receiver of <code>getVisits()</code>, which leaves the current count; <code>iload_1</code> pushes times and <code>iadd</code> adds. The lower copy of b is still there, so <code>setVisits</code> finds its receiver and its argument on top, in that order.</p>
 <p>The getters and setters are final because Kotlin classes and members are final unless marked open.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
@@ -199,7 +218,9 @@ fun main() {
       <details class="depth-puzzle" id="go-deeper-how-does-visit-default-read-the-mask">
         <summary><span class="depth-label">Go deeper</span>How does visit$default read the mask?</summary>
         <div class="depth-content">
-<pre><code class="language-text">public static void visit$default(Bookmark, int, int, java.lang.Object);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">public static void visit$default(Bookmark, int, int, java.lang.Object);
   Code:
      0: iload_2
      1: iconst_2
@@ -211,6 +232,7 @@ fun main() {
      9: iload_1
     10: invokestatic  #32     // Method visit:(LBookmark;I)V
     13: return</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>iand</code> keeps only the bits set in both values: mask and 2. <code>ifeq</code> 8 jumps to offset 8 if the result is zero, which skips the next two instructions. Here it isn't zero, so <code>iconst_1</code> and <code>istore_1</code> put 1 into times. Then it calls the real visit(b, 1). No instruction uses slot 3, the null the caller pushed.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
@@ -235,9 +257,12 @@ fun main() {
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program at the top of this page as Bookmark.kt, then compile it into a new folder, out8, so it doesn't overwrite puzzle 0's Bookmark.class:</p>
-<pre><code class="language-sh">kotlinc Bookmark.kt -d out8
-javap -classpath out8 -p Bookmark 'Bookmark$Companion'
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Bookmark.kt -d out8
+javap -classpath out8 -p Bookmark <span class="hljs-string">&#x27;Bookmark$Companion&#x27;</span>
 javap -classpath out8 -c -p BookmarkKt</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running the last command, predict the mask main passes if visit had a third parameter with a default and you left out only that one.</p>
       </section>
       <section aria-labelledby="check-yourself">

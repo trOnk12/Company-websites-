@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,10 +100,13 @@
         <h2 id="the-building-block">The building block</h2>
 <p>The same cgroup that held the memory limit can hold a <b>CPU quota</b>: how much processor time the group's processes may use, together, in each period. <code>docker run --cpus 0.5</code> writes a period of 100000 microseconds (100 ms) and a quota of 50000 (50 ms). On cgroup version 2 they are one file, cpu.max, reading &quot;50000 100000&quot;; on the version 1 test machine they are two files, cpu.cfs_quota_us and cpu.cfs_period_us, as puzzle 6's portable command showed.</p>
 <p>In every period, the group may run for its quota; once the threads have used it, the kernel stops scheduling them until the next period begins. Nothing is killed, and nothing is borrowed from an idle processor: the group waits even if every processor is free. The kernel counts each wait. On the run behind this page, a container with <code>--cpus 0.5</code> ran a busy loop for about 10 seconds:</p>
-<pre><code>$ cat /sys/fs/cgroup/cpu/docker/ID/cpu.stat
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ cat /sys/fs/cgroup/cpu/docker/ID/cpu.stat
 nr_periods 102
 nr_throttled 101
 throttled_time 5013446097</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>102 periods, 101 of which ended with the group waiting (throttled), about 5.0 seconds of waiting in all (the time is in nanoseconds). <code>docker stats</code>, which shows each container's use, read 48.72%: half of one processor. On version 2, the same counters are in cpu.stat as nr_periods, nr_throttled and throttled_usec.</p>
 <p>The quota belongs to the whole group, not to each thread. A second container ran two busy threads under the same <code>--cpus 0.5</code>: docker stats read 48.59%, the same half processor in total, and its throttled time was 14959076733 nanoseconds, about three times the one-thread container's. That fits each thread running about 25 ms of every 100 ms and waiting 75: two waiting threads, 75 ms each, per period. A program with many threads, a server or a Gradle build, can spend most of each period waiting even though it was &quot;given half a processor&quot;.</p>
 <p>Docker has a second, different processor option, <code>--cpu-shares</code>: a relative weight between groups, which only counts when the processors are busy. It never makes a group wait while a processor is idle; the quota does.</p>
@@ -114,20 +118,26 @@ throttled_time 5013446097</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker, as the administrator. Before reading the counters, predict how many periods were throttled, and whether two threads change docker stats.</p>
-<pre><code class="language-sh">docker run -d --name cpu1 --cpus 0.5 alpine:3.20 sh -c 'while :; do :; done'
-docker run -d --name cpu2 --cpus 0.5 alpine:3.20 sh -c '(while :; do :; done) &amp; while :; do :; done'
-sleep 10
-docker stats --no-stream --format '{{.Name}} {{.CPUPerc}}' cpu1 cpu2
-docker exec cpu1 sh -c 'cat /sys/fs/cgroup/cpu.stat 2&gt;/dev/null || cat /sys/fs/cgroup/cpu/cpu.stat'
-docker rm -f cpu1 cpu2</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker run -d --name cpu1 --cpus 0.5 alpine:3.20 sh -c <span class="hljs-string">&#x27;while :; do :; done&#x27;</span>
+docker run -d --name cpu2 --cpus 0.5 alpine:3.20 sh -c <span class="hljs-string">&#x27;(while :; do :; done) &amp; while :; do :; done&#x27;</span>
+<span class="hljs-built_in">sleep</span> 10
+docker stats --no-stream --format <span class="hljs-string">&#x27;{{.Name}} {{.CPUPerc}}&#x27;</span> cpu1 cpu2
+docker <span class="hljs-built_in">exec</span> cpu1 sh -c <span class="hljs-string">&#x27;cat /sys/fs/cgroup/cpu.stat 2&gt;/dev/null || cat /sys/fs/cgroup/cpu/cpu.stat&#x27;</span>
+docker <span class="hljs-built_in">rm</span> -f cpu1 cpu2</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The loop while :; do :; done is a shell loop that never stops and does nothing, so it keeps one processor busy. Output from the run behind this page (version 1; the counters were read from the host's copy of the same file, at about 10 seconds):</p>
-<pre><code>cpu1 48.72%
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">cpu1 48.72%
 cpu2 48.59%
 nr_periods 102
 nr_throttled 101
 throttled_time 5013446097
 nr_bursts 0
 burst_time 0</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>

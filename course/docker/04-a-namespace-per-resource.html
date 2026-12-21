@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,10 +103,13 @@
 <p>A <b>UTS namespace</b> holds the hostname. (UTS is an old Unix name; the kernel returns the hostname from the same system call as puzzle 1's <code>uname -r</code>.) Changing the hostname inside one changes it for that namespace only. Docker gives every container its own and sets the name to the start of the container's ID: here 7cd6333d62bd, while the host is called vm. <code>unshare --uts</code> shows the same thing by hand: a shell renames itself box, and the host's name stays vm.</p>
 <p>A <b>network namespace</b> holds the network: its interfaces, their addresses, the routes between them and the ports programs listen on. The container's has two interfaces:</p>
 <ul><li>lo, the loopback interface, address 127.0.0.1, also called localhost: a connection from the namespace to itself. Inside a container, localhost is the container, not the host. A program that expects a database on localhost finds nothing there unless that database runs in the same container.</li><li>eth0, with address 172.17.0.2: the container's one way out. It is one end of a veth: a pair of linked interfaces, one end in each namespace (Module 5). The other end is the veth interface in the host's list:</li></ul>
-<pre><code>$ ls /sys/class/net
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ ls /sys/class/net
 docker0 eth0 ifb0 ifb1 lo vethd28ea49
 $ docker exec box ls /sys/class/net
 eth0 lo</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(The /8 and /16 after the addresses in the output below say how many of the address's leading bits name the network; Module 5 uses them.) How packets travel from there, and how to reach a container's port from outside, is Module 5 (coming soon).</p>
 <p>Because ports belong to a network namespace, two containers can both run a server on port 80 without colliding.</p>
 <p>One more thing the links explain: <code>docker exec</code> doesn't create namespaces. It starts its program inside the container's existing ones (a system call, setns, joins a namespace), so its links show the same numbers as sleep's. That's why puzzle 0's <code>docker exec box ps</code> saw the container's processes.</p>
@@ -117,15 +121,20 @@ eth0 lo</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>With puzzle 0's container running (<code>docker run -d --name box alpine:3.20 sleep 1000</code>). Predict which lines will show equal numbers before you run the loop.</p>
-<pre><code class="language-sh">PID=$(docker inspect -f '{{.State.Pid}}' box)
-for n in pid mnt net uts user; do
-  echo &quot;$n $(readlink &quot;/proc/self/ns/$n&quot;) $(readlink &quot;/proc/$PID/ns/$n&quot;)&quot;
-done
-hostname; docker exec box hostname
-docker exec box ip -4 -o addr
-unshare --uts sh -c 'hostname box; hostname'; hostname</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">PID=$(docker inspect -f <span class="hljs-string">&#x27;{{.State.Pid}}&#x27;</span> box)
+<span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> pid mnt net uts user; <span class="hljs-keyword">do</span>
+  <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$n</span> <span class="hljs-subst">$(readlink <span class="hljs-string">&quot;/proc/self/ns/<span class="hljs-variable">$n</span>&quot;</span>)</span> <span class="hljs-subst">$(readlink <span class="hljs-string">&quot;/proc/<span class="hljs-variable">$PID</span>/ns/<span class="hljs-variable">$n</span>&quot;</span>)</span>&quot;</span>
+<span class="hljs-keyword">done</span>
+hostname; docker <span class="hljs-built_in">exec</span> box hostname
+docker <span class="hljs-built_in">exec</span> box ip -4 -o addr
+unshare --uts sh -c <span class="hljs-string">&#x27;hostname box; hostname&#x27;</span>; hostname</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>readlink prints where a link points. Output from the run behind this page (your numbers will differ; the ip lines are cut to the interface and its address):</p>
-<pre><code>pid pid:[4026531836] pid:[4026532267]
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">pid pid:[4026531836] pid:[4026532267]
 mnt mnt:[4026531832] mnt:[4026532264]
 net net:[4026531833] net:[4026532268]
 uts uts:[4026531838] uts:[4026532265]
@@ -136,6 +145,7 @@ lo 127.0.0.1/8
 eth0 172.17.0.2/16
 box
 vm</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>

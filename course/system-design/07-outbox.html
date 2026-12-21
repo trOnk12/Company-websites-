@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -78,8 +79,11 @@
 <p>The booking process saves booking 301 and is about to publish event 41. It stops between those two actions. After restart, the booking still exists, but nothing in the database says that event 41 was still owed. The dashboard stays at zero.</p>
 <p>Publishing first is not a repair. The dashboard could count event 41 and then the booking transaction could roll back. Now the dashboard announces a booking that does not exist.</p>
 <p>The two unsafe orders are therefore:</p>
-<pre><code class="language-text">save booking → crash → event missing
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">save booking → crash → event missing
 publish event → rollback booking → false event</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>We need durable evidence that either contains both the booking and the work it created, or contains neither.</p>
 <p>A <b>relay</b> is a worker that publishes saved events. If it stops, a replacement relay must be able to discover unfinished work.</p>
       </section>
@@ -139,10 +143,13 @@ publish event → rollback booking → false event</code></pre>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>The <b>transactional outbox</b> is a table of messages waiting to be published. The booking service writes booking 301 and outbox event 41 inside one database transaction:</p>
-<pre><code class="language-text">BEGIN
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">BEGIN
   save booking 301
   save outbox event 41
 COMMIT</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>If the transaction rolls back, neither row exists. If it commits, both rows exist. The relay reads committed outbox rows and publishes their messages.</p>
 <p>The relay creates a second crash window:</p>
 <ol><li>publish event 41;</li><li>the dashboard commits its change;</li><li>the relay stops before recording that event 41 was sent.</li></ol>
@@ -157,48 +164,51 @@ COMMIT</code></pre>
 <p>Before running the SQL, predict the four results:</p>
 <ol><li>How many bookings and pending outbox rows exist after the sender commits?</li><li>How many rows does the first delivery add to the dashboard?</li><li>How many rows does the replacement delivery add?</li><li>What remains after the relay finally records success?</li></ol>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE booking_record (
-  id INTEGER PRIMARY KEY,
-  owner TEXT NOT NULL
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> booking_record (
+  id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>,
+  owner TEXT <span class="hljs-keyword">NOT NULL</span>
 );
-CREATE TABLE outbox (
-  event_id INTEGER PRIMARY KEY,
-  booking_id INTEGER NOT NULL REFERENCES booking_record(id),
-  published INTEGER NOT NULL DEFAULT 0
+<span class="hljs-keyword">CREATE TABLE</span> outbox (
+  event_id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>,
+  booking_id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">REFERENCES</span> booking_record(id),
+  published <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">DEFAULT</span> <span class="hljs-number">0</span>
 );
-CREATE TABLE dashboard_booking (
-  event_id INTEGER PRIMARY KEY,
-  booking_id INTEGER NOT NULL UNIQUE
+<span class="hljs-keyword">CREATE TABLE</span> dashboard_booking (
+  event_id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>,
+  booking_id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">UNIQUE</span>
 );
 
--- One sender transaction: both rows or neither row.
-BEGIN;
-INSERT INTO booking_record VALUES (301, 'Ada');
-INSERT INTO outbox(event_id, booking_id) VALUES (41, 301);
-COMMIT;
+<span class="hljs-comment">-- One sender transaction: both rows or neither row.</span>
+<span class="hljs-keyword">BEGIN</span>;
+<span class="hljs-keyword">INSERT INTO</span> booking_record <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">301</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>);
+<span class="hljs-keyword">INSERT INTO</span> outbox(event_id, booking_id) <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">41</span>, <span class="hljs-number">301</span>);
+<span class="hljs-keyword">COMMIT</span>;
 
--- Result 1: a replacement relay can discover the owed event.
-SELECT (SELECT COUNT(*) FROM booking_record) AS bookings,
-       (SELECT COUNT(*) FROM outbox WHERE published = 0) AS pending_events;
+<span class="hljs-comment">-- Result 1: a replacement relay can discover the owed event.</span>
+<span class="hljs-keyword">SELECT</span> (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FROM</span> booking_record) <span class="hljs-keyword">AS</span> bookings,
+       (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FROM</span> outbox <span class="hljs-keyword">WHERE</span> published <span class="hljs-operator">=</span> <span class="hljs-number">0</span>) <span class="hljs-keyword">AS</span> pending_events;
 
--- Result 2: the first delivery creates one consumer effect.
-INSERT INTO dashboard_booking VALUES (41, 301)
-ON CONFLICT(event_id) DO NOTHING;
-SELECT changes() AS rows_added,
-       (SELECT COUNT(*) FROM dashboard_booking) AS dashboard_rows;
+<span class="hljs-comment">-- Result 2: the first delivery creates one consumer effect.</span>
+<span class="hljs-keyword">INSERT INTO</span> dashboard_booking <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">41</span>, <span class="hljs-number">301</span>)
+<span class="hljs-keyword">ON</span> CONFLICT(event_id) DO NOTHING;
+<span class="hljs-keyword">SELECT</span> changes() <span class="hljs-keyword">AS</span> rows_added,
+       (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FROM</span> dashboard_booking) <span class="hljs-keyword">AS</span> dashboard_rows;
 
--- The relay stops here, before it marks event 41 published.
+<span class="hljs-comment">-- The relay stops here, before it marks event 41 published.</span>
 
--- Result 3: the replacement relay delivers event 41 again.
-INSERT INTO dashboard_booking VALUES (41, 301)
-ON CONFLICT(event_id) DO NOTHING;
-SELECT changes() AS rows_added,
-       (SELECT COUNT(*) FROM dashboard_booking) AS dashboard_rows;
+<span class="hljs-comment">-- Result 3: the replacement relay delivers event 41 again.</span>
+<span class="hljs-keyword">INSERT INTO</span> dashboard_booking <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">41</span>, <span class="hljs-number">301</span>)
+<span class="hljs-keyword">ON</span> CONFLICT(event_id) DO NOTHING;
+<span class="hljs-keyword">SELECT</span> changes() <span class="hljs-keyword">AS</span> rows_added,
+       (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FROM</span> dashboard_booking) <span class="hljs-keyword">AS</span> dashboard_rows;
 
--- Result 4: only after success does the relay mark its local work done.
-UPDATE outbox SET published = 1 WHERE event_id = 41;
-SELECT (SELECT published FROM outbox WHERE event_id = 41) AS published,
-       (SELECT COUNT(*) FROM dashboard_booking) AS dashboard_rows;</code></pre>
+<span class="hljs-comment">-- Result 4: only after success does the relay mark its local work done.</span>
+<span class="hljs-keyword">UPDATE</span> outbox <span class="hljs-keyword">SET</span> published <span class="hljs-operator">=</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> event_id <span class="hljs-operator">=</span> <span class="hljs-number">41</span>;
+<span class="hljs-keyword">SELECT</span> (<span class="hljs-keyword">SELECT</span> published <span class="hljs-keyword">FROM</span> outbox <span class="hljs-keyword">WHERE</span> event_id <span class="hljs-operator">=</span> <span class="hljs-number">41</span>) <span class="hljs-keyword">AS</span> published,
+       (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FROM</span> dashboard_booking) <span class="hljs-keyword">AS</span> dashboard_rows;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -214,21 +224,24 @@ SELECT (SELECT published FROM outbox WHERE event_id = 41) AS published,
         <div class="depth-content">
 <p>This smaller program stops the sender before its transaction commits. Run it, then follow the three changes below.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE grant_record (id INTEGER PRIMARY KEY);
-CREATE TABLE pending_event (
-  event_id INTEGER PRIMARY KEY,
-  grant_id INTEGER NOT NULL REFERENCES grant_record(id)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> grant_record (id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>);
+<span class="hljs-keyword">CREATE TABLE</span> pending_event (
+  event_id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>,
+  grant_id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">REFERENCES</span> grant_record(id)
 );
-CREATE TEMP VIEW evidence AS
-  SELECT (SELECT COUNT(*) FROM grant_record) AS grants,
-         (SELECT COUNT(*) FROM pending_event) AS events_to_send;
+<span class="hljs-keyword">CREATE</span> TEMP <span class="hljs-keyword">VIEW</span> evidence <span class="hljs-keyword">AS</span>
+  <span class="hljs-keyword">SELECT</span> (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FROM</span> grant_record) <span class="hljs-keyword">AS</span> grants,
+         (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FROM</span> pending_event) <span class="hljs-keyword">AS</span> events_to_send;
 
-SELECT * FROM evidence;
-BEGIN;
-INSERT INTO grant_record VALUES (301);
-INSERT INTO pending_event VALUES (41, 301);
-ROLLBACK;
-SELECT * FROM evidence;</code></pre>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> evidence;
+<span class="hljs-keyword">BEGIN</span>;
+<span class="hljs-keyword">INSERT INTO</span> grant_record <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">301</span>);
+<span class="hljs-keyword">INSERT INTO</span> pending_event <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">41</span>, <span class="hljs-number">301</span>);
+<span class="hljs-keyword">ROLLBACK</span>;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> evidence;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>

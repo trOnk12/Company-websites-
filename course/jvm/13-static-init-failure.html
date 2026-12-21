@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,21 +72,24 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 12's static code read a field too early and quietly got 0. Static code can also fail loudly: a line in it can throw. The class is half set up, and the program may catch the error and carry on. What happens the next time something uses that class?</p>
-<pre><code class="language-java">public class Broken {
-    static class Prices {
-        static int base = Integer.parseInt(&quot;seven&quot;);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Broken</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Prices</span> {
+        <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-variable">base</span> <span class="hljs-operator">=</span> Integer.parseInt(<span class="hljs-string">&quot;seven&quot;</span>);
     }
 
-    public static void main(String[] args) {
-        for (int attempt = 1; attempt &lt;= 2; attempt++) {
-            try {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">attempt</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>; attempt &lt;= <span class="hljs-number">2</span>; attempt++) {
+            <span class="hljs-keyword">try</span> {
                 System.out.println(Prices.base);
-            } catch (Throwable t) {
-                System.out.println(attempt + &quot;: &quot; + t + &quot; / cause: &quot; + t.getCause());
+            } <span class="hljs-keyword">catch</span> (Throwable t) {
+                System.out.println(attempt + <span class="hljs-string">&quot;: &quot;</span> + t + <span class="hljs-string">&quot; / cause: &quot;</span> + t.getCause());
             }
         }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Prices' static initializer tries to turn the text &quot;seven&quot; into a number. main reads Prices.base twice and prints whatever is thrown each time, with its cause.</p>
       </section>
       <section aria-labelledby="see-it">
@@ -121,8 +125,11 @@
         <h2 id="the-building-block">The building block</h2>
 <p>First, the two kinds of thing Java can throw. Java's throwables come in two families: <b>Exception</b>, for conditions the caller is expected to handle (Java makes callers catch or declare some of them; Kotlin doesn't), and <b>Error</b>, for a broken JVM or deployment that ordinary code shouldn't catch. <code>NumberFormatException</code>, which Integer.parseInt throws for &quot;seven&quot;, is an Exception. <code>ExceptionInInitializerError</code> and <code>NoClassDefFoundError</code> are Errors. main catches Throwable, the parent of both families, only so that this experiment can print them.</p>
 <p>The run prints:</p>
-<pre><code class="language-text">1: java.lang.ExceptionInInitializerError / cause: java.lang.NumberFormatException: For input string: &quot;seven&quot;
-2: java.lang.NoClassDefFoundError: Could not initialize class Broken$Prices / cause: java.lang.ExceptionInInitializerError: Exception java.lang.NumberFormatException: For input string: &quot;seven&quot; [in thread &quot;main&quot;]</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">1: java.lang.ExceptionInInitializerError / cause: java.lang.NumberFormatException: For input string: "seven"
+2: java.lang.NoClassDefFoundError: Could not initialize class Broken$Prices / cause: java.lang.ExceptionInInitializerError: Exception java.lang.NumberFormatException: For input string: "seven" [in thread "main"]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><b>Attempt 1.</b> Prices.base is the first use, so the JVM initializes Prices (puzzle 11): it runs <code>&lt;clinit&gt;</code>. parseInt throws <code>NumberFormatException</code>. The JVM doesn't pass that exception on as it is: it wraps it in an <code>ExceptionInInitializerError</code>, whose cause is the real problem. Before throwing, it records that Prices is <b>erroneous</b>: its initialization failed.</p>
 <p><b>Attempt 2.</b> Prices.base again. The JVM looks at Prices, sees the erroneous mark, and doesn't run the static code a second time. It throws <code>NoClassDefFoundError</code> with &quot;Could not initialize class Broken$Prices&quot;. Its cause (on JDK 21) is a copy of the first error, but many logs and crash reports show only the top line.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Use of Prices</th><th scope="col">What the JVM does</th><th scope="col">What is thrown</th></tr></thead><tbody><tr><th scope="row">first</th><td>runs the static code, which throws</td><td><code>ExceptionInInitializerError</code>, cause <code>NumberFormatException</code></td></tr><tr><th scope="row">second and every later one</th><td>sees &quot;erroneous&quot;, runs nothing</td><td><code>NoClassDefFoundError</code>: Could not initialize class</td></tr></tbody></table></div>
@@ -137,8 +144,11 @@
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program above as Broken.java, then:</p>
-<pre><code class="language-sh">javac -d out Broken.java
-java -cp out Broken</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out Broken.java
+java -<span class="hljs-built_in">cp</span> out Broken</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, write down the class name of what you expect each attempt to print. Then change &quot;seven&quot; to &quot;7&quot;, predict again, and run.</p>
       </section>
       <section aria-labelledby="check-yourself">

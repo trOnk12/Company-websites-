@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
   <title>One tap, two trips and three passing tests – Learning – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/one-tap-two-trips">
   <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
@@ -26,6 +26,7 @@
   <link rel="preload" as="font" type="font/woff2" href="../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
+  <script src="../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,8 +56,11 @@
         <h2 id="the-gap">The gap</h2>
 <p>You finish a 7 km drive, tap <b>Save</b> once and put your phone away. At the end of the month, your mileage report includes 14 km for that drive. Where would you look first?</p>
 <p>Here is the puzzle I gave an AI coding agent. A client sends the trip to a server. A gateway, the machine waiting for the server to answer, reports a timeout. The client tries again. This time it sees “saved”.</p>
-<pre><code class="language-text">First attempt    POST /trips   504   trip-7
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">First attempt    POST /trips   504   trip-7
 Second attempt   POST /trips   200   trip-7</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Both requests carry the same distance. The last column is a label the client sends to say “these attempts belong to the same action”. The HTTP header for that label in this example is <code>Idempotency-Key</code>.</p>
 <p><b>Predict before scrolling.</b> How many trips did the server keep? Would you approve a release if every test showed this sequence and passed?</p>
       </section>
@@ -73,42 +77,57 @@ Second attempt   POST /trips   200   trip-7</code></pre>
 <p>I used Playwright Test 1.62.1 to send real HTTP requests to a local Node server. Each run started with an empty SQLite database. A third case changed the key on the second attempt. The original test checked the timeout, the successful retry, its response text and the number of requests. <b>All three tests passed.</b></p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Keys sent</th><th scope="col">Server rule</th><th scope="col">Trips saved</th></tr></thead><tbody><tr><th scope="row">Lake</th><td>7 then 7</td><td>Accept both</td><td>2</td></tr><tr><th scope="row">Hill</th><td>7 then 8</td><td>One row per key</td><td>2</td></tr><tr><th scope="row">Port</th><td>7 then 7</td><td>One row per key</td><td>1</td></tr></tbody></table></div>
 <p>The table shortens <code>trip-7</code> to <code>7</code>. Compare Lake with Port. The client sends exactly the same keys. Only Port has this extra database rule.</p>
-<pre><code class="language-sql">CREATE UNIQUE INDEX one_per_key ON trips(op);</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE</span> <span class="hljs-keyword">UNIQUE</span> INDEX one_per_key <span class="hljs-keyword">ON</span> trips(op);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Here, <code>trips</code> is the table of saved journeys and <code>op</code> holds the key. A unique index prevents two rows from sharing a key. The server uses SQLite’s <code>INSERT OR IGNORE</code> in every run. Without the index in Lake, the second insert breaks no rule, so SQLite saves another 7 km. With the index in Port, SQLite skips that insert.</p>
 <p>Now compare Hill with Port. The database rule stays in place. Hill changes the key, so the database sees two different operations. This time the fix belongs in the client.</p>
 <h3>What the AI agent could actually see</h3>
 <p>Playwright records network events in a file called a trace. Its command-line tool can open that file and inspect individual requests. In the experiment directory, after running the script, try these commands.</p>
-<pre><code class="language-sh">npx playwright trace open weak/trips-hill/trace.zip
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">npx playwright trace open weak/trips-hill/trace.zip
 npx playwright trace requests --method POST
 npx playwright trace request 1
 npx playwright trace request 2
 npx playwright trace close</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Compare the two key headers. If you ask for failed requests only, the second request disappears. I tried that filter on Hill. It hid the very request that changed the key.</p>
 <p>Two fresh AI sessions got the same three trace files and a question about the statuses, the keys and the final count. One could also read the three database files. I asked both to write <code>?</code> whenever they lacked evidence.</p>
 <ul><li><b>Trace only.</b> The agent identified Hill as the only changed key. It returned <code>?</code> for all three counts. For Lake it explained, “Both used trip-7. The trace shows no stored count or proof of deduplication.”</li><li><b>Trace and read-only SQL.</b> The other agent returned <code>2, 2, 1</code>. For Lake it found two separate 7 km rows with the same key.</li></ul>
 <p>The first answer was good debugging. A guess of “one” for a stable key would have been right in Port and wrong in Lake. The extra evidence settled a question the client could not answer.</p>
 <h3>Turn the finding into a failing test</h3>
 <p>After both requests, the script closes the server and opens the same file through a new read-only database connection. Add one assertion to the existing test.</p>
-<pre><code class="language-js">expect(trips).toHaveLength(1);</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-js"><span class="hljs-title function_">expect</span>(trips).<span class="hljs-title function_">toHaveLength</span>(<span class="hljs-number">1</span>);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Now Lake and Hill fail. Port passes. This count works because there is one driver, one tap and an empty database. In a shared test system, check the exact driver, operation, distance and returned receipt. A single row belonging to somebody else could pass a count check.</p>
 <h3>Where I would put the key in KMP</h3>
 <p>Imagine the Android and iOS apps share a Kotlin Multiplatform queue. When the driver taps Save, write a pending trip to durable storage with its key. A background worker can load that record again after the app is killed.</p>
-<pre><code class="language-kotlin">data class PendingTrip(val key: String, val km: Int)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">data</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PendingTrip</span>(<span class="hljs-keyword">val</span> key: String, <span class="hljs-keyword">val</span> km: <span class="hljs-built_in">Int</span>)
 
-// Run on the original tap.
-val trip = PendingTrip(newKey(), 7)
+<span class="hljs-comment">// Run on the original tap.</span>
+<span class="hljs-keyword">val</span> trip = PendingTrip(newKey(), <span class="hljs-number">7</span>)
 queue.save(trip)
 
-// Run on every delivery attempt.
-val pending = queue.loadNext()
+<span class="hljs-comment">// Run on every delivery attempt.</span>
+<span class="hljs-keyword">val</span> pending = queue.loadNext()
 api.send(pending.key, pending.km)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>This is a design sketch. Move <code>newKey()</code> inside the worker and the next attempt can look like Hill. A genuinely new trip needs a new key even if the distance is also 7 km.</p>
 <p>On the server, tie the key to the authenticated account and record it together with the change in one transaction. Reuse the saved result when the same action returns. Reject a different payload under the old key. The toy server exercises only the one-account, fixed-payload case. Ktor can decide when to retry. The client and server still have to agree on what counts as the same action.</p>
 <h3>Run it yourself</h3>
 <p>In a fresh folder, copy the three <code>.cjs</code> files from the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/mobile-retry">experiment directory</a>. With Node 24, run the following.</p>
-<pre><code class="language-sh">npm init -y
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">npm init -y
 npm install --save-exact playwright@1.62.1
 node replay.cjs</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>No browser or AI key is required to reproduce the HTTP and database results. The script runs both test suites, expects two deliberate failures in the second and writes <code>observed.json</code>. In a copy, change the Lake entry in <code>trips.spec.cjs</code> to <code>['lake', false, true]</code>. The strict test for Lake should now pass. The replay script will complain because its expected failure no longer exists.</p>
 <p><b>Limits.</b> This simulated the timeout after a committed write. No native app, radio, real gateway or KMP runtime was involved. The first AI check used two short text summaries. The follow-up used two new sessions with tools. These four observations illustrate an evidence gap. They cannot rank models or estimate how often a bug occurs. The <a href="https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/mobile-retry/reviews.md">prompts and replies</a> are separate from the repeatable software tests.</p>
       </section>

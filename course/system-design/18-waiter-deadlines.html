@@ -29,6 +29,7 @@
   <script src="../course.js" defer></script>
   <script src="../../labs/read-path/experiments.js" defer></script>
   <script src="../../labs/read-path/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -115,78 +116,90 @@
 <p>The browser starts both waits and releases the deadline and storage events in a fixed order. The model advances on events instead of waiting for a real clock. Choose “Both callers reach one instance.” Predict both replies and the number of storage reads before clicking “Run scenario.”</p>
 <p>Next choose “One caller on each instance.” Each copy has its own table of unfinished reads, which maps a lot name such as west to its current read. Can the two callers still get the same replies? Predict which count changes. The final row includes a fresh read started after the first two callers and their storage work have finished.</p>
 <div class="read-path-example" data-read-path="waiters">
-<pre><code class="language-javascript">if (!pending.has(lot)) {
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">if</span> (!pending.<span class="hljs-title function_">has</span>(lot)) {
   reads++;
-  const work = storageReady.then(() =&gt; '200 ' + lot);
-  const shared = work.finally(() =&gt; pending.delete(lot));
-  pending.set(lot, shared);
-  fills.push(shared);
+  <span class="hljs-keyword">const</span> work = storageReady.<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-string">&#x27;200 &#x27;</span> + lot);
+  <span class="hljs-keyword">const</span> shared = work.<span class="hljs-title function_">finally</span>(<span class="hljs-function">() =&gt;</span> pending.<span class="hljs-title function_">delete</span>(lot));
+  pending.<span class="hljs-title function_">set</span>(lot, shared);
+  fills.<span class="hljs-title function_">push</span>(shared);
 }
-return Promise.race([pending.get(lot), deadline]);</code></pre>
+<span class="hljs-keyword">return</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">race</span>([pending.<span class="hljs-title function_">get</span>(lot), deadline]);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Both callers reach one instance</option><option value="1">One caller on each instance</option><option value="2">Both deadlines expire on one instance</option></select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
-<details class="course-extras"><summary>Read the complete runnable code</summary><pre><code class="language-javascript">async function compareWaiters(split, bothExpire = false) {
-  let releaseStorage, expireAda, expireBen;
-  let reads = 0;
-  const fills = [];
-  const storageReady = new Promise(resolve =&gt; { releaseStorage = resolve; });
-  const adaDeadline = new Promise(resolve =&gt; { expireAda = resolve; });
-  const benDeadline = new Promise(resolve =&gt; { expireBen = resolve; });
+<details class="course-extras"><summary>Read the complete runnable code</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">compareWaiters</span>(<span class="hljs-params">split, bothExpire = <span class="hljs-literal">false</span></span>) {
+  <span class="hljs-keyword">let</span> releaseStorage, expireAda, expireBen;
+  <span class="hljs-keyword">let</span> reads = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">const</span> fills = [];
+  <span class="hljs-keyword">const</span> storageReady = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function"><span class="hljs-params">resolve</span> =&gt;</span> { releaseStorage = resolve; });
+  <span class="hljs-keyword">const</span> adaDeadline = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function"><span class="hljs-params">resolve</span> =&gt;</span> { expireAda = resolve; });
+  <span class="hljs-keyword">const</span> benDeadline = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function"><span class="hljs-params">resolve</span> =&gt;</span> { expireBen = resolve; });
 
-  function makeInstance() {
-    const pending = new Map();
-    function read(lot, deadline) {
-      if (!pending.has(lot)) {
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">makeInstance</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> pending = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>();
+    <span class="hljs-keyword">function</span> <span class="hljs-title function_">read</span>(<span class="hljs-params">lot, deadline</span>) {
+      <span class="hljs-keyword">if</span> (!pending.<span class="hljs-title function_">has</span>(lot)) {
         reads++;
-        const work = storageReady.then(() =&gt; '200 ' + lot);
-        const shared = work.finally(() =&gt; pending.delete(lot));
-        pending.set(lot, shared);
-        fills.push(shared);
+        <span class="hljs-keyword">const</span> work = storageReady.<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-string">&#x27;200 &#x27;</span> + lot);
+        <span class="hljs-keyword">const</span> shared = work.<span class="hljs-title function_">finally</span>(<span class="hljs-function">() =&gt;</span> pending.<span class="hljs-title function_">delete</span>(lot));
+        pending.<span class="hljs-title function_">set</span>(lot, shared);
+        fills.<span class="hljs-title function_">push</span>(shared);
       }
-      return Promise.race([pending.get(lot), deadline]);
+      <span class="hljs-keyword">return</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">race</span>([pending.<span class="hljs-title function_">get</span>(lot), deadline]);
     }
-    return { read, pending };
+    <span class="hljs-keyword">return</span> { read, pending };
   }
 
-  const first = makeInstance();
-  const second = split ? makeInstance() : first;
-  const rows = [];
-  function record(event, short, long) {
-    const row = { event, short, long, reads };
-    if (bothExpire) row.pending = first.pending.size;
-    rows.push(row);
+  <span class="hljs-keyword">const</span> first = <span class="hljs-title function_">makeInstance</span>();
+  <span class="hljs-keyword">const</span> second = split ? <span class="hljs-title function_">makeInstance</span>() : first;
+  <span class="hljs-keyword">const</span> rows = [];
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">record</span>(<span class="hljs-params">event, short, long</span>) {
+    <span class="hljs-keyword">const</span> row = { event, short, long, reads };
+    <span class="hljs-keyword">if</span> (bothExpire) row.<span class="hljs-property">pending</span> = first.<span class="hljs-property">pending</span>.<span class="hljs-property">size</span>;
+    rows.<span class="hljs-title function_">push</span>(row);
   }
-  const short = first.read('west', adaDeadline);
-  const long = second.read('west', benDeadline);
-  expireAda('504 timeout');
-  const shortReply = await short;
-  record('deadline', shortReply, 'waiting');
-  if (bothExpire) {
-    expireBen('504 timeout');
-    record('Ben deadline', shortReply, await long);
+  <span class="hljs-keyword">const</span> short = first.<span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;west&#x27;</span>, adaDeadline);
+  <span class="hljs-keyword">const</span> long = second.<span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;west&#x27;</span>, benDeadline);
+  <span class="hljs-title function_">expireAda</span>(<span class="hljs-string">&#x27;504 timeout&#x27;</span>);
+  <span class="hljs-keyword">const</span> shortReply = <span class="hljs-keyword">await</span> short;
+  <span class="hljs-title function_">record</span>(<span class="hljs-string">&#x27;deadline&#x27;</span>, shortReply, <span class="hljs-string">&#x27;waiting&#x27;</span>);
+  <span class="hljs-keyword">if</span> (bothExpire) {
+    <span class="hljs-title function_">expireBen</span>(<span class="hljs-string">&#x27;504 timeout&#x27;</span>);
+    <span class="hljs-title function_">record</span>(<span class="hljs-string">&#x27;Ben deadline&#x27;</span>, shortReply, <span class="hljs-keyword">await</span> long);
   }
-  releaseStorage();
-  await Promise.all(fills); // Even two expired waits leave their uncancelled work running.
-  const longReply = await long;
-  record('storage replies', shortReply, longReply);
-  const later = await second.read('west', new Promise(() =&gt; {}));
-  record('later lookup: ' + later, 'finished', 'finished');
-  return rows;
-}</code></pre></details></div>
+  <span class="hljs-title function_">releaseStorage</span>();
+  <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>(fills); <span class="hljs-comment">// Even two expired waits leave their uncancelled work running.</span>
+  <span class="hljs-keyword">const</span> longReply = <span class="hljs-keyword">await</span> long;
+  <span class="hljs-title function_">record</span>(<span class="hljs-string">&#x27;storage replies&#x27;</span>, shortReply, longReply);
+  <span class="hljs-keyword">const</span> later = <span class="hljs-keyword">await</span> second.<span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">() =&gt;</span> {}));
+  <span class="hljs-title function_">record</span>(<span class="hljs-string">&#x27;later lookup: &#x27;</span> + later, <span class="hljs-string">&#x27;finished&#x27;</span>, <span class="hljs-string">&#x27;finished&#x27;</span>);
+  <span class="hljs-keyword">return</span> rows;
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
 <p>The code first looks up the pending work for the lot. The last line creates a separate wait for each caller using both that result and the caller's own deadline. A later call after cleanup starts a new read because the model only keeps unfinished lookups.</p>
 <p>Select “Both deadlines expire on one instance” for a third prediction. Just after Ben's deadline, how many callers are still waiting? Does the model remove the pending lookup at that instant or when storage finishes? Check the pending column, which counts the unfinished lookups still in the service's table.</p>
       </section>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
 <p>Does this outcome also occur across real HTTP connections? Save <a href="/labs/read-path/waiters.py">the local experiment</a> as waiters.py. Open a terminal in the folder where you saved it and run this command with Python 3. The script starts temporary servers on your computer. Each service copy keeps its own pending table.</p>
-<pre><code class="language-sh">python3 waiters.py</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 waiters.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The script holds the storage response until both requests have joined their lookup. The next line waits for that existing read's result using the current caller's time limit. A successful map has HTTP status 200. If this caller runs out of time, the map service answers with 504 because it still lacks the storage reply needed to answer the request.</p>
-<pre><code class="language-python">try:
-    return result.result(timeout=WAIT_SECONDS[budget])
-except TimeoutError:
-    return 504, &quot;caller deadline&quot;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">try</span>:
+    <span class="hljs-keyword">return</span> result.result(timeout=WAIT_SECONDS[budget])
+<span class="hljs-keyword">except</span> TimeoutError:
+    <span class="hljs-keyword">return</span> <span class="hljs-number">504</span>, <span class="hljs-string">&quot;caller deadline&quot;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <details class="course-extras" id="compare-your-result"><summary>Compare your result</summary><div class="table-wrap"><table><thead><tr><th scope="col">Scenario</th><th scope="col">Ada</th><th scope="col">Ben</th><th scope="col">Storage reads for the first two callers</th><th scope="col">Total after the later lookup</th></tr></thead><tbody><tr><th scope="row">One service copy, Ada's deadline first</th><td>504</td><td>200</td><td>1</td><td>2</td></tr><tr><th scope="row">Separate copies, Ada's deadline first</th><td>504</td><td>200</td><td>2</td><td>3</td></tr><tr><th scope="row">One service copy, both deadlines first</th><td>504</td><td>504</td><td>1</td><td>2</td></tr></tbody></table></div>
 <p>In the third browser case the pending count stays at one after Ben's deadline and falls to zero when storage replies. The local HTTP drill repeats all three cases. Its last case uses 400 ms and 800 ms to shorten the experiment. It verifies both timeouts and the unfinished entry before releasing the storage response. The service completes that read, removes the pending entry and starts another read for the later caller. The script prints the two caller statuses and how many reads started for the overlap.</p></details>
@@ -196,20 +209,35 @@ except TimeoutError:
 <p>Try a different rule. As long as at least one caller needs a read, keep it running. When the last caller leaves, ask the database to stop. Start with Ada gone and Ben still waiting. The running database query, which produces the result for west, is paused so we can choose what happens next. Now Cara asks for west just as Ben leaves. Before running the drill, predict how many queries start in each order. Who still needs the first query when Ben leaves?</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Order</th><th scope="col">Your prediction</th></tr></thead><tbody><tr><th scope="row">Cara joins, then Ben leaves</th><td>Can Cara use the first query?</td></tr><tr><th scope="row">Ben leaves, then Cara joins before the first query has stopped</th><td>Which query should Cara use?</td></tr></tbody></table></div>
 <p>Save <a href="/labs/read-path/cancel_last_waiter.py">cancel_last_waiter.py</a>. Open a terminal in the folder where you saved it and run this command with Python 3.11 or newer. The drill simulates callers joining and leaving one copy of the service. Each query uses its own SQLite database in memory, adds 1 through 500 and normally returns 125250. That small query gives both runs the same answer to check.</p>
-<pre><code class="language-sh">python3 cancel_last_waiter.py</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 cancel_last_waiter.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The service counts callers for each pending read. A lock in the service lets only one caller change the table and count at a time. When the count falls to zero, the service removes that read from the table and marks it as ready to stop. A new caller can then create a fresh read for west while the old query is still on its way out.</p>
-<pre><code class="language-python">if read.callers == 0 and self.pending.get(key) is read:
-    del self.pending[key]
-    read.stop.set()</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> read.callers == <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> <span class="hljs-variable language_">self</span>.pending.get(key) <span class="hljs-keyword">is</span> read:
+    <span class="hljs-keyword">del</span> <span class="hljs-variable language_">self</span>.pending[key]
+    read.stop.<span class="hljs-built_in">set</span>()</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>SQLite calls a small Python function called a progress handler while it executes the query. The drill pauses each query on the first such call so it can choose the order exactly. After the pause, the function returns the number one if the service has asked for a stop. That tells SQLite to <b>interrupt the query</b>, which means ending it early with an error. Watch for both the stop request in the service and <code>SQLITE_INTERRUPT</code> from the database. Those are two separate events.</p>
 <p>When Cara joins first, the caller count goes from one to two, then back to one when Ben leaves. The west entry stays the same. One query starts and Cara gets 125250 from it.</p>
 <p>When Ben leaves first, the count reaches zero and the service removes the west entry. Cara's arrival creates a new entry with one caller. The drill waits for Cara's query to start and pauses it too. Then it lets the old query receive the stop request and end with <code>SQLITE_INTERRUPT</code>. It checks that west still points to Cara's paused query before letting that query return 125250.</p>
 <p><b>Break one line.</b> Find this line under “finally” at the end of the function that runs the query. That block cleans up after a query even if it ended with an error. The line checks that the table still contains the exact read that is finishing.</p>
-<pre><code class="language-python">if self.pending.get(key) is read:</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.pending.get(key) <span class="hljs-keyword">is</span> read:</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Replace just that line, keeping its indentation. This version checks only whether any read is listed under west. Predict what happens to Cara's entry when the old query exits, then run again.</p>
-<pre><code class="language-python">if key in self.pending:</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> key <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.pending:</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The first order still passes. The second stops at this failed check because the old query found the west key and removed Cara's entry.</p>
-<pre><code class="language-text">AssertionError: The old query's cleanup removed Cara's pending read</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">AssertionError: The old query's cleanup removed Cara's pending read</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Restore the original line and run again. Both orders now end with Cara getting 125250.</p>
 <p>The next drill checks the same stop boundary when the database runs in a separate process and the service connects over the network.</p>
 <details class="recall"><summary>Why does starting a second query before the first one exits help test the repair?</summary><p>Both reads use the same west key. The first read must leave the second read's entry alone when it exits.</p></details>
@@ -223,12 +251,18 @@ except TimeoutError:
 <p>The Python driver, the library that sends SQL and reads replies, asks the server to stop the query. It can return from sending the request before the running query reports how it ended. Ben's cancelled statement leaves his transaction open and failed. In this drill, the service must end the failed transaction before the connection can run Cara's query. A rollback ends the transaction and discards its uncommitted changes.</p>
 <p>Assume the database has just reported that Ben's query ended with an error. The second connection releases its lock. Cara borrows Ben's connection to read west. Predict the result if she sends her query immediately. What if the service rolls back Ben's transaction first?</p>
 <p>Save <a href="/labs/read-path/postgres_cancel.py">the PostgreSQL drill</a>. Use a disposable PostgreSQL 17 database and Python 3.11 or newer. Install the pinned driver into a Python virtual environment, a local environment for the drill's dependencies. In the directory with the script, run the commands below. Replace the sample database name with yours and use the address and port of your local PostgreSQL server directly.</p>
-<pre><code class="language-sh">python3 -m pip install 'psycopg[binary]==3.2.13'
-python3 postgres_cancel.py 'host=127.0.0.1 dbname=course_lab' --skip-rollback
-python3 postgres_cancel.py 'host=127.0.0.1 dbname=course_lab'</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 -m pip install <span class="hljs-string">&#x27;psycopg[binary]==3.2.13&#x27;</span>
+python3 postgres_cancel.py <span class="hljs-string">&#x27;host=127.0.0.1 dbname=course_lab&#x27;</span> --skip-rollback
+python3 postgres_cancel.py <span class="hljs-string">&#x27;host=127.0.0.1 dbname=course_lab&#x27;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>PostgreSQL first reports that Ben's query was cancelled. The observer sees the original query has stopped but its transaction is still open and failed. In the first run, Cara's first query is rejected because the old transaction has failed. The script rolls it back and retries. In the second run Cara's query works on the first attempt because the script rolls back before sending it. The original server process ID stays the same through recovery in both runs.</p>
-<pre><code class="language-text">57014  Query cancelled
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">57014  Query cancelled
 25P02  Current transaction is aborted</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <details class="recall"><summary>If the driver has sent the stop request, why still wait for the original query's result?</summary><p>The request can reach the server after the query has already ended. A return from sending it does not identify how that query ended.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>

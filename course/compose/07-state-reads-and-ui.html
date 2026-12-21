@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,23 +101,29 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>The obvious version reads the count at the top and hands a number down:</p>
-<pre><code class="language-kotlin">@Composable
-fun BookmarksScreen(count: State&lt;Int&gt;) {
-    BookmarkHeader(count = count.value)   // the read happens here
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">BookmarksScreen</span><span class="hljs-params">(count: <span class="hljs-type">State</span>&lt;<span class="hljs-type">Int</span>&gt;)</span></span> {
+    BookmarkHeader(count = count.value)   <span class="hljs-comment">// the read happens here</span>
     BookmarkList()
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>count.value</code> is evaluated while <code>BookmarksScreen</code> runs, so the state read is noted against the screen's group. A tap marks the screen, and the whole screen body runs again: the header gets a new number and runs, and the list is skipped only because its arguments are equal (puzzle 4). On a small screen that's cheap. On a big one, or with a value that changes on every frame, it's work you don't need.</p>
 <p>The fix is to move the read to where the value is used. Pass a lambda that reads the count, and call it inside the header:</p>
-<pre><code class="language-kotlin">@Composable
-fun BookmarksScreen(count: State&lt;Int&gt;) {
-    BookmarkHeader(count = { count.value })   // no read here
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">BookmarksScreen</span><span class="hljs-params">(count: <span class="hljs-type">State</span>&lt;<span class="hljs-type">Int</span>&gt;)</span></span> {
+    BookmarkHeader(count = { count.value })   <span class="hljs-comment">// no read here</span>
     BookmarkList()
 }
 
-@Composable
-fun BookmarkHeader(count: () -&gt; Int) {
-    Text(&quot;Bookmarks: ${count()}&quot;)             // the read happens here
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">BookmarkHeader</span><span class="hljs-params">(count: () -&gt; <span class="hljs-type">Int</span>)</span></span> {
+    Text(<span class="hljs-string">&quot;Bookmarks: <span class="hljs-subst">${count()}</span>&quot;</span>)             <span class="hljs-comment">// the read happens here</span>
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Now the screen never reads the count. The lambda runs, and reads it, while <code>BookmarkHeader</code> runs, so the read is noted against the header's group. A tap marks only the header, and the screen and the list don't run at all. That's <b>deferring a read</b>: moving a state read out of a parent and into the child that needs the value, so less code runs again when it changes. Passing the <code>State</code> object itself works the same way, as long as the child is the one that reads <code>.value</code>.</p>
 <p>The lambda doesn't cost you skipping either. Under strong skipping (puzzle 4), the compiler remembers lambdas written inside a composable, so when the screen runs again for another reason, the header gets the same lambda instance and is skipped.</p>
 <p>Deferring is a tool, not a rule. Android's guide lists it under fixing a performance issue you've found: reach for it when a value changes often, or the parent is big.</p>

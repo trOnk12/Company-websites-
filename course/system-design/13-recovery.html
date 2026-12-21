@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -137,18 +138,21 @@
 <p>An independent record says the correct receipts at the chosen point are 10 for 100 cents and 20 for 200 cents. The recovered copy has two receipts too, one per row in the table. Read the lists in the commands below and predict which pair is missing and which pair is unexpected.</p>
 <p>Click “Run SQL” below. The first two commands create the expected and restored lists, with one receipt per ID and a required amount. The next two fill the lists. Each comparison reads the IDs and amounts from one list. <code>EXCEPT</code> keeps the pairs that are absent from the other list. The label in each result row tells you which direction you are checking.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE expected (id INTEGER PRIMARY KEY, cents INTEGER NOT NULL);
-CREATE TABLE restored (id INTEGER PRIMARY KEY, cents INTEGER NOT NULL);
-INSERT INTO expected VALUES (10, 100), (20, 200);
-INSERT INTO restored VALUES (10, 100), (30, 300);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> expected (id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>, cents <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span>);
+<span class="hljs-keyword">CREATE TABLE</span> restored (id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>, cents <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span>);
+<span class="hljs-keyword">INSERT INTO</span> expected <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">10</span>, <span class="hljs-number">100</span>), (<span class="hljs-number">20</span>, <span class="hljs-number">200</span>);
+<span class="hljs-keyword">INSERT INTO</span> restored <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">10</span>, <span class="hljs-number">100</span>), (<span class="hljs-number">30</span>, <span class="hljs-number">300</span>);
 
-SELECT 'missing' AS check_result, id, cents FROM expected
-EXCEPT
-SELECT 'missing', id, cents FROM restored;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-string">&#x27;missing&#x27;</span> <span class="hljs-keyword">AS</span> check_result, id, cents <span class="hljs-keyword">FROM</span> expected
+<span class="hljs-keyword">EXCEPT</span>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-string">&#x27;missing&#x27;</span>, id, cents <span class="hljs-keyword">FROM</span> restored;
 
-SELECT 'unexpected' AS check_result, id, cents FROM restored
-EXCEPT
-SELECT 'unexpected', id, cents FROM expected;</code></pre>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-string">&#x27;unexpected&#x27;</span> <span class="hljs-keyword">AS</span> check_result, id, cents <span class="hljs-keyword">FROM</span> restored
+<span class="hljs-keyword">EXCEPT</span>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-string">&#x27;unexpected&#x27;</span>, id, cents <span class="hljs-keyword">FROM</span> expected;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -164,9 +168,12 @@ SELECT 'unexpected', id, cents FROM expected;</code></pre>
         <div class="depth-content">
 <p>Save <a href="/labs/postgres-isolation/restore.py">restore.py</a> and <a href="/labs/postgres-isolation/failover.py">failover.py</a> in the same folder. Open a terminal there. The drill needs Python 3, psycopg 3 (the Python package that connects to the database), and the PostgreSQL 17 commands that initialize and start the database. Follow the <a href="https://github.com/trOnk12/Company-websites-/tree/main/labs/postgres-isolation#which-acknowledged-grant-survives-promotion">native setup instructions</a>. On Linux or macOS, run the drill under your regular account. It starts temporary databases on your computer and supplies its own test data.</p>
 <p>The three commands stop before deletion, stop after deletion, and stop before deletion followed by reconciliation.</p>
-<pre><code class="language-sh">python3 restore.py before_delete
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 restore.py before_delete
 python3 restore.py after_delete
 python3 restore.py before_delete --reconcile</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The first run recovers 10 and 20. The second stops a little later and recovers only 10. Both runs also insert 40 in the recovered database and read it from a new connection. The third run brings back the independently confirmed 30, checks that a repeated delivery adds zero rows and refuses a conflicting amount without leaving a partial change.</p>
 <p>The script copies stopped database files and keeps the log files on the same computer. Recovery needs the full sequence of files between the base backup and the chosen point. In a real incident those files and the backup may come from remote storage, and the independent sales evidence must come from records you trust and verify.</p>
 <details class="recall"><summary>If recovery stops just after deletion, what does the successful write of 40 prove?</summary><p>The restored database can accept a new write. The missing 20 still shows that recovery included the deletion.</p></details>

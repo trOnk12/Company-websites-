@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -119,26 +120,32 @@
         <h2 id="the-building-block">The building block</h2>
 <p>Start with what a release build keeps. Dead code elimination (puzzle 24) starts from the code Swift can call, the API in the framework's header, follows every call through the IR, and drops what nothing reaches, before LLVM runs. Then the linker's <code>-dead_strip</code> trims a little more. So in a release framework, a function of Ktor's that your code never reaches isn't there, and neither is one of yours.</p>
 <p>Exports are where this stops. To export a module, you list it in the framework block, and Kotlin's docs add one condition: &quot;You can export only api dependencies of the corresponding source set.&quot; Export one that's only an implementation dependency, and the link task stops with an error: &quot;Following dependencies exported in the debugFramework binary are not specified as API-dependencies of a corresponding source set&quot;. (That's Gradle's <code>api</code> keyword, not the API Swift sees in the header.) <code>api</code> is Gradle's word, beside the <code>implementation</code> you met in puzzle 19, for a dependency that is part of your module's own public face, so whoever uses your module sees it too:</p>
-<pre><code class="language-kotlin">kotlin {
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">kotlin {
     sourceSets {
         iosMain.dependencies {
-            api(project(&quot;:network&quot;))          // api, so it can be exported
-            implementation(project(&quot;:db&quot;))    // used inside, not exported
+            api(project(<span class="hljs-string">&quot;:network&quot;</span>))          <span class="hljs-comment">// api, so it can be exported</span>
+            implementation(project(<span class="hljs-string">&quot;:db&quot;</span>))    <span class="hljs-comment">// used inside, not exported</span>
         }
     }
     iosArm64 {
         binaries.framework {
-            export(project(&quot;:network&quot;))
+            export(project(<span class="hljs-string">&quot;:network&quot;</span>))
         }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Exporting puts the whole API of <code>:network</code> into the header, so it all becomes a starting point that Swift might call. Dead code elimination has to keep all of it, and much of what it calls: the docs say the compiler adds the dependency's code &quot;even if you use a small fraction of it&quot;. <code>:db</code> isn't exported, so only the parts your code reaches stay. That's the megabytes: each exported module, in the docs' words, &quot;negatively affects compilation time and binary size&quot;. Export only the modules Swift really calls, and leave <code>transitiveExport</code> off: it exports every dependency of each exported module too.</p>
 <p>The second lever is separate, and comes later in the build. The <b>smallBinary</b> option asks LLVM to optimize release binaries for size instead of speed (puzzle 23's optimizer, aiming at fewer bytes):</p>
-<pre><code class="language-kotlin">iosArm64 {
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">iosArm64 {
     binaries.framework {
-        binaryOption(&quot;smallBinary&quot;, &quot;true&quot;)
+        binaryOption(<span class="hljs-string">&quot;smallBinary&quot;</span>, <span class="hljs-string">&quot;true&quot;</span>)
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>It's experimental and can slow the app in some cases, so measure both size and speed.</p>
 <p>Two traps when measuring. A debug build keeps unused code, because it never runs dead code elimination, and its symbols are never stripped (puzzle 29): measure size only on release builds. And puzzle 30's release cache trades optimizations for speed; in Kotlin's compiler code, dead code elimination is one of the steps it switches off, since that step runs only when no cached libraries are used.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Lever</th><th scope="col">What it removes</th><th scope="col">When</th></tr></thead><tbody><tr><th scope="row">Dead code elimination</th><td>code nothing reaches from the API</td><td>every release build without caches</td></tr><tr><th scope="row">Export only what Swift calls</th><td>keeps unneeded API out of the header, so it can be dropped</td><td>your build file</td></tr><tr><th scope="row">No <code>transitiveExport</code></th><td>keeps exported modules' dependencies trimmable</td><td>your build file</td></tr><tr><th scope="row"><code>smallBinary</code></th><td>bytes inside the code that remains</td><td>release, experimental</td></tr></tbody></table></div>

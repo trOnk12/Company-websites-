@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -104,12 +105,15 @@
         <h2 id="the-building-block">The building block</h2>
 <p>Xcode builds an app target as an ordered list of steps, its <b>build phases</b>. You see them in the target's Build Phases tab: Compile Sources compiles the Swift files, Link Binary With Libraries runs the linker, and so on, top to bottom.</p>
 <p>One kind of build phase runs whatever you tell it: a <b>Run Script phase</b>, a shell script that Xcode runs at its place in the list, every build. That's the bridge to Gradle. Kotlin's docs give the script to paste into a new Run Script phase:</p>
-<pre><code class="language-bash">if [ &quot;YES&quot; = &quot;$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED&quot; ]; then
-  echo &quot;Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \&quot;YES\&quot;&quot;
-  exit 0
-fi
-cd &quot;$SRCROOT/..&quot;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash"><span class="hljs-keyword">if</span> [ <span class="hljs-string">&quot;YES&quot;</span> = <span class="hljs-string">&quot;<span class="hljs-variable">$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED</span>&quot;</span> ]; <span class="hljs-keyword">then</span>
+  <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \&quot;YES\&quot;&quot;</span>
+  <span class="hljs-built_in">exit</span> 0
+<span class="hljs-keyword">fi</span>
+<span class="hljs-built_in">cd</span> <span class="hljs-string">&quot;<span class="hljs-variable">$SRCROOT</span>/..&quot;</span>
 ./gradlew :shared:embedAndSignAppleFrameworkForXcode</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>$SRCROOT</code> is the iOS project's folder, so <code>cd &quot;$SRCROOT/..&quot;</code> steps up to the root of your Gradle project, and <code>:shared</code> is your shared module's name. The first four lines are a guard: when you start the iOS app from Android Studio instead, the IDE has already built the framework and sets that variable, so the script skips a second build.</p>
 <p>The task, <code>embedAndSignAppleFrameworkForXcode</code>, comes from the multiplatform plugin, and it exists only if your iOS targets declare <code>binaries.framework</code>. It reads what Xcode is building right now (the simulator or a real iPhone, Debug or Release) and then:</p>
 <ol><li>runs the one link task for that platform and configuration, such as <code>linkDebugFrameworkIosSimulatorArm64</code>: not every target, and never the XCFramework;</li><li>copies the new framework into Xcode's <b>derived data</b>: the folder where Xcode keeps its own build output for this project, next to the app it's building;</li><li>embeds and signs it, puzzle 25's Embed &amp; Sign, done for you.</li></ol>

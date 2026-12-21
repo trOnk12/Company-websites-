@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -97,10 +98,13 @@
         <h2 id="the-building-block">The building block</h2>
 <p>Apple's code is grouped into <b>frameworks</b>: bundles of ready-made code for one area. Foundation has basics like dates, text and unique IDs; <b>UIKit</b> has everything about screens, including <code>UIDevice</code>.</p>
 <p>Kotlin can't read those frameworks directly. So Kotlin/Native ships <b>platform libraries</b>: prebuilt Kotlin descriptions, called bindings, of each target's native libraries. For Apple targets they cover Apple's frameworks. The packages are there by default, under <code>platform.</code>:</p>
-<pre><code class="language-kotlin">// iosMain
-import platform.UIKit.UIDevice
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">// iosMain</span>
+<span class="hljs-keyword">import</span> platform.UIKit.UIDevice
 
-fun systemName(): String = UIDevice.currentDevice.systemName()</code></pre>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">systemName</span><span class="hljs-params">()</span></span>: String = UIDevice.currentDevice.systemName()</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The binding tells Kotlin what the call is named, what it accepts, and what it returns. The implementation belongs to UIKit. When you build, Kotlin/Native records the connection to UIKit so the call can reach Apple's code when the app runs.</p>
 <p>Two consequences:</p>
 <ul><li>These bindings exist only for Apple targets. That's why <code>import platform.UIKit</code> works in iosMain and fails in commonMain (puzzle 1's rule: common code may use only what every target has).</li><li>The names and shapes are Apple's, not Kotlin's: <code>UIDevice.currentDevice</code> reads a little foreign. That's normal.</li></ul>

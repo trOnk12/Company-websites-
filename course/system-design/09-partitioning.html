@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -132,47 +133,59 @@
         <h2 id="the-building-block">The building block</h2>
 <p>A <b>data partition</b> is one piece of the stored data. A <b>router</b> is code that sends a request to its current storage owner. A <b>partition key</b> is the value the router uses to choose which piece owns a record. In this design, the lot ID is the partition key, so all west reservations and west's remaining-space record meet at owner 0.</p>
 <p>That preserves the last-space invariant: one owner can apply the conditional write from lesson 03 to the complete west count. But it creates a <b>hot key</b>, one key receiving much more work than the others.</p>
-<pre><code class="language-text">owner 0 arrivals = 700 attempts/s
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">owner 0 arrivals = 700 attempts/s
 owner 0 capacity = 100 attempts/s
 owner 0 queue growth = 700 - 100 = 600 attempts/s
 
 overall average = 1,000 ÷ 16 = 62.5 attempts/s</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The average hides the failure. For a proposed key, measure at least the busiest owner's arrival rate, its completion capacity and how the distribution changes during a real peak.</p>
       </section>
       <section aria-labelledby="run-the-routing-decision">
         <h2 id="run-the-routing-decision">Run the routing decision</h2>
 <p>The program routes all requests for one lot to one owner. It then shows a deliberately broken alternative: routing by request ID and storing an independent remaining-space copy at each request owner. The first change separates two requests that compete for the same last space; the second lets both owners believe they can grant it.</p>
-<pre><code class="language-python">from collections import Counter
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter
 
-OWNER_COUNT = 16
-attempts = [&quot;west&quot;] * 700
-for lot in range(1, 16):
-    attempts += [f&quot;lot-{lot}&quot;] * 20
+OWNER_COUNT = <span class="hljs-number">16</span>
+attempts = [<span class="hljs-string">&quot;west&quot;</span>] * <span class="hljs-number">700</span>
+<span class="hljs-keyword">for</span> lot <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">16</span>):
+    attempts += [<span class="hljs-string">f&quot;lot-<span class="hljs-subst">{lot}</span>&quot;</span>] * <span class="hljs-number">20</span>
 
-def owner_for_lot(lot_id):
-    if lot_id == &quot;west&quot;:
-        return 0
-    return int(lot_id.split(&quot;-&quot;)[1])
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">owner_for_lot</span>(<span class="hljs-params">lot_id</span>):
+    <span class="hljs-keyword">if</span> lot_id == <span class="hljs-string">&quot;west&quot;</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">int</span>(lot_id.split(<span class="hljs-string">&quot;-&quot;</span>)[<span class="hljs-number">1</span>])
 
-safe_load = Counter(owner_for_lot(lot_id) for lot_id in attempts)
-print(&quot;by_lot&quot;, max(safe_load.values()))
+safe_load = Counter(owner_for_lot(lot_id) <span class="hljs-keyword">for</span> lot_id <span class="hljs-keyword">in</span> attempts)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;by_lot&quot;</span>, <span class="hljs-built_in">max</span>(safe_load.values()))
 
 spread_load = Counter(request_id % OWNER_COUNT
-                      for request_id in range(len(attempts)))
-print(&quot;by_request&quot;, max(spread_load.values()))</code></pre>
+                      <span class="hljs-keyword">for</span> request_id <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(attempts)))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;by_request&quot;</span>, <span class="hljs-built_in">max</span>(spread_load.values()))</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The complete file also performs the last-space failure and prints:</p>
-<pre><code class="language-text">by_lot busiest_owner=0 requests=700 overload=600
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">by_lot busiest_owner=0 requests=700 overload=600
 by_request busiest_requests=63
 unsafe_last_space_grants=2</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>One thousand successive numbers cannot divide equally among sixteen owners: eight receive 63 and eight receive 62. That is why the balanced result's maximum is 63. Real IDs require a measured distribution; the program uses successive numbers only to isolate the ownership failure.</p>
 <p>The failure itself is this small broken model:</p>
-<pre><code class="language-python">free_by_owner = {0: 1, 1: 1}  # two independent copies of west's count
-grants = 0
-for owner in [0, 1]:
-    if free_by_owner[owner] == 1:
-        free_by_owner[owner] = 0
-        grants += 1
-print(grants)  # 2: the last space was granted twice</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">free_by_owner = {<span class="hljs-number">0</span>: <span class="hljs-number">1</span>, <span class="hljs-number">1</span>: <span class="hljs-number">1</span>}  <span class="hljs-comment"># two independent copies of west&#x27;s count</span>
+grants = <span class="hljs-number">0</span>
+<span class="hljs-keyword">for</span> owner <span class="hljs-keyword">in</span> [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>]:
+    <span class="hljs-keyword">if</span> free_by_owner[owner] == <span class="hljs-number">1</span>:
+        free_by_owner[owner] = <span class="hljs-number">0</span>
+        grants += <span class="hljs-number">1</span>
+<span class="hljs-built_in">print</span>(grants)  <span class="hljs-comment"># 2: the last space was granted twice</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>[Open the complete runnable program](../../labs/partitioning/hot_key.py)</p>
 <p>The first result is correct but overloaded. Its queue-growth calculation assumes constant rates and equal-cost writes for this owner, just like lesson 08. The second distribution looks balanced, but request IDs do not identify the state that must change together. A balanced graph is not a repair if it breaks the invariant.</p>
       </section>
@@ -194,7 +207,10 @@ print(grants)  # 2: the last space was granted twice</code></pre>
 <p>This section is optional; the main partition-key lesson and its checks do not require it.</p>
 <p>One option is to allocate <b>local rights</b>, saved permissions to grant a fixed number of spaces without contacting another owner. With ten spaces in the west lot, owner A may hold five rights and owner B five. Owner A can confirm five grants while disconnected, but must refuse its sixth even if owner B still holds unused rights.</p>
 <p>The safety equation is:</p>
-<pre><code class="language-text">unused A rights + unused B rights + confirmed grants + rights moving = 10</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">unused A rights + unused B rights + confirmed grants + rights moving = 10</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>A transfer of two rights starts at A=5 and B=5. In one database transaction, owner A saves A=3 and a unique transfer request ID marked as moving. Owner B processes that ID in its own transaction: it credits B=7 once and marks the transfer received. Repeating the same ID leaves B at seven, as in lesson 04. If the transfer stops between those transactions, the two moving rights cannot be spent. Copying them would be worse because two owners could spend them. This bounded-quantity pattern is called the escrow approach.</p>
 <details class="recall"><summary>Owner A has spent its five local rights while B still has five unused. Can A independently confirm a sixth grant?</summary><p>No. It must refuse or complete a transfer that removes a right from B before A can spend it.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
@@ -203,9 +219,12 @@ print(grants)  # 2: the last space was granted twice</code></pre>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
 <p>Run these commands in the project folder:</p>
-<pre><code class="language-bash">python3 labs/partitioning/hot_key.py
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash">python3 labs/partitioning/hot_key.py
 python3 labs/partitioning/hot_key.py --owners 32
 python3 labs/partitioning/hot_key.py --west 100</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Only the owner count changes in the second run: the same 1,000 attempts and fifteen non-west lots remain. The overall average falls from 62.5 to 31.25, but west remains at 700 and its owner's capacity remains 100. Explain why adding owners did not change that key's route.</p>
 <p>For the third run, check the busiest owner and state which assumption changed. Finally, change the two unsafe last-space requests so they use the lot key. The output must fall from two grants to one.</p>
 <p>You have passed when you can name the state that must stay together, calculate the busiest owner's load and demonstrate the extra broken assumption that makes request-based spreading unsafe.</p>

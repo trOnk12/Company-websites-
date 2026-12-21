@@ -29,6 +29,7 @@
   <script src="../course.js" defer></script>
   <script src="../../labs/read-path/experiments.js" defer></script>
   <script src="../../labs/read-path/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -121,28 +122,34 @@
 <p>Each input pair gives arrival time and time spent doing the read in milliseconds. For example, 10 and 10 mean the request arrives at 10 ms and needs 10 ms of work. When the finish time of an assigned read equals the next arrival, count it as finished. For the new read, start at the later of its arrival and the selected worker's last scheduled finish. If read 3 starts at 100 ms, it waited 100 − 10 = 90 ms.</p>
 <p>Choose “Round robin.” Predict the worker, start and finish of read 3, then click “Run scenario” and check its row. Switch to “Fewest outstanding requests” and make another prediction before running.</p>
 <div class="read-path-example" data-read-path="routing">
-<pre><code class="language-javascript">const busy = finishTimes.map(times =&gt; times.filter(t =&gt; t &gt; arrival).length);
-let worker = index % 2;
-if (policy === 'fewest outstanding') worker = busy[0] &lt;= busy[1] ? 0 : 1;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">const</span> busy = finishTimes.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">times</span> =&gt;</span> times.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">t</span> =&gt;</span> t &gt; arrival).<span class="hljs-property">length</span>);
+<span class="hljs-keyword">let</span> worker = index % <span class="hljs-number">2</span>;
+<span class="hljs-keyword">if</span> (policy === <span class="hljs-string">&#x27;fewest outstanding&#x27;</span>) worker = busy[<span class="hljs-number">0</span>] &lt;= busy[<span class="hljs-number">1</span>] ? <span class="hljs-number">0</span> : <span class="hljs-number">1</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Round robin</option><option value="1">Fewest outstanding requests</option><option value="2">Equal jobs, round robin</option><option value="3">Equal counts, unequal work</option></select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
-<details class="course-extras"><summary>Read the complete runnable code</summary><pre><code class="language-javascript">function routeRequests(policy, requests) {
-  const finishTimes = [[], []];
-  return requests.map(([arrival, duration], index) =&gt; {
-    const busy = finishTimes.map(times =&gt; times.filter(t =&gt; t &gt; arrival).length);
-    let worker = index % 2;
-    if (policy === 'fewest outstanding') worker = busy[0] &lt;= busy[1] ? 0 : 1;
+<details class="course-extras"><summary>Read the complete runnable code</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">routeRequests</span>(<span class="hljs-params">policy, requests</span>) {
+  <span class="hljs-keyword">const</span> finishTimes = [[], []];
+  <span class="hljs-keyword">return</span> requests.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">[arrival, duration], index</span>) =&gt;</span> {
+    <span class="hljs-keyword">const</span> busy = finishTimes.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">times</span> =&gt;</span> times.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">t</span> =&gt;</span> t &gt; arrival).<span class="hljs-property">length</span>);
+    <span class="hljs-keyword">let</span> worker = index % <span class="hljs-number">2</span>;
+    <span class="hljs-keyword">if</span> (policy === <span class="hljs-string">&#x27;fewest outstanding&#x27;</span>) worker = busy[<span class="hljs-number">0</span>] &lt;= busy[<span class="hljs-number">1</span>] ? <span class="hljs-number">0</span> : <span class="hljs-number">1</span>;
 
-    const lastFinish = finishTimes[worker].at(-1) ?? 0;
-    const start = Math.max(arrival, lastFinish);
-    const finish = start + duration;
-    finishTimes[worker].push(finish);
-    return { request: index + 1, worker: ['A', 'B'][worker],
-      arrival, start, finish, waiting: start - arrival };
+    <span class="hljs-keyword">const</span> lastFinish = finishTimes[worker].<span class="hljs-title function_">at</span>(-<span class="hljs-number">1</span>) ?? <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">const</span> start = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(arrival, lastFinish);
+    <span class="hljs-keyword">const</span> finish = start + duration;
+    finishTimes[worker].<span class="hljs-title function_">push</span>(finish);
+    <span class="hljs-keyword">return</span> { <span class="hljs-attr">request</span>: index + <span class="hljs-number">1</span>, <span class="hljs-attr">worker</span>: [<span class="hljs-string">&#x27;A&#x27;</span>, <span class="hljs-string">&#x27;B&#x27;</span>][worker],
+      arrival, start, finish, <span class="hljs-attr">waiting</span>: start - arrival };
   });
-}</code></pre></details></div>
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
 <div class="table-wrap"><table><thead><tr><th scope="col">Rule for read 3</th><th scope="col">Worker</th><th scope="col">Start</th><th scope="col">Finish</th><th scope="col">Wait</th></tr></thead><tbody><tr><th scope="row">Round robin</th><td>A</td><td>100 ms</td><td>110 ms</td><td>90 ms</td></tr><tr><th scope="row">Fewest outstanding</th><td>B</td><td>10 ms</td><td>20 ms</td><td>0 ms</td></tr></tbody></table></div>
 <p>Read 3 still takes 10 ms to run in both cases. Changing which queue it enters removes the 90 ms wait in this example.</p>
       </section>

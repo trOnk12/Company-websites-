@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,20 +72,23 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 6 said an instruction names a field or method by text, and that the JVM looks it up while the program runs. Puzzle 8 showed a class with static code that &quot;runs once, before the class is first used&quot;. Before when, exactly? A large app has thousands of classes. If the JVM read and set up all of them at startup, starting would be slow, and a class that's never used would still cost time and memory.</p>
-<pre><code class="language-java">public class Lazy {
-    static class Rare {
-        static int value = 7;
-        static { System.out.println(&quot;Rare initialized&quot;); }
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Lazy</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Rare</span> {
+        <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-variable">value</span> <span class="hljs-operator">=</span> <span class="hljs-number">7</span>;
+        <span class="hljs-keyword">static</span> { System.out.println(<span class="hljs-string">&quot;Rare initialized&quot;</span>); }
     }
 
-    public static void main(String[] args) {
-        System.out.println(&quot;main starts&quot;);
-        Rare[] slots = new Rare[2];
-        System.out.println(&quot;array made&quot;);
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        System.out.println(<span class="hljs-string">&quot;main starts&quot;</span>);
+        Rare[] slots = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Rare</span>[<span class="hljs-number">2</span>];
+        System.out.println(<span class="hljs-string">&quot;array made&quot;</span>);
         System.out.println(Rare.value);
         System.out.println(Rare.value);
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -127,17 +131,20 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>HotSpot can log what it does to each class. This is the real output of running Lazy with two log options, keeping the program's own lines, the line about Lazy's initialization and every line about Rare (the full log also has hundreds of lines about JDK classes, and a few more about Lazy itself):</p>
-<pre><code class="language-text">$ java -Xlog:class+load -Xlog:class+init=info -cp out Lazy
-[0.049s][info][class,init] 323 Initializing 'Lazy'(no method) (0x00007fdef8000800) by thread &quot;main&quot;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -Xlog:class+load -Xlog:class+init=info -cp out Lazy
+[0.049s][info][class,init] 323 Initializing 'Lazy'(no method) (0x00007fdef8000800) by thread "main"
 main starts
 [0.050s][info][class,load] Lazy$Rare source: file:/.../out/
 array made
 [0.050s][info][class,init] Start class verification for: Lazy$Rare
 [0.050s][info][class,init] End class verification for: Lazy$Rare
-[0.050s][info][class,init] 326 Initializing 'Lazy$Rare' (0x00007fdef8000a08) by thread &quot;main&quot;
+[0.050s][info][class,init] 326 Initializing 'Lazy$Rare' (0x00007fdef8000a08) by thread "main"
 Rare initialized
 7
 7</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(Lazy$Rare is how the class file names the nested class Rare.) Read it as a timeline. Nothing happens to Rare until main is running. Then the phases come at different moments, each triggered by something the code does.</p>
 <p><b>Class loading</b> happens at new Rare[2]. An array of Rares needs to know the class Rare, so the JVM finds its bytes (here, the file Lazy$Rare.class in the out directory, the &quot;source&quot; in the log) and creates the class in memory. No code of Rare runs: the line &quot;array made&quot; prints before anything else happens to Rare.</p>
 <p>The first Rare.value is the first real use: a <code>getstatic</code> on one of Rare's fields. Before Rare's code may run, the class must be linked, in three parts:</p>
@@ -155,8 +162,11 @@ Rare initialized
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save Lazy above as Lazy.java, then:</p>
-<pre><code class="language-sh">javac -d out Lazy.java
-java -Xlog:class+load -Xlog:class+init=info -cp out Lazy | grep -v &quot;shared objects file&quot;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out Lazy.java
+java -Xlog:class+load -Xlog:class+init=info -<span class="hljs-built_in">cp</span> out Lazy | grep -v <span class="hljs-string">&quot;shared objects file&quot;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The filter hides the JDK's archived classes; you'll still see a few more lines than the excerpt above. Before running, remove the line Rare[] slots = new Rare[2] and predict where the load line for Lazy$Rare moves.</p>
       </section>
       <section aria-labelledby="check-yourself">

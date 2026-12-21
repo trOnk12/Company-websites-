@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -101,7 +102,9 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>The upper directory of a container's overlay mount is its <b>writable layer</b>. Docker makes a new, empty one for each container, over the same read-only image layers. On the run behind this page, two containers from notes:v1, box and w2:</p>
-<pre><code>$ docker exec box sh -c 'echo draft &gt; /tmp/draft.txt'
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker exec box sh -c 'echo draft &gt; /tmp/draft.txt'
 $ docker exec w2 cat /tmp/draft.txt
 cat: can't open '/tmp/draft.txt': No such file or directory
 $ docker restart -t 1 box
@@ -114,6 +117,7 @@ box 12.3kB (virtual 8.53MB)
 $ docker rm -f box
 $ docker run --rm notes:v1 cat /tmp/draft.txt
 cat: can't open '/tmp/draft.txt': No such file or directory</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Line by line:</p>
 <ul><li>w2 can't see box's file. Each container's tree is its own writable layer over the shared ones; another container's writable layer isn't in it.</li><li>A restart keeps it. Stopping a container stops its processes; the writable layer stays on disk until the container is removed. (<code>docker restart -t 1</code> stops and starts it, waiting at most a second for the program to exit.)</li><li><code>docker ps -s</code> shows each container's writable layer (the first number) next to the image's size (virtual). box's writable layer takes 12.3 kB (a 6-byte file plus the /tmp directory it sits in, counted in disk blocks); both share the 8.5 MB.</li><li><code>docker rm</code> deletes the container and its writable layer. A new container from the same image starts with an empty one. Every deployment that replaces a container, and every <code>docker run --rm</code>, throws its writable layer away.</li></ul>
 <p>On the host, the writable layer is an ordinary directory, the upperdir of puzzle 10's mount line; for box it was …/snapshots/114/fs. Docker's documentation warns not to change anything under /var/lib/docker by hand: Docker owns that folder and removes the writable layer with the container.</p>
@@ -126,14 +130,17 @@ cat: can't open '/tmp/draft.txt': No such file or directory</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>With notes:v1 from puzzle 9. Predict each <code>cat</code> before you run it.</p>
-<pre><code class="language-sh">docker run -d --name box notes:v1 sleep 1000
-docker run -d --name w2 notes:v1 sleep 1000
-docker exec box sh -c 'echo draft &gt; /tmp/draft.txt'
-docker exec w2 cat /tmp/draft.txt
-docker restart -t 1 box; docker exec box cat /tmp/draft.txt
-docker ps -s --format '{{.Names}} {{.Size}}'
-docker rm -f box w2
-docker run --rm notes:v1 cat /tmp/draft.txt</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker run -d --name box notes:v1 <span class="hljs-built_in">sleep</span> 1000
+docker run -d --name w2 notes:v1 <span class="hljs-built_in">sleep</span> 1000
+docker <span class="hljs-built_in">exec</span> box sh -c <span class="hljs-string">&#x27;echo draft &gt; /tmp/draft.txt&#x27;</span>
+docker <span class="hljs-built_in">exec</span> w2 <span class="hljs-built_in">cat</span> /tmp/draft.txt
+docker restart -t 1 box; docker <span class="hljs-built_in">exec</span> box <span class="hljs-built_in">cat</span> /tmp/draft.txt
+docker ps -s --format <span class="hljs-string">&#x27;{{.Names}} {{.Size}}&#x27;</span>
+docker <span class="hljs-built_in">rm</span> -f box w2
+docker run --<span class="hljs-built_in">rm</span> notes:v1 <span class="hljs-built_in">cat</span> /tmp/draft.txt</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The output from the run behind this page is the listing above. Sizes depend on how your machine stores images: on a second daemon using Docker's older way of storing images (puzzle 12), the same steps showed box at 6B and w2 at 0B, counting file contents rather than disk blocks.</p>
       </section>
       <section aria-labelledby="check-yourself">

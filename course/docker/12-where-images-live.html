@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,14 +103,20 @@
 <p>The <b>containerd image store</b> is the default for Docker Engine 29 and later on new installations. It hands image storage to containerd (the program from puzzle 8), which keeps each layer twice:</p>
 <ol><li>Compressed, exactly as it was downloaded, in its content store: on the test machine, Alpine's layer is the file …/io.containerd.content.v1.content/blobs/sha256/25f1d6b1951a…, 3,630,321 bytes.</li><li>Unpacked, as a directory of plain files, prepared by a <b>snapshotter</b>: the containerd component that turns layers into directories (snapshots) and stacks them for a container. The default snapshotter is overlayfs; Alpine's layer became …/snapshots/1/fs, 8.1 MB, the directory you saw as a lowerdir in puzzle 10.</li></ol>
 <p>That's why <code>docker image ls</code> shows two sizes:</p>
-<pre><code>$ docker image ls alpine:3.20
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker image ls alpine:3.20
 IMAGE         ID             DISK USAGE   CONTENT SIZE   EXTRA
 alpine:3.20   d9e853e87e55       12.2MB         3.71MB</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Content size is what was downloaded (the compressed layer plus a few small JSON files); disk usage counts the compressed copy and the unpacked one. Docker's documentation says it plainly: the containerd image store uses more disk space because it stores images in both compressed and uncompressed formats. In return, it can keep images for several kinds of processor and the extra files some images carry (puzzle 16), and save or upload an image without packing its layers again. The two copies have different jobs: containers mount the unpacked snapshot, while docker save and uploading the image (puzzle 14) need the compressed blob; Docker's documentation warns that with content missing, save can produce an incomplete archive and uploads can't send the missing layers.</p>
 <p>The older way is a <b>storage driver</b>. Installations upgraded from before Docker 29 keep using one until someone switches, and on Linux it is almost always overlay2. It stores only the unpacked layers, under /var/lib/docker/overlay2, and builds the same kind of overlay mount for each container. The mechanism of puzzles 10 and 11 is the same with either: read-only lower directories, one writable upper directory per container.</p>
 <p>Which one does your machine use? <code>docker info</code> says:</p>
-<pre><code>$ docker info --format '{{.Driver}} {{.DriverStatus}}'
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker info --format '{{.Driver}} {{.DriverStatus}}'
 overlayfs [[driver-type io.containerd.snapshotter.v1]]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>&quot;overlayfs&quot; with driver-type io.containerd.snapshotter.v1 is the containerd image store with its overlayfs snapshotter. &quot;overlay2&quot; would be the storage driver. On the test machine dockerd started its own containerd, so the store sits under /var/lib/docker/containerd/daemon/; where it sits on yours depends on how containerd runs there, which is one more reason to trust <code>docker image ls</code> and <code>docker system df</code> rather than walking the folders. Docker's documentation also warns against changing anything under /var/lib/docker by hand.</p>
 <p>Two edges. The containerd image store doesn't work with puzzle 5's userns-remap setting, so a daemon using that keeps the storage driver. And switching between the two doesn't move images: Docker's documentation says the other backend's images and containers stay on disk but become hidden until you switch back.</p>
       </section>
@@ -120,10 +127,13 @@ overlayfs [[driver-type io.containerd.snapshotter.v1]]</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker. Predict, before running, whether your disk usage is bigger than your content size, and which storage your daemon reports.</p>
-<pre><code class="language-sh">docker info --format '{{.Driver}} {{.DriverStatus}}'
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker info --format <span class="hljs-string">&#x27;{{.Driver}} {{.DriverStatus}}&#x27;</span>
 docker pull alpine:3.20
-docker image ls alpine:3.20
-docker system df</code></pre>
+docker image <span class="hljs-built_in">ls</span> alpine:3.20
+docker system <span class="hljs-built_in">df</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>With the containerd image store, expect disk usage well above content size, as above. With overlay2, docker info prints overlay2 and its own details instead.</p>
       </section>
       <section aria-labelledby="check-yourself">

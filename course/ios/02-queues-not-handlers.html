@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,12 +100,15 @@
 <p>iOS's answer is <b>GCD</b>, Grand Central Dispatch. Instead of threads, you think in <b>dispatch queues</b>: first-in, first-out lines of tasks. You add a task, a <b>closure</b> (a block of code you pass around, like a Kotlin lambda), to a queue; GCD runs it on one of a pool of threads that it creates and manages for you.</p>
 <p>A queue is either <b>serial</b>, running one task at a time in order, or <b>concurrent</b>, able to run several of its tasks at the same time on different threads.</p>
 <p>One queue is special: the main queue. It's serial, and its tasks run on the main thread: they're one of the kinds of work the main run loop from puzzle 1 picks up, next to touches and timers. The others you'll use most are the global queues: concurrent queues GCD provides, ready to use, for work off the main thread. So the iOS pattern is the Android one, with new names:</p>
-<pre><code class="language-swift">DispatchQueue.global().async {          // a concurrent queue: off the main thread
-    let image = loadBigImage()          // slow work
-    DispatchQueue.main.async {          // back to the main queue
-        imageView.image = image         // screen work, on the main thread
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Swift</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Swift code"><code class="hljs language-swift"><span class="hljs-type">DispatchQueue</span>.global().async {          <span class="hljs-comment">// a concurrent queue: off the main thread</span>
+    <span class="hljs-keyword">let</span> image <span class="hljs-operator">=</span> loadBigImage()          <span class="hljs-comment">// slow work</span>
+    <span class="hljs-type">DispatchQueue</span>.main.async {          <span class="hljs-comment">// back to the main queue</span>
+        imageView.image <span class="hljs-operator">=</span> image         <span class="hljs-comment">// screen work, on the main thread</span>
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>DispatchQueue.main.async</code> is iOS's <code>handler.post</code>: it adds your task to the main queue, and the main thread runs it when it gets there. The rule is the same as Android's: screen work only on the main queue.</p>
       </section>
       <section aria-labelledby="the-analogy">

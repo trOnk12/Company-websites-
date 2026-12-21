@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -121,10 +122,13 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>Do not label the complete 950 ms interval “database time.” Subtract adjacent moments:</p>
-<pre><code class="language-text">connection wait = 920 - 0   = 920 ms
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">connection wait = 920 - 0   = 920 ms
 query execution = 932 - 920 =  12 ms
 response work   = 950 - 932 =  18 ms
 total           = 950 - 0   = 950 ms</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The request spent 920 ms inside the application waiting to borrow a connection. No database query from this request was running during that interval. Making its later query instant can remove at most 12 ms while the other intervals stay fixed. The resulting request would still take 938 ms.</p>
 <p>A <b>trace</b> is the saved sequence of timed work for one request. <b>Latency</b> is the elapsed time between a request starting and its result becoming available. The useful boundary here is not “before database” versus “after database.” It is:</p>
 <ol><li>asked the pool;</li><li>acquired a connection;</li><li>finished the query;</li><li>sent the reply.</li></ol>
@@ -137,18 +141,27 @@ total           = 950 - 0   = 950 ms</code></pre>
       <section aria-labelledby="reproduce-both-failures">
         <h2 id="reproduce-both-failures">Reproduce both failures</h2>
 <p>The <a href="/labs/latency/trace.py">complete Python fixture</a> uses one real SQLite connection in a one-place pool. Its query calls a controlled SQLite function so the test can separately hold the connection before acquisition or hold the query after acquisition.</p>
-<pre><code class="language-sh">python3 labs/latency/trace.py</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/latency/trace.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>It prints:</p>
-<pre><code class="language-text">pool_wait before_release acquired=no available=0
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">pool_wait before_release acquired=no available=0
 pool_wait after_release wait_dominates=yes result=18 available=1
 slow_query during_query acquired=yes response=pending available=0
 slow_query after_query query_dominates=yes result=18 available=1</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>In the first case, another owner borrowed the only connection. The request thread is alive, but <code>acquired=no</code>: its database query has not started. Returning the connection unblocks this request and the query returns 18.</p>
 <p>In the second case, <code>acquired=yes</code>: the request already owns the connection and is executing its database query. Adding another connection would not shorten the statement already executing on this connection. The test must investigate work after acquisition—how the database chose to read the rows, its wait, storage or lock—not pretend the pool wait caused it.</p>
 <p>The fixture measures actual elapsed time and asserts that the named interval dominates by more than five times. Its printed output uses <code>yes</code> rather than unstable millisecond values. The <b>scheduler</b>—the operating-system mechanism that decides when each runnable thread receives processor time—may vary the exact durations without changing the lesson result.</p>
 <p>Run each mechanism alone:</p>
-<pre><code class="language-sh">python3 labs/latency/trace.py --scenario pool-wait
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/latency/trace.py --scenario pool-wait
 python3 labs/latency/trace.py --scenario slow-query</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <h3>Do not repair a pool wait by guessing a pool size</h3>
 <p>For request A, first identify who holds the connections and for how long. A request may borrow one, start a transaction, then wait on another service before returning it. Adding connections can admit more copies of the same long holder and move the limit to the database.</p>
 <p>For request B, “query execution” still does not mean “CPU is slow.” Once the connection is acquired, the database operation may execute instructions, read storage or wait for a row lock. The next measurement belongs inside that interval.</p>

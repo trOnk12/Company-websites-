@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,8 +101,11 @@
         <h2 id="the-building-block">The building block</h2>
 <p>The kernel has global lists: one list of processes, one machine name, one set of network connections. A <b>namespace</b> wraps one of those resources so that the processes inside it get their own copy, invisible to processes outside. Linux has a kind of namespace for each resource; this puzzle is about the first one Docker needs.</p>
 <p>A <b>PID namespace</b> is a namespace for process IDs. The first process in a new one gets PID 1, the next ones 2, 3 and so on, as on a freshly started machine. PID namespaces nest: every new one sits inside the one its creator was in, and the host's processes are in the first. A process has one PID in its own namespace and one in each namespace around it, out to the host's. The kernel shows both in the process's status file:</p>
-<pre><code>$ grep NSpid /proc/3393/status
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ grep NSpid /proc/3393/status
 NSpid:	3393	1</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>3393 to the host, 1 to itself: one process, two numbers.</p>
 <p>What a process can see follows the nesting. It can see the processes of its own namespace and of any namespace inside it, never those outside. So <code>kill -0 23807</code>, run inside the container (<code>kill -0</code> asks the kernel whether a PID exists, and sends nothing), gets &quot;No such process&quot;, although bash is PID 23807 on the host at that moment (a new shell and a new capture from puzzle 0's, so new numbers). The other way round, the host sees every process of every container, each under its host PID: that's how puzzle 0 found sleep.</p>
 <p>ps doesn't get its list from a special system call. It reads <b>/proc</b>: a folder that isn't on any disk, whose entries the kernel fills in as you read them, one per process and much more. Which processes appear there depends on the PID namespace of the /proc you read, so Docker gives each container a /proc of its own; that's why the inside ps listed only 1 and 71.</p>
@@ -123,21 +127,27 @@ NSpid:	3393	1</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker, as the administrator (prefix each command with sudo if you aren't): unshare needs those rights. Before each command, predict its output.</p>
-<pre><code class="language-sh">docker run -d --name box alpine:3.20 sleep 1000
-PID=$(docker inspect -f '{{.State.Pid}}' box)
-grep NSpid &quot;/proc/$PID/status&quot;
-docker exec box kill -0 $$
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker run -d --name box alpine:3.20 <span class="hljs-built_in">sleep</span> 1000
+PID=$(docker inspect -f <span class="hljs-string">&#x27;{{.State.Pid}}&#x27;</span> box)
+grep NSpid <span class="hljs-string">&quot;/proc/<span class="hljs-variable">$PID</span>/status&quot;</span>
+docker <span class="hljs-built_in">exec</span> box <span class="hljs-built_in">kill</span> -0 $$
 unshare --pid --fork --mount-proc ps -o pid,args
-unshare --pid --fork ps -o pid,args | head -3
-docker rm -f box</code></pre>
+unshare --pid --fork ps -o pid,args | <span class="hljs-built_in">head</span> -3
+docker <span class="hljs-built_in">rm</span> -f box</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>docker inspect</code> prints the host PID of the running container's first process, which is sleep here, and $$ stands for your shell's own PID. Output from the run behind this page (your numbers will differ; the last command's lines are cut to 60 characters):</p>
-<pre><code>NSpid:	3393	1
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">NSpid:	3393	1
 kill: can't kill pid 23807: No such process
     PID COMMAND
       1 ps -o pid,args
     PID COMMAND
       1 /process_api --firecracker-init --addr 0.0.0.0:2024
       2 [kthreadd]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The last two lines are the test machine's own first processes, so they will look different on yours.</p>
       </section>
       <section aria-labelledby="check-yourself">

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -113,18 +114,24 @@
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker, as the administrator (prefix with sudo if you aren't). Predict each output first.</p>
-<pre><code class="language-sh">mkdir -p /tmp/demo
-unshare --mount sh -c 'mount -t tmpfs none /tmp/demo; touch /tmp/demo/inside; ls /tmp/demo'
-ls /tmp/demo
-docker run -d --name box alpine:3.20 sleep 1000
-docker exec box head -1 /proc/mounts | cut -c1-20
-PID=$(docker inspect -f '{{.State.Pid}}' box)
-grep PRETTY &quot;/proc/$PID/root/etc/os-release&quot;
-docker rm -f box</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh"><span class="hljs-built_in">mkdir</span> -p /tmp/demo
+unshare --mount sh -c <span class="hljs-string">&#x27;mount -t tmpfs none /tmp/demo; touch /tmp/demo/inside; ls /tmp/demo&#x27;</span>
+<span class="hljs-built_in">ls</span> /tmp/demo
+docker run -d --name box alpine:3.20 <span class="hljs-built_in">sleep</span> 1000
+docker <span class="hljs-built_in">exec</span> box <span class="hljs-built_in">head</span> -1 /proc/mounts | <span class="hljs-built_in">cut</span> -c1-20
+PID=$(docker inspect -f <span class="hljs-string">&#x27;{{.State.Pid}}&#x27;</span> box)
+grep PRETTY <span class="hljs-string">&quot;/proc/<span class="hljs-variable">$PID</span>/root/etc/os-release&quot;</span>
+docker <span class="hljs-built_in">rm</span> -f box</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Output from the run behind this page:</p>
-<pre><code>inside
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">inside
 overlay / overlay rw
-PRETTY_NAME=&quot;Alpine Linux v3.20&quot;</code></pre>
+PRETTY_NAME="Alpine Linux v3.20"</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The second command printed inside; the third printed nothing, because the host's /tmp/demo is the empty folder on its disk. (The mount stayed inside because unshare makes the new namespace's mounts private: since util-linux 2.27 it &quot;automatically sets propagation to private in a new mount namespace&quot;, so mounts made on one side are not copied to the other.) The last line is the host reading the container's own os-release through /proc.</p>
       </section>
       <section aria-labelledby="check-yourself">

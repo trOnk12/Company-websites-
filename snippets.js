@@ -1,0 +1,31 @@
+'use strict';
+
+// Progressive enhancement only. Syntax and the original code are already in the HTML.
+for (const snippet of document.querySelectorAll('[data-code-snippet]')) {
+  const control = snippet.querySelector('.snippet-copy');
+  const button = control.querySelector('button');
+  const code = snippet.querySelector('pre > code');
+  const status = snippet.querySelector('[role="status"]');
+  if (!navigator.clipboard?.writeText) continue;
+  control.hidden = false;
+  let timer;
+  button.addEventListener('click', async () => {
+    clearTimeout(timer);
+    status.textContent = '';
+    button.textContent = 'Copy code';
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = 'Copied';
+      status.dataset.variant = 'success';
+      status.textContent = 'Code copied to clipboard.';
+    } catch {
+      status.dataset.variant = 'error';
+      status.textContent = 'Could not copy. Select the code and copy it manually.';
+    }
+    timer = setTimeout(() => {
+      button.textContent = 'Copy code';
+      status.textContent = '';
+      status.dataset.variant = 'idle';
+    }, 3500);
+  });
+}

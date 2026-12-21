@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -105,38 +106,50 @@
 <p>Both names in this puzzle are things Java throws, from the two families of puzzle 13: <code>ClassNotFoundException</code> is an Exception, which the caller is expected to handle; <code>NoClassDefFoundError</code> is an Error, a broken deployment that ordinary code shouldn't catch. That difference is the whole story.</p>
 <p>Real class paths list <b>jars</b> more often than folders: a jar is one zip file holding a library's class files, and the class path may list jar files and folders side by side. Leaving a jar out of a deployment removes every class in it at once.</p>
 <p><b>Run 1: a class deleted from the class path.</b> App calls Helper.bonus(). Both were compiled together; then Helper.class was deleted, the way a jar can be left out of a deployment. The two files:</p>
-<pre><code class="language-java">public class Helper {
-    static int bonus() { return 3; }
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Helper</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">bonus</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">3</span>; }
 }</code></pre>
-<pre><code class="language-java">public class App {
-    public static void main(String[] args) throws Exception {
-        System.out.println(&quot;start&quot;);
-        if (args.length &gt; 0) {
-            Class&lt;?&gt; k = Class.forName(args[0]);
-            System.out.println(&quot;found &quot; + k.getName());
-            return;
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">App</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception {
+        System.out.println(<span class="hljs-string">&quot;start&quot;</span>);
+        <span class="hljs-keyword">if</span> (args.length &gt; <span class="hljs-number">0</span>) {
+            Class&lt;?&gt; k = Class.forName(args[<span class="hljs-number">0</span>]);
+            System.out.println(<span class="hljs-string">&quot;found &quot;</span> + k.getName());
+            <span class="hljs-keyword">return</span>;
         }
         System.out.println(Helper.bonus());
     }
 }</code></pre>
-<pre><code class="language-text">$ java -cp out App
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -cp out App
 start
-Exception in thread &quot;main&quot; java.lang.NoClassDefFoundError: Helper
+Exception in thread "main" java.lang.NoClassDefFoundError: Helper
 	at App.main(App.java:9)
 Caused by: java.lang.ClassNotFoundException: Helper
 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
 	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
 	... 1 more</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>start is printed: nothing needed Helper until line 9 (puzzle 11). There, the <code>invokestatic</code> for Helper.bonus must resolve the class, the application loader searches the class path, and finds nothing. The loader reports <code>ClassNotFoundException</code>; the JVM wraps it in <code>NoClassDefFoundError</code>, because compiled code depended on that class. Its documentation describes exactly this: the class &quot;existed when the currently executing class was compiled, but the definition can no longer be found&quot;.</p>
 <p><b>Run 2: a name in a string.</b> Some code chooses classes at run time by name: plugin systems, serialization libraries, database drivers, dependency-injection libraries. They call Class.forName or a loader's loadClass with a string:</p>
-<pre><code class="language-text">$ java -cp out App Missing
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -cp out App Missing
 start
-Exception in thread &quot;main&quot; java.lang.ClassNotFoundException: Missing
+Exception in thread "main" java.lang.ClassNotFoundException: Missing
 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
 	...
 	at java.base/java.lang.Class.forName(Class.java:414)
 	at App.main(App.java:5)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>No <code>NoClassDefFoundError</code> this time. <code>ClassNotFoundException</code> is an Exception that methods like Class.forName declare, so the code that passed the name is expected to catch it and decide (try another driver, report a bad configuration). It says: &quot;you asked for this name, and no loader had it&quot;.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col"><code>ClassNotFoundException</code></th><th scope="col"><code>NoClassDefFoundError</code></th></tr></thead><tbody><tr><th scope="row">Who asked</th><td>code, with a name in a string</td><td>the JVM, resolving a reference in compiled bytecode</td></tr><tr><th scope="row">What it means</th><td>that name was never found</td><td>the class was there at compile time and isn't usable now</td></tr><tr><th scope="row">Typical cause</th><td>wrong name, a driver or plugin not shipped</td><td>a jar left out at run time, or a failed static initializer (puzzle 13)</td></tr><tr><th scope="row">Who should handle it</th><td>the caller, which expected it might fail</td><td>usually nobody: fix the build or deployment</td></tr></tbody></table></div>
 <p>A <code>NoClassDefFoundError</code> with &quot;Could not initialize class&quot; is the other case, from puzzle 13: the class was found, but its static initializer failed earlier. Read the message before reading the class path.</p>
@@ -150,12 +163,15 @@ Exception in thread &quot;main&quot; java.lang.ClassNotFoundException: Missing
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save App and Helper above as App.java and Helper.java in one folder, then:</p>
-<pre><code class="language-sh">javac -d out App.java Helper.java
-java -cp out App
-rm out/Helper.class
-java -cp out App
-java -cp out App Missing
-java -cp out App java.lang.String</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out App.java Helper.java
+java -<span class="hljs-built_in">cp</span> out App
+<span class="hljs-built_in">rm</span> out/Helper.class
+java -<span class="hljs-built_in">cp</span> out App
+java -<span class="hljs-built_in">cp</span> out App Missing
+java -<span class="hljs-built_in">cp</span> out App java.lang.String</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before each java command, predict whether start is printed, and which error (if any) follows it.</p>
       </section>
       <section aria-labelledby="check-yourself">

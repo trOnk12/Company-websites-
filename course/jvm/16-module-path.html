@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -103,44 +104,56 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>Since JDK 9, Java code can be grouped into <b>Java modules</b> (not to be confused with this course's modules, its groups of puzzles). A Java module is a named set of packages with a small file, module-info.java, at its top that says which other modules it <b>requires</b> and which of its own packages it exports to others. Here are App and Helper again, now in two modules, app and bonus:</p>
-<pre><code class="language-text">src/
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">src/
   app/
     module-info.java
     dev/pachulski/app/App.java
   bonus/
     module-info.java
     dev/pachulski/bonus/Helper.java</code></pre>
-<pre><code class="language-java">// src/app/module-info.java
-module app {
-    requires bonus;
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-comment">// src/app/module-info.java</span>
+<span class="hljs-keyword">module</span> app {
+    <span class="hljs-keyword">requires</span> bonus;
 }
 
-// src/bonus/module-info.java
-module bonus {
-    exports dev.pachulski.bonus;
+<span class="hljs-comment">// src/bonus/module-info.java</span>
+<span class="hljs-keyword">module</span> bonus {
+    <span class="hljs-keyword">exports</span> dev.pachulski.bonus;
 }</code></pre>
-<pre><code class="language-java">// src/app/dev/pachulski/app/App.java
-package dev.pachulski.app;
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-comment">// src/app/dev/pachulski/app/App.java</span>
+<span class="hljs-keyword">package</span> dev.pachulski.app;
 
-import dev.pachulski.bonus.Helper;
+<span class="hljs-keyword">import</span> dev.pachulski.bonus.Helper;
 
-public class App {
-    public static void main(String[] args) {
-        System.out.println(&quot;start&quot;);
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">App</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        System.out.println(<span class="hljs-string">&quot;start&quot;</span>);
         System.out.println(Helper.bonus());
     }
 }
 
-// src/bonus/dev/pachulski/bonus/Helper.java
-package dev.pachulski.bonus;
+<span class="hljs-comment">// src/bonus/dev/pachulski/bonus/Helper.java</span>
+<span class="hljs-keyword">package</span> dev.pachulski.bonus;
 
-public class Helper {
-    public static int bonus() { return 3; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Helper</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">bonus</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">3</span>; }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Modules are loaded from the <b>module path</b>, given with -p (or --module-path), instead of the class path. -m names the module and the class whose main should run. With both modules present, it prints start and 3. Now remove the compiled bonus module and run it again:</p>
-<pre><code class="language-text">$ java -p mods -m app/dev.pachulski.app.App
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -p mods -m app/dev.pachulski.app.App
 Error occurred during initialization of boot layer
 java.lang.module.FindException: Module bonus not found, required by app</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>start is not printed. Before running main, the JVM reads the requires lines, starting from the module you named and following each required module's own requires lines, and checks that every required module is there, the way the module system's design calls &quot;resolving&quot;. A missing piece is found at startup, not an hour later at its first use. That is the module system's stated goal of &quot;reliable configuration&quot;: the class path just lists places to search, so, in the design document's words, it's &quot;impossible to tell, in advance, when an artifact is missing&quot;.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">class path (puzzle 15)</th><th scope="col">module path</th></tr></thead><tbody><tr><th scope="row">What the JVM knows at startup</th><td>a list of folders and jars</td><td>each module and what it requires</td></tr><tr><th scope="row">A missing piece is found</th><td>at the first use of a class from it</td><td>before main runs</td></tr><tr><th scope="row">What you see</th><td><code>NoClassDefFoundError</code></td><td><code>FindException</code>: Module bonus not found</td></tr></tbody></table></div>
 <p>The check covers modules, not every class. If bonus also held a second class, Rate, that Helper.bonus() calls, and only Rate.class were deleted, the module would still be found: the run prints start and then fails at the call with <code>NoClassDefFoundError</code>: dev/pachulski/bonus/Rate, exactly as on the class path. (Delete Helper.class instead, the only class of the package bonus exports, and the module itself is broken: the JVM stops at startup with FindException: Error reading module.)</p>
@@ -154,10 +167,13 @@ java.lang.module.FindException: Module bonus not found, required by app</code></
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Create the four files above in that layout, then:</p>
-<pre><code class="language-sh">javac -d mods --module-source-path src -m app,bonus
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d mods --module-source-path src -m app,bonus
 java -p mods -m app/dev.pachulski.app.App
-mv mods/bonus bonus-away
+<span class="hljs-built_in">mv</span> mods/bonus bonus-away
 java -p mods -m app/dev.pachulski.app.App</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before the last command, predict whether start is printed.</p>
       </section>
       <section aria-labelledby="check-yourself">

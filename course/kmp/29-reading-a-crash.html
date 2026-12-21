@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,10 +72,13 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Your app is in the App Store. A user's iPhone crashes while saving a bookmark, and you get the report: through Xcode, if you shipped through App Store Connect, Apple's website for sending apps to the App Store and to testers; or through a crash-reporting service your app uses. The interesting lines look like this, with the binary's name, then numbers (an example made for this puzzle, in the form Apple shows):</p>
-<pre><code class="language-text">Thread 0 Crashed:
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Thread 0 Crashed:
 0   shared      0x0000000104a3c1f4 0x104a20000 + 115188
 1   shared      0x0000000104a3b8e0 0x104a20000 + 112864
 2   MyApp       0x0000000102f1a0c8 0x102f10000 + 41160</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The name shared is your Kotlin framework. Which function was running at 0x104a3c1f4, and on which line of your Kotlin? And why does each line carry three numbers?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -115,8 +119,11 @@
 <p>Where it lives depends on the build:</p>
 <ul><li>A debug build keeps puzzle 24's symbols in the binary, and Kotlin/Native writes its debug information beside it, so Xcode's debugger can stop on a line of your Kotlin.</li><li>A release build, the one users get, has its symbols stripped from the binary to keep the app small. On Apple platforms, Kotlin/Native writes it to a separate <b>dSYM</b> file by default: a file that maps the offsets in a binary to functions and lines. It lands next to the framework, named after it: build/bin/iosArm64/releaseFramework/shared.framework.dSYM.</li></ul>
 <p>But it must be the matching dSYM. Each binary and its dSYM carry the same <b>build UUID</b>, a unique ID written into both by the build. Build the same source again with another Xcode version or other settings, and the UUIDs won't match; the layout, and so the offsets, can differ too. Apple's docs are strict: a binary and a dSYM are compatible &quot;only … when they have identical build UUIDs&quot;. The crash report says which one you need: its Binary Images section, at the bottom, lists every binary loaded in the app, with its load address and its build UUID. On your Mac, two commands close the loop:</p>
-<pre><code class="language-bash">dwarfdump --uuid shared.framework.dSYM    # prints the dSYM's UUID: compare it
-xcrun crashlog MyApp.ips                   # symbolicates a whole report</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-bash">dwarfdump --uuid shared.framework.dSYM    <span class="hljs-comment"># prints the dSYM&#x27;s UUID: compare it</span>
+xcrun crashlog MyApp.ips                   <span class="hljs-comment"># symbolicates a whole report</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>With the matching dSYM, line 0 becomes something like &quot;Bookmarks.add, Bookmarks.kt, line 12&quot;. In practice, the dSYM must reach whoever symbolicates:</p>
 <ul><li>Shipping through App Store Connect, include debug symbols in the upload, and Xcode's Crashes organizer symbolicates for you.</li><li>A crash-reporting service needs its own copy: Firebase Crashlytics, for example, uploads dSYMs from a build script, and has an upload-symbols tool for files it missed.</li><li>Either way, keep each release's dSYM, next to its version number, as long as that version is in use. A dSYM made today can't read last month's crash.</li></ul>
       </section>

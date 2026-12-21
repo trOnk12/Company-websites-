@@ -13,6 +13,12 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## Code presentation (21 December 2026)
+
+- [x] Reuse Highlight.js at build time for course and learning fences; readable plain text fallback.
+- [x] Shared snippet styling, language label, accessible copy action and local horizontal scroll.
+- [x] Preserve source text and interactive SQL / read-path controls; regenerate pages and check links.
+
 ## The principle every sprint serves
 
 Deep content, built from small blocks, like mathematics: no idea before the ideas it stands on.

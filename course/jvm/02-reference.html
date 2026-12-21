@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,16 +72,19 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 1 showed that a call copies its argument, so increment couldn't change main's 7. Now the argument is an object. main makes one Counter, gives it a second name, and passes it to edit:</p>
-<pre><code class="language-java">static void edit(Counter inside) {
-    inside.value = 8;
-    inside = new Counter(99);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">edit</span><span class="hljs-params">(Counter inside)</span> {
+    inside.value = <span class="hljs-number">8</span>;
+    inside = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Counter</span>(<span class="hljs-number">99</span>);
 }
 
-// in main:
-Counter first = new Counter(7);
-Counter second = first;
+<span class="hljs-comment">// in main:</span>
+<span class="hljs-type">Counter</span> <span class="hljs-variable">first</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Counter</span>(<span class="hljs-number">7</span>);
+<span class="hljs-type">Counter</span> <span class="hljs-variable">second</span> <span class="hljs-operator">=</span> first;
 edit(second);
-System.out.println(first.value + &quot; &quot; + second.value);</code></pre>
+System.out.println(first.value + <span class="hljs-string">&quot; &quot;</span> + second.value);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>If the call copied the argument, how does the program print 8 8? And why not 99?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -133,9 +137,12 @@ System.out.println(first.value + &quot; &quot; + second.value);</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>With Bookmark.java from puzzle 0:</p>
-<pre><code class="language-sh">javac -d out Bookmark.java
-java -cp out Bookmark
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out Bookmark.java
+java -<span class="hljs-built_in">cp</span> out Bookmark
 javap -classpath out -c Bookmark</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, write down the second printed line. Then swap the two lines inside edit, predict the second line again, and run.</p>
 <p><a href="/labs/jvm-workbench/#02-reference">Run the browser experiment</a>, or experiment 3 in the <a href="https://github.com/trOnk12/Company-websites-/tree/main/labs/jvm">JVM source files</a>.</p>
       </section>

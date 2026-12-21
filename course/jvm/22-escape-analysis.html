@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,33 +72,38 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 17 said objects live on the heap, and puzzle 3 that the garbage collector reclaims the ones nothing reaches. So a function that creates an object on every call should keep the collector busy:</p>
-<pre><code class="language-kotlin">import java.lang.management.ManagementFactory
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">import</span> java.lang.management.ManagementFactory
 
-class Stats(val visits: Int, val stars: Int) {
-    fun score() = visits * 2 + stars
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Stats</span>(<span class="hljs-keyword">val</span> visits: <span class="hljs-built_in">Int</span>, <span class="hljs-keyword">val</span> stars: <span class="hljs-built_in">Int</span>) {
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">score</span><span class="hljs-params">()</span></span> = visits * <span class="hljs-number">2</span> + stars
 }
 
-fun scoreOf(visits: Int, stars: Int): Int {
-    val stats = Stats(visits, stars)
-    return stats.score()
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">scoreOf</span><span class="hljs-params">(visits: <span class="hljs-type">Int</span>, stars: <span class="hljs-type">Int</span>)</span></span>: <span class="hljs-built_in">Int</span> {
+    <span class="hljs-keyword">val</span> stats = Stats(visits, stars)
+    <span class="hljs-keyword">return</span> stats.score()
 }
 
-fun main() {
-    val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-    val me = Thread.currentThread().threadId()
-    var sum = 0L
-    for (round in 1..5) {
-        val before = threads.getThreadAllocatedBytes(me)
-        for (i in 0 until 10_000_000) {
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+    <span class="hljs-keyword">val</span> threads = ManagementFactory.getThreadMXBean() <span class="hljs-keyword">as</span> com.sun.management.ThreadMXBean
+    <span class="hljs-keyword">val</span> me = Thread.currentThread().threadId()
+    <span class="hljs-keyword">var</span> sum = <span class="hljs-number">0L</span>
+    <span class="hljs-keyword">for</span> (round <span class="hljs-keyword">in</span> <span class="hljs-number">1.</span><span class="hljs-number">.5</span>) {
+        <span class="hljs-keyword">val</span> before = threads.getThreadAllocatedBytes(me)
+        <span class="hljs-keyword">for</span> (i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> until <span class="hljs-number">10_000_000</span>) {
             sum += scoreOf(i, round)
         }
-        val after = threads.getThreadAllocatedBytes(me)
-        println(&quot;round $round: ${after - before} bytes allocated&quot;)
+        <span class="hljs-keyword">val</span> after = threads.getThreadAllocatedBytes(me)
+        println(<span class="hljs-string">&quot;round <span class="hljs-variable">$round</span>: <span class="hljs-subst">${after - before}</span> bytes allocated&quot;</span>)
     }
     println(sum)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>getThreadAllocatedBytes, from the JDK's ThreadMXBean, reports how many bytes a thread has allocated on the heap so far. The program prints the difference for each round of ten million calls. The -Xlog:gc option also prints a line for every garbage-collector run (GC for short):</p>
-<pre><code class="language-text">$ java -Xlog:gc -cp out:kotlin-stdlib.jar EscapeKt
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -Xlog:gc -cp out:kotlin-stdlib.jar EscapeKt
 [0.005s][info][gc] Using G1
 round 1: 421096 bytes allocated
 round 2: 0 bytes allocated
@@ -105,6 +111,7 @@ round 3: 0 bytes allocated
 round 4: 0 bytes allocated
 round 5: 0 bytes allocated
 500000100000000</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Fifty million Stats objects, and from round 2 on, zero bytes and not one collection. A second run: 345,424 bytes in round 1, then zero again. Where did the objects go?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -144,7 +151,9 @@ round 5: 0 bytes allocated
 <div class="table-wrap"><table><thead><tr><th scope="col">What the code does with the object</th><th scope="col">Escapes?</th></tr></thead><tbody><tr><th scope="row">stores it in a static field or in a field of an object that escapes, or returns it</th><td>yes, everywhere</td></tr><tr><th scope="row">passes it to a method that was not inlined</th><td>yes, into that call</td></tr><tr><th scope="row">only reads its fields in the compiled code</th><td>no</td></tr></tbody></table></div>
 <p>Here the reference in stats is only used to read visits and stars. So C2 applies <b>scalar replacement</b>: it keeps the two fields as plain int values in the compiled code, like local variables, and drops the allocation. No Stats object exists, so nothing is allocated and nothing needs collecting. Oracle's guide: the compiler &quot;eliminates the scalar replaceable object allocations&quot;. Note what it doesn't do: it &quot;does not replace a heap allocation with a stack allocation&quot;. The object isn't moved somewhere cheaper; it's gone, and only its field values remain.</p>
 <p>Turn it off with the DoEscapeAnalysis option, and every object is real:</p>
-<pre><code class="language-text">$ java -XX:-DoEscapeAnalysis -Xlog:gc -cp out:kotlin-stdlib.jar EscapeKt
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -XX:-DoEscapeAnalysis -Xlog:gc -cp out:kotlin-stdlib.jar EscapeKt
 [0.005s][info][gc] Using G1
 [0.060s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 13M-&gt;1M(216M) 1.500ms
 [0.072s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 35M-&gt;1M(216M) 0.674ms
@@ -156,16 +165,20 @@ round 2: 240000000 bytes allocated
 …
 round 5: 240000000 bytes allocated
 500000100000000</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(Trimmed after round 2; the run made 9 collections in all, and a second run printed the same allocation numbers.) 240,000,000 bytes for ten million objects: 24 bytes each, two 4-byte ints plus HotSpot's own bookkeeping for every object. (JDK 27 makes that bookkeeping smaller by default, JEP 534. With the same layout turned on in JDK 25, by the UseCompactObjectHeaders option, the same run allocated 160,000,000 bytes: 16 each.) Each GC line is one collection; 127M-&gt;1M means the heap held about 127 megabytes before and 1 after, because every Stats was already unreachable. Using G1 names the collector: G1, HotSpot's default collector. How collections work is coming in a later module.</p>
 <p>Round 1 of the default run still allocated about 400 kilobytes. Those calls ran before C2 compiled the loop: the interpreter and C1's code allocate every object.</p>
 <p>Escape analysis needs inlining. Keep everything else and turn inlining off with the Inline option (the third command below): every round allocates 240,000,000 bytes again, because the Stats now goes to a constructor and a score() that weren't inlined, so it escapes into those calls. Or keep inlining and add one line to scoreOf, storing the object in a top-level property:</p>
-<pre><code class="language-kotlin">var last: Stats? = null
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">var</span> last: Stats? = <span class="hljs-literal">null</span>
 
-fun scoreOf(visits: Int, stars: Int): Int {
-    val stats = Stats(visits, stars)
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">scoreOf</span><span class="hljs-params">(visits: <span class="hljs-type">Int</span>, stars: <span class="hljs-type">Int</span>)</span></span>: <span class="hljs-built_in">Int</span> {
+    <span class="hljs-keyword">val</span> stats = Stats(visits, stars)
     last = stats
-    return stats.score()
+    <span class="hljs-keyword">return</span> stats.score()
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>A top-level var compiles to a static field, so the object escapes: 240,000,000 bytes every round, in two runs.</p>
 <h3>The edges</h3>
 <ul><li><em>Small, short-lived objects are the ones it removes.</em> A Pair returned from a small inlined function, an iterator in a loop, a Kotlin data class used for one calculation: all can disappear. One stored in a field, a list or a lambda that escapes cannot.</li><li><em>Two allocations meeting at one variable.</em> When stats is one of two new objects, val stats = if (visits % 2 == 0) Stats(visits, stars) else Stats(stars, visits), JDK 21 allocated 240,000,000 bytes every round, in two runs: it can't remove objects whose references merge like that. JDK 22 added support for it, and on JDK 25 the same program allocated 0.</li><li><em>Arrays.</em> An array longer than 64 elements is never scalar-replaced (the EliminateAllocationArraySizeLimit option).</li><li><em>Only C2 does it.</em> Interpreted and C1-compiled code allocate every object; that's round 1's 400 kilobytes.</li><li><em>Don't design around it.</em> Whether an object is removed depends on inlining decisions (puzzle 21) that change with code size and profiles. Measure allocation, as above, instead of assuming.</li><li><em>Android:</em> ART's compilers do their own allocation removal; how much is not covered here (puzzle 18 links the Android course).</li></ul>
@@ -177,10 +190,13 @@ fun scoreOf(visits: Int, stars: Int): Int {
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the first program as Escape.kt, then:</p>
-<pre><code class="language-sh">kotlinc Escape.kt -d out
-java -Xlog:gc -cp out:kotlinc/lib/kotlin-stdlib.jar EscapeKt
-java -XX:-DoEscapeAnalysis -Xlog:gc -cp out:kotlinc/lib/kotlin-stdlib.jar EscapeKt
-java -XX:-Inline -cp out:kotlinc/lib/kotlin-stdlib.jar EscapeKt</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Escape.kt -d out
+java -Xlog:gc -<span class="hljs-built_in">cp</span> out:kotlinc/lib/kotlin-stdlib.jar EscapeKt
+java -XX:-DoEscapeAnalysis -Xlog:gc -<span class="hljs-built_in">cp</span> out:kotlinc/lib/kotlin-stdlib.jar EscapeKt
+java -XX:-Inline -<span class="hljs-built_in">cp</span> out:kotlinc/lib/kotlin-stdlib.jar EscapeKt</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running the third command, predict the bytes per round.</p>
       </section>
       <section aria-labelledby="check-yourself">

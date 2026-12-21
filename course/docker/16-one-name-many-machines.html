@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,7 +100,9 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>The digest alpine:3.20 points at, sha256:d9e853e8…, doesn't name an image manifest. It names an <b>image index</b>: a small JSON file listing image manifests, each with the <b>platform</b> it is for, the operating system and processor its programs are built for. Asked from the registry:</p>
-<pre><code>$ docker buildx imagetools inspect alpine:3.20
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker buildx imagetools inspect alpine:3.20
 Name:      docker.io/library/alpine:3.20
 MediaType: application/vnd.oci.image.index.v1+json
 Digest:    sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
@@ -115,16 +118,20 @@ Manifests:
   Annotations:
     vnd.docker.reference.type:                attestation-manifest
     …</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(<code>docker buildx imagetools inspect</code> prints an image's index or manifest straight from its registry.) The full list on the run behind this page had 16 entries: 8 platforms, linux/amd64, linux/arm/v6, linux/arm/v7, linux/arm64/v8, linux/386, linux/ppc64le, linux/riscv64 and linux/s390x, each followed by an entry for unknown/unknown.</p>
 <p>A pull follows one more pointer than puzzle 15 showed: tag → index → the manifest for this machine's platform → config and layers. On this linux/amd64 machine the engine picked c64c687c…, which names config bf8527eb… and layer 25f1d6b1…: the image puzzles 9 to 15 opened. The image ID that <code>docker image ls</code> shows for alpine:3.20 is the index's digest, d9e853e87e55, because that is what the tag names.</p>
 <p>You can ask for another platform with <code>--platform</code>. On the same x86_64 machine:</p>
-<pre><code>$ docker run --rm --platform linux/arm64 alpine:3.20 uname -m
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker run --rm --platform linux/arm64 alpine:3.20 uname -m
 Unable to find image 'alpine:3.20' locally
 3.20: Pulling from library/alpine
 …
 Digest: sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
 Status: Image is up to date for alpine:3.20
 exec /bin/uname: exec format error</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Same tag, same index digest, different manifest and layers, and the kernel refused to start an ARM program on an x86 processor. Running another platform's programs needs a translator in between, an emulator (Module 8, coming soon). The kernel can be told to hand foreign programs to an emulator such as QEMU, through a feature called binfmt_misc; ls /proc/sys/fs/binfmt_misc shows qemu-… entries when it is (on the test machine it listed nothing, hence the error). Docker Desktop has one built in, so there the same command prints aarch64. Without one, pull the platform that matches the machine, which Docker does by default. After that pull, <code>docker image ls alpine:3.20</code> showed 25.8 MB on disk instead of 12.2 MB: the containerd image store (puzzle 12) now kept two platforms under one name.</p>
 <p>The unknown/unknown entries are attestations: manifests that aren't runnable images but records about one. Saved and opened, alpine:3.20's attestation for amd64 holds two layers of JSON: a bill of materials, the list of packages inside, in the SPDX format (predicateType https://spdx.dev/Document), and build provenance, a record of how and from what source it was built (https://slsa.dev/provenance/v0.2), each naming the amd64 manifest c64c687c… by digest. Checking those records is part of securing your supply of images (Module 7, coming soon).</p>
 <p>All of this, the index, the manifest, the config, the layers with their whiteouts, and the digests that tie them, is one standard: the <b>OCI image spec</b>, from the Open Container Initiative, the same organisation as puzzle 8's runtime spec. Docker, containerd, registries and other tools all read and write images in this one format, which is why an image built with one tool runs with another.</p>
@@ -136,11 +143,14 @@ exec /bin/uname: exec format error</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker. Predict how many platforms are listed, and what the second command prints on your machine.</p>
-<pre><code class="language-sh">docker buildx imagetools inspect alpine:3.20 | grep Platform
-docker run --rm --platform linux/arm64 alpine:3.20 uname -m
-docker run --rm alpine:3.20 uname -m
-docker image inspect -f '{{.Architecture}}' alpine:3.20
-docker rm -f reg</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker buildx imagetools inspect alpine:3.20 | grep Platform
+docker run --<span class="hljs-built_in">rm</span> --platform linux/arm64 alpine:3.20 <span class="hljs-built_in">uname</span> -m
+docker run --<span class="hljs-built_in">rm</span> alpine:3.20 <span class="hljs-built_in">uname</span> -m
+docker image inspect -f <span class="hljs-string">&#x27;{{.Architecture}}&#x27;</span> alpine:3.20
+docker <span class="hljs-built_in">rm</span> -f reg</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>On the run behind this page (an x86_64 machine): 16 Platform lines, 8 of them unknown/unknown; then &quot;exec /bin/uname: exec format error&quot;; then x86_64; then amd64. If the second command printed aarch64, your machine has an emulator registered. On an arm64 machine, ask for linux/amd64 instead to see the same error. The last line removes the registry from puzzles 14 and 15.</p>
       </section>
       <section aria-labelledby="check-yourself">

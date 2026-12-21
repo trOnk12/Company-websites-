@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -113,10 +114,13 @@
 <p>One more input joins here. Puzzle 12 said every framework carries Kotlin's runtime, with the garbage collector from puzzle 7. The runtime doesn't arrive as a klib: it ships with the compiler as files of LLVM IR, such as runtime.bc, plus one file for the garbage collector you use. The link stage merges them into your program's LLVM IR before LLVM's work, so the runtime is optimized and translated together with your code.</p>
 <p>Why not write those two parts in Kotlin's own back end? Because they're the hardest, largest parts of a compiler, and they're needed again for every processor. LLVM already has them for many processors, and other compilers use it too: Apple's own compiler for C and Objective-C, Clang, is built on LLVM. Kotlin's docs call Kotlin/Native &quot;an LLVM-based backend for the Kotlin compiler&quot;. So one Kotlin back end reaches iPhones, Macs, Linux and Windows.</p>
 <p>You can watch the stages. Run the compiler with the option <code>-Xprofile-phases</code>, and it prints the time each phase took. Kotlin's docs show a run on a small program, where both stages ran in one go:</p>
-<pre><code class="language-text">Frontend: 275 msec
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Frontend: 275 msec
 PsiToIr: 1186 msec
 ...
 LinkBitcodeDependencies: 476 msec</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Frontend is puzzle 0's front end; PsiToIr writes the IR. Bitcode is LLVM IR stored as a file, like runtime.bc, and LinkBitcodeDependencies is the phase that merges those files in. A real app's log has tens of thousands of lines, mostly LLVM's own phases: Kotlin's docs warn that a noticeable part of compilation time is spent in LLVM.</p>
       </section>
       <details class="depth-puzzle" id="go-deeper-what-can-an-optimizer-do-to-add-2-3">

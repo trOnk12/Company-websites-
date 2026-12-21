@@ -82,7 +82,7 @@ for (const sample of [
     const box = page.locator('[data-read-path]');
     await box.getByRole('combobox').selectOption({ label: sample.option });
     await box.getByRole('button', { name: 'Run scenario' }).click();
-    await expect(box.getByRole('status')).toContainText(sample.option);
+    await expect(box.locator(':scope > [role="status"]')).toContainText(sample.option);
     expect(await box.locator('tbody tr').evaluateAll(rows =>
       rows.map(row => Array.from(row.cells, c => c.textContent)))).toContainEqual(sample.row);
   });

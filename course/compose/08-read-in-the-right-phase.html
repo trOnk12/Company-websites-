@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -97,18 +98,27 @@
         <h2 id="the-building-block">The building block</h2>
 <p>Puzzle 5 split every frame into three phases: composition, layout (measure, then place) and drawing. Puzzle 3's state reads are noted per phase: Compose records which phase was running when the value was read, and a change reruns that phase, and then only the later work its result needs.</p>
 <p>The first version reads the position at the top of the composable. The position is an integer number of pixels:</p>
-<pre><code class="language-kotlin">val y = position.value                       // read in composition
-Box(modifier = Modifier.offset { IntOffset(x = 0, y = y) }) {
-    Text(&quot;Saved item&quot;)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">val</span> y = position.value                       <span class="hljs-comment">// read in composition</span>
+Box(modifier = Modifier.offset { IntOffset(x = <span class="hljs-number">0</span>, y = y) }) {
+    Text(<span class="hljs-string">&quot;Saved item&quot;</span>)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>position.value</code> is evaluated while the composable runs, so the read belongs to composition. Every scroll step marks composition: the composable runs again and builds a new offset, then the card is placed and drawn again in its new spot. Its size didn't change, so measuring can be reused: Android's docs say that after composition, Compose UI &quot;might skip these phases if the content remains the same and the size and the layout won't change&quot;. Still, the whole composable ran just to move a card.</p>
 <p>The second version reads it inside the lambda that <code>Modifier.offset { }</code> takes. Compose calls that lambda during placement, so that's where the read happens:</p>
-<pre><code class="language-kotlin">Box(modifier = Modifier.offset { IntOffset(x = 0, y = position.value) }) {  // read in placement
-    Text(&quot;Saved item&quot;)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">Box(modifier = Modifier.offset { IntOffset(x = <span class="hljs-number">0</span>, y = position.value) }) {  <span class="hljs-comment">// read in placement</span>
+    Text(<span class="hljs-string">&quot;Saved item&quot;</span>)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Now a scroll step reruns placement, and the frame shows the card in its new spot. Composition doesn't run, and measuring doesn't either: Android's docs note that measuring and placing are tracked separately (&quot;separate restart scopes&quot;, the same idea as puzzle 3's restart groups, applied to layout), so a read during placement doesn't redo the measuring before it. The docs add a caveat: the two steps &quot;are often intertwined&quot;, so a placement read can still affect measuring in layouts where one depends on the other. And placement can only move things: if the value also changed the card's height, the card would have to be measured again, and the items under it placed again. It's the same idea as puzzle 7, deferring a read, but to a later phase instead of a smaller group.</p>
 <p>The same works one phase further. If a value only changes paint, such as a background colour that follows the scroll, read it inside a drawing lambda:</p>
-<pre><code class="language-kotlin">Box(modifier = Modifier.drawBehind { drawRect(color.value) })</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">Box(modifier = Modifier.drawBehind { drawRect(color.value) })</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>drawBehind</code> runs its lambda while drawing, so a change of colour reruns drawing alone. Choose the phase by the work your value actually drives.</p>
       </section>
       <details class="depth-puzzle" id="go-deeper-move-versus-measure">

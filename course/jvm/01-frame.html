@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,18 +72,24 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 0's javap printed four instructions for increment. Now run them. main holds 7 in its variable original and calls increment(original), which returns 8. While increment runs, where is the 7, and where does increment do its addition? When it returns, why does original still say 7?</p>
-<pre><code class="language-java">static int increment(int value) {
-    return value + 1;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">increment</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> {
+    <span class="hljs-keyword">return</span> value + <span class="hljs-number">1</span>;
 }
-// in main:
-int original = 7;
+<span class="hljs-comment">// in main:</span>
+<span class="hljs-type">int</span> <span class="hljs-variable">original</span> <span class="hljs-operator">=</span> <span class="hljs-number">7</span>;
 ... increment(original) ...</code></pre>
-<pre><code class="language-text">static int increment(int);
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">static int increment(int);
   Code:
      0: iload_0
      1: iconst_1
      2: iadd
      3: ireturn</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -137,8 +144,11 @@ int original = 7;
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>With Bookmark.java from puzzle 0 compiled into out:</p>
-<pre><code class="language-sh">javap -classpath out -c Bookmark
-java -cp out Bookmark</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javap -classpath out -c Bookmark
+java -<span class="hljs-built_in">cp</span> out Bookmark</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, write down the stack after each of increment's instructions, and the first printed line. Then change main to print increment(increment(original)) and predict again.</p>
 <p><a href="/labs/jvm-workbench/#01-frame">Run the browser experiment</a>, or experiment 2 in the <a href="https://github.com/trOnk12/Company-websites-/tree/main/labs/jvm">JVM source files</a>.</p>
       </section>

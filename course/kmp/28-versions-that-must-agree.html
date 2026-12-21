@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -108,7 +109,10 @@
 <div class="table-wrap"><table><thead><tr><th scope="col">Kotlin</th><th scope="col">Newest Xcode it's tested with</th></tr></thead><tbody><tr><th scope="row">2.4.20–2.4.21</th><td>26.4</td></tr><tr><th scope="row">2.3.20–2.3.21</th><td>26.0</td></tr></tbody></table></div>
 <p>So when the iOS team moves to a new Xcode, check the table and move Kotlin with it; and when you upgrade Kotlin, check which Xcode it expects. With a newer Xcode than its row, the Kotlin Gradle plugin warns: &quot;Stability in such configuration hasn't been tested&quot;. The build may still work, or may break, as it did for your colleague. Kotlin even removes targets to keep up: it deprecated one 32-bit watch target &quot;to ensure compatibility with Xcode 27&quot;.</p>
 <p>The third thing is the oldest iOS version. An iOS app has a <b>deployment target</b>: in Apple's words, &quot;your app's minimum deployment target defines the range of operating system versions your app supports&quot;. Your Kotlin framework has a minimum of its own: by default, Kotlin builds Apple targets for iOS 15.0 and later. The app can't promise to run where its framework wasn't built to run, so keep the app's deployment target at 15.0 or higher. If the app really must support an older iOS, lower Kotlin's minimum on purpose, with a line Kotlin's docs give:</p>
-<pre><code class="language-kotlin">freeCompilerArgs += &quot;-Xoverride-konan-properties=minVersion.ios=14.0&quot;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">freeCompilerArgs += <span class="hljs-string">&quot;-Xoverride-konan-properties=minVersion.ios=14.0&quot;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>

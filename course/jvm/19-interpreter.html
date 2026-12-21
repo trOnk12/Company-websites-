@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,31 +72,34 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 18 said that ART starts by interpreting DEX and compiles hot methods later. HotSpot, the JVM that ran every program in this course, works the same way, and you can measure it. This program calls puzzle 5's score a thousand times per batch and times 200 batches with System.nanoTime(), a clock in nanoseconds:</p>
-<pre><code class="language-java">public class Score {
-    static int score(int visits, int stars) {
-        int total = visits * 2 + stars;
-        return total;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Score</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">score</span><span class="hljs-params">(<span class="hljs-type">int</span> visits, <span class="hljs-type">int</span> stars)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> visits * <span class="hljs-number">2</span> + stars;
+        <span class="hljs-keyword">return</span> total;
     }
 
-    static int batch(int stars) {
-        int sum = 0;
-        for (int i = 0; i &lt; 1000; i++) {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">batch</span><span class="hljs-params">(<span class="hljs-type">int</span> stars)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">1000</span>; i++) {
             sum += score(i, stars);
         }
-        return sum;
+        <span class="hljs-keyword">return</span> sum;
     }
 
-    public static void main(String[] args) {
-        int sum = 0;
-        for (int b = 1; b &lt;= 200; b++) {
-            long start = System.nanoTime();
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>; b &lt;= <span class="hljs-number">200</span>; b++) {
+            <span class="hljs-type">long</span> <span class="hljs-variable">start</span> <span class="hljs-operator">=</span> System.nanoTime();
             sum += batch(b);
-            long nanos = System.nanoTime() - start;
-            System.out.println(&quot;batch &quot; + b + &quot;: &quot; + nanos + &quot; ns&quot;);
+            <span class="hljs-type">long</span> <span class="hljs-variable">nanos</span> <span class="hljs-operator">=</span> System.nanoTime() - start;
+            System.out.println(<span class="hljs-string">&quot;batch &quot;</span> + b + <span class="hljs-string">&quot;: &quot;</span> + nanos + <span class="hljs-string">&quot; ns&quot;</span>);
         }
         System.out.println(sum);
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Two runs of java Score, and two with the Xint option, which turns HotSpot's compilers off (only some batches shown; the full output has 200 lines):</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Batch</th><th scope="col">default, run 1</th><th scope="col">default, run 2</th><th scope="col">Xint, run 1</th><th scope="col">Xint, run 2</th></tr></thead><tbody><tr><th scope="row">3</th><td>18,856 ns</td><td>15,023 ns</td><td>18,525 ns</td><td>19,490 ns</td></tr><tr><th scope="row">50</th><td>17,305 ns</td><td>14,072 ns</td><td>19,114 ns</td><td>18,973 ns</td></tr><tr><th scope="row">80</th><td>2,747 ns</td><td>13,550 ns</td><td>18,941 ns</td><td>18,419 ns</td></tr><tr><th scope="row">100</th><td>3,091 ns</td><td>1,915 ns</td><td>19,172 ns</td><td>19,213 ns</td></tr><tr><th scope="row">200</th><td>610 ns</td><td>1,947 ns</td><td>19,601 ns</td><td>18,503 ns</td></tr></tbody></table></div>
 <p>The same thousand calls cost about 19,000 nanoseconds (19 per call) at the start of every run, and stayed there with the compilers off. With them on, the cost dropped to about 2,000 nanoseconds or less, at a different batch in each run. What was HotSpot doing during the slow batches, and why does it start that way?</p>
@@ -159,10 +163,13 @@
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program above as Score.java, then:</p>
-<pre><code class="language-sh">javac Score.java
-java Score | head -5
-java Score | tail -3
-java -Xint Score | tail -3</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac Score.java
+java Score | <span class="hljs-built_in">head</span> -5
+java Score | <span class="hljs-built_in">tail</span> -3
+java -Xint Score | <span class="hljs-built_in">tail</span> -3</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, predict batch 200 in both modes. Run each twice: the batch where the default run speeds up moves.</p>
       </section>
       <section aria-labelledby="check-yourself">

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -114,16 +115,22 @@
 <ul><li>On Linux, install Docker Engine for your distribution with Docker's instructions (docs.docker.com/engine/install).</li><li>On a Mac or a Windows laptop, Docker Desktop runs the docker commands, but hides the Linux host they run on (puzzle 1 shows why). To see both sides, make yourself a small Ubuntu machine with a tool such as Multipass, and install Docker Engine inside it.</li><li>The docker command needs root's rights: put sudo in front of it, or add your user to the docker group (Docker's post-installation steps show how). Docker warns that &quot;the docker group grants root-level privileges to the user&quot;, which puzzle 5 explains.</li><li>If every docker command prints &quot;permission denied while trying to connect to the docker API at unix:///var/run/docker.sock&quot;, Docker is running but your user may not use it: use sudo, or log out and in again after joining the group.</li></ul>
 <h3>The commands</h3>
 <p>On a Linux machine with Docker installed. Before you run the third command, write down how many lines it will print, and whether the second command will find sleep at all.</p>
-<pre><code class="language-sh">docker run -d --name box alpine:3.20 sleep 1000
-ps -eo pid,ppid,cmd | grep &quot;[s]leep 1000&quot;
-docker exec box ps -o pid,args
-docker rm -f box</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker run -d --name box alpine:3.20 <span class="hljs-built_in">sleep</span> 1000
+ps -eo pid,ppid,cmd | grep <span class="hljs-string">&quot;[s]leep 1000&quot;</span>
+docker <span class="hljs-built_in">exec</span> box ps -o pid,args
+docker <span class="hljs-built_in">rm</span> -f box</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>-d</code> starts the container in the background, and <code>--name</code> names it box. <code>ps -eo pid,ppid,cmd</code> prints every process with its PID, its parent's PID (the process that started it) and its command; the brackets in [s]leep stop grep from finding its own line. This is the output from the run behind this page (your PIDs will differ):</p>
-<pre><code>7cd6333d62bd685fb0432cc58d8b24f77fdd707db35f9573b85d9de4723ce1bb
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">7cd6333d62bd685fb0432cc58d8b24f77fdd707db35f9573b85d9de4723ce1bb
  3393  3367 sleep 1000
 PID   COMMAND
     1 sleep 1000
     7 ps -o pid,args</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The first line is the new container's ID. Inside, the numbers are different: sleep is 1 there, not 3393. Puzzle 2 shows why one process has two numbers. On a Mac or a Windows laptop, and with Docker Desktop even on Linux, the second command finds nothing: puzzle 1 shows where the process really runs.</p>
       </section>
       <section aria-labelledby="check-yourself">

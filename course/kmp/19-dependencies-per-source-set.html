@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,24 +103,27 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>Each source set has its own dependencies, declared inside <code>kotlin { }</code>:</p>
-<pre><code class="language-kotlin">kotlin {
-    // the targets from puzzle 16 …
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">kotlin {
+    <span class="hljs-comment">// the targets from puzzle 16 …</span>
     sourceSets {
         commonMain.dependencies {
-            implementation(&quot;io.ktor:ktor-client-core:3.6.1&quot;)
-            implementation(project(&quot;:core&quot;))
+            implementation(<span class="hljs-string">&quot;io.ktor:ktor-client-core:3.6.1&quot;</span>)
+            implementation(project(<span class="hljs-string">&quot;:core&quot;</span>))
         }
         androidMain.dependencies {
-            implementation(&quot;io.ktor:ktor-client-okhttp:3.6.1&quot;)
+            implementation(<span class="hljs-string">&quot;io.ktor:ktor-client-okhttp:3.6.1&quot;</span>)
         }
         iosMain.dependencies {
-            implementation(&quot;io.ktor:ktor-client-darwin:3.6.1&quot;)
+            implementation(<span class="hljs-string">&quot;io.ktor:ktor-client-darwin:3.6.1&quot;</span>)
         }
         commonTest.dependencies {
-            implementation(kotlin(&quot;test&quot;))
+            implementation(kotlin(<span class="hljs-string">&quot;test&quot;</span>))
         }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>You can write <code>iosMain.dependencies</code> without creating iosMain: the default template from puzzle 17 already made it, and the plugin gives every template source set a name you can use in the build file.</p>
 <p>A library added to a source set <b>flows down</b> the dependsOn arrows from puzzle 18: every source set below gets it too. Ktor's core, added to commonMain once, can be used in androidMain, nativeMain, appleMain, iosMain and both iOS platform source sets. Add a library to iosMain instead, and only the iOS source sets can use it. The one library you never add is Kotlin's standard library: every source set gets it automatically.</p>
 <p>commonMain only accepts a <b>multiplatform library</b>: one published for all of commonMain's targets, with one common API that common code can call. Kotlin's coroutines, Ktor's core and SQLDelight (a library that turns the database queries you write into Kotlin functions) are multiplatform libraries. A library built for one platform only goes into that platform's source set. Ktor shows both kinds: the part that actually sends requests, which Ktor calls an engine, is per platform. ktor-client-okhttp is for Android (built on OkHttp, a library for the JVM and Android) and ktor-client-darwin for Apple's systems (Ktor's docs: it &quot;uses NSURLSession under the hood&quot;). Put the OkHttp part in commonMain and the build fails: commonMain must compile for iOS too, and that part has nothing for iOS.</p>
@@ -128,7 +132,10 @@
       <section aria-labelledby="when-it-breaks">
         <h2 id="when-it-breaks">When it breaks</h2>
 <p>The mistake this puzzle warns about doesn't always stop the build. I ran it (Kotlin 2.4.21, Ktor 3.6.1): ktor-client-core in commonMain, no engine in any source set, and a client created in common code. Every target compiled. The JVM program failed only when it ran:</p>
-<pre><code>java.lang.IllegalStateException: Failed to find HTTP client engine implementation: consider adding client engine dependency. See https://ktor.io/docs/http-client-engines.html</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">java.lang.IllegalStateException: Failed to find HTTP client engine implementation: consider adding client engine dependency. See https://ktor.io/docs/http-client-engines.html</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The compiler is happy because the client is declared in Ktor's core, which is a multiplatform library. Ktor looks for an engine only when the client is created, while the app runs. So if you forget ktor-client-darwin in iosMain, the Android build works and the first person to see the error is whoever opens the iOS app. To catch it before that, write one test in commonTest that creates a client: commonTest runs on every target, so it fails on the target that has no engine.</p>
       </section>
       <section aria-labelledby="the-analogy">

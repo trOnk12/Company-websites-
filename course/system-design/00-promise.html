@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -136,21 +137,27 @@
         <summary><span class="depth-label">Go deeper</span>Read the booking table with SQL</summary>
         <div class="depth-content">
 <p><b>SQL</b> is a language for reading and changing records in a database. A question we send to the database is called a query. Our first question is “Which drivers have B12 booked tonight?” Use the two rows you just read.</p>
-<pre><code class="language-sql">SELECT driver
-FROM bookings
-WHERE space = 'B12';</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> driver
+<span class="hljs-keyword">FROM</span> bookings
+<span class="hljs-keyword">WHERE</span> space <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;B12&#x27;</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Read the middle line first, then the last line, then the first line. This is a way to work out the answer by hand.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Line</th><th scope="col">What to do by hand</th></tr></thead><tbody><tr><th scope="row"><b>FROM</b> bookings</th><td>Start with the table named bookings. Each row gives one driver and their space.</td></tr><tr><th scope="row"><b>WHERE</b> space equals B12</th><td>Look down the Space column. Keep each row where the value is B12.</td></tr><tr><th scope="row"><b>SELECT</b> driver</th><td>From each kept row, copy just the Driver value into the answer.</td></tr></tbody></table></div>
 <p>Try this on Ben’s row. His space is B12, so keep the row and copy Ben. Then try Ada’s row. Predict the complete list and how many rows it has before you run the code.</p>
 <p>The first three lines of the runnable block build the same practice table. The first names its two columns and says their values are text. The next two add Ada and Ben. Single quotes mark text values such as 'Ada' and 'B12'. The browser starts with a fresh table every time you click “Run SQL.”</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE bookings (driver TEXT, space TEXT);
-INSERT INTO bookings VALUES ('Ada', 'B12');
-INSERT INTO bookings VALUES ('Ben', 'B12');
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> bookings (driver TEXT, space TEXT);
+<span class="hljs-keyword">INSERT INTO</span> bookings <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>);
+<span class="hljs-keyword">INSERT INTO</span> bookings <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ben&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>);
 
-SELECT driver
-FROM bookings
-WHERE space = 'B12';</code></pre>
+<span class="hljs-keyword">SELECT</span> driver
+<span class="hljs-keyword">FROM</span> bookings
+<span class="hljs-keyword">WHERE</span> space <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;B12&#x27;</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -160,10 +167,16 @@ WHERE space = 'B12';</code></pre>
 <p class="small" role="status"></p><div data-output></div></div>
 <p>Click “Run SQL” and compare the result table with your prediction. Look for both names regardless of their order. Two saved bookings for B12 tonight break the rule.</p>
 <p>Now ask the wrong question. Click “Edit SQL” and replace just the last line with this line. Predict which rows will pass the check, then click “Run SQL” again.</p>
-<pre><code class="language-sql">WHERE driver = 'B12';</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WHERE</span> driver <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;B12&#x27;</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The result has zero rows. The new check searches for a driver named B12. The two bookings are still in the setup. An empty answer can mean you asked the wrong question. Click “Restore original SQL” and run it again to see both names.</p>
 <p>Finally, change the data. If the editor is closed, click “Edit SQL” again. Imagine an example where a second space is available. Replace only the line that adds Ben’s booking with this one.</p>
-<pre><code class="language-sql">INSERT INTO bookings VALUES ('Ben', 'B13');</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">INSERT INTO</span> bookings <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ben&#x27;</span>, <span class="hljs-string">&#x27;B13&#x27;</span>);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Leave the last line alone. Predict who will appear in the answer, then run it. Ada is now the only driver it finds for B12. This time the answer changes because the data changed.</p>
 <details class="recall"><summary>Compare your two edits. Which edit changed the starting rows and which changed only the question?</summary><p>Editing Ben’s starting booking changed the rows. Changing the column in the last line changed only the question.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>

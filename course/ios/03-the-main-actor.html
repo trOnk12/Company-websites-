@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -98,11 +99,14 @@
 <p>Swift's version of a suspend function is an <b>async function</b>. Where it waits, you write <b><code>await</code></b>: at that point the function may give up its thread so other work can run on it, and later it resumes, possibly on a different thread. Like a coroutine, it reads straight down.</p>
 <p>A task is one piece of async work running, like a coroutine. Swift adds one block Kotlin doesn't have built into the language: the <b>actor</b>. An actor is an object that lets only one task at a time touch its data; other code that wants in has to <code>await</code> its turn. That rules out two threads changing the same data at once, by construction rather than by remembering to lock. One catch: &quot;one at a time&quot; holds between awaits. When a call actually suspends at an <code>await</code>, another task may come in and change the data, and when the first resumes, things may have moved on. So check your assumptions again after an <code>await</code>.</p>
 <p>The most important one is the <b>main actor</b>. It protects state and code isolated to that actor: code marked <code>@MainActor</code> always runs on the main thread, taking turns with rendering and touch handling. It's Swift's <code>Dispatchers.Main</code>. Note that <code>await</code> itself moves nothing: it frees the thread while waiting. Where <code>loadUser()</code>'s own work runs depends on which actor it belongs to, so heavy work still needs to be put off the main actor on purpose:</p>
-<pre><code class="language-swift">@MainActor
-func showProfile() async {
-    let user = await api.loadUser()   // the main thread is free while this waits
-    nameLabel.text = user.name        // back on the main actor: safe to touch the screen
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Swift</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Swift code"><code class="hljs language-swift"><span class="hljs-meta">@MainActor</span>
+<span class="hljs-keyword">func</span> <span class="hljs-title function_">showProfile</span>() <span class="hljs-keyword">async</span> {
+    <span class="hljs-keyword">let</span> user <span class="hljs-operator">=</span> <span class="hljs-keyword">await</span> api.loadUser()   <span class="hljs-comment">// the main thread is free while this waits</span>
+    nameLabel.text <span class="hljs-operator">=</span> user.name        <span class="hljs-comment">// back on the main actor: safe to touch the screen</span>
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>

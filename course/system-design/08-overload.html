@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -76,11 +77,17 @@
         <h2 id="the-problem">The problem</h2>
 <p>The booking service can finish 100 requests each second. After a concert, 120 new requests arrive each second. Its waiting queue can hold 300 requests.</p>
 <p>During the first fifteen seconds, twenty more requests arrive than finish each second:</p>
-<pre><code class="language-text">queue growth = 120 arrivals - 100 completions = 20 requests/s
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">queue growth = 120 arrivals - 100 completions = 20 requests/s
 time to fill = 300 requests ÷ 20 requests/s = 15 seconds</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The burst lasts sixty seconds. Once the queue is full, another twenty requests are refused each second:</p>
-<pre><code class="language-text">time at the full limit = 60 - 15 = 45 seconds
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">time at the full limit = 60 - 15 = 45 seconds
 refused = 45 seconds × 20 requests/s = 900 requests</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Then new traffic falls to 80 requests per second. That sounds like recovery: capacity is still 100. But clients now send 20 retry attempts per second. Total arrivals remain 100, so there is no net spare capacity to shrink the 300-request <b>backlog</b>, the accepted work not yet finished. Completed queued requests are replaced by 100 arriving attempts.</p>
       </section>
       <section aria-labelledby="see-it">
@@ -135,10 +142,16 @@ refused = 45 seconds × 20 requests/s = 900 requests</code></pre>
         <h2 id="the-building-block">The building block</h2>
 <p>Here the backlog is the queue of at most 300 requests.</p>
 <p>Use total arrivals, not only new user actions:</p>
-<pre><code class="language-text">total arrivals = new requests + retry attempts
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">total arrivals = new requests + retry attempts
 spare capacity = completion capacity - total arrivals</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>When new traffic drops to 80 and retries stop, spare capacity is twenty per second. The queue drains in fifteen seconds:</p>
-<pre><code class="language-text">300 waiting ÷ 20 spare completions/s = 15 seconds</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">300 waiting ÷ 20 spare completions/s = 15 seconds</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>When retries continue at twenty per second, total arrivals equal capacity. Spare capacity is zero. The service is no longer getting worse, but it is not recovering either. A retry intended to improve reliability has preserved the overloaded state.</p>
 <p>A <b>retry budget</b> limits retry work by attempt count or elapsed time. The client also retries only failures that may be temporary, waits longer between attempts and adds random timing so many clients do not return together. One layer should own the retry for a dependency; otherwise retries at several layers multiply.</p>
 <p>The queue limit is <b>admission control</b>: the service refuses new work when accepting it would exceed a chosen waiting bound. This protects memory and waiting time. It does not create more completion capacity. A refusal must tell the caller whether to stop, retry later or use a degraded result; otherwise immediate retries can replace every refused request.</p>
@@ -152,42 +165,45 @@ spare capacity = completion capacity - total arrivals</code></pre>
 <p>The first named block holds every assumption in one row, so each Try it change has one edit. The opening words tell SQLite that the later simulation block may use its previous row to create its next row. One repeated step:</p>
 <ol><li>starts with the queue and refused count at the end of the previous second;</li><li>chooses peak or recovery traffic and adds retries when their policy is still active;</li><li>subtracts 100 completions;</li><li>keeps the queue between zero and its limit;</li><li>adds overflow above the limit to the refused count.</li></ol>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">WITH RECURSIVE
-parameters(capacity, queue_limit, peak_rate, recovery_rate, retry_rate, peak_until, simulation_until) AS (
-  VALUES (100, 300, 120, 80, 20, 60, 120)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> <span class="hljs-keyword">RECURSIVE</span>
+parameters(capacity, queue_limit, peak_rate, recovery_rate, retry_rate, peak_until, simulation_until) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">100</span>, <span class="hljs-number">300</span>, <span class="hljs-number">120</span>, <span class="hljs-number">80</span>, <span class="hljs-number">20</span>, <span class="hljs-number">60</span>, <span class="hljs-number">120</span>)
 ),
-policy(name, retry_until) AS (
-  VALUES ('no_retries_after_peak', 60),
-         ('unbounded_retries', 120)
+policy(name, retry_until) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;no_retries_after_peak&#x27;</span>, <span class="hljs-number">60</span>),
+         (<span class="hljs-string">&#x27;unbounded_retries&#x27;</span>, <span class="hljs-number">120</span>)
 ),
-traffic(name, retry_until, second, queued, dropped) AS (
-  SELECT name, retry_until, 0, 0, 0
-  FROM policy
+traffic(name, retry_until, <span class="hljs-keyword">second</span>, queued, dropped) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">SELECT</span> name, retry_until, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>
+  <span class="hljs-keyword">FROM</span> policy
 
-  UNION ALL
+  <span class="hljs-keyword">UNION</span> <span class="hljs-keyword">ALL</span>
 
-  SELECT name,
+  <span class="hljs-keyword">SELECT</span> name,
          retry_until,
-         second + 1,
-         MIN(queue_limit, MAX(0,
+         <span class="hljs-keyword">second</span> <span class="hljs-operator">+</span> <span class="hljs-number">1</span>,
+         <span class="hljs-built_in">MIN</span>(queue_limit, <span class="hljs-built_in">MAX</span>(<span class="hljs-number">0</span>,
            queued
-           + CASE WHEN second &lt; peak_until THEN peak_rate ELSE recovery_rate END
-           + CASE WHEN second &gt;= peak_until AND second &lt; retry_until THEN retry_rate ELSE 0 END
-           - capacity
+           <span class="hljs-operator">+</span> <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> <span class="hljs-keyword">second</span> <span class="hljs-operator">&lt;</span> peak_until <span class="hljs-keyword">THEN</span> peak_rate <span class="hljs-keyword">ELSE</span> recovery_rate <span class="hljs-keyword">END</span>
+           <span class="hljs-operator">+</span> <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> <span class="hljs-keyword">second</span> <span class="hljs-operator">&gt;=</span> peak_until <span class="hljs-keyword">AND</span> <span class="hljs-keyword">second</span> <span class="hljs-operator">&lt;</span> retry_until <span class="hljs-keyword">THEN</span> retry_rate <span class="hljs-keyword">ELSE</span> <span class="hljs-number">0</span> <span class="hljs-keyword">END</span>
+           <span class="hljs-operator">-</span> capacity
          )),
-         dropped + MAX(0,
+         dropped <span class="hljs-operator">+</span> <span class="hljs-built_in">MAX</span>(<span class="hljs-number">0</span>,
            queued
-           + CASE WHEN second &lt; peak_until THEN peak_rate ELSE recovery_rate END
-           + CASE WHEN second &gt;= peak_until AND second &lt; retry_until THEN retry_rate ELSE 0 END
-           - capacity - queue_limit
+           <span class="hljs-operator">+</span> <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> <span class="hljs-keyword">second</span> <span class="hljs-operator">&lt;</span> peak_until <span class="hljs-keyword">THEN</span> peak_rate <span class="hljs-keyword">ELSE</span> recovery_rate <span class="hljs-keyword">END</span>
+           <span class="hljs-operator">+</span> <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> <span class="hljs-keyword">second</span> <span class="hljs-operator">&gt;=</span> peak_until <span class="hljs-keyword">AND</span> <span class="hljs-keyword">second</span> <span class="hljs-operator">&lt;</span> retry_until <span class="hljs-keyword">THEN</span> retry_rate <span class="hljs-keyword">ELSE</span> <span class="hljs-number">0</span> <span class="hljs-keyword">END</span>
+           <span class="hljs-operator">-</span> capacity <span class="hljs-operator">-</span> queue_limit
          )
-  FROM traffic, parameters
-  WHERE second &lt; simulation_until
+  <span class="hljs-keyword">FROM</span> traffic, parameters
+  <span class="hljs-keyword">WHERE</span> <span class="hljs-keyword">second</span> <span class="hljs-operator">&lt;</span> simulation_until
 )
-SELECT name, second, queued, dropped
-FROM traffic
-WHERE second IN (15, 60, 75, 120)
-ORDER BY name, second;</code></pre>
+<span class="hljs-keyword">SELECT</span> name, <span class="hljs-keyword">second</span>, queued, dropped
+<span class="hljs-keyword">FROM</span> traffic
+<span class="hljs-keyword">WHERE</span> <span class="hljs-keyword">second</span> <span class="hljs-keyword">IN</span> (<span class="hljs-number">15</span>, <span class="hljs-number">60</span>, <span class="hljs-number">75</span>, <span class="hljs-number">120</span>)
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> name, <span class="hljs-keyword">second</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -202,7 +218,10 @@ ORDER BY name, second;</code></pre>
         <h2 id="failure-every-layer-retries">Failure: every layer retries</h2>
 <p>Suppose the phone makes at most three attempts to the edge service. For every phone attempt, the edge service makes at most three attempts to the booking service. For every booking-service attempt, the database client makes at most three attempts.</p>
 <p>One user action can now create as many as:</p>
-<pre><code class="language-text">3 phone attempts × 3 edge-service attempts × 3 database attempts = 27 database calls</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">3 phone attempts × 3 edge-service attempts × 3 database attempts = 27 database calls</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The multiplication is a worst-case upper bound, not a prediction of normal traffic. Repair it by assigning retry ownership to the layer that understands the dependency failure, limiting attempts and elapsed time, and propagating a deadline so a lower layer does not start work after the caller has given up.</p>
       </section>
       <details class="depth-puzzle" id="go-deeper-can-this-request-finish-before-its-deadline">
@@ -210,18 +229,21 @@ ORDER BY name, second;</code></pre>
         <div class="depth-content">
 <p>A queue length bounds memory. The caller experiences time.</p>
 <p>One worker needs 100 milliseconds per request. Four requests arrive together with 250 milliseconds remaining. The first finishes at 100, the second at 200, and the third would finish at 300—after its deadline. Refusing the third and fourth requests avoids work whose answers would be discarded.</p>
-<pre><code class="language-python">def admit(arrivals_ms, service_ms, budget_ms):
-    free_at = 0
-    for arrival in arrivals_ms:
-        start = max(arrival, free_at)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">admit</span>(<span class="hljs-params">arrivals_ms, service_ms, budget_ms</span>):
+    free_at = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> arrival <span class="hljs-keyword">in</span> arrivals_ms:
+        start = <span class="hljs-built_in">max</span>(arrival, free_at)
         finish = start + service_ms
-        if finish &gt; arrival + budget_ms:
-            print(arrival, &quot;refused; worker free at&quot;, free_at)
-        else:
+        <span class="hljs-keyword">if</span> finish &gt; arrival + budget_ms:
+            <span class="hljs-built_in">print</span>(arrival, <span class="hljs-string">&quot;refused; worker free at&quot;</span>, free_at)
+        <span class="hljs-keyword">else</span>:
             free_at = finish
-            print(arrival, &quot;accepted; finishes at&quot;, finish)
+            <span class="hljs-built_in">print</span>(arrival, <span class="hljs-string">&quot;accepted; finishes at&quot;</span>, finish)
 
-admit([0, 0, 0, 0], service_ms=100, budget_ms=250)</code></pre>
+admit([<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>], service_ms=<span class="hljs-number">100</span>, budget_ms=<span class="hljs-number">250</span>)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>This estimate assumes known service time and arrival order. A real service must measure the distribution of completion times. Report accepted response time and refusals together: rejecting most requests can make the response time of the surviving requests look excellent.</p>
 <details class="recall"><summary>The worker becomes free at 200 ms. A new request arrives at 100 ms with 250 ms remaining. Can it finish?</summary><p>Yes. It starts at 200 and finishes at 300, before its deadline at 350.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
@@ -231,10 +253,13 @@ admit([0, 0, 0, 0], service_ms=100, budget_ms=250)</code></pre>
         <h2 id="try-it">Try it</h2>
 <h3>1. Prove the first full second</h3>
 <p>Replace the final result query with the query below. It asks for the earliest row at the queue limit instead of merely showing that second 15 is full.</p>
-<pre><code class="language-sql">SELECT name, MIN(second) AS first_full_second
-FROM traffic, parameters
-WHERE queued = queue_limit
-GROUP BY name;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> name, <span class="hljs-built_in">MIN</span>(<span class="hljs-keyword">second</span>) <span class="hljs-keyword">AS</span> first_full_second
+<span class="hljs-keyword">FROM</span> traffic, parameters
+<span class="hljs-keyword">WHERE</span> queued <span class="hljs-operator">=</span> queue_limit
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> name;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <h3>2. End retries earlier</h3>
 <p>In the policy values, change the unbounded retry end from 120 to 70. Predict its queue at second 75, then run: ten seconds without spare capacity leave five seconds to drain 100 requests.</p>
 <h3>3. Add one retry per second</h3>

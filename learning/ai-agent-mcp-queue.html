@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
   <title>A valid MCP result for the wrong trip – Learning – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/ai-agent-mcp-queue">
   <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
@@ -26,6 +26,7 @@
   <link rel="preload" as="font" type="font/woff2" href="../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
+  <script src="../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,10 +56,16 @@
         <h2 id="the-gap">The gap</h2>
 <p>A phone has six trips marked <b>pending</b>. Each is 7 km. The app tried to save them, waited for confirmation and timed out. A support engineer asks an AI agent which trips made it to the server. Nobody wants to resend a trip that already exists.</p>
 <p>The agent asks about <code>cedar</code>. The tool reports success. Its answer has the right shape. There is a name and a number.</p>
-<pre><code class="language-json">{&quot;op&quot;: &quot;ash&quot;, &quot;count&quot;: 1}</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;op&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ash&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;count&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">}</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><b>Would you tell the driver that cedar was saved once?</b> Take a second look at the name. The result is a perfectly good answer to a different question.</p>
 <p>Here is the line the first agent actually returned.</p>
-<pre><code class="language-text">cedar | 1 | Server confirmed one trip</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">cedar | 1 | Server confirmed one trip</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>By the time the model saw the result, the name <code>ash</code> was gone. The Python code between the tool and the model had replaced it with <code>cedar</code>.</p>
       </section>
       <section aria-labelledby="the-click">
@@ -69,8 +76,11 @@
 <ol><li><b>The agent chooses a command.</b> I gave a coding agent access instructions for a Python command-line client. It started with <code>python3 client.py list</code> to find out what it could ask for.</li><li><b>The client finds the tools.</b> It starts a local server process. The two programs agree on a protocol version. They exchange JSON messages through standard input and output. This is the <code>stdio</code> transport of the Model Context Protocol, or MCP. A <code>tools/list</code> request returns tool names, descriptions and expected inputs.</li><li><b>The agent chooses the next question.</b> It calls <code>pending</code>, gets six operation IDs, then asks <code>receipt_count</code> about each. The client sends a <code>tools/call</code> request. In this example the agent runs a shell command for every call, so each starts a new session.</li><li><b>The tool reads data.</b> Python queries the example database. I deliberately made the lookup for <code>cedar</code> return a cached answer for <code>ash</code>. This simulates a bug in the reporting path.</li><li><b>The client decides what to pass on.</b> This is where the first version destroys the evidence. The model sees only the command output. It cannot compare the IDs if the client has already made them look identical.</li></ol>
 <h3>How two mistakes become convincing answers</h3>
 <p>I wrote this deliberately faulty adapter for the comparison. After checking for an explicit tool error, it takes the requested ID and fills in zero when the count is missing.</p>
-<pre><code class="language-python">body = reply.structuredContent or {}
-return {&quot;op&quot;: expected_op, &quot;count&quot;: body.get(&quot;count&quot;, 0)}</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">body = reply.structuredContent <span class="hljs-keyword">or</span> {}
+<span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;op&quot;</span>: expected_op, <span class="hljs-string">&quot;count&quot;</span>: body.get(<span class="hljs-string">&quot;count&quot;</span>, <span class="hljs-number">0</span>)}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Now suppose the tool sends <code>{&quot;op&quot;: &quot;beech&quot;}</code>. The adapter reports zero trips. For <code>cedar</code>, it takes the answer for <code>ash</code> and reports one. Both results sound certain. Both are wrong.</p>
 <p>The distinction matters for the next action. A real zero is evidence about the snapshot. An unknown count calls for another source of evidence. Neither authorizes a blind retry. <a href="one-tap-two-trips.html">The earlier HTTP experiment</a> shows how a second request can add another 7 km.</p>
       </section>
@@ -81,37 +91,43 @@ return {&quot;op&quot;: expected_op, &quot;count&quot;: body.get(&quot;count&quo
 <p>The checked client preserved three correct counts, including the zero for <code>elm</code>. It refused three others. The tool omitted a field for <code>beech</code>, returned the wrong operation for <code>cedar</code> and failed explicitly for <code>yew</code>. Looking at the evaluator’s database tells us <code>yew</code> had no rows. The agent had no way to know that.</p>
 <h3>Make the check travel with the client</h3>
 <p>For our receipt tool the expected result has a string ID and a non-negative integer. Pydantic checks that shape. Strict mode also rejects <code>&quot;0&quot;</code> and <code>False</code> as counts. Then a separate check compares the ID with the original request.</p>
-<pre><code class="language-python">from pydantic import BaseModel, ConfigDict, Field, ValidationError
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">from</span> pydantic <span class="hljs-keyword">import</span> BaseModel, ConfigDict, Field, ValidationError
 
-class Receipt(BaseModel):
-    model_config = ConfigDict(strict=True, extra=&quot;forbid&quot;)
-    op: str
-    count: int = Field(ge=0)
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Receipt</span>(<span class="hljs-title class_ inherited__">BaseModel</span>):
+    model_config = ConfigDict(strict=<span class="hljs-literal">True</span>, extra=<span class="hljs-string">&quot;forbid&quot;</span>)
+    op: <span class="hljs-built_in">str</span>
+    count: <span class="hljs-built_in">int</span> = Field(ge=<span class="hljs-number">0</span>)
 
-def known_count(expected_op, reply):
-    if reply.isError or reply.structuredContent is None:
-        return None
-    try:
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">known_count</span>(<span class="hljs-params">expected_op, reply</span>):
+    <span class="hljs-keyword">if</span> reply.isError <span class="hljs-keyword">or</span> reply.structuredContent <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">try</span>:
         row = Receipt.model_validate(reply.structuredContent)
-    except ValidationError:
-        return None
-    if row.op != expected_op:
-        return None
-    return row.count</code></pre>
+    <span class="hljs-keyword">except</span> ValidationError:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">if</span> row.op != expected_op:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">return</span> row.count</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>That is the short version. The <a href="https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/client.py">full client</a> keeps a different reason for each failure. If you own the server, declare the precise output type there too. A schema can require an ID. Checking that it matches a particular request still needs the ID that went out.</p>
 <h3>What if the tool only returns text?</h3>
 <p>While building the example I first annotated the Python function with <code>-&gt; dict</code>. On the official Python SDK version 1.29.0 the count was present in the text content and <code>structuredContent</code> was <code>None</code>. Changing the annotation to <code>-&gt; dict[str, object]</code> produced both forms. The wider dictionary type still allowed a missing count.</p>
 <p>This behavior is documented in <a href="https://github.com/modelcontextprotocol/python-sdk/issues/3725">SDK issue 3725</a>. MCP permits a text-only success when no output schema is declared. This client explicitly requires structured data for this tool. A tool designed to return prose would need a different reader.</p>
 <h3>Try it without an AI account</h3>
 <p>Copy the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">experiment files</a> into a fresh directory. On Linux or macOS with Python 3.12, run the following.</p>
-<pre><code class="language-sh">python3.12 -m venv .venv
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python check.py &gt; actual.json
 python client.py list
-python client.py pending '{}'
-python client.py --unchecked receipt_count '{&quot;op&quot;:&quot;cedar&quot;}'
-python client.py receipt_count '{&quot;op&quot;:&quot;cedar&quot;}'</code></pre>
+python client.py pending <span class="hljs-string">&#x27;{}&#x27;</span>
+python client.py --unchecked receipt_count <span class="hljs-string">&#x27;{&quot;op&quot;:&quot;cedar&quot;}&#x27;</span>
+python client.py receipt_count <span class="hljs-string">&#x27;{&quot;op&quot;:&quot;cedar&quot;}&#x27;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The last command should report <code>Wrong operation</code> and exit with status 1. Change <code>cedar</code> to <code>elm</code> and it should return a successful zero. The <a href="https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/observed.json">recorded output</a> includes the data before and after each adapter.</p>
 <p>I also tried two changes in separate copies. I removed the ID comparison. Then, starting again from the working version, I gave a missing count a default of zero. Each change broke the test. A client that returns unknown for everything fails too.</p>
 <p><b>Limits.</b> This is a deliberately faulty snapshot and a real local MCP exchange. The example has one account and no concurrent writes. A stale answer for the right ID can still pass. The two <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp#agent-sessions">agent sessions</a> illustrate the consequence of changing the evidence. They tell us little about model quality or error rates in real apps. AI assisted with the code and writing. The repeatable check runs without a language model.</p>

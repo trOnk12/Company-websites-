@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -117,38 +118,44 @@
 <p>The trap is the chain of references. Every object knows its class (that's how <code>invokevirtual</code> found the method table in puzzle 10). Every class keeps a reference to the loader that defined it. So one object is enough:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Kept by the app</th><th scope="col">Reaches</th><th scope="col">Can the plugin's classes be unloaded?</th></tr></thead><tbody><tr><th scope="row">nothing</th><td>nothing</td><td>yes, loader and classes together</td></tr><tr><th scope="row">one Greeter object</th><td>its class, then the loader</td><td>no: none of that loader's classes</td></tr><tr><th scope="row">the loader object</th><td>the loader</td><td>no</td></tr></tbody></table></div>
 <p>This program loads Greeter with a new loader in a loop, with metaspace limited to 32 megabytes. With the argument keep, it adds each Greeter to a static list; without it, it drops each plugin at once:</p>
-<pre><code class="language-java">import java.net.URL;
-import java.net.URLClassLoader;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">import</span> java.net.URL;
+<span class="hljs-keyword">import</span> java.net.URLClassLoader;
+<span class="hljs-keyword">import</span> java.nio.file.Path;
+<span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
 
-public class Leak {
-    static final List&lt;Object&gt; kept = new ArrayList&lt;&gt;();
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Leak</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> List&lt;Object&gt; kept = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
 
-    public static void main(String[] args) throws Exception {
-        boolean keep = args.length &gt; 0 &amp;&amp; args[0].equals(&quot;keep&quot;);
-        URL[] where = { Path.of(&quot;plugin-out&quot;).toUri().toURL() };
-        int i = 0;
-        try {
-            while (i &lt; 200_000) {
-                ClassLoader loader = new URLClassLoader(where, Leak.class.getClassLoader());
-                Object greeter = loader.loadClass(&quot;Greeter&quot;).getDeclaredConstructor().newInstance();
-                if (keep) kept.add(greeter);
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">boolean</span> <span class="hljs-variable">keep</span> <span class="hljs-operator">=</span> args.length &gt; <span class="hljs-number">0</span> &amp;&amp; args[<span class="hljs-number">0</span>].equals(<span class="hljs-string">&quot;keep&quot;</span>);
+        URL[] where = { Path.of(<span class="hljs-string">&quot;plugin-out&quot;</span>).toUri().toURL() };
+        <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-keyword">while</span> (i &lt; <span class="hljs-number">200_000</span>) {
+                <span class="hljs-type">ClassLoader</span> <span class="hljs-variable">loader</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">URLClassLoader</span>(where, Leak.class.getClassLoader());
+                <span class="hljs-type">Object</span> <span class="hljs-variable">greeter</span> <span class="hljs-operator">=</span> loader.loadClass(<span class="hljs-string">&quot;Greeter&quot;</span>).getDeclaredConstructor().newInstance();
+                <span class="hljs-keyword">if</span> (keep) kept.add(greeter);
                 i++;
             }
-            System.out.println(i + &quot; plugins loaded and dropped&quot;);
-        } catch (OutOfMemoryError e) {
+            System.out.println(i + <span class="hljs-string">&quot; plugins loaded and dropped&quot;</span>);
+        } <span class="hljs-keyword">catch</span> (OutOfMemoryError e) {
             kept.clear();
-            System.out.println(&quot;after &quot; + i + &quot; plugins: &quot; + e);
+            System.out.println(<span class="hljs-string">&quot;after &quot;</span> + i + <span class="hljs-string">&quot; plugins: &quot;</span> + e);
         }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Each loop creates a new loader and a Greeter from it, with getDeclaredConstructor().newInstance() as in puzzle 14. When metaspace runs out, the catch clears the list (so the program has memory to print) and prints how far it got.</p>
-<pre><code class="language-text">$ java -XX:MaxMetaspaceSize=32m -cp . Leak keep
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -XX:MaxMetaspaceSize=32m -cp . Leak keep
 after 5310 plugins: java.lang.OutOfMemoryError: Metaspace
 $ java -XX:MaxMetaspaceSize=32m -cp . Leak
 200000 plugins loaded and dropped</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Same work, same limit. The second run loaded 200,000 copies of the class and finished, because the collector kept unloading old ones: with -Xlog:class+unload one run logged 195,033 lines like unloading class Greeter 0x00007f1b8a2c7800 (the count varies from run to run). In the first, the static list is reachable for the whole run, each Greeter reaches its class and its loader, and nothing could be unloaded.</p>
 <p>In a real server the &quot;list&quot; is rarely that obvious. Typical holders are a static cache or registry in a class the host loaded (it outlives every plugin), a listener the plugin registered with the host and never removed, a value left in a ThreadLocal of a long-lived thread, or a thread the plugin started that never ends. Each is a path from a root to one object of the plugin, and that's enough to keep the whole plugin's classes in metaspace.</p>
 <h3>The edges</h3>
@@ -161,10 +168,13 @@ $ java -XX:MaxMetaspaceSize=32m -cp . Leak
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Use plugin/Greeter.java from puzzle 14 and save Leak above as Leak.java next to the plugin folder, then:</p>
-<pre><code class="language-sh">javac -d plugin-out plugin/Greeter.java
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d plugin-out plugin/Greeter.java
 javac -d . Leak.java
-java -XX:MaxMetaspaceSize=32m -cp . Leak keep
-java -XX:MaxMetaspaceSize=32m -Xlog:class+unload -cp . Leak | head</code></pre>
+java -XX:MaxMetaspaceSize=32m -<span class="hljs-built_in">cp</span> . Leak keep
+java -XX:MaxMetaspaceSize=32m -Xlog:class+unload -<span class="hljs-built_in">cp</span> . Leak | <span class="hljs-built_in">head</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running, predict which of the two runs finishes, and what changes if the list keeps the loader instead of the Greeter.</p>
       </section>
       <section aria-labelledby="check-yourself">

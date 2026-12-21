@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -107,17 +108,20 @@
 <p>The current way is the <b>XCFramework</b>, from puzzle 12, now in full. It's a folder with one slot per platform, labelled device or simulator, each holding a framework. Apple's docs say it includes what's needed &quot;to build for multiple platforms … including Simulator builds&quot;, and &quot;the frameworks can be static or dynamic&quot; (puzzle 25). When Xcode builds the app for the simulator, it takes the simulator slot; for a real iPhone, the device slot.</p>
 <p>lipo isn't gone, though: it works inside a slot. All simulators are one platform, so if you also declare iosX64 and add it to the XCFramework (put iosX64() in the listOf below), the plugin merges the x86-64 and arm64 simulator builds with lipo into one universal binary in the simulator slot. Apple describes exactly that: &quot;The universal binary for Simulator includes slices for x86_64 and ARM64 for Apple silicon.&quot; Only device and simulator stay separate.</p>
 <p>The multiplatform plugin builds one for you:</p>
-<pre><code class="language-kotlin">import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">import</span> org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 kotlin {
-    val xcf = XCFramework()
+    <span class="hljs-keyword">val</span> xcf = XCFramework()
     listOf(iosArm64(), iosSimulatorArm64()).forEach {
         it.binaries.framework {
-            baseName = &quot;shared&quot;
-            xcf.add(this)
+            baseName = <span class="hljs-string">&quot;shared&quot;</span>
+            xcf.add(<span class="hljs-keyword">this</span>)
         }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>That adds Gradle tasks named after the XCFramework, by default the module's name: in a module called shared, <code>assembleSharedReleaseXCFramework</code> and <code>assembleSharedDebugXCFramework</code>, plus <code>assembleXCFramework</code>, which builds both. Each runs a link task for every target in it, then gathers the frameworks. The release one writes build/XCFrameworks/release/shared.xcframework. The cost is time: every target is linked, so it takes longer than building for the one platform you're running on (puzzle 30).</p>
       </section>
       <section aria-labelledby="the-analogy">

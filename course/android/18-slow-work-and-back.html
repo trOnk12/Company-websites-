@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,14 +103,17 @@
         <h2 id="the-building-block">The building block</h2>
 <p>A <b>worker thread</b> is any thread that isn't the main thread, made to do slow work: download, read a file, sort a big list. While it works, the main thread keeps drawing frames and handling touches.</p>
 <p>When the worker has the result, it doesn't touch the screen itself. It posts a small piece of code to the main thread's message queue (puzzle 16), and the main thread runs it when it gets there, like any other message:</p>
-<pre><code class="language-kotlin">val main = Handler(Looper.getMainLooper())   // a Handler for the main thread's queue
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">val</span> main = Handler(Looper.getMainLooper())   <span class="hljs-comment">// a Handler for the main thread&#x27;s queue</span>
 
 button.setOnClickListener {
-    thread {                                  // a new worker thread
-        val items = loadList()                // 2 seconds, off the main thread
-        main.post { list.show(items) }        // back on the main thread
+    thread {                                  <span class="hljs-comment">// a new worker thread</span>
+        <span class="hljs-keyword">val</span> items = loadList()                <span class="hljs-comment">// 2 seconds, off the main thread</span>
+        main.post { list.show(items) }        <span class="hljs-comment">// back on the main thread</span>
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>thread { }</code> (from Kotlin's standard library) starts a new thread that runs the code in the braces. Inside an Activity, <code>runOnUiThread { }</code> posts to the UI thread when called from a worker; when already on the UI thread it runs the action immediately.</p>
 <p>That's the whole pattern: out to a worker, back with a post. In real apps you'll write it with Kotlin coroutines, where the dispatcher and suspension points determine where each part runs; underneath, the result still comes back as a message on the main thread.</p>
       </section>

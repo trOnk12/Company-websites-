@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,10 +100,13 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>A <b>composable</b> is a Kotlin function marked <code>@Composable</code> that takes data and describes the UI for it:</p>
-<pre><code class="language-kotlin">@Composable
-fun Greeting(name: String) {
-    Text(&quot;Hello, $name&quot;)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">Greeting</span><span class="hljs-params">(name: <span class="hljs-type">String</span>)</span></span> {
+    Text(<span class="hljs-string">&quot;Hello, <span class="hljs-variable">$name</span>&quot;</span>)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>This Greeting returns Unit and creates no view objects you keep. Other composable functions can return values. It describes what the screen should look like for this <code>name</code>.</p>
 <p>When the data changes, Compose calls the function again with the new value: <b>recomposition</b>. It's smart about it: only the functions whose inputs might have changed run again; the rest are skipped, when Compose can tell their inputs are unchanged. Data that should trigger it is <b>state</b>, for example <code>var count by remember { mutableStateOf(0) }</code>; <b>remember</b> keeps that value across recompositions, so it isn't reset each time the function runs.</p>
 <p>How can the runtime know which functions showed what? That's the <b>Compose compiler plugin</b>, a part of the Kotlin compiler from puzzle 0. It rewrites every <code>@Composable</code> function, adding hidden bookkeeping so Compose can track what each call showed and skip what didn't change.</p>

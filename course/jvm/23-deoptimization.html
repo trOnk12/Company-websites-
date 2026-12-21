@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,29 +72,34 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 21 inlined Counter.next into use behind a class check, when other classes were loaded. And puzzle 11 said a class is loaded only when first needed. Put the two together:</p>
-<pre><code class="language-kotlin">open class Counter {
-    open fun next(v: Int) = v + 1
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">open</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Counter</span> {
+    <span class="hljs-keyword">open</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v + <span class="hljs-number">1</span>
 }
 
-class Loud : Counter() {
-    override fun next(v: Int) = v + 10
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Loud</span> : <span class="hljs-type">Counter</span>() {
+    <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v + <span class="hljs-number">10</span>
 }
 
-fun use(c: Counter) = c.next(1)
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">use</span><span class="hljs-params">(c: <span class="hljs-type">Counter</span>)</span></span> = c.next(<span class="hljs-number">1</span>)
 
-fun main(args: Array&lt;String&gt;) {
-    var sum = 0
-    val plain = Counter()
-    repeat(200_000) { sum += use(plain) }
-    println(&quot;phase 1 done: $sum&quot;)
-    if (args.isNotEmpty()) {
-        val loud = Loud()
-        repeat(200_000) { sum += use(loud) }
-        println(&quot;phase 2 done: $sum&quot;)
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">(args: <span class="hljs-type">Array</span>&lt;<span class="hljs-type">String</span>&gt;)</span></span> {
+    <span class="hljs-keyword">var</span> sum = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">val</span> plain = Counter()
+    repeat(<span class="hljs-number">200_000</span>) { sum += use(plain) }
+    println(<span class="hljs-string">&quot;phase 1 done: <span class="hljs-variable">$sum</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> (args.isNotEmpty()) {
+        <span class="hljs-keyword">val</span> loud = Loud()
+        repeat(<span class="hljs-number">200_000</span>) { sum += use(loud) }
+        println(<span class="hljs-string">&quot;phase 2 done: <span class="hljs-variable">$sum</span>&quot;</span>)
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>During phase 1, Loud is not loaded: nothing has needed it yet. So when C2 compiles use, Counter.next has no override anywhere in the running program. Then phase 2 creates a Loud. The compiled use is still there; what happens to it?</p>
-<pre><code class="language-text">$ java -XX:+PrintCompilation -cp out:kotlin-stdlib.jar HotKt x | grep -E &quot;HotKt::use|Loud::next|phase&quot;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -XX:+PrintCompilation -cp out:kotlin-stdlib.jar HotKt x | grep -E "HotKt::use|Loud::next|phase"
 36   34       3       HotKt::use (12 bytes)
 37   37       4       HotKt::use (12 bytes)
 37   34       3       HotKt::use (12 bytes)   made not entrant
@@ -104,6 +110,7 @@ phase 1 done: 400000
 40   43       4       Loud::next (5 bytes)
 40   41       3       Loud::next (5 bytes)   made not entrant
 phase 2 done: 2600000</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(Filtered with grep; a second run showed the same order, with use's level 4 code retired at 39 ms and recompiled in the same millisecond.) The level 4 use, compile 37, was retired just after phase 1, and a new level 4 use, compile 40, appeared. Puzzle 20's made not entrant meant &quot;replaced by a better version&quot;. This time nothing better had arrived first. Why was compile 37 thrown away?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -139,15 +146,24 @@ phase 2 done: 2600000</code></pre>
         <h2 id="the-building-block">The building block</h2>
 <p>When C2 compiled use in phase 1, it checked the classes loaded so far: Counter.next had no override. <b>Class hierarchy analysis</b> (CHA) is this check: proving from the loaded classes that an open method has exactly one version. With that proof, C2 treated c.next(1) like a call to a final method and inlined Counter's body with no class check at all. The OpenJDK wiki: virtual calls &quot;are often demoted to &quot;special&quot; invocations, if the class hierarchy permits it. A dependency is registered in case further class loading spoils things.&quot;</p>
 <p>That registered dependency is visible in the LogCompilation log, a detailed log file of every compiler event (diagnostic, so it also needs UnlockDiagnosticVMOptions). In C2's compile of use:</p>
-<pre><code class="language-text">&lt;dependency type='unique_concrete_method_4' ctxk='1389' x='1395' x2='1389' x3='1395'/&gt;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">&lt;dependency type='unique_concrete_method_4' ctxk='1389' x='1395' x2='1389' x3='1395'/&gt;
 &lt;call method='1395' count='15982' prof_factor='1.000000' inline='1'/&gt;
 &lt;inline_success reason='inline (hot)'/&gt;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The numbers are ids the log defines elsewhere: 1389 is Counter, 1395 is Counter.next. &quot;Unique concrete method&quot;: Counter.next is the only version. Then Loud is loaded, and the log continues:</p>
-<pre><code class="language-text">&lt;dependency_failed type='unique_concrete_method_4' ctxk='Counter' x='Counter next (I)I' x2='Counter' x3='Counter next (I)I' witness='Loud' stamp='0.043'/&gt;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">&lt;dependency_failed type='unique_concrete_method_4' ctxk='Counter' x='Counter next (I)I' x2='Counter' x3='Counter next (I)I' witness='Loud' stamp='0.043'/&gt;
 &lt;make_not_entrant thread='1575' compile_id='36' compiler='c2' level='4' stamp='0.043'/&gt;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(This was a separate run: here use's level 4 code is compile 36, and compile 37 is main's loop, below.) Loading Loud is the witness that breaks the assumption, and HotSpot reacts with <b>deoptimization</b>: it retires the compiled code, so no new call can enter it, and moves any call that is running in it back to the interpreter. The wiki defines it as &quot;changing an optimized stack frame to an unoptimized one&quot;, and &quot;throwing away code with invalid optimistic optimizations&quot;. A running call is converted on the spot: HotSpot rebuilds the interpreter's frame, local slots and operand stack (puzzle 1) from the compiled code's state, and the method continues from the same bytecode instruction. The same log shows one, for main's loop, which C1 had compiled with a related assumption (leaf_type: Counter has no subclass):</p>
-<pre><code class="language-text">&lt;deoptimized thread='1575' reason='constraint' pc='0x00007f0f3480df98' compile_id='37' compile_kind='osr' compiler='c1' level='3'&gt;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">&lt;deoptimized thread='1575' reason='constraint' pc='0x00007f0f3480df98' compile_id='37' compile_kind='osr' compiler='c1' level='3'&gt;
 &lt;jvms bci='95' method='HotKt main ([Ljava/lang/String;)V' bytes='167' count='1' backedge_count='200000' iicount='1'/&gt;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>jvms is the spot where the call continues: bci, the bytecode offset, 95 in main. After that the method is back at level 0, counting again (puzzle 20's red arrow). Here use was recompiled at level 4 within a millisecond, now from a profile that has met Loud.</p>
 <p>Deoptimization once is cheap: in these runs it cost well under a millisecond, and the method was recompiled. The wiki: &quot;A method may in principle be deoptimized dozens of times.&quot; Class loading is not the only thing that breaks C2's assumptions; puzzle 24 shows the ones that come from the profile.</p>
 <h3>So does final matter?</h3>
@@ -162,11 +178,14 @@ phase 2 done: 2600000</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program above as Hot.kt, then:</p>
-<pre><code class="language-sh">kotlinc Hot.kt -d out
-java -XX:+PrintCompilation -cp out:kotlinc/lib/kotlin-stdlib.jar HotKt x | grep -E &quot;HotKt::use|phase&quot;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Hot.kt -d out
+java -XX:+PrintCompilation -<span class="hljs-built_in">cp</span> out:kotlinc/lib/kotlin-stdlib.jar HotKt x | grep -E <span class="hljs-string">&quot;HotKt::use|phase&quot;</span>
 java -XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation -XX:LogFile=hot.log \
-     -cp out:kotlinc/lib/kotlin-stdlib.jar HotKt x
-grep -E &quot;dependency_failed|make_not_entrant|deoptimized&quot; hot.log</code></pre>
+     -<span class="hljs-built_in">cp</span> out:kotlinc/lib/kotlin-stdlib.jar HotKt x
+grep -E <span class="hljs-string">&quot;dependency_failed|make_not_entrant|deoptimized&quot;</span> hot.log</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Replace kotlinc/lib with the lib folder of your kotlinc. Run HotKt once without the x and predict which made not entrant line disappears.</p>
       </section>
       <section aria-labelledby="check-yourself">

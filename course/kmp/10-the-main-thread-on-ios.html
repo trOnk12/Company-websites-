@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -101,12 +102,15 @@
 <div class="table-wrap"><table><thead><tr><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Its job</th></tr></thead><tbody><tr><th scope="row">Looper</th><td><b>run loop</b></td><td>keeps the main thread alive: wait for work, handle it, wait again</td></tr><tr><th scope="row">MessageQueue</th><td><b>main queue</b></td><td>the line of tasks waiting for the main thread</td></tr><tr><th scope="row"><code>handler.post { }</code></th><td><code>DispatchQueue.main.async { }</code></td><td>add a task to that line</td></tr></tbody></table></div>
 <p>The main thread's <b>run loop</b> handles touches, timers and the tasks in the main queue, one at a time. Apple describes it as an event-processing loop that keeps the thread busy when there's work and lets it sleep when there isn't.</p>
 <p>The rule you know holds: UIKit, like Android's UI toolkit, belongs on the main thread. The difference is what happens when you break it. Android throws an exception at once. iOS usually doesn't throw: in a debug build Xcode's Main Thread Checker reports the call, and in a release build you get glitches or a rare crash far from the cause. So on iOS the rule is yours to keep. And the same consequence follows: a slow task on the main thread holds up every touch and frame behind it.</p>
-<pre><code class="language-swift">DispatchQueue.global().async {        // slow work off the main thread
-    let image = loadImage()
-    DispatchQueue.main.async {        // back to the main queue
-        imageView.image = image       // UI: main thread only
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Swift</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Swift code"><code class="hljs language-swift"><span class="hljs-type">DispatchQueue</span>.global().async {        <span class="hljs-comment">// slow work off the main thread</span>
+    <span class="hljs-keyword">let</span> image <span class="hljs-operator">=</span> loadImage()
+    <span class="hljs-type">DispatchQueue</span>.main.async {        <span class="hljs-comment">// back to the main queue</span>
+        imageView.image <span class="hljs-operator">=</span> image       <span class="hljs-comment">// UI: main thread only</span>
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>

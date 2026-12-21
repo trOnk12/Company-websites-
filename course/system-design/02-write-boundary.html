@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -134,27 +135,36 @@
         <h2 id="close-one-connection-and-look-up-the-booking">Close one connection and look up the booking</h2>
 <p>This Python 3 experiment uses SQLite, which stores the practice database in a file. A connection is the open channel a program uses to read and write the database. Read the code in three parts. The setup creates an empty table and saves it. The first connection adds one row and saves it, then closes. The second connection opens the same file and asks for that row. Predict what it prints if the first connection undoes its unfinished change by calling rollback instead of saving it.</p>
 <p>Save the code as reservation.py and run this command from the same folder. On Windows with the Python launcher, use the second command.</p>
-<pre><code class="language-sh">python3 reservation.py</code></pre>
-<pre><code class="language-sh">py -3 reservation.py</code></pre>
-<pre><code class="language-python">import sqlite3
-from pathlib import Path
-from tempfile import TemporaryDirectory
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 reservation.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">py -3 reservation.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">import</span> sqlite3
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+<span class="hljs-keyword">from</span> tempfile <span class="hljs-keyword">import</span> TemporaryDirectory
 
-with TemporaryDirectory() as directory:
-    path = Path(directory) / &quot;parking.db&quot;
+<span class="hljs-keyword">with</span> TemporaryDirectory() <span class="hljs-keyword">as</span> directory:
+    path = Path(directory) / <span class="hljs-string">&quot;parking.db&quot;</span>
     first = sqlite3.connect(path)
-    first.execute(&quot;CREATE TABLE grant_log (id TEXT PRIMARY KEY)&quot;)
+    first.execute(<span class="hljs-string">&quot;CREATE TABLE grant_log (id TEXT PRIMARY KEY)&quot;</span>)
     first.commit()
-    first.execute(&quot;INSERT INTO grant_log VALUES (?)&quot;, (&quot;ada-17&quot;,))
-    first.commit()  # Try replacing only this commit with first.rollback().
-    first.close()   # The first handler no longer has an open connection.
+    first.execute(<span class="hljs-string">&quot;INSERT INTO grant_log VALUES (?)&quot;</span>, (<span class="hljs-string">&quot;ada-17&quot;</span>,))
+    first.commit()  <span class="hljs-comment"># Try replacing only this commit with first.rollback().</span>
+    first.close()   <span class="hljs-comment"># The first handler no longer has an open connection.</span>
 
     second = sqlite3.connect(path)
     row = second.execute(
-        &quot;SELECT id FROM grant_log WHERE id = ?&quot;, (&quot;ada-17&quot;,)
+        <span class="hljs-string">&quot;SELECT id FROM grant_log WHERE id = ?&quot;</span>, (<span class="hljs-string">&quot;ada-17&quot;</span>,)
     ).fetchone()
-    print(row[0] if row else &quot;missing&quot;)
+    <span class="hljs-built_in">print</span>(row[<span class="hljs-number">0</span>] <span class="hljs-keyword">if</span> row <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;missing&quot;</span>)
     second.close()</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The second connection prints ada-17. The question mark is a placeholder for the value &quot;ada-17&quot; supplied by Python. At the marked line, replace first.commit() with first.rollback() and run again. The lookup now prints “missing.” The script uses two connections in a single Python process. Closing one connection stands in for losing access to A. The exercise checks which data survives that boundary.</p>
       </section>
       <section aria-labelledby="try-it">

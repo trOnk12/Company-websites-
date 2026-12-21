@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,19 +100,25 @@
 <p>Every process carries a UID, a user ID number, and every file records the UID of its owner and who may read or write it. On each access, the kernel compares the two. The <b>root user</b> is the user with UID 0. Linux splits root's power into pieces called <b>capabilities</b>; one of them, CAP_DAC_OVERRIDE, lets a process past file permission checks, whatever the file says. A process of root's normally holds them all, so on a Linux machine root can change any file.</p>
 <p>This is a second meaning of root. Puzzle 3's root filesystem is the top of the file tree, /; the root user is UID 0, the user at the top of the permissions. Same word, two things; in this puzzle root always means the user.</p>
 <p>Look at the container's sleep from both sides:</p>
-<pre><code>$ docker exec box id -u
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker exec box id -u
 0
-$ ps -eo user,uid,pid,cmd | grep &quot;[s]leep 1000&quot;
+$ ps -eo user,uid,pid,cmd | grep "[s]leep 1000"
 root         0  3393 sleep 1000</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>id -u</code> prints the UID of the process that runs it. Unless the image sets a user, Docker runs its program as root: 0 inside, and 0 on the host, one number, because there's no second user namespace in between. The fences of puzzles 2 to 4 keep this root from seeing the host's processes, files and network, but they don't change who it is. The moment a host file gets into the container's tree, through a host folder mounted in with docker run's <code>-v</code> option (Module 5, coming soon), the kernel checks it against UID 0. On the run behind this page, a container changed a host file that belonged to UID 1234 and that only its owner may write: no error.</p>
 <p>Docker does trim root inside a container: by default it removes many of root's capabilities, such as loading code into the kernel (Module 7, coming soon). DAC_OVERRIDE (&quot;Bypass file read, write, and execute permission checks&quot;, in Docker's list of default capabilities) is one it keeps, as the run shows. Remove it with <code>--cap-drop DAC_OVERRIDE</code>, and the same write as root gets Permission denied.</p>
 <p>A <b>user namespace</b> is the fence for user IDs. A process can have UID 0 inside one and an ordinary UID outside it. Its <b>UID map</b> says which outside UID each inside UID really is, one range per line: inside start, outside start, how many. The run behind this page made one, as the ordinary user 1000, with <code>unshare --user --map-root-user</code>:</p>
-<pre><code>$ id -u
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ id -u
 1000
 $ unshare --user --map-root-user sh -c 'id -u; cat /proc/self/uid_map; echo changed &gt; /tmp/secret/notes.txt'
 0
          0       1000          1
 sh: 1: cannot create /tmp/secret/notes.txt: Permission denied</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Inside, the shell is UID 0; the map says that 0 is 1000 outside; the kernel checks the root-only file as 1000 and refuses. Inside the namespace it is root over what the namespace owns; to the host it is user 1000.</p>
 <p>Docker can do the same for every container: its <code>userns-remap</code> setting maps each container's root to an unprivileged range of host UIDs. Docker's documentation calls it &quot;available but not enabled by default&quot;, and warns that it adds &quot;configuration complexity&quot; when a container needs host resources such as mounted folders. The simpler fix, which works with or without it, is not to run as root inside at all: start the container with <code>--user 1000</code>, or set a non-root user in the image. On the run behind this page, the same write as UID 1000 got &quot;Permission denied&quot;.</p>
       </section>
@@ -122,17 +129,26 @@ sh: 1: cannot create /tmp/secret/notes.txt: Permission denied</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>On a Linux machine with Docker, as the administrator. The first two lines make a host file that belongs to UID 1234, a user that doesn't exist on the machine, and that only its owner may write: only a process past the permission checks can change it. Before each docker run, predict whether the write succeeds.</p>
-<pre><code class="language-sh">mkdir -p /tmp/secret &amp;&amp; echo &quot;only its owner may change this&quot; &gt; /tmp/secret/notes.txt
-chown 1234:1234 /tmp/secret/notes.txt &amp;&amp; chmod 600 /tmp/secret/notes.txt
-docker run --rm -v /tmp/secret:/data alpine:3.20 sh -c 'echo changed &gt; /data/notes.txt'; cat /tmp/secret/notes.txt
-docker run --rm --cap-drop DAC_OVERRIDE -v /tmp/secret:/data alpine:3.20 sh -c 'echo again &gt; /data/notes.txt'
-docker run --rm --user 1000 -v /tmp/secret:/data alpine:3.20 sh -c 'echo again &gt; /data/notes.txt'</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh"><span class="hljs-built_in">mkdir</span> -p /tmp/secret &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;only its owner may change this&quot;</span> &gt; /tmp/secret/notes.txt
+<span class="hljs-built_in">chown</span> 1234:1234 /tmp/secret/notes.txt &amp;&amp; <span class="hljs-built_in">chmod</span> 600 /tmp/secret/notes.txt
+docker run --<span class="hljs-built_in">rm</span> -v /tmp/secret:/data alpine:3.20 sh -c <span class="hljs-string">&#x27;echo changed &gt; /data/notes.txt&#x27;</span>; <span class="hljs-built_in">cat</span> /tmp/secret/notes.txt
+docker run --<span class="hljs-built_in">rm</span> --cap-drop DAC_OVERRIDE -v /tmp/secret:/data alpine:3.20 sh -c <span class="hljs-string">&#x27;echo again &gt; /data/notes.txt&#x27;</span>
+docker run --<span class="hljs-built_in">rm</span> --user 1000 -v /tmp/secret:/data alpine:3.20 sh -c <span class="hljs-string">&#x27;echo again &gt; /data/notes.txt&#x27;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>chown 1234:1234</code> makes UID 1234 the file's owner, <code>chmod 600</code> lets only the owner read or write it, and <code>-v /tmp/secret:/data</code> mounts the host folder at /data inside. Output from the run behind this page:</p>
-<pre><code>changed
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">changed
 sh: can't create /data/notes.txt: Permission denied
 sh: can't create /data/notes.txt: Permission denied</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The first container, root with DAC_OVERRIDE, changed the file; the second, root without it, and the third, UID 1000, were refused. To try the user namespace without Docker, run the unshare command above as an ordinary user, not as root. On Ubuntu 23.10 and later, a security setting can forbid ordinary users to create user namespaces, and then unshare fails. This command lifts the restriction until the next restart:</p>
-<pre><code class="language-sh">sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh"><span class="hljs-built_in">sudo</span> sysctl -w kernel.apparmor_restrict_unprivileged_userns=0</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>

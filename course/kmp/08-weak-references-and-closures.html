@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -98,18 +99,24 @@
         <h2 id="the-building-block">The building block</h2>
 <p>A Swift class can have a <b>deinit</b>: code that runs when an instance is freed. A missing <code>deinit</code> message is the classic sign of a leak.</p>
 <p>A <b>weak reference</b> points at an object <b>without</b> adding to its count. It can't keep the object alive; when the object is freed, the weak reference becomes <code>nil</code> (Swift's <code>null</code>). Make one link in a cycle weak, and the counts can reach zero again:</p>
-<pre><code class="language-swift">class Apartment {
-    weak var tenant: Person?   // doesn't keep the person alive
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Swift</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Swift code"><code class="hljs language-swift"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Apartment</span> {
+    <span class="hljs-keyword">weak</span> <span class="hljs-keyword">var</span> tenant: <span class="hljs-type">Person</span>?   <span class="hljs-comment">// doesn&#x27;t keep the person alive</span>
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The sneakier cycle is a <b>closure</b>, Swift's lambda. A closure holds strong references to everything it uses, including <code>self</code> (Swift's <code>this</code>). If <code>self</code> stores the closure, that's a cycle:</p>
-<pre><code class="language-swift">class Screen {
-    var onTick: (() -&gt; Void)?
-    func start() {
-        onTick = { [weak self] in   // capture self weakly
-            self?.refresh()
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Swift</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Swift code"><code class="hljs language-swift"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Screen</span> {
+    <span class="hljs-keyword">var</span> onTick: (() -&gt; <span class="hljs-type">Void</span>)<span class="hljs-operator">?</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-title function_">start</span>() {
+        onTick <span class="hljs-operator">=</span> { [<span class="hljs-keyword">weak</span> <span class="hljs-keyword">self</span>] <span class="hljs-keyword">in</span>   <span class="hljs-comment">// capture self weakly</span>
+            <span class="hljs-keyword">self</span><span class="hljs-operator">?</span>.refresh()
         }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>[weak self]</code> is a capture list: it tells the closure to hold <code>self</code> weakly. Inside, <code>self</code> may already be gone, so it's optional: <code>self?.refresh()</code>.</p>
 <p>Which link should be weak? The one pointing at the object that should be allowed to go first: here, the screen.</p>
       </section>

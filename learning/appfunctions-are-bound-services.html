@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
   <title>An AppFunction is a bound service that an assistant finds through a search index – Learning – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/appfunctions-are-bound-services">
   <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
@@ -26,6 +26,7 @@
   <link rel="preload" as="font" type="font/woff2" href="../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
+  <script src="../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -87,7 +88,9 @@
         <h2 id="layer-3-a-call-crosses-two-process-boundaries">Layer 3: a call crosses two process boundaries</h2>
 <p>A process is a running program with its own memory; Android runs every app in its own process, so one app cannot reach into another's memory. Binder is Android's mechanism for calling a method on an object that lives in another process. system_server is the process where Android's core services run.</p>
 <p>An agent never talks to your app directly. Every call goes through system_server:</p>
-<pre><code>[ Assistant app, e.g. Gemini ]
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">[ Assistant app, e.g. Gemini ]
   executeAppFunction(package,
     functionId, parameters)
         |
@@ -114,6 +117,7 @@
         v
 [ system_server ] then
 [ Assistant app ]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Step by step, from the Android source (<code>AppFunctionManagerServiceImpl</code>):</p>
 <ol><li><b>The caller is checked.</b> system_server reads the caller's identity from Binder, so the caller can't lie about who it is. An app calling its own functions is always allowed. Any other caller needs <code>EXECUTE_APP_FUNCTIONS</code> or <code>EXECUTE_APP_FUNCTIONS_TRUSTED</code>.</li><li><b>The function's enabled state is checked</b> in AppSearch. Your app can switch a function off at runtime, for example until the user signs in.</li><li><b>The target service is resolved.</b> system_server looks for a service in the target package with the AppFunctionService action, and refuses one that isn't protected by <code>BIND_APP_FUNCTION_SERVICE</code>.</li><li><b>system_server binds to your service</b> with <code>BIND_AUTO_CREATE | BIND_FOREGROUND_SERVICE</code>. If your app isn't running, Android starts its process. The call arrives over Binder. Your service rejects any caller that doesn't hold <code>BIND_APP_FUNCTION_SERVICE</code>, with the message &quot;Can only be called by the system server.&quot;</li></ol>
 <p>The result travels back the same way, through a callback to system_server and then to the agent. The agent can cancel a call, and system_server passes the cancellation on to your app.</p>
@@ -123,55 +127,64 @@
       <section aria-labelledby="hands-on-how-active-was-my-dog-today">
         <h2 id="hands-on-how-active-was-my-dog-today">Hands-on: &quot;How active was my dog today?&quot;</h2>
 <p>A small dog-walk tracker that records walks. One function answers the question. This compiles against AppFunctions 1.0.0 (setup and the generated files are in the &quot;How I checked it&quot; section).</p>
-<pre><code class="language-kotlin">/** How active the dog was on one day. */
-@AppFunctionSerializable(isDescribedByKDoc = true)
-data class DayActivity(
-    /** The day this summary covers. */
-    val date: LocalDate,
-    /** Minutes the dog spent walking or running. */
-    val activeMinutes: Int,
-    /** The owner's daily goal, in active minutes. */
-    val goalMinutes: Int,
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">/** How active the dog was on one day. */</span>
+<span class="hljs-meta">@AppFunctionSerializable(isDescribedByKDoc = true)</span>
+<span class="hljs-keyword">data</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">DayActivity</span>(
+    <span class="hljs-comment">/** The day this summary covers. */</span>
+    <span class="hljs-keyword">val</span> date: LocalDate,
+    <span class="hljs-comment">/** Minutes the dog spent walking or running. */</span>
+    <span class="hljs-keyword">val</span> activeMinutes: <span class="hljs-built_in">Int</span>,
+    <span class="hljs-comment">/** The owner&#x27;s daily goal, in active minutes. */</span>
+    <span class="hljs-keyword">val</span> goalMinutes: <span class="hljs-built_in">Int</span>,
 )
 
-@AppFunctionServiceEntryPoint(
-    serviceName = &quot;DogAppFunctionService&quot;,
-    appFunctionXmlFileName = &quot;dog_functions&quot;,
-)
-abstract class BaseDogAppFunctionService : AppFunctionService() {
+<span class="hljs-meta">@AppFunctionServiceEntryPoint(
+    serviceName = <span class="hljs-string">&quot;DogAppFunctionService&quot;</span>,
+    appFunctionXmlFileName = <span class="hljs-string">&quot;dog_functions&quot;</span>,
+)</span>
+<span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">BaseDogAppFunctionService</span> : <span class="hljs-type">AppFunctionService</span>() {
 
-    /**
+    <span class="hljs-comment">/**
      * Returns how active the dog was on a given day.
      *
-     * @param date The day to summarise. Leave it out for today.
-     * @return Active minutes for that day and the owner's daily goal.
-     */
-    @AppFunctionDeclaration(isDescribedByKDoc = true)
-    suspend fun getDayActivity(date: LocalDate? = null): DayActivity {
-        val day = date ?: LocalDate.now()
-        return DayActivity(day, WalkLog.activeMinutesOn(day), goalMinutes = 60)
+     * <span class="hljs-doctag">@param</span> date The day to summarise. Leave it out for today.
+     * <span class="hljs-doctag">@return</span> Active minutes for that day and the owner&#x27;s daily goal.
+     */</span>
+    <span class="hljs-meta">@AppFunctionDeclaration(isDescribedByKDoc = true)</span>
+    <span class="hljs-keyword">suspend</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">getDayActivity</span><span class="hljs-params">(date: <span class="hljs-type">LocalDate</span>? = <span class="hljs-literal">null</span>)</span></span>: DayActivity {
+        <span class="hljs-keyword">val</span> day = date ?: LocalDate.now()
+        <span class="hljs-keyword">return</span> DayActivity(day, WalkLog.activeMinutesOn(day), goalMinutes = <span class="hljs-number">60</span>)
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>WalkLog</code> is a stand-in for the app's database (an in-memory map), and the goal of 60 minutes is an example number. In the generated XML, the parameter <code>date</code> came out as <code>isRequired=false</code> because it has a default value, and the KDoc line &quot;The day to summarise. Leave it out for today.&quot; became its description. That sentence is what tells the agent it can call the function with no arguments for &quot;today&quot;.</p>
 <p>The manifest entry, as the library's own documentation shows it:</p>
-<pre><code class="language-xml">&lt;service
-    android:name=&quot;.DogAppFunctionService&quot;
-    android:permission=&quot;android.permission.BIND_APP_FUNCTION_SERVICE&quot;
-    android:exported=&quot;true&quot;&gt;
-    &lt;property
-        android:name=&quot;android.app.appfunctions.schema&quot;
-        android:value=&quot;app_functions_schema.xsd&quot; /&gt;
-    &lt;property
-        android:name=&quot;android.app.appfunctions.v2&quot;
-        android:value=&quot;dog_functions.xml&quot; /&gt;
-    &lt;intent-filter&gt;
-        &lt;action android:name=&quot;android.app.appfunctions.AppFunctionService&quot; /&gt;
-    &lt;/intent-filter&gt;
-&lt;/service&gt;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">XML</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="XML code"><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">service</span>
+    <span class="hljs-attr">android:name</span>=<span class="hljs-string">&quot;.DogAppFunctionService&quot;</span>
+    <span class="hljs-attr">android:permission</span>=<span class="hljs-string">&quot;android.permission.BIND_APP_FUNCTION_SERVICE&quot;</span>
+    <span class="hljs-attr">android:exported</span>=<span class="hljs-string">&quot;true&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span>
+        <span class="hljs-attr">android:name</span>=<span class="hljs-string">&quot;android.app.appfunctions.schema&quot;</span>
+        <span class="hljs-attr">android:value</span>=<span class="hljs-string">&quot;app_functions_schema.xsd&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span>
+        <span class="hljs-attr">android:name</span>=<span class="hljs-string">&quot;android.app.appfunctions.v2&quot;</span>
+        <span class="hljs-attr">android:value</span>=<span class="hljs-string">&quot;dog_functions.xml&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">intent-filter</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">android:name</span>=<span class="hljs-string">&quot;android.app.appfunctions.AppFunctionService&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">intent-filter</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">service</span>&gt;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Gradle (<code>ksp</code> needs the KSP plugin):</p>
-<pre><code class="language-kotlin">implementation(&quot;androidx.appfunctions:appfunctions:1.0.0&quot;)
-ksp(&quot;androidx.appfunctions:appfunctions-compiler:1.0.0&quot;)
-implementation(&quot;org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0&quot;)</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">implementation(<span class="hljs-string">&quot;androidx.appfunctions:appfunctions:1.0.0&quot;</span>)
+ksp(<span class="hljs-string">&quot;androidx.appfunctions:appfunctions-compiler:1.0.0&quot;</span>)
+implementation(<span class="hljs-string">&quot;org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0&quot;</span>)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>I needed the last line: without it, the generated service didn't compile (<code>Unresolved reference 'CoroutineScope'</code>). The library uses coroutines internally but, in my build, they weren't on the app's compile classpath.</p>
 <p>When the user asks &quot;how active was my dog today?&quot;, the assistant finds <code>getDayActivity</code> in the index by its description, calls it with no <code>date</code>, and gets back a <code>DayActivity</code>, for example 45 of 60 minutes. It then answers in its own words. Your app never draws a screen.</p>
       </section>

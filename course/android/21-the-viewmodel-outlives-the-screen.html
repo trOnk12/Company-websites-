@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -104,12 +105,15 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>A <b>ViewModel</b> is an object made to hold one screen's data. You write it as a class built on <code>ViewModel</code>, and it can do the slow work itself, like the download:</p>
-<pre><code class="language-kotlin">class ListViewModel : ViewModel() {
-    val items = startDownload()   // starts once, when the ViewModel is created, on a worker thread (puzzle 18)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ListViewModel</span> : <span class="hljs-type">ViewModel</span>() {
+    <span class="hljs-keyword">val</span> items = startDownload()   <span class="hljs-comment">// starts once, when the ViewModel is created, on a worker thread (puzzle 18)</span>
 }
 
-// in the Activity:
-val vm: ListViewModel by viewModels()</code></pre>
+<span class="hljs-comment">// in the Activity:</span>
+<span class="hljs-keyword">val</span> vm: ListViewModel <span class="hljs-keyword">by</span> viewModels()</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The word by in that last line hands the job of finding the ViewModel to <code>viewModels()</code>, which doesn't create a new one each time. Each Activity keeps its ViewModels in a <b>ViewModelStore</b>: a small map from a name to a ViewModel. <code>viewModels()</code> looks in the store first and creates the ViewModel only if it isn't there yet.</p>
 <p>The trick is what happens to the store. When the Activity is destroyed only to be recreated, <span class="ref" tabindex="0" aria-describedby="ref-2"><code>ActivityThread</code><span class="pop" role="tooltip" id="ref-2"><span class="pop-what">When an Activity is destroyed only to be recreated, ActivityThread keeps what it hands over (including the ViewModelStore), then gives it to the new Activity in attach().</span><span class="pop-code"> 6119      if (getNonConfigInstance) {
  6120          r.lastNonConfigurationInstances = r.activity.retainNonConfigurationInstances();

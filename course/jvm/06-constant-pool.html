@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -72,13 +73,16 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 5 ended with a number too big to travel inside an instruction. Now score also reads its weight from a field:</p>
-<pre><code class="language-java">public class Score {
-    static int weight = 2;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Score</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-variable">weight</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>;
 
-    static int score(int visits, int stars) {
-        return visits * weight + stars * 100000;
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">score</span><span class="hljs-params">(<span class="hljs-type">int</span> visits, <span class="hljs-type">int</span> stars)</span> {
+        <span class="hljs-keyword">return</span> visits * weight + stars * <span class="hljs-number">100000</span>;
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>An instruction is only a few bytes long. It can't hold the text &quot;weight&quot;. It can't hold weight's memory address either, because nobody knows where weight will be in memory until the program runs. So what does the instruction that reads weight carry?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -146,7 +150,9 @@
         <h2 id="the-building-block">The building block</h2>
 <p>The one rule: an instruction that needs a name or a big number carries only an entry number. The entry describes what's needed by name, never by address.</p>
 <p>This is what javap prints for score:</p>
-<pre><code class="language-text">static int score(int, int);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">static int score(int, int);
   Code:
      0: iload_0
      1: getstatic     #7                  // Field weight:I
@@ -156,10 +162,13 @@
      8: imul
      9: iadd
     10: ireturn</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Two new instructions. <code>getstatic</code> reads a static field (one that belongs to the class, not to an object) and pushes its value. <code>ldc</code> pushes a constant. The #7 and #13 after them are entry numbers. The text after // is not in the class file: javap adds it to help you, and you are about to see where it gets it.</p>
 <h3>Following #7</h3>
 <p>The verbose option of javap prints the pool. This is part of the real output for Score:</p>
-<pre><code class="language-text">Constant pool:
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Constant pool:
    #7 = Fieldref           #8.#9          // Score.weight:I
    #8 = Class              #10            // Score
    #9 = NameAndType        #11:#12        // weight:I
@@ -167,6 +176,7 @@
   #11 = Utf8               weight
   #12 = Utf8               I
   #13 = Integer            100000</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Follow #7 the way the diagram does:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Entry</th><th scope="col">Kind</th><th scope="col">What it says</th></tr></thead><tbody><tr><th scope="row">#7</th><td>Fieldref</td><td>a field: its class is #8, its name and type are #9</td></tr><tr><th scope="row">#8</th><td>Class</td><td>a class, named by the text in #10: Score</td></tr><tr><th scope="row">#9</th><td>NameAndType</td><td>the name in #11 (weight) and the type in #12 (I)</td></tr><tr><th scope="row">#10 to #12</th><td>Utf8</td><td>pieces of text: Score, weight, I</td></tr></tbody></table></div>
 <p>The I is a <b>descriptor</b>: a type written in a short code. I means int; the first Go deeper section shows the other letters.</p>
@@ -183,8 +193,11 @@
         <div class="depth-content">
 <p>J is long. A reference to an object is L, then the class name with slashes, then a semicolon: Ljava/lang/String; is a String.</p>
 <p>A method's descriptor lists the parameter types in brackets, then the return type. The pool for Score also holds the method's own name and descriptor:</p>
-<pre><code class="language-text">  #16 = Utf8               score
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">  #16 = Utf8               score
   #17 = Utf8               (II)I</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Two I letters in brackets, then I: two ints in, an int out.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
@@ -203,21 +216,27 @@
         <summary><span class="depth-label">Go deeper</span>Why didn't my changed constant show up?</summary>
         <div class="depth-content">
 <p>A static final field with a constant value in Java, or a const val in Kotlin, is not looked up by name at all: the compiler writes its value into every class that uses it. This run shows the trap, with a class Config declaring two fields, a constant and a plain static field, and a second Score whose fixed method multiplies by base and whose live method multiplies by weight:</p>
-<pre><code class="language-java">public class Config {
-    static final int base = 2;
-    static int weight = 2;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Config</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">base</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>;
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-variable">weight</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>;
 }
 
-public class Score {
-    static int fixed(int visits) { return visits * Config.base; }
-    static int live(int visits) { return visits * Config.weight; }
-    public static void main(String[] a) { System.out.println(fixed(3) + &quot; &quot; + live(3)); }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Score</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">fixed</span><span class="hljs-params">(<span class="hljs-type">int</span> visits)</span> { <span class="hljs-keyword">return</span> visits * Config.base; }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">live</span><span class="hljs-params">(<span class="hljs-type">int</span> visits)</span> { <span class="hljs-keyword">return</span> visits * Config.weight; }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] a)</span> { System.out.println(fixed(<span class="hljs-number">3</span>) + <span class="hljs-string">&quot; &quot;</span> + live(<span class="hljs-number">3</span>)); }
 }</code></pre>
-<pre><code class="language-text">static int fixed(int);          static int live(int);
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">static int fixed(int);          static int live(int);
   0: iload_0                      0: iload_0
   1: iconst_2                     1: getstatic  #9   // Field Config.weight:I
   2: imul                         4: imul
   3: ireturn                      5: ireturn</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Both print 6 for 3 visits. Change both values in Config to 5 and recompile only Config: the program prints 6 and 15. fixed still multiplies by 2, because the 2 is inside Score's own bytecode, exactly the stale-output problem of puzzle 0. Recompile every class that uses a constant when you change it, which a full build does and a hand-copied class file doesn't.</p>
 <details class="recall"><summary>A library's Kotlin const val limit = 10 changes to 20. Your app's classes aren't recompiled. Which value do they use?</summary><p>10. The compiler copied it into your app's own bytecode, so nothing looks it up by name.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
@@ -226,8 +245,11 @@ public class Score {
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the Score class from the top of this page as Score.java, then:</p>
-<pre><code class="language-sh">javac -d out Score.java
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d out Score.java
 javap -classpath out -v Score</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Find the line for <code>getstatic</code> in score, then follow its index through the constant pool by hand before reading javap's comment.</p>
 <p>For the constant trap in the last Go deeper section, put Config.java and the second Score.java in a new folder and run javac -d out Config.java Score.java, then java -cp out Score. Change both 2s in Config to 5, run javac -d out Config.java only, and run Score again. Predict both numbers before each run.</p>
       </section>

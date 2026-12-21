@@ -2,6 +2,24 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 21 December 2026 · Readable code snippets
+
+The existing Highlight.js 11.11.1 dependency now highlights Markdown fences at
+build time in courses and Learning. Use a language identifier or `text`; no
+autodetection. `scripts/code-snippet.js` renders semantic code with existing
+secondary action/status variants, and `snippets.js` adds a local clipboard action.
+Only pages with snippets load the script; no CDN or code execution. The original
+SQL and read-path controls were kept, with their own scoped status regions.
+The Measured #004 article uses the same presentation; long agent trace logs
+keep their original layout. No course URLs or progress keys changed.
+
+Course, learning, design, automation, brand, lint and internal-link checks passed.
+All 345 code blocks in the 106 regenerated pages retained their exact text.
+Focused Chromium 131 tests passed (96/96 across desktop and both mobile profiles), including SQL, read-path and
+copy success/failure; snapshots at 320, 390 and 1100 px kept snippet overflow local.
+The pinned Playwright Chromium download was blocked; a temporary Chromium 131
+binary was used instead. Run the full suite with the pinned browser in CI.
+
 ## 21 December 2026 · Service links and the two-client booking exercise
 
 Base 63b7383. Keep the English CV and course paths in the opening section. The

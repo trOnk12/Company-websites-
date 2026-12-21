@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,7 +72,10 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 13's errors came from one class's own code. This one comes from two copies of a class. Here is an error message that looks impossible:</p>
-<pre><code class="language-text">Exception in thread &quot;main&quot; java.lang.ClassCastException: class Greeter cannot be cast to class Greeter (Greeter is in unnamed module of loader 'one' @70dea4e; Greeter is in unnamed module of loader 'app')</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Exception in thread "main" java.lang.ClassCastException: class Greeter cannot be cast to class Greeter (Greeter is in unnamed module of loader 'one' @70dea4e; Greeter is in unnamed module of loader 'app')</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The same name on both sides, compiled from one source file into one class file. It happens in programs that load plugins or run several applications side by side, such as app servers. Puzzle 11 said loading means &quot;finding a class's bytes and creating the class&quot;. Who does the finding, and how can it create the same class twice?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -109,34 +113,46 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>A <b>class loader</b> is an object, an instance of the JDK class <code>ClassLoader</code>, that finds the bytes of a class by name and asks the JVM to create the class from them. Every class remembers the loader that created it; getClassLoader() returns it. Here is a real run:</p>
-<pre><code class="language-java">System.out.println(&quot;String:  &quot; + String.class.getClassLoader());
-System.out.println(&quot;Driver:  &quot; + java.sql.Driver.class.getClassLoader());
-ClassLoader app = Loaders.class.getClassLoader();
-System.out.println(&quot;Loaders: &quot; + app);
-System.out.println(&quot;parent:  &quot; + app.getParent());
-System.out.println(&quot;parent of parent: &quot; + app.getParent().getParent());</code></pre>
-<pre><code class="language-text">String:  null
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java">System.out.println(<span class="hljs-string">&quot;String:  &quot;</span> + String.class.getClassLoader());
+System.out.println(<span class="hljs-string">&quot;Driver:  &quot;</span> + java.sql.Driver.class.getClassLoader());
+<span class="hljs-type">ClassLoader</span> <span class="hljs-variable">app</span> <span class="hljs-operator">=</span> Loaders.class.getClassLoader();
+System.out.println(<span class="hljs-string">&quot;Loaders: &quot;</span> + app);
+System.out.println(<span class="hljs-string">&quot;parent:  &quot;</span> + app.getParent());
+System.out.println(<span class="hljs-string">&quot;parent of parent: &quot;</span> + app.getParent().getParent());</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">String:  null
 Driver:  jdk.internal.loader.ClassLoaders$PlatformClassLoader@45ee12a7
 Loaders: jdk.internal.loader.ClassLoaders$AppClassLoader@639fee48
 parent:  jdk.internal.loader.ClassLoaders$PlatformClassLoader@45ee12a7
 parent of parent: null</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Three loaders come with the JDK, each the parent of the next:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Loader</th><th scope="col">Loads</th><th scope="col">Shown as</th></tr></thead><tbody><tr><th scope="row">bootstrap</th><td>the core JDK classes, such as String</td><td>null: it's part of the JVM, not a Java object</td></tr><tr><th scope="row">platform</th><td>a selected set of Java SE and JDK modules, such as java.sql (most of the JDK, java.logging included, is still bootstrap)</td><td>PlatformClassLoader</td></tr><tr><th scope="row">application (also called system)</th><td>your classes, from the <b>class path</b>: the folders and jars given with -cp</td><td>AppClassLoader</td></tr></tbody></table></div>
 <p>Every loader except bootstrap has a parent, and the rule they follow is <b>parent delegation</b>: when asked for a class, a loader first asks its parent, which asks its parent, up to bootstrap. Only if no parent has the class does the loader look in its own places. That's why your own class called String can never replace the real one: the request reaches bootstrap first, and bootstrap answers with its own.</p>
 <p>Since JDK 9 there is one shortcut. The JDK itself is split into modules (puzzle 16 shows what a module is; for now, a named group of packages), and each JDK module belongs to one of the three loaders. When the application loader is asked for a class in a package that belongs to one of those modules, it hands the request straight to that module's loader instead of walking up the chain. Strict parent-first delegation, as drawn here, is what happens for everything else: in particular, for the classes on your class path. (The platform loader replaced JDK 8's &quot;extension&quot; loader, which old articles mention.)</p>
 <p>The loader that actually created a class is its <b>defining loader</b>, and the JVM tells classes apart by name and defining loader together. In the JVM specification's words, a class &quot;is determined not by its name alone, but by a pair: its binary name (§4.2.1) and its defining loader.&quot;</p>
 <p>Now the impossible error. An app creates two loaders, one and two, each reading from a folder plugin-out, each with app as its parent:</p>
-<pre><code class="language-java">URL[] where = { Path.of(&quot;plugin-out&quot;).toUri().toURL() };
-ClassLoader one = new URLClassLoader(&quot;one&quot;, where, app);
-ClassLoader two = new URLClassLoader(&quot;two&quot;, where, app);
-Class&lt;?&gt; a = one.loadClass(&quot;Greeter&quot;);
-Class&lt;?&gt; b = two.loadClass(&quot;Greeter&quot;);
-System.out.println(a.getName() + &quot; == &quot; + b.getName() + &quot; ? &quot; + (a == b));
-Object greeter = a.getDeclaredConstructor().newInstance();
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java">URL[] where = { Path.of(<span class="hljs-string">&quot;plugin-out&quot;</span>).toUri().toURL() };
+<span class="hljs-type">ClassLoader</span> <span class="hljs-variable">one</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">URLClassLoader</span>(<span class="hljs-string">&quot;one&quot;</span>, where, app);
+<span class="hljs-type">ClassLoader</span> <span class="hljs-variable">two</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">URLClassLoader</span>(<span class="hljs-string">&quot;two&quot;</span>, where, app);
+Class&lt;?&gt; a = one.loadClass(<span class="hljs-string">&quot;Greeter&quot;</span>);
+Class&lt;?&gt; b = two.loadClass(<span class="hljs-string">&quot;Greeter&quot;</span>);
+System.out.println(a.getName() + <span class="hljs-string">&quot; == &quot;</span> + b.getName() + <span class="hljs-string">&quot; ? &quot;</span> + (a == b));
+<span class="hljs-type">Object</span> <span class="hljs-variable">greeter</span> <span class="hljs-operator">=</span> a.getDeclaredConstructor().newInstance();
 b.cast(greeter);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The last two lines create an object from a class you hold only as a Class value: getDeclaredConstructor() finds Greeter's constructor that takes no arguments, and newInstance() runs it, like new Greeter() would. b.cast(greeter) is a cast written as a method call: it checks that greeter is an instance of b's class.</p>
-<pre><code class="language-text">Greeter == Greeter ? false
-Exception in thread &quot;main&quot; java.lang.ClassCastException: Cannot cast Greeter to Greeter</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Greeter == Greeter ? false
+Exception in thread "main" java.lang.ClassCastException: Cannot cast Greeter to Greeter</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>&quot;Cannot cast Greeter to Greeter&quot; is the wording of the cast method. A cast written in code, (Greeter) obj, compiles to an instruction called <code>checkcast</code>, and the JVM's message for it is the longer one at the top of this page, which also names both defining loaders. That message came from a second program in which loader one's parent is the platform loader, so one defines its own Greeter while the code doing the cast got Greeter from app.</p>
 <p>Follow the diagram. one asks app, app asks platform, platform asks bootstrap. None of them has Greeter (plugin-out isn't on the class path), so one defines it. two does exactly the same and defines its own. Two pairs, (Greeter, one) and (Greeter, two): two classes. An object created from one's Greeter is not an instance of two's.</p>
 <p>Run the same program with plugin-out added to the class path (-cp app-out:plugin-out) and it prints Greeter == Greeter ? true, and the cast works. The delegation reached app, which now finds Greeter itself, so both one and two get app's single class. Delegation is what makes classes shared; skipping it is what makes them separate.</p>
@@ -150,14 +166,20 @@ Exception in thread &quot;main&quot; java.lang.ClassCastException: Cannot cast G
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Make two folders, plugin and app. plugin/Greeter.java holds the plugin's class:</p>
-<pre><code class="language-java">public class Greeter {
-    public String hello() { return &quot;hello&quot;; }
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Java</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Java code"><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Greeter</span> {
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">hello</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;hello&quot;</span>; }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>app/Loaders.java holds the program: the printing lines from the first listing, then the loader lines from the second, inside one main method, with these imports at the top: java.net.URL, java.net.URLClassLoader and java.nio.file.Path. Then, from the folder that holds plugin and app:</p>
-<pre><code class="language-sh">javac -d plugin-out plugin/Greeter.java
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">javac -d plugin-out plugin/Greeter.java
 javac -d app-out app/Loaders.java
-java -cp app-out Loaders
-java -cp app-out:plugin-out Loaders</code></pre>
+java -<span class="hljs-built_in">cp</span> app-out Loaders
+java -<span class="hljs-built_in">cp</span> app-out:plugin-out Loaders</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before the last command, predict the line with == and whether the cast fails.</p>
       </section>
       <section aria-labelledby="check-yourself">

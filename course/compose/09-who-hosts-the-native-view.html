@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -104,25 +105,33 @@
         <h2 id="the-building-block">The building block</h2>
 <p>A <b>hosting boundary</b> is where one UI system gives a region of the screen to another: the outer one decides where the region sits and how big it is; the inner one draws everything inside. This screen has two, in opposite directions.</p>
 <p><b>UIKit hosts Compose.</b> In the iOS source set, a Kotlin function wraps the shared screen in a view controller:</p>
-<pre><code class="language-kotlin">// iosMain, in a file named main.ios.kt
-fun MainViewController(): UIViewController =
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">// iosMain, in a file named main.ios.kt</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">MainViewController</span><span class="hljs-params">()</span></span>: UIViewController =
     ComposeUIViewController { BookmarksScreen() }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>ComposeUIViewController</code> takes a composable lambda, the start of the Composer's journey from puzzle 0, and returns a plain <code>UIViewController</code>. Swift sees the function under a generated name made from the file name, <code>Main_iosKt</code>, and uses the controller like any other:</p>
-<pre><code class="language-swift">let bookmarks = Main_iosKt.MainViewController()
-navigationController.pushViewController(bookmarks, animated: true)</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Swift</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Swift code"><code class="hljs language-swift"><span class="hljs-keyword">let</span> bookmarks <span class="hljs-operator">=</span> <span class="hljs-type">Main_iosKt</span>.<span class="hljs-type">MainViewController</span>()
+navigationController.pushViewController(bookmarks, animated: <span class="hljs-literal">true</span>)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The <code>UINavigationController</code>, UIKit's controller for a stack of screens with a back button, owns the title bar and the back swipe. Everything below the bar is Compose's: composition, layout and drawing (puzzle 5) all happen inside that one controller. A SwiftUI app does the same through <code>UIViewControllerRepresentable</code>, a small Swift wrapper whose <code>makeUIViewController</code> returns <code>Main_iosKt.MainViewController()</code>.</p>
 <p><b>Compose hosts UIKit.</b> Inside the shared screen, <code>UIKitView</code> cuts a region out of Compose's drawing and puts a real UIKit view there. It takes up to four things you'll use: <code>factory</code> creates the view, once, when the call first enters the composition; <code>modifier</code> sizes and places the region like any composable; <code>update</code> copies Compose state into the existing view; <code>onRelease</code> runs when the view leaves the composition for good, to clean up. Here is the search field, adapted from JetBrains' own example:</p>
-<pre><code class="language-kotlin">@OptIn(ExperimentalForeignApi::class)
-@Composable
-fun BookmarkSearch() {
-    var query by remember { mutableStateOf(&quot;&quot;) }
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-meta">@OptIn(ExperimentalForeignApi::class)</span>
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">BookmarkSearch</span><span class="hljs-params">()</span></span> {
+    <span class="hljs-keyword">var</span> query <span class="hljs-keyword">by</span> remember { mutableStateOf(<span class="hljs-string">&quot;&quot;</span>) }
     Column {
         UIKitView(
             factory = {
-                val field = object : UITextField(CGRectMake(0.0, 0.0, 0.0, 0.0)) {
-                    @ObjCAction
-                    fun editingChanged() {
-                        query = text ?: &quot;&quot;                  // native → Compose
+                <span class="hljs-keyword">val</span> field = <span class="hljs-keyword">object</span> : UITextField(CGRectMake(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>)) {
+                    <span class="hljs-meta">@ObjCAction</span>
+                    <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">editingChanged</span><span class="hljs-params">()</span></span> {
+                        query = text ?: <span class="hljs-string">&quot;&quot;</span>                  <span class="hljs-comment">// native → Compose</span>
                     }
                 }
                 field.addTarget(
@@ -132,15 +141,16 @@ fun BookmarkSearch() {
                 )
                 field
             },
-            modifier = Modifier.fillMaxWidth().height(44.dp),
+            modifier = Modifier.fillMaxWidth().height(<span class="hljs-number">44.</span>dp),
             update = { field -&gt;
-                if (field.text != query) field.text = query  // Compose → native
+                <span class="hljs-keyword">if</span> (field.text != query) field.text = query  <span class="hljs-comment">// Compose → native</span>
             },
             onRelease = { field -&gt; field.resignFirstResponder() },
         )
-        Button(onClick = { query = &quot;&quot; }) { Text(&quot;Clear&quot;) }
+        Button(onClick = { query = <span class="hljs-string">&quot;&quot;</span> }) { Text(<span class="hljs-string">&quot;Clear&quot;</span>) }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Follow the text both ways.</p>
 <p><b>Typing.</b> UIKit reports edits the Objective-C way: <code>addTarget</code> tells the field to call a method by name whenever its text changes (the event <code>UIControlEventEditingChanged</code>). <code>@ObjCAction</code> makes the Kotlin function <code>editingChanged</code> callable that way, from Objective-C (the KMP course, puzzle 5). It writes the field's text into <code>query</code>, which is snapshot state, so everything that read <code>query</code> is marked (puzzle 3).</p>
 <p><b>Clear.</b> The button writes <code>query = &quot;&quot;</code>. Nothing in UIKit knows. The field only changes because <code>update</code> read <code>query</code> the last time it ran: <code>UIKitView</code>'s own documentation says update is &quot;invoked once initially and then every time the state it reads changes&quot;. It's the same rule as a composable that read state, applied to a callback. So the write marks <code>update</code>, it runs, and it sets the field's text to &quot;&quot;. The <code>if</code> stops it writing the same text back into the field while the user is typing.</p>

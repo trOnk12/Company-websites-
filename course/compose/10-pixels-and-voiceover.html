@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,26 +101,32 @@
         <h2 id="the-building-block">The building block</h2>
 <p>VoiceOver can't look at pixels. It asks the app for <b>accessibility semantics</b>: a description of each element, made of a label (what it is), a role (what kind of control), a state (on or off) and the actions it supports. Compose keeps that description in its semantics tree (the KMP course, puzzle 15), and on iOS, JetBrains' docs say, &quot;semantics data produced by Compose APIs is now mapped to native objects and properties that are consumed by iOS Accessibility Services&quot;.</p>
 <p>Here is the icon as first written:</p>
-<pre><code class="language-kotlin">Icon(
-    painter = bookmarkIcon(saved),           // outline or solid picture
-    contentDescription = null,
-    modifier = Modifier.pointerInput(Unit) {
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">Icon(
+    painter = bookmarkIcon(saved),           <span class="hljs-comment">// outline or solid picture</span>
+    contentDescription = <span class="hljs-literal">null</span>,
+    modifier = Modifier.pointerInput(<span class="hljs-built_in">Unit</span>) {
         detectTapGestures { onToggle(!saved) }
     },
 )</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>pointerInput</code> with <code>detectTapGestures</code> reacts to raw touches and adds no semantics at all, and a <code>contentDescription</code> of <code>null</code> says the picture means nothing on its own. So the semantics tree has nothing here, and VoiceOver skips the icon, or can't say what it does. For VoiceOver the bookmark doesn't exist.</p>
 <p>The fix is to describe the control, not the picture:</p>
-<pre><code class="language-kotlin">Icon(
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">Icon(
     painter = bookmarkIcon(saved),
-    contentDescription = null,               // decorative: the control below speaks for it
+    contentDescription = <span class="hljs-literal">null</span>,               <span class="hljs-comment">// decorative: the control below speaks for it</span>
     modifier = Modifier
         .toggleable(
             value = saved,
             role = Role.Switch,
             onValueChange = onToggle,
         )
-        .semantics { contentDescription = &quot;Bookmark ${item.title}&quot; },
+        .semantics { contentDescription = <span class="hljs-string">&quot;Bookmark <span class="hljs-subst">${item.title}</span>&quot;</span> },
 )</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>Modifier.toggleable</code> makes the element something that is either on or off, and reacts to a tap or to an accessibility action by asking to flip it (<code>onValueChange</code>). It adds the semantics with it: a toggleable state (on or off) and a click action. <code>Role.Switch</code>, passed as its role, says what kind of control it is. The <code>semantics { }</code> block adds the label: <code>contentDescription</code>, the text a screen reader speaks for an element.</p>
 <p>What iOS receives, in Compose Multiplatform's iOS code: the label becomes the element's accessibility label; the toggleable state adds a toggle trait and the value &quot;1&quot; or &quot;0&quot;; and <code>Role.Switch</code> adds UIKit's toggle-button trait on iOS 17 and later. VoiceOver puts those together and says something like &quot;Bookmark Lake walk, switch button, on&quot;. The exact words depend on the iOS version and the user's VoiceOver settings, so check them on a device.</p>
 <p>Why a <code>contentDescription</code> of <code>null</code> on the icon? A screen reader treats a control as one element, and the label belongs to the control. If the picture also had a description, it could be read as well, or instead. Android's docs say a null description marks a graphic that is &quot;purely decorative&quot;.</p>

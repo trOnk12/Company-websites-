@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -136,21 +137,27 @@
 <ul><li>any time before 10:00 is after the cursor;</li><li>at exactly 10:00, only an ID below 8 is after it;</li><li>a time after 10:00 is before the cursor and does not belong on page two.</li></ul>
 <p>That rule selects session 7. The ID is essential because the time alone cannot distinguish sessions 9, 8 and 7.</p>
 <p>Here is the same rule in PostgreSQL. The first request omits the cursor condition. Later requests supply the last displayed time and ID.</p>
-<pre><code class="language-sql">SELECT id, started_at
-FROM sessions
-WHERE owner_id = $1
-  AND (started_at, id) &lt; ($2, $3)
-ORDER BY started_at DESC, id DESC
-LIMIT 20;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> id, started_at
+<span class="hljs-keyword">FROM</span> sessions
+<span class="hljs-keyword">WHERE</span> owner_id <span class="hljs-operator">=</span> $<span class="hljs-number">1</span>
+  <span class="hljs-keyword">AND</span> (started_at, id) <span class="hljs-operator">&lt;</span> ($<span class="hljs-number">2</span>, $<span class="hljs-number">3</span>)
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> started_at <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span>
+LIMIT <span class="hljs-number">20</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Read the query line by line:</p>
 <ul><li>The first placeholder is Ada's account. The cursor never replaces the ownership check.</li><li>The second and third placeholders are 10:00 and 8 for this example.</li><li>The pair comparison is the compact SQL form of the two bullet rules above.</li><li>The sorting line uses the same two fields in the same order as the cursor.</li><li>The final line returns at most twenty records.</li></ul>
 <p>The service response can make the contract explicit without exposing SQL to the phone:</p>
-<pre><code class="language-kotlin">data class HistoryCursor(val startedAt: Instant, val sessionId: Long)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">data</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HistoryCursor</span>(<span class="hljs-keyword">val</span> startedAt: Instant, <span class="hljs-keyword">val</span> sessionId: <span class="hljs-built_in">Long</span>)
 
-data class HistoryPage(
-    val sessions: List&lt;Session&gt;,
-    val nextCursor: HistoryCursor?
+<span class="hljs-keyword">data</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HistoryPage</span>(
+    <span class="hljs-keyword">val</span> sessions: List&lt;Session&gt;,
+    <span class="hljs-keyword">val</span> nextCursor: HistoryCursor?
 )</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The server builds the next cursor from the final returned session. If it returns no sessions, there is no next cursor.</p>
       </section>
       <section aria-labelledby="break-three-approaches">
@@ -158,31 +165,34 @@ data class HistoryPage(
 <p>Run the SQL and inspect the four result tables in order. Before running it, write these predictions:</p>
 <ol><li>Which approach repeats session 8?</li><li>Which approach loses session 7?</li><li>Which approach returns 7 exactly once?</li></ol>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE history (owner TEXT, started INTEGER, id INTEGER PRIMARY KEY);
-INSERT INTO history VALUES
-  ('Ada', 100, 9), ('Ada', 100, 8), ('Ada', 100, 7),
-  ('Ben', 100, 99);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> history (owner TEXT, started <span class="hljs-type">INTEGER</span>, id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>);
+<span class="hljs-keyword">INSERT INTO</span> history <span class="hljs-keyword">VALUES</span>
+  (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">100</span>, <span class="hljs-number">9</span>), (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">100</span>, <span class="hljs-number">8</span>), (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">100</span>, <span class="hljs-number">7</span>),
+  (<span class="hljs-string">&#x27;Ben&#x27;</span>, <span class="hljs-number">100</span>, <span class="hljs-number">99</span>);
 
--- Result 1: page one
-SELECT id AS first_page FROM history WHERE owner = 'Ada'
-ORDER BY started DESC, id DESC LIMIT 2;
+<span class="hljs-comment">-- Result 1: page one</span>
+<span class="hljs-keyword">SELECT</span> id <span class="hljs-keyword">AS</span> first_page <span class="hljs-keyword">FROM</span> history <span class="hljs-keyword">WHERE</span> owner <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span>
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> started <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span> LIMIT <span class="hljs-number">2</span>;
 
--- A newer row arrives after page one was delivered.
-INSERT INTO history VALUES ('Ada', 101, 10);
+<span class="hljs-comment">-- A newer row arrives after page one was delivered.</span>
+<span class="hljs-keyword">INSERT INTO</span> history <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">101</span>, <span class="hljs-number">10</span>);
 
--- Result 2: skip two rows in the current list
-SELECT id AS offset_page FROM history WHERE owner = 'Ada'
-ORDER BY started DESC, id DESC LIMIT 2 OFFSET 2;
+<span class="hljs-comment">-- Result 2: skip two rows in the current list</span>
+<span class="hljs-keyword">SELECT</span> id <span class="hljs-keyword">AS</span> offset_page <span class="hljs-keyword">FROM</span> history <span class="hljs-keyword">WHERE</span> owner <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span>
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> started <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span> LIMIT <span class="hljs-number">2</span> <span class="hljs-keyword">OFFSET</span> <span class="hljs-number">2</span>;
 
--- Result 3: save only the time
-SELECT id AS time_only_page FROM history
-WHERE owner = 'Ada' AND started &lt; 100
-ORDER BY started DESC, id DESC LIMIT 2;
+<span class="hljs-comment">-- Result 3: save only the time</span>
+<span class="hljs-keyword">SELECT</span> id <span class="hljs-keyword">AS</span> time_only_page <span class="hljs-keyword">FROM</span> history
+<span class="hljs-keyword">WHERE</span> owner <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span> <span class="hljs-keyword">AND</span> started <span class="hljs-operator">&lt;</span> <span class="hljs-number">100</span>
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> started <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span> LIMIT <span class="hljs-number">2</span>;
 
--- Result 4: save the complete position
-SELECT id AS pair_cursor_page FROM history
-WHERE owner = 'Ada' AND (started, id) &lt; (100, 8)
-ORDER BY started DESC, id DESC LIMIT 2;</code></pre>
+<span class="hljs-comment">-- Result 4: save the complete position</span>
+<span class="hljs-keyword">SELECT</span> id <span class="hljs-keyword">AS</span> pair_cursor_page <span class="hljs-keyword">FROM</span> history
+<span class="hljs-keyword">WHERE</span> owner <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span> <span class="hljs-keyword">AND</span> (started, id) <span class="hljs-operator">&lt;</span> (<span class="hljs-number">100</span>, <span class="hljs-number">8</span>)
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> started <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span> LIMIT <span class="hljs-number">2</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -194,7 +204,10 @@ ORDER BY started DESC, id DESC LIMIT 2;</code></pre>
 <p>The cursor does not freeze the list. It only gives the next request a stable place from which to continue.</p>
 <h3>Failure: change a field that defines the position</h3>
 <p>Choose “Move session 7 to a newer time” in the diagram. Then replace only the insert of session 10 in the SQL exercise with:</p>
-<pre><code class="language-sql">UPDATE history SET started = 101 WHERE id = 7;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">UPDATE</span> history <span class="hljs-keyword">SET</span> started <span class="hljs-operator">=</span> <span class="hljs-number">101</span> <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">7</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Page one was already delivered. Session 7 now moves above its saved boundary. The cursor query returns no rows, so Ada misses 7 during this walk.</p>
 <p>Use ordering fields that do not change after creation. If the product requires an exact export of all rows that existed at one instant, a moving-list cursor is the wrong promise; create a fixed snapshot—a stored view of the rows as they existed at one moment—and define how long it lives.</p>
       </section>
@@ -206,24 +219,27 @@ ORDER BY started DESC, id DESC LIMIT 2;</code></pre>
 <p>A <b>query plan</b> is the database's proposed route to the answer. It is not a timing result. In the output below, the first plan reports a table scan and a temporary sorting structure. The second reports a search through the named index and no separate sort.</p>
 <p>Predict before running: both page results should be <b>7</b>, but only the first plan should contain a separate sort.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE history (
-  id INTEGER PRIMARY KEY, owner TEXT NOT NULL, started INTEGER NOT NULL
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> history (
+  id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">PRIMARY KEY</span>, owner TEXT <span class="hljs-keyword">NOT NULL</span>, started <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span>
 );
-INSERT INTO history VALUES
-  (9, 'Ada', 100), (8, 'Ada', 100), (7, 'Ada', 100),
-  (99, 'Ben', 100), (10, 'Ada', 101);
-CREATE TEMP VIEW next_page AS
-  SELECT id FROM history
-  WHERE owner = 'Ada' AND (started, id) &lt; (100, 8)
-  ORDER BY started DESC, id DESC LIMIT 2;
+<span class="hljs-keyword">INSERT INTO</span> history <span class="hljs-keyword">VALUES</span>
+  (<span class="hljs-number">9</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">100</span>), (<span class="hljs-number">8</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">100</span>), (<span class="hljs-number">7</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">100</span>),
+  (<span class="hljs-number">99</span>, <span class="hljs-string">&#x27;Ben&#x27;</span>, <span class="hljs-number">100</span>), (<span class="hljs-number">10</span>, <span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">101</span>);
+<span class="hljs-keyword">CREATE</span> TEMP <span class="hljs-keyword">VIEW</span> next_page <span class="hljs-keyword">AS</span>
+  <span class="hljs-keyword">SELECT</span> id <span class="hljs-keyword">FROM</span> history
+  <span class="hljs-keyword">WHERE</span> owner <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Ada&#x27;</span> <span class="hljs-keyword">AND</span> (started, id) <span class="hljs-operator">&lt;</span> (<span class="hljs-number">100</span>, <span class="hljs-number">8</span>)
+  <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> started <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span> LIMIT <span class="hljs-number">2</span>;
 
-EXPLAIN QUERY PLAN SELECT * FROM next_page;
-SELECT * FROM next_page;
+EXPLAIN QUERY PLAN <span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> next_page;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> next_page;
 
-CREATE INDEX by_driver_time_id
-  ON history(owner, started DESC, id DESC);
-EXPLAIN QUERY PLAN SELECT * FROM next_page;
-SELECT * FROM next_page;</code></pre>
+<span class="hljs-keyword">CREATE</span> INDEX by_driver_time_id
+  <span class="hljs-keyword">ON</span> history(owner, started <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span>);
+EXPLAIN QUERY PLAN <span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> next_page;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> next_page;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -235,7 +251,10 @@ SELECT * FROM next_page;</code></pre>
 <p>Now edit only the index definition so it contains the owner field and nothing else. The page remains 7, but the separate sort returns: finding Ada's records is not the same as having them in the required order.</p>
 <h3>Measure the trade-off, not just the faster read</h3>
 <p>Download <a href="/labs/parking-design/history.py">the history measurement</a> and run:</p>
-<pre><code class="language-sh">python3 history.py</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 history.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>It creates 20,000 records three times: without a secondary index, with an owner-only index and with the full owner/time/ID index. It verifies that every version returns the same five IDs. It then counts SQLite virtual-machine instructions for the read and for the next 100 writes, and reports allocated database bytes.</p>
 <p>On SQLite 3.53.1, the full index reduced the page read from 210,029 to 128 instructions, while the 100 writes rose from 1,406 to 2,206. These are instructions, not milliseconds or rows visited, and another SQLite version can differ. Before keeping the index in production, measure representative page response time, write response time, storage and the real read-to-write ratio.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>

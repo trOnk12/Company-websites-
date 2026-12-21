@@ -2,7 +2,7 @@
 'use strict';
 
 // Builds the learning log from _learning/*.md into learning/*.html and updates sitemap.xml.
-// No dependencies: it supports only the small Markdown subset the cards use, and fails
+// Deliberately small Markdown parser; Highlight.js colours code at build time. It fails
 // loudly on anything it would get wrong.
 //
 //   node scripts/build-learning.js           write the pages
@@ -132,7 +132,7 @@ function renderBlocks(blocks, ctx, { recall = false } = {}) {
   return blocks.map(b => {
     if (b.type === 'p') return `<p>${inline(b.text, ctx)}</p>`;
     if (b.type === 'h3') return `<h3>${inline(b.text, ctx)}</h3>`;
-    if (b.type === 'code') return `<pre><code${b.lang ? ` class="language-${esc(b.lang)}"` : ''}>${esc(b.text)}</code></pre>`;
+    if (b.type === 'code') return require('./code-snippet').renderSnippet(b.text, b.lang);
     if (b.type === 'table') return `<div class="table-wrap"><table><thead><tr>${b.head.map(h => `<th scope="col">${inline(h, ctx)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map((c, k) => k === 0 ? `<th scope="row">${inline(c, ctx)}</th>` : `<td>${inline(c, ctx)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     if (recall) {
       // "Question::Answer" — the same syntax Obsidian's Spaced Repetition plugin reads.
@@ -178,6 +178,8 @@ function checkCard(card, terms) {
 const FAVICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>`;
 
 function page({ alternates = {}, archive = false, title, description, canonical, body, imageWidth = 1200, imageHeight = 630, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
+  const snippets = body.includes('data-code-snippet');
+  const scripts = [...(script ? [].concat(script) : []), ...(snippets ? [base + 'snippets.js'] : [])];
   const nav = [['Work', `${base}#work`], ['AI', `${base}#ai`], ['Courses', `${base}course/`], ['Learning', `${base}learning/`], ['Contact', `${base}#contact`]]
     .map(([n, h]) => `<li><a href="${h}"${n.toLowerCase() === current ? ' aria-current="page"' : ''}>${n}</a></li>`).join('\n          ');
   const header = portalHeader || `<header class="site-header">
@@ -210,13 +212,13 @@ function page({ alternates = {}, archive = false, title, description, canonical,
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src ${script ? "'self'" : "'none'"}; style-src 'self'; font-src 'self'; img-src 'self' data: ${GOATCOUNTER}; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src ${scripts.length ? "'self'" : "'none'"}; style-src 'self'; font-src 'self'; img-src 'self' data: ${GOATCOUNTER}; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
   <title>${esc(title)}</title>
   <link rel="canonical" href="${canonical}">${Object.entries(alternates).map(([code, url]) => `\n  <link rel="alternate" hreflang="${esc(code)}" href="${esc(url)}">`).join('')}
 ${feed ? `  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="${base}learning/feed.xml">\n` : ''}  <link rel="icon" href="${FAVICON}">
   <link rel="preload" as="font" type="font/woff2" href="${base}fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="${base}fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="${base}style.css${styleVersion ? `?v=${encodeURIComponent(styleVersion)}` : ''}">${styles.map(href => `\n  <link rel="stylesheet" href="${esc(href)}">`).join('')}${script ? [].concat(script).map(src => `\n  <script src="${src}" defer></script>`).join('') : ''}
+  <link rel="stylesheet" href="${base}style.css${styleVersion ? `?v=${encodeURIComponent(styleVersion)}` : ''}">${styles.map(href => `\n  <link rel="stylesheet" href="${esc(href)}">`).join('')}${scripts.map(src => `\n  <script src="${src}" defer></script>`).join('')}
 </head>
 <body${portalHeader ? ' class="portal-ui"' : ''}>
   <a class="skip-link" href="#main">${lang === 'pl' ? 'Przejdź do treści' : lang === 'nl' ? 'Naar de inhoud' : 'Skip to content'}</a>

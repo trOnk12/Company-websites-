@@ -7,12 +7,12 @@ for (const exercise of document.querySelectorAll('[data-sql-exercise]')) {
   const edit = controls.querySelector('[data-edit]');
   const reset = controls.querySelector('[data-reset]');
   const output = exercise.querySelector('[data-output]');
-  const status = exercise.querySelector('[role="status"]');
+  const status = exercise.querySelector(':scope > [role="status"]');
 
   controls.hidden = false;
   editor.value = original;
   edit.onclick = () => {
-    exercise.querySelector('pre').hidden = true;
+    exercise.querySelector('[data-code-snippet]').hidden = true;
     editor.parentElement.hidden = false;
     edit.hidden = true;
     reset.hidden = false;

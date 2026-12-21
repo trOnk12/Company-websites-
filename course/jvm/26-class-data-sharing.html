@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -72,19 +73,25 @@
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 11 said a class is loaded, linked and initialized the first time code needs it, and puzzle 17 that its metadata is built in metaspace. A JVM does all of that again in every run, for the same classes, and then warms up again (puzzle 25). For a server that runs for weeks it hardly matters. For a command-line tool, a test run, or a container that is started for each request, startup is most of the run.</p>
 <p>This Kotlin program sorts three bookmarks; kotlinc packed it and the Kotlin standard library into start.jar:</p>
-<pre><code class="language-kotlin">data class Bookmark(val url: String, val visits: Int)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">data</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Bookmark</span>(<span class="hljs-keyword">val</span> url: String, <span class="hljs-keyword">val</span> visits: <span class="hljs-built_in">Int</span>)
 
-fun main() {
-    val bookmarks = listOf(Bookmark(&quot;a.dev&quot;, 3), Bookmark(&quot;b.dev&quot;, 7), Bookmark(&quot;c.dev&quot;, 1))
-    val top = bookmarks.sortedByDescending { it.visits }.map { it.url }
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+    <span class="hljs-keyword">val</span> bookmarks = listOf(Bookmark(<span class="hljs-string">&quot;a.dev&quot;</span>, <span class="hljs-number">3</span>), Bookmark(<span class="hljs-string">&quot;b.dev&quot;</span>, <span class="hljs-number">7</span>), Bookmark(<span class="hljs-string">&quot;c.dev&quot;</span>, <span class="hljs-number">1</span>))
+    <span class="hljs-keyword">val</span> top = bookmarks.sortedByDescending { it.visits }.map { it.url }
     println(top.joinToString())
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The -Xlog:class+load option prints one line per loaded class and says where it came from:</p>
-<pre><code class="language-text">$ java -Xlog:class+load -jar start.jar
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -Xlog:class+load -jar start.jar
 …
 [0.034s][info][class,load] StartKt source: file:/…/start.jar
 [0.034s][info][class,load] Bookmark source: file:/…/start.jar
 …</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Counting the lines: 597 classes came from a source called &quot;shared objects file&quot;, 41 from start.jar and 6 from jrt:/java.base, the JDK's own module file. With the -Xshare:off option, all 681 loaded classes came from class files: 640 of the JDK's own and 41 from start.jar. What is the shared objects file, and what does it save?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -125,27 +132,36 @@ fun main() {
 <p>Loading a class from a class file means reading its bytes from a jar, parsing them, and building the class's metadata in metaspace, before linking (puzzles 11 and 17). The result is the same in every run of the same program. <b>Class data sharing</b> (CDS) skips that work: HotSpot maps a prepared archive file into memory, and the classes in it are already in the form HotSpot keeps them. That file is a <b>CDS archive</b>. JEP 310: classes are &quot;pre-processed into a shared archive file that can then be memory-mapped at runtime to reduce startup time&quot;.</p>
 <p>Since JDK 12 the JDK ships one (JEP 341): the java manual says it &quot;contains about 1300 core library classes that are used by most applications&quot;, in lib/server/classes.jsa. That's the &quot;shared objects file&quot; the 597 classes came from. Your own classes and the Kotlin library aren't in it: those 41 still come from the jar.</p>
 <p>You can archive them too. Run the program once with ArchiveClassesAtExit; when it exits, HotSpot writes every class it loaded that isn't in the JDK's archive into a new one (JEP 350, JDK 13). That run is a <b>training run</b>: a run whose only purpose is to record what a later archive should contain.</p>
-<pre><code class="language-text">$ java -XX:ArchiveClassesAtExit=app.jsa -jar start.jar
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -XX:ArchiveClassesAtExit=app.jsa -jar start.jar
 b.dev, a.dev, c.dev
 $ java -XX:SharedArchiveFile=app.jsa -Xlog:class+load -jar start.jar
 …
 [0.035s][info][class,load] StartKt source: shared objects file (top)
 [0.035s][info][class,load] Bookmark source: shared objects file (top)
 …</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>All 635 loaded classes now came from archives, none from the jar or the JDK's module file (in two runs); (top) marks the app's archive, which sits on top of the JDK's. The time to start, run and exit, as the median of 21 runs, in two rounds:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Classes parsed at startup (JDK + jar)</th><th scope="col">Round 1</th><th scope="col">Round 2</th></tr></thead><tbody><tr><th scope="row">-Xshare:off</th><td>681</td><td>95 ms</td><td>97 ms</td></tr><tr><th scope="row">default (JDK's archive)</th><td>47</td><td>75 ms</td><td>67 ms</td></tr><tr><th scope="row">SharedArchiveFile=app.jsa</th><td>0</td><td>45 ms</td><td>47 ms</td></tr></tbody></table></div>
 <p>Half the startup time of this program was loading classes. The rest, interpreting and warming up, an archive of classes doesn't touch. That's what the newer <b>AOT cache</b> goes after. JDK 24 (JEP 483) introduced it: an archive that stores classes &quot;in a loaded and linked state&quot;, created from a training run in two steps:</p>
-<pre><code class="language-sh">java -XX:AOTMode=record -XX:AOTConfiguration=app.aotconf -cp start.jar StartKt
-java -XX:AOTMode=create -XX:AOTConfiguration=app.aotconf -XX:AOTCache=app.aot -cp start.jar
-java -XX:AOTCache=app.aot -cp start.jar StartKt
-java -XX:AOTCacheOutput=app.aot -cp start.jar StartKt   # JDK 25: the first two steps in one</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">java -XX:AOTMode=record -XX:AOTConfiguration=app.aotconf -<span class="hljs-built_in">cp</span> start.jar StartKt
+java -XX:AOTMode=create -XX:AOTConfiguration=app.aotconf -XX:AOTCache=app.aot -<span class="hljs-built_in">cp</span> start.jar
+java -XX:AOTCache=app.aot -<span class="hljs-built_in">cp</span> start.jar StartKt
+java -XX:AOTCacheOutput=app.aot -<span class="hljs-built_in">cp</span> start.jar StartKt   <span class="hljs-comment"># JDK 25: the first two steps in one</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>JDK 25 made it one step (JEP 514, the AOTCacheOutput option, last line below) and added the method profiles from the training run (JEP 515), so that C2 can start &quot;immediately upon application startup, rather than having to wait for profiles to be collected&quot; (puzzle 20). JEP 483 reports a 42% faster start for its examples; JEP 515 a further 19% for one program. JDK 28, due in March 2027, is to store compiled machine code in the cache as well (JEP 544, ahead-of-time code compilation). The course's reviewer ran this program on JDK 25.0.5.1: the cache was 11.7 megabytes, and the medians of 11 runs were 98 ms with -Xshare:off, 53 ms with the default archive, 30 ms with the AOT cache, and 25 ms with an app archive from ArchiveClassesAtExit. For a program this short, warm-up hardly matters, so the cache's extra content doesn't show; JDK 28's numbers are the JEP's own.</p>
 <h3>The archive must match</h3>
 <p>It's only valid for the same JDK and a compatible class path. Appending entries after the training class path is allowed (-cp start.jar:extra still used the archive here); changing or prepending is not. Run the app's archive with an extra folder in front of the class path and HotSpot quietly ignores it:</p>
-<pre><code class="language-text">$ java -XX:SharedArchiveFile=app.jsa -cp extra:start.jar StartKt
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -XX:SharedArchiveFile=app.jsa -cp extra:start.jar StartKt
 [0.011s][warning][cds] shared class paths mismatch (hint: enable -Xlog:class+path=info to diagnose the failure)
 [0.011s][warning][cds,dynamic] Unable to use shared archive. The top archive failed to load: app.jsa
 b.dev, a.dev, c.dev</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The program still runs, just without the archive. Rebuilding the jar has the same effect: in this run, touching start.jar made HotSpot print &quot;start.jar timestamp has changed.&quot; and load Bookmark from the jar again. So recreate the archive with every build. With -Xshare:on the same mismatch is an error, and the JVM stops before main runs. JEP 310 recommends testing with on and running production with the default, auto.</p>
 <h3>The edges</h3>
 <ul><li><em>The training run decides what's in it.</em> JEP 483: &quot;an AOT cache only helps insofar as the training run does similar things as production runs.&quot; Classes the training run never loaded still come from the jar.</li><li><em>AOT cache limits.</em> JEP 483: &quot;Class paths must contain only JAR files&quot;, and a later run may only append entries to the training class path. The Z garbage collector can use the cache only from JDK 26 (JEP 516). JDK 27 renamed the AOTMode value on, which makes an unusable cache an error, to required.</li><li><em>Archives are bigger than jars.</em> The java manual: &quot;about 2 to 5 times larger than classes stored in JAR files&quot;. app.jsa was 1.9 megabytes here.</li><li><em>Android</em> solves startup differently: dex2oat compiles ahead of time, and a Baseline Profile ships the profile with the app (puzzle 18).</li></ul>
@@ -157,16 +173,22 @@ b.dev, a.dev, c.dev</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the program as Start.kt, then:</p>
-<pre><code class="language-sh">kotlinc Start.kt -include-runtime -d start.jar
-java -Xlog:class+load -jar start.jar | grep -c &quot;shared objects file&quot;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Start.kt -include-runtime -d start.jar
+java -Xlog:class+load -jar start.jar | grep -c <span class="hljs-string">&quot;shared objects file&quot;</span>
 java -XX:ArchiveClassesAtExit=app.jsa -jar start.jar
-java -XX:SharedArchiveFile=app.jsa -Xlog:class+load -jar start.jar | grep &quot;Bookmark&quot;
-time java -Xshare:off -jar start.jar
-time java -XX:SharedArchiveFile=app.jsa -jar start.jar</code></pre>
+java -XX:SharedArchiveFile=app.jsa -Xlog:class+load -jar start.jar | grep <span class="hljs-string">&quot;Bookmark&quot;</span>
+<span class="hljs-keyword">time</span> java -Xshare:off -jar start.jar
+<span class="hljs-keyword">time</span> java -XX:SharedArchiveFile=app.jsa -jar start.jar</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The older way to make an app archive, a static one that replaces the JDK's, takes two runs: one that writes the class list, and -Xshare:dump. In this run its median was 41 and 38 ms:</p>
-<pre><code class="language-sh">java -XX:DumpLoadedClassList=classes.lst -jar start.jar
-java -Xshare:dump -XX:SharedClassListFile=classes.lst -XX:SharedArchiveFile=static.jsa -cp start.jar
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">java -XX:DumpLoadedClassList=classes.lst -jar start.jar
+java -Xshare:dump -XX:SharedClassListFile=classes.lst -XX:SharedArchiveFile=static.jsa -<span class="hljs-built_in">cp</span> start.jar
 java -XX:SharedArchiveFile=static.jsa -jar start.jar</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Before running the last two, predict which one is faster, and by about how much. Run each several times; single timings vary.</p>
       </section>
       <section aria-labelledby="check-yourself">

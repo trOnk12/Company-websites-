@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,8 +72,13 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 23's assumption came from the loaded classes. Most of C2's other guesses come from the method profile of puzzle 20: how often each branch went each way. This function has two paths:</p>
-<pre><code class="language-kotlin">fun label(score: Int): Int = if (score &lt; 0) -1 else score * 2</code></pre>
-<pre><code class="language-text">public static final int label(int);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">label</span><span class="hljs-params">(score: <span class="hljs-type">Int</span>)</span></span>: <span class="hljs-built_in">Int</span> = <span class="hljs-keyword">if</span> (score &lt; <span class="hljs-number">0</span>) -<span class="hljs-number">1</span> <span class="hljs-keyword">else</span> score * <span class="hljs-number">2</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">public static final int label(int);
   Code:
      0: iload_0
      1: ifge          8
@@ -82,10 +88,14 @@
      9: iconst_2
     10: imul
     11: ireturn</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>ifge 8 jumps to offset 8 when the value is 0 or more. A program calls label 500,000 times with scores 0 to 99,999, so the jump is taken every time, and then once with -5. The LogCompilation log (puzzle 23) shows what C2 learned from the profile when it compiled label:</p>
-<pre><code class="language-text">&lt;bc code='156' bci='1'/&gt;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">&lt;bc code='156' bci='1'/&gt;
 &lt;branch target_bci='8' taken='199489' not_taken='0' cnt='199489.000000' prob='always'/&gt;
 &lt;uncommon_trap bci='1' reason='unstable_if' action='reinterpret' debug_id='0' comment='taken always'/&gt;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Taken 199,489 times, not taken never. So what did C2 compile for the -1 path, and what happens when -5 arrives?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -127,16 +137,25 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>C2 doesn't compile code for cases the profile never saw. It compiles an <b>uncommon trap</b> there instead: a spot that deoptimizes the method if it's ever reached. The OpenJDK wiki: &quot;The compiler may stub out an untaken branch and deoptimize if it is ever taken.&quot; The compiled label is smaller and simpler than the bytecode, and the -1 path exists only in the interpreter. When -5 arrives:</p>
-<pre><code class="language-text">only positive scores: 49999500000
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">only positive scores: 49999500000
 276    9       4       BranchKt::label (12 bytes)   made not entrant
 one negative score: 49999499999</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>and LogCompilation names the reason:</p>
-<pre><code class="language-text">&lt;uncommon_trap thread='2905' reason='unstable_if' action='reinterpret' debug_id='0' compile_id='9' compiler='c2' level='4' stamp='0.279'&gt;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">&lt;uncommon_trap thread='2905' reason='unstable_if' action='reinterpret' debug_id='0' compile_id='9' compiler='c2' level='4' stamp='0.279'&gt;
 &lt;jvms bci='1' method='BranchKt label (I)I' bytes='12' count='202868' iicount='202868'/&gt;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>unstable_if is HotSpot's name for &quot;a branch predicted always false was taken&quot; (its source's comment). The call carries on in the interpreter, which runs iconst_m1 and returns -1: the result is still right. label goes back to level 0, and since the program ends right after, no new level 4 line appears.</p>
 <p>Puzzle 21's class check works the same way. Change Hot.kt from puzzle 23 so that main creates one Loud before phase 1 and never passes it: now CHA can't prove anything, so C2 inlines Counter's body behind a class check, from a type profile that has only met Counter. In phase 2 the first Loud fails the check:</p>
-<pre><code class="language-text">&lt;uncommon_trap thread='11627' reason='class_check' action='maybe_recompile' debug_id='0' compile_id='36' compiler='c2' level='4' stamp='0.041'&gt;
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">&lt;uncommon_trap thread='11627' reason='class_check' action='maybe_recompile' debug_id='0' compile_id='36' compiler='c2' level='4' stamp='0.041'&gt;
 &lt;jvms bci='8' method='HotKt use (LCounter;)I' bytes='12' count='294460' iicount='294460'/&gt;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>class_check is &quot;saw unexpected object class&quot;, at offset 8, the <code>invokevirtual</code> of next. In two of three runs the log showed these traps; in the third, use had not reached C2 before phase 2, so there was nothing to deoptimize.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Assumption C2 made</th><th scope="col">Based on</th><th scope="col">What breaks it</th></tr></thead><tbody><tr><th scope="row">this open method has one version</th><td>the loaded classes (CHA, puzzle 23)</td><td>loading a class that overrides it</td></tr><tr><th scope="row">this branch is never taken</th><td>the method profile</td><td>taking it: unstable_if</td></tr><tr><th scope="row">this call meets only class X</th><td>the type profile</td><td>another class arriving: class_check</td></tr></tbody></table></div>
 <h3>Is deoptimization a problem?</h3>
@@ -151,19 +170,25 @@ one negative score: 49999499999</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save label (above) with this main as Branch.kt:</p>
-<pre><code class="language-kotlin">fun main() {
-    var sum = 0L
-    repeat(5) {
-        for (i in 0 until 100_000) sum += label(i)
-        Thread.sleep(50)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+    <span class="hljs-keyword">var</span> sum = <span class="hljs-number">0L</span>
+    repeat(<span class="hljs-number">5</span>) {
+        <span class="hljs-keyword">for</span> (i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> until <span class="hljs-number">100_000</span>) sum += label(i)
+        Thread.sleep(<span class="hljs-number">50</span>)
     }
-    println(&quot;only positive scores: $sum&quot;)
-    sum += label(-5)
-    println(&quot;one negative score: $sum&quot;)
+    println(<span class="hljs-string">&quot;only positive scores: <span class="hljs-variable">$sum</span>&quot;</span>)
+    sum += label(-<span class="hljs-number">5</span>)
+    println(<span class="hljs-string">&quot;one negative score: <span class="hljs-variable">$sum</span>&quot;</span>)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Thread.sleep(50) gives the compiler threads time to finish before the next 100,000 calls, so label is at level 4 before -5 arrives.</p>
-<pre><code class="language-sh">kotlinc Branch.kt -d bout
-java -XX:+PrintCompilation -cp bout:kotlinc/lib/kotlin-stdlib.jar BranchKt | grep -E &quot;label|score&quot;</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Branch.kt -d bout
+java -XX:+PrintCompilation -<span class="hljs-built_in">cp</span> bout:kotlinc/lib/kotlin-stdlib.jar BranchKt | grep -E <span class="hljs-string">&quot;label|score&quot;</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>For the class check, add val early = Loud() as the first line of Hot.kt's main and run it as in puzzle 23 with LogCompilation, then grep for class_check.</p>
       </section>
       <section aria-labelledby="check-yourself">

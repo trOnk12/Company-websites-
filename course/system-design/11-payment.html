@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -123,21 +124,33 @@
       <section aria-labelledby="run-the-exact-timeline">
         <h2 id="run-the-exact-timeline">Run the exact timeline</h2>
 <p>The [complete Python fixture](../../labs/payments/late_charge.py) uses an in-memory SQLite database for the booking service. Its small fake provider implements only the stated repeat-and-query contract.</p>
-<pre><code class="language-sh">python3 labs/payments/late_charge.py</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/payments/late_charge.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>It prints:</p>
-<pre><code class="language-text">10:00 seat=B12 owner=ada hold=pending charge=unknown
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">10:00 seat=B12 owner=ada hold=pending charge=unknown
 10:05 seat=B12 owner=none hold=expired charge=unknown
 10:06 seat=B12 owner=ben hold=confirmed
 10:07 charge=charge-91 outcome=succeeded ada=refund_pending refund_jobs=1 seat_owner=ben
 duplicate charge=charge-91 refund_jobs=1 seat_owner=ben
 refund_send id=refund:charge-91 local=pending provider=succeeded reply=lost
 reconcile id=refund:charge-91 local=complete provider_calls=1</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The fourth line is the important split: Ada has no seat, but her successful charge creates refund work while Ben remains the confirmed owner. The duplicate line proves that two deliveries still leave one local obligation and still preserve Ben. The last two lines separate the provider's real result from the booking service's knowledge of it.</p>
 <p>Now stop before reconciliation:</p>
-<pre><code class="language-sh">python3 labs/payments/late_charge.py --skip-reconcile</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/payments/late_charge.py --skip-reconcile</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The provider has succeeded, yet the final local state remains pending because the reply was lost. This is not a contradiction: the two systems know different facts until the status query completes.</p>
 <p>Finally, deliver success before the deadline:</p>
-<pre><code class="language-sh">python3 labs/payments/late_charge.py --before-expiry</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/payments/late_charge.py --before-expiry</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>At 10:04 the conditional change from pending to confirmed succeeds. Ada keeps B12 and the program creates zero refund obligations. The same payment result needs a different local action because the hold is still valid.</p>
 <p>At the exact deadline, the expiry handler and the payment handler must both condition their change on the hold still being pending. The database serializes their conflicting writes, so only one handler changes that row. The loser rereads the resulting confirmed or expired state. Expiry must release the inventory in the same local transaction. The fixture uses fixed times to isolate both possible outcomes; it does not run two concurrent handlers.</p>
       </section>
@@ -145,34 +158,37 @@ reconcile id=refund:charge-91 local=complete provider_calls=1</code></pre>
         <h2 id="inspect-the-local-transaction">Inspect the local transaction</h2>
 <p>This smaller database exercise begins after provider verification, Ada's expiry and Ben's booking. It isolates the local duplicate-obligation rule; it does not reproduce the preceding charge-state transaction. Predict the final rows, then run it.</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE holds (
-  id TEXT PRIMARY KEY,
-  seat TEXT NOT NULL,
-  driver TEXT NOT NULL,
-  state TEXT NOT NULL
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> holds (
+  id TEXT <span class="hljs-keyword">PRIMARY KEY</span>,
+  seat TEXT <span class="hljs-keyword">NOT NULL</span>,
+  driver TEXT <span class="hljs-keyword">NOT NULL</span>,
+  state TEXT <span class="hljs-keyword">NOT NULL</span>
 );
-CREATE TABLE refund_work (
-  charge_id TEXT PRIMARY KEY,
-  refund_id TEXT NOT NULL UNIQUE,
-  state TEXT NOT NULL
+<span class="hljs-keyword">CREATE TABLE</span> refund_work (
+  charge_id TEXT <span class="hljs-keyword">PRIMARY KEY</span>,
+  refund_id TEXT <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">UNIQUE</span>,
+  state TEXT <span class="hljs-keyword">NOT NULL</span>
 );
 
-INSERT INTO holds VALUES
-  ('hold-ada', 'B12', 'ada', 'expired'),
-  ('hold-ben', 'B12', 'ben', 'confirmed');
+<span class="hljs-keyword">INSERT INTO</span> holds <span class="hljs-keyword">VALUES</span>
+  (<span class="hljs-string">&#x27;hold-ada&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-string">&#x27;ada&#x27;</span>, <span class="hljs-string">&#x27;expired&#x27;</span>),
+  (<span class="hljs-string">&#x27;hold-ben&#x27;</span>, <span class="hljs-string">&#x27;B12&#x27;</span>, <span class="hljs-string">&#x27;ben&#x27;</span>, <span class="hljs-string">&#x27;confirmed&#x27;</span>);
 
--- A verified success for Ada arrives after expiry.
-INSERT INTO refund_work VALUES
-  ('charge-91', 'refund:charge-91', 'pending')
-ON CONFLICT (charge_id) DO NOTHING;
+<span class="hljs-comment">-- A verified success for Ada arrives after expiry.</span>
+<span class="hljs-keyword">INSERT INTO</span> refund_work <span class="hljs-keyword">VALUES</span>
+  (<span class="hljs-string">&#x27;charge-91&#x27;</span>, <span class="hljs-string">&#x27;refund:charge-91&#x27;</span>, <span class="hljs-string">&#x27;pending&#x27;</span>)
+<span class="hljs-keyword">ON</span> CONFLICT (charge_id) DO NOTHING;
 
--- The same provider message arrives again.
-INSERT INTO refund_work VALUES
-  ('charge-91', 'refund:charge-91', 'pending')
-ON CONFLICT (charge_id) DO NOTHING;
+<span class="hljs-comment">-- The same provider message arrives again.</span>
+<span class="hljs-keyword">INSERT INTO</span> refund_work <span class="hljs-keyword">VALUES</span>
+  (<span class="hljs-string">&#x27;charge-91&#x27;</span>, <span class="hljs-string">&#x27;refund:charge-91&#x27;</span>, <span class="hljs-string">&#x27;pending&#x27;</span>)
+<span class="hljs-keyword">ON</span> CONFLICT (charge_id) DO NOTHING;
 
-SELECT id, driver, state FROM holds ORDER BY id;
-SELECT charge_id, refund_id, state FROM refund_work;</code></pre>
+<span class="hljs-keyword">SELECT</span> id, driver, state <span class="hljs-keyword">FROM</span> holds <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> id;
+<span class="hljs-keyword">SELECT</span> charge_id, refund_id, state <span class="hljs-keyword">FROM</span> refund_work;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,32 +101,41 @@
 <p>A registry speaks ordinary HTTP (over HTTPS on the internet). GET asks for something; HEAD asks only for the answer's <b>HTTP headers</b>, the named lines of information that come before its body. The paths it answers follow a form the Open Container Initiative's distribution specification fixes. It stores two kinds of thing for each repository:</p>
 <ul><li>blobs (puzzle 9): layers and configs, each fetched at /v2/&lt;repository&gt;/blobs/&lt;digest&gt;;</li><li>the <b>image manifest</b>: a small JSON file naming one image config and its layers, each by digest and size, fetched at /v2/&lt;repository&gt;/manifests/&lt;tag or digest&gt;.</li></ul>
 <p>Because the API is plain HTTP, <code>curl</code> (a command that makes one HTTP request) can ask the same questions Docker asks. On the run behind this page, against the local registry from puzzle 14:</p>
-<pre><code>$ curl -s localhost:5000/v2/notes/tags/list
-{&quot;name&quot;:&quot;notes&quot;,&quot;tags&quot;:[&quot;v1&quot;]}
-$ curl -sI -H &quot;Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json&quot; localhost:5000/v2/notes/manifests/v1
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ curl -s localhost:5000/v2/notes/tags/list
+{"name":"notes","tags":["v1"]}
+$ curl -sI -H "Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" localhost:5000/v2/notes/manifests/v1
 HTTP/1.1 200 OK
 Content-Length: 744
 Content-Type: application/vnd.oci.image.manifest.v1+json
 Docker-Content-Digest: sha256:6b8731de370cb2444f1fa5df09bd9342f56c4d2d0a79ed346e0e603a7eca4663</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>(Some headers left out.) The Accept line lists the kinds of manifest the client understands; the answer's Docker-Content-Digest header says which image the tag points at, by digest. Without -I, the same request returns the manifest itself:</p>
-<pre><code class="language-json">{
-    &quot;mediaType&quot;: &quot;application/vnd.oci.image.manifest.v1+json&quot;,
-    &quot;schemaVersion&quot;: 2,
-    &quot;config&quot;: { &quot;mediaType&quot;: &quot;application/vnd.oci.image.config.v1+json&quot;,
-                &quot;digest&quot;: &quot;sha256:1ba455ab667d527ef8d6ef9f3b7662afcee09510bb3a6d3832cdcc323cf6604b&quot;, &quot;size&quot;: 840 },
-    &quot;layers&quot;: [
-        { &quot;mediaType&quot;: &quot;application/vnd.oci.image.layer.v1.tar+gzip&quot;,
-          &quot;digest&quot;: &quot;sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471&quot;, &quot;size&quot;: 3630321 },
-        { &quot;mediaType&quot;: &quot;application/vnd.oci.image.layer.v1.tar+gzip&quot;,
-          &quot;digest&quot;: &quot;sha256:e6e50a1c310f711246955e7d5420539694b21b07a17d13690371a3d50657930c&quot;, &quot;size&quot;: 165 }
-    ]
-}</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;mediaType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;application/vnd.oci.image.manifest.v1+json&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;schemaVersion&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;config&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;mediaType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;application/vnd.oci.image.config.v1+json&quot;</span><span class="hljs-punctuation">,</span>
+                <span class="hljs-attr">&quot;digest&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;sha256:1ba455ab667d527ef8d6ef9f3b7662afcee09510bb3a6d3832cdcc323cf6604b&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">840</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;layers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;mediaType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;application/vnd.oci.image.layer.v1.tar+gzip&quot;</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;digest&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3630321</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;mediaType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;application/vnd.oci.image.layer.v1.tar+gzip&quot;</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;digest&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;sha256:e6e50a1c310f711246955e7d5420539694b21b07a17d13690371a3d50657930c&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">165</span> <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Hashing those 744 bytes gives 6b8731de…: the manifest's own digest is notes:v1's ID (puzzle 13), and hashing the config blob fetched from /v2/notes/blobs/sha256:1ba455ab… gives 1ba455ab…. A digest the registry doesn't have gets 404 Not Found.</p>
 <p>A pull, then, is a short conversation. The registry's own log for <code>docker pull localhost:5000/notes:stable</code>, on a machine that already had notes:v1:</p>
-<pre><code>HEAD /v2/notes/manifests/stable                       200
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">HEAD /v2/notes/manifests/stable                       200
 GET  /v2/notes/manifests/sha256:640e63e0bdab9baf…     200
 GET  /v2/notes/blobs/sha256:8bce577cfdd9a025…         200
 GET  /v2/notes/blobs/sha256:476c479cf4d4fd3e…         200</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The tag is resolved to a digest first, then everything is fetched by digest. Resolving first with HEAD is cheap: it moves only headers, Docker Hub doesn't count it as a pull, and if the digest is one the machine already has, nothing else is fetched. Everything after that works by digest, so a tag that moves mid-pull can't mix two images. Of the manifest's three layers, the two notes:v1 already brought were not requested at all; only the config and the one new layer travelled. A push runs the same way backwards: the client asks whether each blob exists and uploads only the missing ones, which is the &quot;Layer already exists&quot; of puzzle 14.</p>
 <p>Edges you will meet:</p>
 <ul><li>Docker Hub is a registry too, at docker.io; <code>alpine</code> is short for docker.io/library/alpine. Docker Hub limits pulls: unauthenticated users get 100 pulls per 6 hours per address, and logged-in personal accounts 200. A build server that pulls on every run without logging in can hit that. The numbers change; your own limit is in the ratelimit-limit header of any manifest request (w= is the window in seconds), and a HEAD doesn't count. On the run behind this page, an anonymous request got ratelimit-limit: 100;w=3600. Docker's page adds that pulling an image built for several kinds of processor (puzzle 16) counts once for each kind pulled.</li><li>Docker Hub asks for an <b>access token</b> first: a short-lived string that proves the request is allowed. A request without one gets 401 and a <code>WWW-Authenticate</code> header naming a token server. The client gets a token there, anonymously or with your login, and repeats the request with an Authorization header carrying the word Bearer and the token. On the run behind this page, the 401 named auth.docker.io as the token server, registry.docker.io as the service and pull access to library/alpine as the scope. The local registry here has no login, so its log shows none of this.</li><li>Docker talks plain, unencrypted HTTP only to local registries such as this one; every other registry must use HTTPS, unless the daemon is told otherwise with its insecure-registry setting.</li></ul>
@@ -137,23 +147,29 @@ GET  /v2/notes/blobs/sha256:476c479cf4d4fd3e…         200</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>After puzzle 14's block, with its registry and notes:v1 and the moved tag stable. (Module 5, coming soon, explains ports.) Predict the tags list (stable from puzzle 14, plus v1) and which blobs the pull at the end asks for.</p>
-<pre><code class="language-sh">docker start reg 2&gt;/dev/null || docker run -d --name reg -p 5000:5000 registry:2
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker start reg 2&gt;/dev/null || docker run -d --name reg -p 5000:5000 registry:2
 docker tag notes:v1 localhost:5000/notes:v1 &amp;&amp; docker push localhost:5000/notes:v1
 curl -s localhost:5000/v2/notes/tags/list
-curl -sI -H &quot;Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json&quot; localhost:5000/v2/notes/manifests/v1
-curl -s -H &quot;Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json&quot; localhost:5000/v2/notes/manifests/v1 | sha256sum
+curl -sI -H <span class="hljs-string">&quot;Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json&quot;</span> localhost:5000/v2/notes/manifests/v1
+curl -s -H <span class="hljs-string">&quot;Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json&quot;</span> localhost:5000/v2/notes/manifests/v1 | <span class="hljs-built_in">sha256sum</span>
 docker rmi localhost:5000/notes:stable localhost:5000/notes:v2 &amp;&amp; docker pull localhost:5000/notes:stable
-docker logs --since 1m reg 2&gt;&amp;1 | grep -oE '&quot;(HEAD|GET) [^&quot;]*&quot;' | tail -4</code></pre>
+docker logs --since 1m reg 2&gt;&amp;1 | grep -oE <span class="hljs-string">&#x27;&quot;(HEAD|GET) [^&quot;]*&quot;&#x27;</span> | <span class="hljs-built_in">tail</span> -4</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The rmi removes both names of the moved image, so the pull has something to fetch. If your machine uses a proxy for HTTP, add localhost to NO_PROXY first, or curl will ask the proxy. Output from a fresh run of puzzles 14 and 15 on the containerd image store (some headers left out, pull output shortened, digests cut to 8 characters):</p>
-<pre><code>{&quot;name&quot;:&quot;notes&quot;,&quot;tags&quot;:[&quot;v1&quot;,&quot;stable&quot;]}
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">{"name":"notes","tags":["v1","stable"]}
 HTTP/1.1 200 OK
 Content-Type: application/vnd.oci.image.manifest.v1+json
 Docker-Content-Digest: sha256:6b8731de370cb2444f1fa5df09bd9342f56c4d2d0a79ed346e0e603a7eca4663
 6b8731de370cb2444f1fa5df09bd9342f56c4d2d0a79ed346e0e603a7eca4663  -
-&quot;HEAD /v2/notes/manifests/stable HTTP/1.1&quot;
-&quot;GET /v2/notes/manifests/sha256:403955e9… HTTP/1.1&quot;
-&quot;GET /v2/notes/blobs/sha256:213d2f04… HTTP/1.1&quot;
-&quot;GET /v2/notes/blobs/sha256:8bd859a3… HTTP/1.1&quot;</code></pre>
+"HEAD /v2/notes/manifests/stable HTTP/1.1"
+"GET /v2/notes/manifests/sha256:403955e9… HTTP/1.1"
+"GET /v2/notes/blobs/sha256:213d2f04… HTTP/1.1"
+"GET /v2/notes/blobs/sha256:8bd859a3… HTTP/1.1"</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The order of the tags list may vary. With overlay2, the Content-Type is application/vnd.docker.distribution.manifest.v2+json, Docker's older format of the same thing, and the digest is the one docker push printed, not the image ID: on a second daemon using overlay2 it was 6dcc7602…, while that daemon's notes:v1 had the ID abb46f55…, its config's digest.</p>
       </section>
       <section aria-labelledby="check-yourself">

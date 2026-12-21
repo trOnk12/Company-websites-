@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -118,9 +119,12 @@
       <section aria-labelledby="when-it-breaks">
         <h2 id="when-it-breaks">When it breaks</h2>
 <p>I ran this rule on a real project (Kotlin 2.4.21, Gradle 8.14.3). The course's builds run on Linux, so Linux and Windows stand in for iOS and the Mac; the mechanism is the same. The project had one native target, linuxX64, and nativeMain called a function only Linux has, <code>epoll_create1</code>. It compiled. Then I added a Windows target, <code>mingwX64()</code>, and changed nothing else. The untouched file stopped compiling:</p>
-<pre><code>&gt; Task :compileNativeMainKotlinMetadata FAILED
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">&gt; Task :compileNativeMainKotlinMetadata FAILED
 e: file:///.../src/nativeMain/kotlin/Poll.kt:2:17 Unresolved reference 'linux'.
 e: file:///.../src/nativeMain/kotlin/Poll.kt:6:23 Unresolved reference 'epoll_create1'.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Read the task name first. The failing step isn't a compilation for Linux or for Windows. It's a <b>metadata compilation</b>: Kotlin compiles a shared source set like nativeMain once on its own, against only the APIs all its targets have, and that's where the second rule is checked. Each target's own compilation comes after. So the name tells you which source set broke the rule: <code>compile</code> + <code>NativeMain</code> + <code>KotlinMetadata</code>. In the iOS story above, adding a Mac target breaks the task of the same pattern for appleMain, <code>compileAppleMainKotlinMetadata</code>. To reproduce the failure alone, run just that task: <code>./gradlew compileNativeMainKotlinMetadata</code>. The fix is the same both times: move the call down to a source set whose targets all have the API (linuxMain here, iosMain for UIKit), or put an expect in the shared source set.</p>
       </section>
       <section aria-labelledby="the-analogy">

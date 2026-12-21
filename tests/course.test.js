@@ -96,6 +96,7 @@ test.describe('Course', () => {
       const expectedScripts = ['../progress-index.js', '../course.js'];
       if (await page.locator('[data-sql-exercise]').count()) expectedScripts.push('../../labs/sql/lesson.js');
       if (await page.locator('[data-read-path]').count()) expectedScripts.push('../../labs/read-path/experiments.js', '../../labs/read-path/lesson.js');
+      if (await page.locator('[data-code-snippet]').count()) expectedScripts.push('../../snippets.js');
       expect(await page.locator('script').evaluateAll(tags => tags.map(tag => tag.getAttribute('src'))))
         .toEqual(expectedScripts);
       // One main diagram. Extra diagrams live inside optional explanations.

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,7 +100,9 @@
         <h2 id="the-building-block">The building block</h2>
 <p>Images of one program are kept together in a <b>repository</b>: alpine on Docker Hub is the repository library/alpine; on the run behind this page, notes is a repository on a <b>registry</b>, a server that stores images and hands them out: here a small one running on the same machine (puzzle 15 shows how it works). Inside a repository, each image is identified by its digest. An <b>image tag</b> is a short name pointing at one of them: 3.20, v1, stable, latest. A full image reference puts it together: host, repository, then either :tag or @digest, as in localhost:5000/notes:stable or localhost:5000/notes@sha256:6b8731de….</p>
 <p><code>docker tag</code> adds a name to an image; <code>docker push</code> sends it to the server under that name. On the run behind this page:</p>
-<pre><code>$ docker push --all-tags localhost:5000/notes
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker push --all-tags localhost:5000/notes
 e6e50a1c310f: Layer already exists
 476c479cf4d4: Pushed
 25f1d6b1951a: Layer already exists
@@ -110,8 +113,11 @@ stable: digest: sha256:6b8731de370cb2444f1fa5df09bd9342f56c4d2d0a79ed346e0e603a7
 v1: digest: sha256:6b8731de370cb2444f1fa5df09bd9342f56c4d2d0a79ed346e0e603a7eca4663 size: 744
 …
 v2: digest: sha256:640e63e0bdab9bafed6cb68f4cad860c49e3521a3e35b3fe2a48e563bffb6d01 size: 959</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Four tags, two images, and the two images share two layers: only one layer, 476c…, was new to the server (the … lines repeat &quot;Layer already exists&quot;). Then stable was moved:</p>
-<pre><code>$ docker tag localhost:5000/notes:v2 localhost:5000/notes:stable
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker tag localhost:5000/notes:v2 localhost:5000/notes:stable
 $ docker push localhost:5000/notes:stable
 stable: digest: sha256:640e63e0bdab9bafed6cb68f4cad860c49e3521a3e35b3fe2a48e563bffb6d01 size: 959
 $ docker run --rm localhost:5000/notes@sha256:6b8731de370cb2444f1fa5df09bd9342f56c4d2d0a79ed346e0e603a7eca4663 cat /notes.txt
@@ -119,6 +125,7 @@ hello
 $ docker run --rm localhost:5000/notes:stable cat /notes.txt
 hello
 world</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>What that shows:</p>
 <ul><li>A tag is a pointer, and pointers move. Whoever may push to the repository can point stable, 3.20 or latest at a different image at any time. Official images do it on purpose: alpine:3.20 was moved to each new 3.20.x release while Alpine 3.20 was supported (its last, 3.20.10, is what the tag points at now), so the same script could get a newer image the next month.</li><li>latest is no promise. It is the tag Docker uses when you write none (<code>docker pull alpine</code> means alpine:latest), and it points wherever the last push put it, which need not be the newest image.</li><li>A digest never moves. An image reference with @sha256:… can only ever mean those exact bytes (puzzle 13), so it is how you pin an image: in production, on build servers, in anything that must be the same on every machine. The price is that you don't get fixes until you change the digest yourself, so pinned images need a deliberate way to update (Module 9, coming soon).</li><li>Moving a tag deletes nothing. 6b8731de… was still there, pullable by digest, after stable left it.</li></ul>
 <p>A tag also has a twin on your own machine: <code>docker image ls</code> lists local names, and a local name can point at a different image from the same name on the server until you pull again.</p>
@@ -130,11 +137,14 @@ world</code></pre>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>With puzzle 9's notes:v1 and a local registry: start it first with <code>docker run -d --name reg -p 5000:5000 registry:2</code>; -p 5000:5000 makes the registry reachable from the host on port 5000 (Module 5, coming soon, explains ports), and puzzle 15 explains the registry itself. Predict the two cat outputs before you run them.</p>
-<pre><code class="language-sh">docker tag notes:v1 localhost:5000/notes:stable &amp;&amp; docker push localhost:5000/notes:stable
-docker run --name e2 notes:v1 sh -c &quot;echo world &gt;&gt; /notes.txt&quot; &amp;&amp; docker commit e2 localhost:5000/notes:v2 &amp;&amp; docker rm e2
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker tag notes:v1 localhost:5000/notes:stable &amp;&amp; docker push localhost:5000/notes:stable
+docker run --name e2 notes:v1 sh -c <span class="hljs-string">&quot;echo world &gt;&gt; /notes.txt&quot;</span> &amp;&amp; docker commit e2 localhost:5000/notes:v2 &amp;&amp; docker <span class="hljs-built_in">rm</span> e2
 docker tag localhost:5000/notes:v2 localhost:5000/notes:stable &amp;&amp; docker push localhost:5000/notes:stable
-docker run --rm localhost:5000/notes:stable cat /notes.txt
-docker run --rm localhost:5000/notes@sha256:PASTE_THE_DIGEST_HERE cat /notes.txt</code></pre>
+docker run --<span class="hljs-built_in">rm</span> localhost:5000/notes:stable <span class="hljs-built_in">cat</span> /notes.txt
+docker run --<span class="hljs-built_in">rm</span> localhost:5000/notes@sha256:PASTE_THE_DIGEST_HERE <span class="hljs-built_in">cat</span> /notes.txt</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Each push ends with a line like stable: digest: sha256:…. Copy the hex part of the first push's digest, the one stable had before it moved, into the last command. On the run behind this page, the two cats printed &quot;hello&quot; and &quot;world&quot; on two lines, then &quot;hello&quot;.</p>
       </section>
       <section aria-labelledby="check-yourself">

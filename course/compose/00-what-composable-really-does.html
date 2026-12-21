@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -95,19 +96,22 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p><code>@Composable</code> is an annotation, but it does more than label the function: the Compose compiler plugin rewrites every function that carries it. Since Kotlin 2.0.0 the plugin's code lives with the Kotlin compiler's own code and ships with every Kotlin release, at the same version; your build turns it on with the Gradle plugin <code>org.jetbrains.kotlin.plugin.compose</code>. Roughly (simplified from the comments in the plugin's own source code):</p>
-<pre><code class="language-kotlin">// What you write
-@Composable
-fun Greeting(name: String) {
-    Text(&quot;Hello, $name&quot;)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">// What you write</span>
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">Greeting</span><span class="hljs-params">(name: <span class="hljs-type">String</span>)</span></span> {
+    Text(<span class="hljs-string">&quot;Hello, <span class="hljs-variable">$name</span>&quot;</span>)
 }
 
-// Roughly what the plugin turns it into
-@Composable
-fun Greeting(name: String, $composer: Composer, $changed: Int) {
-    $composer.startRestartGroup(1234)          // Greeting's key, made from its name and parameters
-    Text(&quot;Hello, $name&quot;, $composer, /* … */)   // the composer is handed on
+<span class="hljs-comment">// Roughly what the plugin turns it into</span>
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">Greeting</span><span class="hljs-params">(name: <span class="hljs-type">String</span>, $composer: <span class="hljs-type">Composer</span>, $changed: <span class="hljs-type">Int</span>)</span></span> {
+    $composer.startRestartGroup(<span class="hljs-number">1234</span>)          <span class="hljs-comment">// Greeting&#x27;s key, made from its name and parameters</span>
+    Text(<span class="hljs-string">&quot;Hello, <span class="hljs-variable">$name</span>&quot;</span>, $composer, <span class="hljs-comment">/* … */</span>)   <span class="hljs-comment">// the composer is handed on</span>
     $composer.endRestartGroup()
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Three things changed.</p>
 <p><b>A hidden parameter.</b> <code>$composer</code> is the <b>Composer</b>, an object from the Compose runtime. Every composable call records what it did through it: which composables it called, in which order, with which arguments, and which values it asked to keep. You never call it yourself: the runtime's code says the Composer is &quot;targeted by the Compose Kotlin compiler plugin&quot;, so it trusts that only generated code uses it.</p>
 <p><b>A start and an end.</b> <code>startRestartGroup</code> opens the call's record and <code>endRestartGroup</code> closes it. Everything one call records between its start and its end belongs to that call: its <b>group</b>. Groups nest the way calls nest: <code>Text</code> is a composable too, so it opens a group of its own, inside <code>Greeting</code>'s.</p>

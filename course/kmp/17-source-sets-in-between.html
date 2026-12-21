@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -112,13 +113,16 @@
         <h2 id="the-building-block">The building block</h2>
 <p>An <b>intermediate source set</b> is compiled for some of the project's targets, but not all. iosMain is one: it's compiled for both iOS targets, so code written there reaches a real iPhone and the simulator, and it's written once. That's where your iOS code goes. The platform source sets below it usually stay empty; Kotlin's docs call iosArm64Main &quot;rarely used&quot;.</p>
 <p>You don't create iosMain yourself. The multiplatform plugin carries a <b>default hierarchy template</b>: a built-in tree of intermediate source sets, from which it creates the ones that fit the targets you declared. For puzzle 16's three targets, that's this tree (each source set sits under the one it's compiled together with):</p>
-<pre><code class="language-text">commonMain
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">commonMain
 ├── androidMain
 └── nativeMain
     └── appleMain
         └── iosMain
             ├── iosArm64Main
             └── iosSimulatorArm64Main</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Each level covers a wider group of targets:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Source set</th><th scope="col">Compiled for</th></tr></thead><tbody><tr><th scope="row">iosMain</th><td>every iOS target: iPhones and the simulator</td></tr><tr><th scope="row">appleMain</th><td>every Apple target: iPhone, Mac, Apple Watch, Apple TV</td></tr><tr><th scope="row">nativeMain</th><td>every Kotlin/Native target: Apple's, but also Linux and Windows</td></tr><tr><th scope="row">commonMain</th><td>every target</td></tr></tbody></table></div>
 <p>A level only appears when you have a target for it. With no watch target, there's no watchosMain. Add one, such as watchosArm64, and the plugin creates watchosMain under appleMain, and the code in appleMain, nativeMain and commonMain is compiled for the watch too. The same tree exists for tests: commonTest, iosTest and so on.</p>

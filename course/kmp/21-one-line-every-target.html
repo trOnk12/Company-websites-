@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,9 +72,12 @@
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 20 opened Ktor's klib for iosArm64: its manifest names exactly one target. So Ktor must also publish a klib for iosSimulatorArm64, and something for Android. But in puzzle 19 you wrote one line:</p>
-<pre><code class="language-kotlin">commonMain.dependencies {
-    implementation(&quot;io.ktor:ktor-client-core:3.6.1&quot;)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">commonMain.dependencies {
+    implementation(<span class="hljs-string">&quot;io.ktor:ktor-client-core:3.6.1&quot;</span>)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>That name has no target in it. How does the iosArm64 compilation end up with the iosArm64 klib, the simulator compilation with the simulator one, and the Android build with something it can use? And why did the OkHttp part from puzzle 19 fail on iOS instead of quietly giving iOS nothing?</p>
       </section>
       <section aria-labelledby="see-it">
@@ -119,16 +123,19 @@
 <p>When a multiplatform library is published, the multiplatform plugin creates one <b>publication</b> per target: a separately named package of files on the library server, such as Maven Central. Ktor's core has, among others:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Publication</th><th scope="col">What it holds</th></tr></thead><tbody><tr><th scope="row">ktor-client-core-iosarm64</th><td>the iosArm64 klib from puzzle 20</td></tr><tr><th scope="row">ktor-client-core-iossimulatorarm64</th><td>the iosSimulatorArm64 klib</td></tr><tr><th scope="row">ktor-client-core-jvm</th><td>class files in a jar, the JVM output from puzzle 0</td></tr><tr><th scope="row">ktor-client-core</th><td>the root publication: no target of its own</td></tr></tbody></table></div>
 <p>Your line names the root, the one without a target. The root publication holds a small file, ktor-client-core-3.6.1.module, written in <b>Gradle module metadata</b>: a format, published next to a library, that tells Gradle what the library offers. Its main part is a list of <b>variants</b>. A variant is one version of the library, built for one kind of consumer and tagged with attributes: labels such as which platform and which native target it's for. Here is one entry from the real file, shortened:</p>
-<pre><code class="language-json">{
-  &quot;name&quot;: &quot;iosArm64ApiElements-published&quot;,
-  &quot;attributes&quot;: {
-    &quot;org.jetbrains.kotlin.platform.type&quot;: &quot;native&quot;,
-    &quot;org.jetbrains.kotlin.native.target&quot;: &quot;ios_arm64&quot;
-  },
-  &quot;available-at&quot;: {
-    &quot;module&quot;: &quot;ktor-client-core-iosarm64&quot;
-  }
-}</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;iosArm64ApiElements-published&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;attributes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;org.jetbrains.kotlin.platform.type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;native&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;org.jetbrains.kotlin.native.target&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ios_arm64&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;available-at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;module&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ktor-client-core-iosarm64&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>So the root doesn't contain the klibs. It points at them: &quot;the variant for ios_arm64 is available at that publication&quot;.</p>
 <p>Two words here have other meanings you already know, so keep them apart. A variant in this file is not an Android build variant (debug or release, or a product flavor, chosen inside your own app's build): it's one of the library's published builds, chosen by target. And &quot;module&quot; now has three meanings: a Gradle module of your project, such as <code>:shared</code>, written with a colon in a build file; Ktor's published library, which Gradle also calls a module; and the .module file, the metadata that describes it.</p>
 <p>Now follow your one line through puzzle 16's compilations. Each compilation asks Gradle for the library, and says what it is: &quot;I'm native, ios_arm64&quot;. Gradle reads the .module file and picks the variant whose attributes match:</p>
@@ -139,16 +146,22 @@
       <section aria-labelledby="when-it-breaks">
         <h2 id="when-it-breaks">When it breaks</h2>
 <p>Here is the real failure when a JVM-only library goes into commonMain. I put OkHttp 5.5.1 in commonMain of a project with the jvm and linuxX64 targets (Kotlin 2.4.21). The Kotlin Gradle plugin checks first, and its message is the one to read:</p>
-<pre><code>e: ❌ KMP Dependencies Resolution Failure
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">e: ❌ KMP Dependencies Resolution Failure
 Source set 'commonMain' couldn't resolve dependencies for all target platforms
 Couldn't resolve dependency 'com.squareup.okhttp3:okhttp:5.5.1' in 'commonMain' for all target platforms.
 The dependency should target platforms: [jvm, linuxX64]
 Unresolved platforms: [linuxX64]</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>It names the source set, the library and the platform that has no variant. Then Gradle gives its own, longer version, for the linuxX64 target's dependency list:</p>
-<pre><code>&gt; No matching variant of com.squareup.okhttp3:okhttp:5.5.1 was found. The consumer was configured to find ...
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">&gt; No matching variant of com.squareup.okhttp3:okhttp:5.5.1 was found. The consumer was configured to find ...
   attribute 'org.jetbrains.kotlin.native.target' with value 'linux_x64', attribute 'org.jetbrains.kotlin.platform.type' with value 'native' but:
   - Variant 'jvmApiElements-published' declares a library for use during compile-time, preferably optimized for standard JVMs:
       - Incompatible because this component declares ... 'org.jetbrains.kotlin.platform.type' with value 'jvm' and the consumer needed ... 'native'</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>That's this puzzle's mechanism, printed. The build asked for a variant for Linux native code, and went through each variant OkHttp publishes (android, jvm), rejecting each one for its platform type. The JVM target found its variant, which is why only linuxX64 is listed as unresolved. The fix is the one from puzzle 19: move OkHttp to the JVM's source set.</p>
       </section>
       <section aria-labelledby="the-analogy">

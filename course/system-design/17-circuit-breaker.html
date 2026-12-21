@@ -29,6 +29,7 @@
   <script src="../course.js" defer></script>
   <script src="../../labs/read-path/experiments.js" defer></script>
   <script src="../../labs/read-path/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -115,53 +116,59 @@
         <h2 id="try-a-successful-and-a-failed-probe">Try a successful and a failed probe</h2>
 <p>Each time in the code is milliseconds on one local clock. The model delivers failures at 5 and 10, opens at 10 and sends a request at 50. Predict whether storage receives it. Select “Recovery probe succeeds” and click “Run scenario.” Compare 111, when the trial is still waiting for a reply, with 116. Then select “Recovery probe fails” and run again.</p>
 <div class="read-path-example" data-read-path="breaker">
-<pre><code class="language-javascript">if (state === 'open' &amp;&amp; time &gt;= nextProbe) state = 'ready';
-const allowed = state === 'closed' || state === 'ready';
-if (state === 'ready') state = 'probing';</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">if</span> (state === <span class="hljs-string">&#x27;open&#x27;</span> &amp;&amp; time &gt;= nextProbe) state = <span class="hljs-string">&#x27;ready&#x27;</span>;
+<span class="hljs-keyword">const</span> allowed = state === <span class="hljs-string">&#x27;closed&#x27;</span> || state === <span class="hljs-string">&#x27;ready&#x27;</span>;
+<span class="hljs-keyword">if</span> (state === <span class="hljs-string">&#x27;ready&#x27;</span>) state = <span class="hljs-string">&#x27;probing&#x27;</span>;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Recovery probe succeeds</option><option value="1">Recovery probe fails</option><option value="2">Recovery probe never replies</option><option value="3">Missing reply with a probe deadline</option></select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
-<details class="course-extras"><summary>Read the complete runnable code</summary><pre><code class="language-javascript">function testBreaker(probeReply) {
-  let state = 'closed';
-  let failures = 0;
-  let nextProbe = 0;
-  const rows = [];
-  function attempt(time, name) {
-    if (state === 'open' &amp;&amp; time &gt;= nextProbe) state = 'ready';
-    const allowed = state === 'closed' || state === 'ready';
-    if (state === 'ready') state = 'probing';
-    rows.push({ time, event: name, state, decision: allowed ? 'call' : 'refuse' });
-    return allowed;
+<details class="course-extras"><summary>Read the complete runnable code</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">testBreaker</span>(<span class="hljs-params">probeReply</span>) {
+  <span class="hljs-keyword">let</span> state = <span class="hljs-string">&#x27;closed&#x27;</span>;
+  <span class="hljs-keyword">let</span> failures = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">let</span> nextProbe = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">const</span> rows = [];
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">attempt</span>(<span class="hljs-params">time, name</span>) {
+    <span class="hljs-keyword">if</span> (state === <span class="hljs-string">&#x27;open&#x27;</span> &amp;&amp; time &gt;= nextProbe) state = <span class="hljs-string">&#x27;ready&#x27;</span>;
+    <span class="hljs-keyword">const</span> allowed = state === <span class="hljs-string">&#x27;closed&#x27;</span> || state === <span class="hljs-string">&#x27;ready&#x27;</span>;
+    <span class="hljs-keyword">if</span> (state === <span class="hljs-string">&#x27;ready&#x27;</span>) state = <span class="hljs-string">&#x27;probing&#x27;</span>;
+    rows.<span class="hljs-title function_">push</span>({ time, <span class="hljs-attr">event</span>: name, state, <span class="hljs-attr">decision</span>: allowed ? <span class="hljs-string">&#x27;call&#x27;</span> : <span class="hljs-string">&#x27;refuse&#x27;</span> });
+    <span class="hljs-keyword">return</span> allowed;
   }
-  function complete(time, ok, event = 'reply') {
-    failures = ok ? 0 : failures + 1;
-    if (ok) state = 'closed';
-    else if (state === 'probing' || failures &gt;= 2) {
-      state = 'open';
-      nextProbe = time + 100;
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">complete</span>(<span class="hljs-params">time, ok, event = <span class="hljs-string">&#x27;reply&#x27;</span></span>) {
+    failures = ok ? <span class="hljs-number">0</span> : failures + <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">if</span> (ok) state = <span class="hljs-string">&#x27;closed&#x27;</span>;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (state === <span class="hljs-string">&#x27;probing&#x27;</span> || failures &gt;= <span class="hljs-number">2</span>) {
+      state = <span class="hljs-string">&#x27;open&#x27;</span>;
+      nextProbe = time + <span class="hljs-number">100</span>;
     }
-    rows.push({ time, event, state, decision: ok ? 'success' : 'failure' });
+    rows.<span class="hljs-title function_">push</span>({ time, event, state, <span class="hljs-attr">decision</span>: ok ? <span class="hljs-string">&#x27;success&#x27;</span> : <span class="hljs-string">&#x27;failure&#x27;</span> });
   }
 
-  if (attempt(0, 'first')) complete(5, false);
-  if (attempt(6, 'second')) complete(10, false);
-  attempt(50, 'early');
-  if (attempt(110, 'probe')) {
-    attempt(111, 'during probe');
-    if (probeReply === 'success' || probeReply === 'failure') {
-      complete(115, probeReply === 'success');
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">attempt</span>(<span class="hljs-number">0</span>, <span class="hljs-string">&#x27;first&#x27;</span>)) <span class="hljs-title function_">complete</span>(<span class="hljs-number">5</span>, <span class="hljs-literal">false</span>);
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">attempt</span>(<span class="hljs-number">6</span>, <span class="hljs-string">&#x27;second&#x27;</span>)) <span class="hljs-title function_">complete</span>(<span class="hljs-number">10</span>, <span class="hljs-literal">false</span>);
+  <span class="hljs-title function_">attempt</span>(<span class="hljs-number">50</span>, <span class="hljs-string">&#x27;early&#x27;</span>);
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">attempt</span>(<span class="hljs-number">110</span>, <span class="hljs-string">&#x27;probe&#x27;</span>)) {
+    <span class="hljs-title function_">attempt</span>(<span class="hljs-number">111</span>, <span class="hljs-string">&#x27;during probe&#x27;</span>);
+    <span class="hljs-keyword">if</span> (probeReply === <span class="hljs-string">&#x27;success&#x27;</span> || probeReply === <span class="hljs-string">&#x27;failure&#x27;</span>) {
+      <span class="hljs-title function_">complete</span>(<span class="hljs-number">115</span>, probeReply === <span class="hljs-string">&#x27;success&#x27;</span>);
     }
   }
-  attempt(116, 'next');
-  if (probeReply === 'timeout') {
-    complete(130, false, 'probe deadline');
-    attempt(229, 'before new trial');
-    if (attempt(230, 'new trial')) complete(235, true);
-    attempt(236, 'after recovery');
+  <span class="hljs-title function_">attempt</span>(<span class="hljs-number">116</span>, <span class="hljs-string">&#x27;next&#x27;</span>);
+  <span class="hljs-keyword">if</span> (probeReply === <span class="hljs-string">&#x27;timeout&#x27;</span>) {
+    <span class="hljs-title function_">complete</span>(<span class="hljs-number">130</span>, <span class="hljs-literal">false</span>, <span class="hljs-string">&#x27;probe deadline&#x27;</span>);
+    <span class="hljs-title function_">attempt</span>(<span class="hljs-number">229</span>, <span class="hljs-string">&#x27;before new trial&#x27;</span>);
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">attempt</span>(<span class="hljs-number">230</span>, <span class="hljs-string">&#x27;new trial&#x27;</span>)) <span class="hljs-title function_">complete</span>(<span class="hljs-number">235</span>, <span class="hljs-literal">true</span>);
+    <span class="hljs-title function_">attempt</span>(<span class="hljs-number">236</span>, <span class="hljs-string">&#x27;after recovery&#x27;</span>);
   }
-  return rows;
-}</code></pre></details></div>
+  <span class="hljs-keyword">return</span> rows;
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
 <p>The caller at 50 is refused locally. The caller at 110 holds the one probe slot. The caller at 111 cannot start a second trial. A successful reply at 115 closes the breaker, allowing the attempt at 116. A failed reply opens it for another 100 milliseconds, until 215. The rows separate attempts from responses so the interval while the probe is unanswered stays visible.</p>
       </section>
       <details class="depth-puzzle" id="go-deeper-what-does-the-simple-policy-leave-out">

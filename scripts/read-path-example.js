@@ -1,6 +1,7 @@
 'use strict';
 
 const examples = require('../labs/read-path/experiments');
+const { renderSnippet } = require('./code-snippet');
 const { esc } = require('./build-learning');
 
 function getExample(key) {
@@ -26,12 +27,12 @@ function render(key) {
   const excerpt = lines.slice(start, end + 1);
   const indent = Math.min(...excerpt.filter(line => line.trim()).map(line => line.length - line.trimStart().length));
   return `<div class="read-path-example" data-read-path="${esc(key)}">
-<pre><code class="language-javascript">${esc(excerpt.map(line => line.slice(indent)).join('\n'))}</code></pre>
+${renderSnippet(excerpt.map(line => line.slice(indent)).join('\n'), 'javascript')}
 <div data-controls hidden><div class="actions"><label>Scenario <select>${variants.map(([name], i) => `<option value="${i}">${esc(name)}</option>`).join('')}</select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
-<details class="course-extras"><summary>Read the complete runnable code</summary><pre><code class="language-javascript">${esc(run.toString())}</code></pre></details></div>`;
+<details class="course-extras"><summary>Read the complete runnable code</summary>${renderSnippet(run.toString(), 'javascript')}</details></div>`;
 }
 
 module.exports = { render, note };

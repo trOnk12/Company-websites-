@@ -29,6 +29,7 @@
   <script src="../course.js" defer></script>
   <script src="../../labs/read-path/experiments.js" defer></script>
   <script src="../../labs/read-path/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -114,49 +115,55 @@
 <p>The program starts west, west and east before allowing any of those lookups to finish. It counts every call sent to its test storage. It never saves completed answers. The last row is a fourth caller, asking for west after the first three have finished. It starts another lookup when the pending entry was cleared. The call counts include all calls so far.</p>
 <p>Select “Independent reads.” Predict the two storage counts for the burst, then run it. Change to “Share reads for each lot” and repeat with the same three requests.</p>
 <div class="read-path-example" data-read-path="coalescing">
-<pre><code class="language-javascript">if (!pending.has(key)) {
-  const result = fetchReading(key).finally(() =&gt; {
-    if (clearSettled) pending.delete(key);
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">if</span> (!pending.<span class="hljs-title function_">has</span>(key)) {
+  <span class="hljs-keyword">const</span> result = <span class="hljs-title function_">fetchReading</span>(key).<span class="hljs-title function_">finally</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">if</span> (clearSettled) pending.<span class="hljs-title function_">delete</span>(key);
   });
-  pending.set(key, result);
+  pending.<span class="hljs-title function_">set</span>(key, result);
 }
-return pending.get(key);</code></pre>
+<span class="hljs-keyword">return</span> pending.<span class="hljs-title function_">get</span>(key);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Independent reads</option><option value="1">Share reads for each lot</option><option value="2">Shared west read fails</option><option value="3">Keep the failed promise</option></select></label>
 <button type="button" class="button">Run scenario</button></div>
 <pre><code data-call></code></pre></div>
 <p role="status" class="small"></p><div class="table-wrap" data-output></div>
-<details class="course-extras"><summary>Read the complete runnable code</summary><pre><code class="language-javascript">async function readBurst(share, failWest, clearSettled = true) {
-  const pending = new Map();
-  const calls = { west: 0, east: 0 };
+<details class="course-extras"><summary>Read the complete runnable code</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">readBurst</span>(<span class="hljs-params">share, failWest, clearSettled = <span class="hljs-literal">true</span></span>) {
+  <span class="hljs-keyword">const</span> pending = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>();
+  <span class="hljs-keyword">const</span> calls = { <span class="hljs-attr">west</span>: <span class="hljs-number">0</span>, <span class="hljs-attr">east</span>: <span class="hljs-number">0</span> };
 
-  async function fetchReading(key) {
+  <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">fetchReading</span>(<span class="hljs-params">key</span>) {
     calls[key]++;
-    const shouldFail = key === 'west' &amp;&amp; failWest;
-    await Promise.resolve(); // Let all three callers enter before completion.
-    if (shouldFail) throw new Error('temporarily unavailable');
-    return key + ' map';
+    <span class="hljs-keyword">const</span> shouldFail = key === <span class="hljs-string">&#x27;west&#x27;</span> &amp;&amp; failWest;
+    <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>(); <span class="hljs-comment">// Let all three callers enter before completion.</span>
+    <span class="hljs-keyword">if</span> (shouldFail) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;temporarily unavailable&#x27;</span>);
+    <span class="hljs-keyword">return</span> key + <span class="hljs-string">&#x27; map&#x27;</span>;
   }
 
-  function read(key) {
-    if (!share) return fetchReading(key);
-    if (!pending.has(key)) {
-      const result = fetchReading(key).finally(() =&gt; {
-        if (clearSettled) pending.delete(key);
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">read</span>(<span class="hljs-params">key</span>) {
+    <span class="hljs-keyword">if</span> (!share) <span class="hljs-keyword">return</span> <span class="hljs-title function_">fetchReading</span>(key);
+    <span class="hljs-keyword">if</span> (!pending.<span class="hljs-title function_">has</span>(key)) {
+      <span class="hljs-keyword">const</span> result = <span class="hljs-title function_">fetchReading</span>(key).<span class="hljs-title function_">finally</span>(<span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-keyword">if</span> (clearSettled) pending.<span class="hljs-title function_">delete</span>(key);
       });
-      pending.set(key, result);
+      pending.<span class="hljs-title function_">set</span>(key, result);
     }
-    return pending.get(key);
+    <span class="hljs-keyword">return</span> pending.<span class="hljs-title function_">get</span>(key);
   }
 
-  const results = await Promise.allSettled(['west', 'west', 'east'].map(read));
-  const describe = item =&gt; item.status === 'fulfilled' ? item.value : 'unavailable';
-  const burst = { phase: 'burst', westCalls: calls.west, eastCalls: calls.east,
-    replies: results.map(describe).join(', ') };
-  failWest = false;
-  const [later] = await Promise.allSettled([read('west')]);
-  return [burst, { phase: 'later read', westCalls: calls.west,
-    eastCalls: calls.east, replies: describe(later) }];
-}</code></pre></details></div>
+  <span class="hljs-keyword">const</span> results = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">allSettled</span>([<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-string">&#x27;east&#x27;</span>].<span class="hljs-title function_">map</span>(read));
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">describe</span> = item =&gt; item.<span class="hljs-property">status</span> === <span class="hljs-string">&#x27;fulfilled&#x27;</span> ? item.<span class="hljs-property">value</span> : <span class="hljs-string">&#x27;unavailable&#x27;</span>;
+  <span class="hljs-keyword">const</span> burst = { <span class="hljs-attr">phase</span>: <span class="hljs-string">&#x27;burst&#x27;</span>, <span class="hljs-attr">westCalls</span>: calls.<span class="hljs-property">west</span>, <span class="hljs-attr">eastCalls</span>: calls.<span class="hljs-property">east</span>,
+    <span class="hljs-attr">replies</span>: results.<span class="hljs-title function_">map</span>(describe).<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;, &#x27;</span>) };
+  failWest = <span class="hljs-literal">false</span>;
+  <span class="hljs-keyword">const</span> [later] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">allSettled</span>([<span class="hljs-title function_">read</span>(<span class="hljs-string">&#x27;west&#x27;</span>)]);
+  <span class="hljs-keyword">return</span> [burst, { <span class="hljs-attr">phase</span>: <span class="hljs-string">&#x27;later read&#x27;</span>, <span class="hljs-attr">westCalls</span>: calls.<span class="hljs-property">west</span>,
+    <span class="hljs-attr">eastCalls</span>: calls.<span class="hljs-property">east</span>, <span class="hljs-attr">replies</span>: <span class="hljs-title function_">describe</span>(later) }];
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
 <div class="table-wrap"><table><thead><tr><th scope="col">Scenario</th><th scope="col">West calls in burst</th><th scope="col">East calls in burst</th><th scope="col">Later west reply</th><th scope="col">West calls after later read</th></tr></thead><tbody><tr><th scope="row">Independent reads</th><td>2</td><td>1</td><td>Map</td><td>3</td></tr><tr><th scope="row">Share reads for each lot</th><td>1</td><td>1</td><td>Map</td><td>2</td></tr><tr><th scope="row">Shared west read fails</th><td>1</td><td>1</td><td>Map</td><td>2</td></tr></tbody></table></div>
 <p>In the failure run only the first west lookup fails. Both west callers receive that failure and east still gets its map. By the time the later west request arrives, the test storage can answer again. Cleanup lets the new request receive that fresh result.</p>
       </section>

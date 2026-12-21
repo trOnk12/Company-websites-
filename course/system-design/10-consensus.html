@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -124,25 +125,40 @@
       <section aria-labelledby="run-the-split">
         <h2 id="run-the-split">Run the split</h2>
 <p>The [complete runnable Python fixture](../../labs/consensus/split.py) models the full safe and unsafe histories. The small function below models only the copy-count condition. It does not elect a leader or verify matching prefixes:</p>
-<pre><code class="language-python">def may_confirm(member_count, matching_copies):
-    required = member_count // 2 + 1
-    return matching_copies &gt;= required
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">may_confirm</span>(<span class="hljs-params">member_count, matching_copies</span>):
+    required = member_count // <span class="hljs-number">2</span> + <span class="hljs-number">1</span>
+    <span class="hljs-keyword">return</span> matching_copies &gt;= required
 
-ada = may_confirm(member_count=3, matching_copies=2)  # True: A + B
-ben = may_confirm(member_count=3, matching_copies=1)  # False: A alone</code></pre>
+ada = may_confirm(member_count=<span class="hljs-number">3</span>, matching_copies=<span class="hljs-number">2</span>)  <span class="hljs-comment"># True: A + B</span>
+ben = may_confirm(member_count=<span class="hljs-number">3</span>, matching_copies=<span class="hljs-number">1</span>)  <span class="hljs-comment"># False: A alone</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Run the full history:</p>
-<pre><code class="language-sh">python3 labs/consensus/split.py</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/consensus/split.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>It reports:</p>
-<pre><code class="language-text">before_split committed=1 confirmations=ada
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">before_split committed=1 confirmations=ada
 isolated_a copies_for_ben=1 required=2 ben=unavailable
 majority_side leader=B term=8 committed=2 free=0
 after_heal confirmations=ada history=grant:ada,no-op</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Now inject the failure:</p>
-<pre><code class="language-sh">python3 labs/consensus/split.py --unsafe-minority-ack</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/consensus/split.py --unsafe-minority-ack</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>A incorrectly tells Ben that the reservation is confirmed after storing one copy. When the network heals, B's committed entry replaces A's conflict. The final output records success for both names, but the shared history contains only Ada's grant and the no-op. Ben possesses a success reply for a reservation that does not exist. This is why acknowledgement policy is part of correctness, not only availability.</p>
 <p>Test a five-member group separately:</p>
-<pre><code class="language-sh">python3 labs/consensus/split.py --members 5 --matching-copies 2
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 labs/consensus/split.py --members 5 --matching-copies 2
 python3 labs/consensus/split.py --members 5 --matching-copies 3</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>With five configured members, two matching durable copies are insufficient. Three matching copies can let the current-term leader commit the entry; mere reachability is not evidence that any entry was stored. A three-member group needs two copies and can lose one member while retaining a majority. A four-member group needs three copies and can still lose only one member while retaining a majority.</p>
       </section>
       <details class="depth-puzzle" id="go-deeper-which-history-may-win-an-election">
@@ -150,18 +166,21 @@ python3 labs/consensus/split.py --members 5 --matching-copies 3</code></pre>
         <div class="depth-content">
 <p>A candidate does not become safe merely by starting a newer term. Voters compare the last stored entry's term first, then its position. B's last entry has term 3 and position 8. Predict each independent candidate:</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">WITH voter(last_term, last_position) AS (VALUES (3, 8)),
-candidate(example, last_term, last_position) AS (
-  VALUES ('1. Longer, older term', 2, 9),
-         ('2. Same term, shorter', 3, 7),
-         ('3. Same term, tied', 3, 8)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> voter(last_term, last_position) <span class="hljs-keyword">AS</span> (<span class="hljs-keyword">VALUES</span> (<span class="hljs-number">3</span>, <span class="hljs-number">8</span>)),
+candidate(example, last_term, last_position) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;1. Longer, older term&#x27;</span>, <span class="hljs-number">2</span>, <span class="hljs-number">9</span>),
+         (<span class="hljs-string">&#x27;2. Same term, shorter&#x27;</span>, <span class="hljs-number">3</span>, <span class="hljs-number">7</span>),
+         (<span class="hljs-string">&#x27;3. Same term, tied&#x27;</span>, <span class="hljs-number">3</span>, <span class="hljs-number">8</span>)
 )
-SELECT example, candidate.last_term, candidate.last_position,
-       CASE WHEN (candidate.last_term, candidate.last_position)
-                  &gt;= (voter.last_term, voter.last_position)
-            THEN 'grant vote' ELSE 'deny vote' END AS b_decides
-FROM candidate CROSS JOIN voter
-ORDER BY example;</code></pre>
+<span class="hljs-keyword">SELECT</span> example, candidate.last_term, candidate.last_position,
+       <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> (candidate.last_term, candidate.last_position)
+                  <span class="hljs-operator">&gt;=</span> (voter.last_term, voter.last_position)
+            <span class="hljs-keyword">THEN</span> <span class="hljs-string">&#x27;grant vote&#x27;</span> <span class="hljs-keyword">ELSE</span> <span class="hljs-string">&#x27;deny vote&#x27;</span> <span class="hljs-keyword">END</span> <span class="hljs-keyword">AS</span> b_decides
+<span class="hljs-keyword">FROM</span> candidate <span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> voter
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> example;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -177,14 +196,17 @@ ORDER BY example;</code></pre>
         <summary><span class="depth-label">Go deeper</span>why a current-term entry comes first</summary>
         <div class="depth-content">
 <p>An established Raft leader advances its commit position by counting matching copies of an entry from its current term. It does not directly commit an older-term entry merely because that older entry appears on a majority. Once a current-term entry is committed, matching earlier entries become committed with it.</p>
-<pre><code class="language-python">def can_advance(index, entry_term, leader_term, matched_through):
-    required = len(matched_through) // 2 + 1
-    copies = sum(position &gt;= index for position in matched_through)
-    return entry_term == leader_term and copies &gt;= required
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">can_advance</span>(<span class="hljs-params">index, entry_term, leader_term, matched_through</span>):
+    required = <span class="hljs-built_in">len</span>(matched_through) // <span class="hljs-number">2</span> + <span class="hljs-number">1</span>
+    copies = <span class="hljs-built_in">sum</span>(position &gt;= index <span class="hljs-keyword">for</span> position <span class="hljs-keyword">in</span> matched_through)
+    <span class="hljs-keyword">return</span> entry_term == leader_term <span class="hljs-keyword">and</span> copies &gt;= required
 
-print(can_advance(8, 3, 4, [8, 8, 6]))  # False: older-period entry
-print(can_advance(9, 4, 4, [9, 8, 6]))  # False: one copy
-print(can_advance(9, 4, 4, [9, 9, 6]))  # True: current period, two copies</code></pre>
+<span class="hljs-built_in">print</span>(can_advance(<span class="hljs-number">8</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, [<span class="hljs-number">8</span>, <span class="hljs-number">8</span>, <span class="hljs-number">6</span>]))  <span class="hljs-comment"># False: older-period entry</span>
+<span class="hljs-built_in">print</span>(can_advance(<span class="hljs-number">9</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>, [<span class="hljs-number">9</span>, <span class="hljs-number">8</span>, <span class="hljs-number">6</span>]))  <span class="hljs-comment"># False: one copy</span>
+<span class="hljs-built_in">print</span>(can_advance(<span class="hljs-number">9</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>, [<span class="hljs-number">9</span>, <span class="hljs-number">9</span>, <span class="hljs-number">6</span>]))  <span class="hljs-comment"># True: current period, two copies</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>This deliberately models one unchanged group of members and an already elected leader. It does not implement timeouts, message transport, durable files, changes to the member group or removal of old log entries.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>

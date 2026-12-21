@@ -28,6 +28,7 @@
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -123,9 +124,12 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>For Ada's tap, the request is:</p>
-<pre><code class="language-text">owner = Ada
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">owner = Ada
 request ID = 17
 lot = west</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The service stores those values beside booking 301. On a retry, it first looks for Ada's request ID 17. A saved row below means one stored request record.</p>
 <p>This table describes requests that arrive one after another. The simultaneous case appears in the code below.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">What arrives</th><th scope="col">What the service does</th><th scope="col">Reply</th></tr></thead><tbody><tr><th scope="row">ID 17, west; no saved row</th><td>Create booking 301 and save the row</td><td>Created: booking 301</td></tr><tr><th scope="row">ID 17, west; row already exists</th><td>Do not create another booking</td><td>Existing: booking 301</td></tr><tr><th scope="row">ID 17, east; row says west</th><td>Do not guess which request is correct</td><td>Conflict: the request changed</td></tr><tr><th scope="row">ID 18, west</th><td>Treat it as a new tap</td><td>It may create a new booking</td></tr></tbody></table></div>
@@ -142,28 +146,31 @@ lot = west</code></pre>
       <section aria-labelledby="read-the-request-function-from-top-to-bottom">
         <h2 id="read-the-request-function-from-top-to-bottom">Read the request function from top to bottom</h2>
 <p>The request function is the code that processes one reserve request. <code>savedRequests</code> is durable storage: its records remain after the service restarts. In the code, <code>return@transaction</code> returns an answer from the transaction function.</p>
-<pre><code class="language-kotlin">fun reserve(owner: String, requestId: String, lot: String): Reply {
-    try {
-        return database.transaction {
-            val saved = savedRequests.getById(owner, requestId)
-            if (saved != null) {
-                if (saved.lot != lot) return@transaction Conflict
-                return@transaction Ok(saved.bookingId)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">reserve</span><span class="hljs-params">(owner: <span class="hljs-type">String</span>, requestId: <span class="hljs-type">String</span>, lot: <span class="hljs-type">String</span>)</span></span>: Reply {
+    <span class="hljs-keyword">try</span> {
+        <span class="hljs-keyword">return</span> database.transaction {
+            <span class="hljs-keyword">val</span> saved = savedRequests.getById(owner, requestId)
+            <span class="hljs-keyword">if</span> (saved != <span class="hljs-literal">null</span>) {
+                <span class="hljs-keyword">if</span> (saved.lot != lot) <span class="hljs-keyword">return</span><span class="hljs-symbol">@transaction</span> Conflict
+                <span class="hljs-keyword">return</span><span class="hljs-symbol">@transaction</span> Ok(saved.bookingId)
             }
 
-            val bookingId = bookings.allocateId()
+            <span class="hljs-keyword">val</span> bookingId = bookings.allocateId()
             savedRequests.insert(owner, requestId, lot, bookingId)
             bookings.createWithId(bookingId, owner, lot)
             Created(bookingId)
         }
-    } catch (duplicate: RequestIdAlreadyExists) {
-        // The failed transaction rolled back its tentative booking.
-        return database.transaction {
-            val winner = requireNotNull(savedRequests.getById(owner, requestId))
-            if (winner.lot != lot) Conflict else Ok(winner.bookingId)
+    } <span class="hljs-keyword">catch</span> (duplicate: RequestIdAlreadyExists) {
+        <span class="hljs-comment">// The failed transaction rolled back its tentative booking.</span>
+        <span class="hljs-keyword">return</span> database.transaction {
+            <span class="hljs-keyword">val</span> winner = requireNotNull(savedRequests.getById(owner, requestId))
+            <span class="hljs-keyword">if</span> (winner.lot != lot) Conflict <span class="hljs-keyword">else</span> Ok(winner.bookingId)
         }
     }
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>First follow a retry that arrives after booking 301 has committed:</p>
 <ol><li><code>getById</code> returns the saved request record.</li><li>The saved lot is west, which matches the retry.</li><li>The function returns booking 301 before a new booking ID can be allocated.</li></ol>
 <p>There is one more race: two running instances of the service act at nearly the same time. Both may run <code>getById</code> before either has saved a row. A <b>unique constraint</b> is a database rule that allows only one row for the same owner and request ID.</p>
@@ -181,25 +188,28 @@ lot = west</code></pre>
 <ol><li>The first column says whose action this was.</li><li>The second column is the number created for the tap.</li><li>The third column records what that tap requested.</li><li>The fourth column records the answer.</li><li>The last line of the table definition applies the unique constraint to the first two columns.</li></ol>
 <p>Now predict the two result rows. Will the second insert replace west with east?</p>
 <div class="lesson-sql" data-sql-exercise>
-<pre><code class="language-sql">CREATE TABLE receipt (
-  owner TEXT NOT NULL,
-  request_id TEXT NOT NULL,
-  lot TEXT NOT NULL,
-  booking_id INTEGER NOT NULL,
-  PRIMARY KEY (owner, request_id)
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> receipt (
+  owner TEXT <span class="hljs-keyword">NOT NULL</span>,
+  request_id TEXT <span class="hljs-keyword">NOT NULL</span>,
+  lot TEXT <span class="hljs-keyword">NOT NULL</span>,
+  booking_id <span class="hljs-type">INTEGER</span> <span class="hljs-keyword">NOT NULL</span>,
+  <span class="hljs-keyword">PRIMARY KEY</span> (owner, request_id)
 );
 
-INSERT INTO receipt VALUES ('Ada', '17', 'west', 301);
+<span class="hljs-keyword">INSERT INTO</span> receipt <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-string">&#x27;17&#x27;</span>, <span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">301</span>);
 
--- Same owner and request ID: keep the first answer.
-INSERT INTO receipt VALUES ('Ada', '17', 'east', 302)
-ON CONFLICT (owner, request_id) DO NOTHING;
+<span class="hljs-comment">-- Same owner and request ID: keep the first answer.</span>
+<span class="hljs-keyword">INSERT INTO</span> receipt <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-string">&#x27;17&#x27;</span>, <span class="hljs-string">&#x27;east&#x27;</span>, <span class="hljs-number">302</span>)
+<span class="hljs-keyword">ON</span> CONFLICT (owner, request_id) DO NOTHING;
 
-SELECT owner, request_id, lot, booking_id FROM receipt;
+<span class="hljs-keyword">SELECT</span> owner, request_id, lot, booking_id <span class="hljs-keyword">FROM</span> receipt;
 
--- A new tap has a new request ID, so it can add a row.
-INSERT INTO receipt VALUES ('Ada', '18', 'west', 302);
-SELECT owner, request_id, lot, booking_id FROM receipt ORDER BY request_id;</code></pre>
+<span class="hljs-comment">-- A new tap has a new request ID, so it can add a row.</span>
+<span class="hljs-keyword">INSERT INTO</span> receipt <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-string">&#x27;18&#x27;</span>, <span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">302</span>);
+<span class="hljs-keyword">SELECT</span> owner, request_id, lot, booking_id <span class="hljs-keyword">FROM</span> receipt <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> request_id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>

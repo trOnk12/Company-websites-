@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -106,32 +107,41 @@
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
 <p>Start with the interface. commonMain declares what <code>Bookmarks</code> needs, and takes it as a constructor parameter instead of creating it:</p>
-<pre><code class="language-kotlin">// commonMain
-interface Storage {
-    fun save(key: String, value: String)
-    fun load(key: String): String?
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">// commonMain</span>
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Storage</span> {
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">save</span><span class="hljs-params">(key: <span class="hljs-type">String</span>, value: <span class="hljs-type">String</span>)</span></span>
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">load</span><span class="hljs-params">(key: <span class="hljs-type">String</span>)</span></span>: String?
 }
 
-class Bookmarks(private val storage: Storage) {
-    fun add(url: String) = storage.save(&quot;last&quot;, url)
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Bookmarks</span>(<span class="hljs-keyword">private</span> <span class="hljs-keyword">val</span> storage: Storage) {
+    <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">add</span><span class="hljs-params">(url: <span class="hljs-type">String</span>)</span></span> = storage.save(<span class="hljs-string">&quot;last&quot;</span>, url)
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Each platform's source set implements it with its own APIs, and the shared module's test source set adds one more:</p>
-<pre><code class="language-kotlin">// androidMain
-class PrefsStorage(context: Context) : Storage { /* SharedPreferences */ }
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-comment">// androidMain</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PrefsStorage</span>(context: Context) : Storage { <span class="hljs-comment">/* SharedPreferences */</span> }
 
-// iosMain
-class DefaultsStorage : Storage { /* NSUserDefaults */ }
+<span class="hljs-comment">// iosMain</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">DefaultsStorage</span> : <span class="hljs-type">Storage</span> { <span class="hljs-comment">/* NSUserDefaults */</span> }
 
-// commonTest
-class FakeStorage : Storage {
-    val saved = mutableMapOf&lt;String, String&gt;()
-    override fun save(key: String, value: String) { saved[key] = value }
-    override fun load(key: String) = saved[key]
+<span class="hljs-comment">// commonTest</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">FakeStorage</span> : <span class="hljs-type">Storage</span> {
+    <span class="hljs-keyword">val</span> saved = mutableMapOf&lt;String, String&gt;()
+    <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">save</span><span class="hljs-params">(key: <span class="hljs-type">String</span>, value: <span class="hljs-type">String</span>)</span></span> { saved[key] = value }
+    <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">load</span><span class="hljs-params">(key: <span class="hljs-type">String</span>)</span></span> = saved[key]
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>Bookmarks</code> never creates its storage: it's handed one. That pattern is <b>dependency injection</b>: an object receives what it depends on from outside, instead of creating it itself. Here the outside is each app's start, which Kotlin's docs call the entry point. The Android app builds it in its <code>Application</code>'s <code>onCreate()</code>, the iOS app at its start, in Swift, and a test in commonTest:</p>
-<pre><code class="language-kotlin">Bookmarks(PrefsStorage(this))              // Android: Application.onCreate()
-// Bookmarks(storage: DefaultsStorage())   // iOS: the app's start, in Swift
-Bookmarks(FakeStorage())                   // a test</code></pre>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">Bookmarks(PrefsStorage(<span class="hljs-keyword">this</span>))              <span class="hljs-comment">// Android: Application.onCreate()</span>
+<span class="hljs-comment">// Bookmarks(storage: DefaultsStorage())   // iOS: the app&#x27;s start, in Swift</span>
+Bookmarks(FakeStorage())                   <span class="hljs-comment">// a test</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>A <b>fake</b> is a small, working implementation of an interface written for tests: it keeps data in memory, so a test can check what <code>Bookmarks</code> saved without a phone, a file or a store.</p>
 <p>Could an expect class Storage do the same? It can give each target its implementation, but the compiler merges each <code>expect</code> with exactly one <code>actual</code> per target. A test compiled for iOS gets the iOS actual, so there's no place for a fake, and no way to have two storages on one platform. Kotlin's docs also mark expected classes as Beta: the compiler warns when you use them.</p>
 <p>As an app grows, writing every constructor call by hand at the start gets long. A <b>dependency injection framework</b> builds the objects for you and hands each one what it needs, from rules you write once; Koin is one that works in common code. Its rules are ordinary Kotlin in commonMain, except the few that name a platform class such as <code>DefaultsStorage</code>: those live in androidMain and iosMain. Kotlin's docs say that then expect and actual are needed only to configure the framework, and they give one firm piece of advice: if your project already uses dependency injection, keep using it for platform parts too, rather than adding expect and actual functions next to it, so you &quot;avoid mixing two different ways of injecting dependencies&quot;. How Koin's rules are written is module 8's subject (coming soon).</p>

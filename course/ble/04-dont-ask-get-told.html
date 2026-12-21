@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -106,19 +107,22 @@
 <p>But the strap doesn't notify everyone by default. A characteristic can carry extra settings called <b>descriptors</b>. Descriptors have UUIDs too, and a client can write them. One of them, the <b>CCCD</b> (Client Characteristic Configuration Descriptor, UUID 2902), holds a switch per client: bit 0 on means &quot;notify me&quot;. The client turns notifications on by writing that descriptor on the device.</p>
 <p>On Android, your app gets a <code>BluetoothGatt</code> object when it connects: Android's handle for that connection's GATT client. After service discovery you find the characteristic by its UUIDs. Then turning notifications on takes two separate steps: <code>setCharacteristicNotification()</code> on the phone, and <code>writeDescriptor()</code> to the strap. A short UUID like 2902 is written in full as Bluetooth's standard base number with those four digits in it, which is the long string in the code.</p>
 <p>This example assumes Android 13 or later, the required permission to use the connection, a discovered heart-rate characteristic and no other device operation in progress.</p>
-<pre><code class="language-kotlin">fun startSubscription(
-    gatt: BluetoothGatt,
-    characteristic: BluetoothGattCharacteristic
-): Boolean {
-    val cccd = characteristic.getDescriptor(
-        UUID.fromString(&quot;00002902-0000-1000-8000-00805f9b34fb&quot;)
-    ) ?: return false
-    if (!gatt.setCharacteristicNotification(characteristic, true)) return false
-    val started = gatt.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
-    if (started == BluetoothStatusCodes.SUCCESS) return true
-    gatt.setCharacteristicNotification(characteristic, false)
-    return false
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">startSubscription</span><span class="hljs-params">(
+    gatt: <span class="hljs-type">BluetoothGatt</span>,
+    characteristic: <span class="hljs-type">BluetoothGattCharacteristic</span>
+)</span></span>: <span class="hljs-built_in">Boolean</span> {
+    <span class="hljs-keyword">val</span> cccd = characteristic.getDescriptor(
+        UUID.fromString(<span class="hljs-string">&quot;00002902-0000-1000-8000-00805f9b34fb&quot;</span>)
+    ) ?: <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+    <span class="hljs-keyword">if</span> (!gatt.setCharacteristicNotification(characteristic, <span class="hljs-literal">true</span>)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+    <span class="hljs-keyword">val</span> started = gatt.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+    <span class="hljs-keyword">if</span> (started == BluetoothStatusCodes.SUCCESS) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>
+    gatt.setCharacteristicNotification(characteristic, <span class="hljs-literal">false</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
 }</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p><code>setCharacteristicNotification()</code> prepares the phone to hand this characteristic's notifications to your app. It does not write the strap's setting. The next call asks to write that setting. Its immediate result <code>BluetoothStatusCodes.SUCCESS</code> means the request was accepted. In the example, <code>startSubscription()</code> returns true at this point, with the write still pending.</p>
 <p>Android reports the write result through <code>onDescriptorWrite()</code>, a function Android calls back into your app. Match the connection, characteristic and descriptor of the pending operation. A matching <code>BluetoothGatt.GATT_SUCCESS</code> confirms the write. A matching failure means report subscription failure and undo local delivery before retrying or ending the connection. Clear the pending operation on disconnect, and ignore results from the discarded connection.</p>
 <p>Keep the first actual measurement as its own event. Android delivers it to onCharacteristicChanged(). Record the order you observe. The write result tells you the setting was applied. A measurement tells you the strap sent data and your app received it. A strap that remembers its earlier setting may already have notifications enabled when you reconnect.</p>

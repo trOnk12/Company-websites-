@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -72,12 +73,15 @@
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 20 showed batch's loop reaching level 4. Every turn of that loop calls score, and puzzle 1 said what a call costs: a new frame, the arguments copied into it, a jump, and a return. For a method whose whole job is visits * 2 + stars, that's more work than the arithmetic. Did C2 keep paying it?</p>
 <p>HotSpot can print what its compilers decided about each call inside a method, with the diagnostic option PrintInlining. Diagnostic options need UnlockDiagnosticVMOptions first, and the CompileCommand option limits the printing to one method:</p>
-<pre><code class="language-text">$ java -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=quiet \
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=quiet \
        -XX:CompileCommand=option,Score::batch,PrintInlining Score
                               @ 14   Score::score (8 bytes)   inline
                               @ 14   Score::score (8 bytes)   inline
                               @ 14   Score::score (8 bytes)   inline (hot)
                               @ 14   Score::score (8 bytes)   inline (hot)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>The batch lines were removed from the output. batch was compiled four times (by C1 and C2, each once by on-stack replacement and once whole), and every time the call at offset 14, the <code>invokestatic</code> of score, says inline.</p>
       </section>
       <section aria-labelledby="see-it">
@@ -118,19 +122,24 @@
 <p>C2 inlines a method only if it's small: by default at most 35 bytes of bytecode for a call site that runs rarely compared with its caller (the MaxInlineSize option) and 325 for one that runs often (FreqInlineSize, on x86-64). score is 8 bytes. For a method that's too big, the same output says too big or hot method too big (C2), or C1's own too-large message (its exact words are in the sources), instead of inline.</p>
 <h3>What about an open method?</h3>
 <p>score is static, so the call can only ever reach one method. Puzzle 10's use is harder:</p>
-<pre><code class="language-kotlin">open class Counter {
-    open fun next(v: Int) = v + 1
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-keyword">open</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Counter</span> {
+    <span class="hljs-keyword">open</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v + <span class="hljs-number">1</span>
 }
-class Loud : Counter() {
-    override fun next(v: Int) = v + 10
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Loud</span> : <span class="hljs-type">Counter</span>() {
+    <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v + <span class="hljs-number">10</span>
 }
-class Quiet : Counter() {
-    override fun next(v: Int) = v
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Quiet</span> : <span class="hljs-type">Counter</span>() {
+    <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">next</span><span class="hljs-params">(v: <span class="hljs-type">Int</span>)</span></span> = v
 }
 
-fun use(c: Counter) = c.next(1)</code></pre>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">use</span><span class="hljs-params">(c: <span class="hljs-type">Counter</span>)</span></span> = c.next(<span class="hljs-number">1</span>)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>c.next(1) is an <code>invokevirtual</code>, and which body runs depends on the receiver's class (puzzle 10). Which body should C2 copy? It looks at the <b>type profile</b>: the part of use's method profile (puzzle 20) where level 3 code counted the receiver classes this call site met. Mixed.kt runs use 300,000 times with 1, 2 or 3 of the classes, all three loaded in every run:</p>
-<pre><code class="language-text">$ java … -XX:CompileCommand=option,MixedKt::use,PrintInlining MixedKt 1
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">$ java … -XX:CompileCommand=option,MixedKt::use,PrintInlining MixedKt 1
                               @ 8   Counter::next (4 bytes)   inline (hot)
                                \-&gt; TypeProfile (5686/5686 counts) = Counter
 $ java … MixedKt 2
@@ -140,6 +149,7 @@ $ java … MixedKt 2
                                \-&gt; TypeProfile (11434/22867 counts) = Loud
 $ java … MixedKt 3
                               @ 8   Counter::next (4 bytes)   virtual call</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Only C2's lines for the call at offset 8 are shown; the full output also has C1's lines and the inlined Kotlin null check at offset 3 (<code>checkNotNullParameter</code>, puzzle 8). The three cases:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Receiver classes the call met</th><th scope="col">Name</th><th scope="col">What C2 compiles</th></tr></thead><tbody><tr><th scope="row">1</th><td><b>monomorphic</b></td><td>that class's body, inlined behind a check &quot;is c exactly a Counter?&quot;</td></tr><tr><th scope="row">2</th><td><b>bimorphic</b></td><td>both bodies, each behind its own class check</td></tr><tr><th scope="row">3 or more, none dominant</th><td><b>megamorphic</b></td><td>no inlining: the method-table lookup of puzzle 10 (if one class makes up 90% of calls, C2 still inlines that one behind a check)</td></tr></tbody></table></div>
 <p>The check costs one comparison, much less than a call. If it ever fails, because a class the profile never saw arrives, the compiled code has a plan for that: puzzle 24.</p>
@@ -154,19 +164,25 @@ $ java … MixedKt 3
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
 <p>Save the Kotlin above, with this main, as Mixed.kt:</p>
-<pre><code class="language-kotlin">fun main(args: Array&lt;String&gt;) {
-    val kinds = args[0].toInt()
-    val all = listOf(Counter(), Loud(), Quiet()).take(kinds)
-    var sum = 0
-    for (i in 0 until 300_000) {
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin"><span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">main</span><span class="hljs-params">(args: <span class="hljs-type">Array</span>&lt;<span class="hljs-type">String</span>&gt;)</span></span> {
+    <span class="hljs-keyword">val</span> kinds = args[<span class="hljs-number">0</span>].toInt()
+    <span class="hljs-keyword">val</span> all = listOf(Counter(), Loud(), Quiet()).take(kinds)
+    <span class="hljs-keyword">var</span> sum = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> (i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> until <span class="hljs-number">300_000</span>) {
         sum += use(all[i % kinds])
     }
-    println(&quot;$kinds receiver classes: $sum&quot;)
+    println(<span class="hljs-string">&quot;<span class="hljs-variable">$kinds</span> receiver classes: <span class="hljs-variable">$sum</span>&quot;</span>)
 }</code></pre>
-<pre><code class="language-sh">kotlinc Mixed.kt -d out
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">kotlinc Mixed.kt -d out
 java -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=quiet \
      -XX:CompileCommand=option,MixedKt::use,PrintInlining \
-     -cp out:kotlinc/lib/kotlin-stdlib.jar MixedKt 2</code></pre>
+     -<span class="hljs-built_in">cp</span> out:kotlinc/lib/kotlin-stdlib.jar MixedKt 2</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Replace kotlinc/lib with the lib folder of your kotlinc. Before running with 1, 2 and 3, predict the word at the end of each Counter::next line.</p>
       </section>
       <section aria-labelledby="check-yourself">
