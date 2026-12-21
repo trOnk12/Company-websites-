@@ -127,6 +127,32 @@ test.describe('Hero', () => {
     await expect(page.locator('.hero .button.primary'))
       .toHaveAttribute('href', 'mailto:m.pachulski94@gmail.com');
   });
+
+  test('keyboard users can go from the audit link to a draft for one Android fix', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#top a[href="#android-accessibility"]').press('Enter');
+    const section = page.getByRole('region', { name: /Android accessibility fixes/ });
+    await expect(section).toBeFocused();
+    await expect(section).toContainText('pull request');
+    await expect(section).toContainText('TalkBack on a physical Android device');
+    await expect(section).toContainText('Leave out the full report, code, credentials and customer data');
+    await page.keyboard.press('Tab');
+    const link = section.getByRole('link', { name: 'Discuss a fix by email' });
+    await expect(link).toBeFocused();
+    const draft = new URL(await link.getAttribute('href'));
+    expect(draft.protocol).toBe('mailto:');
+    expect(draft.pathname).toBe('m.pachulski94@gmail.com');
+    expect(draft.searchParams.get('subject')).toBe('Android accessibility fix');
+    expect(draft.searchParams.get('body')).toContain('Expected behaviour');
+  });
+
+  test('the separate app review links to both languages and leaves changes to the customer', async ({ page }) => {
+    await page.goto('/');
+    const review = page.locator('main #app-review');
+    await expect(review).toContainText('You make any code changes');
+    await expect(review.locator('a[hreflang="pl"]')).toHaveAttribute('href', 'automatyzacja/');
+    await expect(review.locator('a[hreflang="nl"]')).toHaveAttribute('href', 'automatyzacja/nl/');
+  });
 });
 
 // ─── Contact & privacy ─────────────────────────────────────────────────────
