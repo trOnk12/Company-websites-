@@ -27,8 +27,7 @@ links checks are green (349 pages, 146 exported practice topics). Focused parkin
 browser suite passed 24/24 across desktop, iPhone-sized and Android-sized
 Chromium profiles. Pinned Chromium download was denied; temporary Chromium 131
 was used. No-JavaScript keyboard disclosure and width checks at 320, 390 and
-1100 CSS px passed with no page overflow. The broad browser suite was started
-but is not a release qualification here; keep the known baseline gaps open.
+1100 CSS px passed with no page overflow. The broad regression completed with 1,203 passes, three configured skips and zero failures (1,206 cases; Chromium 131, 7.7 minutes). It overlapped the last prose-only polish. On the exact final content, a separate rerun of the 24 parking cases passed. The pinned Chromium version is still unverified. GitHub Pages run [51071424089](https://github.com/trOnk12/Company-websites-/actions/runs/51071424089) deployed content commit `8c90af8` successfully. The public lab HTML, puzzle 14 HTML and downloadable Python runner were byte-identical to their locally checked counterparts. The root sprint and handoff updates were blocked by the publication control; the evidence is retained here, in the README and in the professional skills map.
 Payment/refund reconciliation, cancellation during purchase, remote database
 contention and interruption inside commit remain open.
 
