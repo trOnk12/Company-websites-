@@ -96,6 +96,67 @@ return "Full"</code></pre>
   <p>The program reads the saved rows from another server process after the retry. It tests a process exit on either side of commit. A power cut during commit, a refund and the identity checks for a real account need separate tests.</p>
   <p>See <a href="https://www.sqlite.org/atomiccommit.html">SQLite’s crash recovery</a> and <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">how AWS handles late requests</a>.</p>
 </section>
+<section class="lab-card" id="concurrent-resale">
+  <h2>Two checkout servers try to resell the same chair</h2>
+  <p>Ticket 41 (Ada’s Friday B12) is cancelled. Ticket 43 (Saturday B12) stays active. Ada requests ticket 42; Ben requests 44, both for Friday B12.</p>
+  <p>Their calls reach two independently running copies of the checkout server (two processes). Both read the chair as free in the same database file.</p>
+  <p>Each phone gets an HTTP reply. In this lab:</p>
+  <ul>
+    <li><strong>201 — sold:</strong> one row inserted and committed; reply includes the ticket number.</li>
+    <li><strong>409 — seat taken:</strong> zero rows inserted; reply has no ticket number.</li>
+  </ul>
+  <p><strong>Predict before opening the answer.</strong> If Ada gets to write first, which HTTP reply should each phone receive? Which IDs will be active (usable) after a restart and an old request to cancel 41? Ticket 41 should stay in history with active = 0. Swap the write order and predict again.</p>
+  <ol>
+    <li>Both servers finish reading before either writes. Neither read reserves the chair.</li>
+    <li>The first server asks SQLite for its one available write slot with <code>BEGIN IMMEDIATE</code>. A write transaction groups changes until commit makes them final. The first server holds the transaction open. The second runs the same command with no waiting allowed. SQLite returns <code>SQLITE_BUSY</code>: another connection already holds a write transaction, even before inserting its ticket.</li>
+    <li>The first server inserts its ticket and commits. The second tries to start a write again. Its earlier read still said free, but its insert must now obey the database rule.</li>
+    <li>Both servers reply and are stopped. A new process reads all rows, receives the old cancellation of 41 and is stopped. Yet another process checks the saved rows.</li>
+  </ol>
+  <p>Inside each server, the database rule and the reply check do different jobs. Each question mark is a placeholder for a value in the following tuple: <code>IDS[buyer]</code> gives 42 for Ada or 44 for Ben, and <code>buyer</code> supplies the name. <code>ON CONFLICT DO NOTHING</code> skips the insert if it would violate a uniqueness rule. The row count tells the server whether a row was added.</p>
+  <pre><code>count = db.execute(
+    "INSERT INTO ticket VALUES (?, 'Friday', 'B12', ?, 1) "
+    "ON CONFLICT DO NOTHING", (IDS[buyer], buyer)
+).rowcount
+db.execute("COMMIT")</code></pre>
+  <p>Only after commit can the normal server return 201 for <code>count == 1</code>. A successful SQL command with zero inserted rows is not a successful sale.</p>
+  <p>Save <a href="concurrent_resale.py" download>the two-server Python lab</a>. Run it with Python 3.11+ and SQLite 3.24+ in your download folder. It needs no extra Python packages. It creates temporary files and sends HTTP requests only to your own computer (loopback).</p>
+  <pre><code>python3 -c "import sqlite3; print(sqlite3.sqlite_version)"
+python3 concurrent_resale.py</code></pre>
+  <details data-ui="disclosure" data-variant="plain">
+    <summary>Check both write orders</summary>
+    <p>A 201 reply means a new sale; a 409 reply means the seat is taken. In the output, the number after the slash is the number of inserted rows.</p>
+    <ul>
+      <li><strong>Ada writes first:</strong> Ada 201/1, Ben 409/0. Ben sees BUSY. Active tickets after the retry and restart: 42, 43.</li>
+      <li><strong>Ben writes first:</strong> Ada 409/0, Ben 201/1. Ada sees BUSY. Active tickets after the retry and restart: 43, 44.</li>
+    </ul>
+    <p>Both runs must retain 41 as cancelled, preserve 43 and record no new row for the rejected buyer. The old cancellation changes zero rows. The write conflict alone does not ensure these outcomes.</p>
+  </details>
+  <h3>Break one part at a time</h3>
+  <p>Each option changes one rule of the running code. Keep the other two rules intact:</p>
+  <ul>
+    <li><code>no-seat-rule</code> removes the database rule that permits only one active ticket for a particular event and seat.</li>
+    <li><code>ignore-count</code> returns 201 with the requested ticket number even if the insert added zero rows. The number here counts inserted rows, not available chairs.</li>
+    <li><code>cancel-by-seat</code> still matches the buyer Ada and active tickets. It replaces <code>id = 41</code> with <code>event = 'Friday' AND seat = 'B12'</code>.</li>
+  </ul>
+  <p>Predict the two replies and the exact active ticket IDs after the retry. Start with Ada writing first: all three commands should fail a check (the program exits with a nonzero status). Each write order completes the restart and retry and prints the final active IDs before checking the contract. If a check fails, the program stops instead of moving on to the other write order.</p>
+  <pre><code>python3 concurrent_resale.py --mutate no-seat-rule
+python3 concurrent_resale.py --mutate ignore-count
+python3 concurrent_resale.py --mutate cancel-by-seat</code></pre>
+  <p>Then change just the write order with <code>--first Ben</code>. Would Ben winning expose the third mistake?</p>
+  <pre><code>python3 concurrent_resale.py --first Ben --mutate cancel-by-seat</code></pre>
+  <details data-ui="disclosure" data-variant="plain">
+    <summary>Which promise does each fault break?</summary>
+    <ul>
+      <li>Without the unique active-seat index, both writes succeed: two Friday tickets and Saturday 43.</li>
+      <li>Ignoring the inserted-row count gives both callers 201, although only one new Friday ticket exists.</li>
+      <li>Matching buyer, event and seat instead of ticket 41 cancels Ada’s new 42. A test where only Ben wins would miss that defect: Ada’s name no longer matches an active Friday ticket, so the broken cancellation changes zero rows and this run passes.</li>
+    </ul>
+    <p>Repair all three: enforce uniqueness over active rows for the same event and seat; confirm only a committed insert; cancel the original immutable ticket number after checking the buyer. See the <a href="../../course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket">SQL exercise</a> for the actual cancellation predicate.</p>
+  </details>
+  <p>Each run fixes the order of writes with explicit test signals, not guessed delays. The second server deliberately retries <code>BEGIN IMMEDIATE</code> once the first server commits. A real service needs a limit on how many times and how long it retries. Ticket IDs are distinct in the test, so the seat is the only expected uniqueness conflict. In a real service distinguish an ID collision from a taken chair. No payment, power loss, real account or handover to another database server is tested.</p>
+  <p>Read <a href="https://www.sqlite.org/lang_transaction.html">SQLite transaction modes</a>, <a href="https://www.sqlite.org/partialindex.html#unique_partial_indexes">unique partial indexes</a> and <a href="https://www.sqlite.org/lang_upsert.html">conflict handling</a>.</p>
+  <p class="lab-return"><a href="../../course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket">Return to the ticket identity exercise</a></p>
+</section>
 <section class="lab-card" id="retry"><h2>What if the reply disappears?</h2><p>Ada sends a request, loses the response and tries again. There are two spaces here so a second charge against inventory is visible. Choose where the interruption happens and which identity the second call uses.</p>
 <form id="replay"><label>Lose the reply <select name="cut"><option value="after">After commit</option><option value="before">Before commit (abort)</option></select></label><label>Retry with <select name="identity"><option value="same">The same request ID</option><option value="new">A new request ID</option></select></label><button class="button primary">Run retry</button></form><output id="retry-output" aria-live="polite">Ready to send.</output>
 <p class="lab-return"><a href="../../course/system-design/04-retry-identity.html#try-it">Return to lesson · Retry identity</a></p></section>

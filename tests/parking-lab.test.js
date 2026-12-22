@@ -139,3 +139,29 @@ test('a late cancellation must spare the new ticket even when the buyer is uncha
   await section.getByRole('link', { name: /Crash the local server/ }).click();
   await expect(page).toHaveURL(/\/labs\/parking-design\/#late-cancel$/);
 });
+
+test('two checkout servers exercise is reachable and preserves progress', async ({ page }) => {
+  const section = page.locator('#concurrent-resale');
+  await page.getByRole('link', { name: 'Concurrent resale', exact: true }).click();
+  await expect(page).toHaveURL(/#concurrent-resale$/);
+  await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
+  await expect(section.locator('details[open]')).toHaveCount(0);
+  await section.getByText('Check both write orders', { exact: true }).click();
+  await expect(section.getByText(/Active tickets after the retry and restart: 42, 43/)).toBeVisible();
+  await expect(section.getByText(/Active tickets after the retry and restart: 43, 44/)).toBeVisible();
+  await section.getByText('Which promise does each fault break?', { exact: true }).click();
+  await expect(section.getByText(/test where only Ben wins would miss/)).toBeVisible();
+  const runner = await page.request.get('/labs/parking-design/concurrent_resale.py');
+  expect(runner.ok()).toBeTruthy();
+  expect(await runner.text()).toContain('sqlite3.SQLITE_BUSY');
+
+  const key = 'course:system-design:done';
+  const saved = ['00-promise', '03-conditional-write'];
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [key, saved]);
+  await section.getByRole('link', { name: 'Return to the ticket identity exercise' }).click();
+  const lesson = page.locator('#go-deeper-why-did-ada-lose-her-new-ticket');
+  await lesson.getByRole('link', { name: 'race two checkout servers for the same freed chair' }).click();
+  await expect(page).toHaveURL(/#concurrent-resale$/);
+  await expect(section.locator('details[open]')).toHaveCount(0);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key)).toEqual(saved);
+});

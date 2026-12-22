@@ -90,3 +90,69 @@ The two rows with a single active Saturday ticket after a 409 have no Friday rep
 **Break the repair.** In a copy of the script, change only `condition = "id = 41"` to `condition = "event = 'Friday' AND seat = 'B12'"`. Leave the expectations intact. The second schedule should reject a retry count of 1 where 0 was expected. Restore the line and check all six histories again.
 
 The database keeps the cancelled row, and ticket numbers are never reused in this fixture. A real service must also verify the account, preserve the original target through offline retries and treat refunds separately. These are sequential operations with server exits on either side of commit. They do not measure simultaneous requests, disk failure during commit or real payment effects.
+
+## Resell one cancelled ticket from two checkout processes
+
+[Predict the replies and active IDs](https://pachulski.dev/labs/parking-design/#concurrent-resale)
+before running. Python 3.11+ with SQLite 3.24+ is required. No package install is needed.
+
+```sh
+python3 -c "import sqlite3; print(sqlite3.sqlite_version)"
+python3 concurrent_resale.py
+python3 concurrent_resale.py --mutate no-seat-rule
+python3 concurrent_resale.py --mutate ignore-count
+python3 concurrent_resale.py --mutate cancel-by-seat
+python3 concurrent_resale.py --first Ben --mutate cancel-by-seat
+```
+
+Two HTTP clients reach different server processes sharing one SQLite file. Both
+finish reading the free chair before either starts writing. A barrier arranges
+that schedule; it does not protect the data. The selected first buyer holds a
+write transaction. The other server attempts `BEGIN IMMEDIATE` with timeout
+zero and must observe the actual `SQLITE_BUSY` code before the first can
+commit. The second then retries. Each server returns its status, inserted-row
+count and ticket number. Both stop before a new process reads the full
+history and accepts the old cancellation of 41; a fourth process reads the
+file again. Every case gets a fresh temporary database.
+
+Evidence on 22 December 2026: Python 3.12.16, SQLite 3.55.0, Linux x86-64.
+Three complete runs of the final runner passed both write orders (six
+histories). The two orders and three mutations were also run separately,
+with the contract checks unchanged:
+
+| First writer | Rule | Ada status / inserted | Ben status / inserted | Cancellation changed | Active IDs after restart | Exit |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ada | Correct | 201 / 1 | 409 / 0 | 0 | 42, 43 | 0 |
+| Ben | Correct | 409 / 0 | 201 / 1 | 0 | 43, 44 | 0 |
+| Ada | No active-seat index | 201 / 1 | 201 / 1 | 0 | 42, 43, 44 | 1 |
+| Ben | No active-seat index | 201 / 1 | 201 / 1 | 0 | 42, 43, 44 | 1 |
+| Ada | Ignore insert count | 201 / 1 | 201 / 0 | 0 | 42, 43 | 1 |
+| Ben | Ignore insert count | 201 / 0 | 201 / 1 | 0 | 43, 44 | 1 |
+| Ada | Cancel by seat | 201 / 1 | 409 / 0 | 1 | 43 | 1 |
+| Ben | Cancel by seat | 409 / 0 | 201 / 1 | 0 | 43, 44 | 0 |
+
+All eight cases above observed BUSY for the second writer. The final row
+is a deliberate false pass: Ben's different name masks the wrong cancellation
+predicate. Compare both write orders, not merely one successful test.
+The first two faulty rules fail the second-reply assertion, and the third
+fails the cancellation assertion when Ada wins. The correct rule additionally
+checks every saved field of the full history, including Saturday and the
+cancelled ticket 41.
+
+The HTTP endpoints accept synthetic callers and use distinct preassigned
+ticket numbers; the generic conflict clause is not a full production
+request-identity protocol. The synchronization signals deliberately control
+overlap and retry, not load or lock wait duration. Process replacement happens
+after the replies, and the retry after the sales. Interruption inside commit,
+an old cancellation arriving while sales are still running, authentication,
+payment/refund coordination with a provider and a networked database remain
+separate experiments.
+
+Sources checked on 22 December: [SQLite transaction modes](https://www.sqlite.org/lang_transaction.html)
+documents the possibility of BUSY on starting a write; [unique partial indexes](https://www.sqlite.org/partialindex.html#unique_partial_indexes)
+describe uniqueness limited to selected rows; [UPSERT](https://www.sqlite.org/lang_upsert.html)
+describes the skipped insert on a uniqueness violation; [isolation](https://www.sqlite.org/isolation.html)
+documents visibility between independent connections. For the design
+principle, see Martin Kleppmann, *Designing Data-Intensive Applications*,
+first edition, chapter 12, “Correctness”. The ticket IDs, HTTP fixture and
+controlled schedules are original.

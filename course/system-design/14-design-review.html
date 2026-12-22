@@ -251,7 +251,7 @@ RETURNING id;
 RETURNING id;</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Give each sale its own number and never reuse it. Keep that number with the pending cancellation on the phone. The server gets the buyer from the signed-in account. If it receives a cancellation twice, the second attempt cannot cancel a later purchase.</p>
-<p>What if the server stopped before it saved the cancellation? Would the clerk even be able to sell 42? <a href="/labs/parking-design/#late-cancel">Crash the local server and check both timings</a>. The browser starts with three saved rows. The local program actually stops the process.</p>
+<p>What if the server stopped before it saved the cancellation? Would the clerk even be able to sell 42? <a href="/labs/parking-design/#late-cancel">Crash the local server and check both timings</a>. The browser starts with three saved rows. The local program actually stops the process. After that, <a href="/labs/parking-design/#concurrent-resale">race two checkout servers for the same freed chair</a>. Predict which phone gets a ticket, which gets “Seat taken”, and which ticket IDs remain active after the old cancellation.</p>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
@@ -268,7 +268,7 @@ RETURNING id;</code></pre>
       </details>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<ol><li>Show two Friday confirmations with the same chair while the total stays within two. Point to the two active rows that together disprove the seat promise.</li><li>Repair the design and record what Ben sees. Repeat with Ada cancelling her ticket before Ben arrives.</li><li>Change the rule to cover seat alone instead of event and seat. Predict what fails when the Saturday insert runs. Explain why keeping both fields matters.</li></ol>
+<ol><li>Show two successful Friday inserts with the same chair while the total stays within two. Point to the two active rows that together disprove the seat promise.</li><li>Repair the design and record what Ben sees. Repeat with Ada cancelling her ticket before Ben arrives.</li><li>Change the rule to cover seat alone instead of event and seat. Predict what fails when the Saturday insert runs. Explain why keeping both fields matters.</li></ol>
 <p>Pass when you can state the promise, produce evidence that breaks it, and defend the repair after one condition changes. Then try another domain using the <a href="/labs/parking-design/cases.html">three design cases and review rubric</a>.</p>
       </section>
       <section aria-labelledby="check-yourself">

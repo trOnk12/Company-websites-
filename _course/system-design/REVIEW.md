@@ -1,5 +1,37 @@
 # Distributed system design review
 
+## 22 December 2026 · Resale across two checkout processes
+
+Base `988f652`. Puzzle 14 now links to the [concurrent resale lab](../../labs/parking-design/index.html#concurrent-resale)
+without changing lesson IDs or the main quiz. The two HTTP servers run in separate
+processes. Both read free, and the second must observe actual SQLITE_BUSY while
+the first holds a write transaction. Both winner orders pass; five of six
+intentional mutation schedules fail as predicted, and Ben winning masks the
+wrong cancellation rule. Three final clean runs and the full result matrix
+are in the [run record](../../labs/parking-design/README.md#resell-one-cancelled-ticket-from-two-checkout-processes).
+
+The fresh learner rated the puzzle 9/10 and the initial lab 5/10: unclear HTTP
+reply contract, ambiguous count and cancellation conditions, history versus
+active IDs. Defined the reply and mutation rules before revealing the results,
+added the actual insert and explained SQLite's write slot. A different blind
+reader rated the puzzle 9/10 and revised lab 8/10 and predicted all requested
+results (correct paths and mutations). Clarified that each schedule prints its
+final history before checking the contract, added the one-order control, and
+corrected “confirmations” to “inserts” in the earlier database-only exercise.
+Expert review independently ran the fixture and all three mutants; no blocker.
+No new diagram; existing diagram and progress keys unchanged. These are
+simulated reader ratings, not independent human learner outcomes.
+
+The full course build/lint, design, automation, brand, learning and internal
+links checks are green (349 pages, 146 exported practice topics). Focused parking
+browser suite passed 24/24 across desktop, iPhone-sized and Android-sized
+Chromium profiles. Pinned Chromium download was denied; temporary Chromium 131
+was used. No-JavaScript keyboard disclosure and width checks at 320, 390 and
+1100 CSS px passed with no page overflow. The broad browser suite was started
+but is not a release qualification here; keep the known baseline gaps open.
+Payment/refund reconciliation, cancellation during purchase, remote database
+contention and interruption inside commit remain open.
+
 ## 20 December 2026 · Kafka prices and shipment charges
 
 Blind text checks used the rendered practice chapter with answers closed.

@@ -153,7 +153,7 @@ RETURNING id;
 
 Give each sale its own number and never reuse it. Keep that number with the pending cancellation on the phone. The server gets the buyer from the signed-in account. If it receives a cancellation twice, the second attempt cannot cancel a later purchase.
 
-What if the server stopped before it saved the cancellation? Would the clerk even be able to sell 42? [Crash the local server and check both timings](https://pachulski.dev/labs/parking-design/#late-cancel). The browser starts with three saved rows. The local program actually stops the process.
+What if the server stopped before it saved the cancellation? Would the clerk even be able to sell 42? [Crash the local server and check both timings](https://pachulski.dev/labs/parking-design/#late-cancel). The browser starts with three saved rows. The local program actually stops the process. After that, [race two checkout servers for the same freed chair](https://pachulski.dev/labs/parking-design/#concurrent-resale). Predict which phone gets a ticket, which gets “Seat taken”, and which ticket IDs remain active after the old cancellation.
 
 ## Go deeper: Can a bigger queue make a feed deadline?
 
@@ -173,7 +173,7 @@ One design saves the post once and fetches it when a follower opens their feed. 
 
 ## Try it
 
-1. Show two Friday confirmations with the same chair while the total stays within two. Point to the two active rows that together disprove the seat promise.
+1. Show two successful Friday inserts with the same chair while the total stays within two. Point to the two active rows that together disprove the seat promise.
 2. Repair the design and record what Ben sees. Repeat with Ada cancelling her ticket before Ben arrives.
 3. Change the rule to cover seat alone instead of event and seat. Predict what fails when the Saturday insert runs. Explain why keeping both fields matters.
 
