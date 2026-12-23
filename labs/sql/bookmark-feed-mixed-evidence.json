@@ -1,0 +1,869 @@
+{
+  "date": "2026-12-23",
+  "postgresql": "17.6",
+  "python_driver": "psycopg 3.2.10",
+  "environment": "Disposable local x86-64 Linux server, TCP loopback, shared_buffers=64MB. Each normal run uses a newly initialized cluster and each layout a separate schema.",
+  "seed_rows": 1000000,
+  "batch_size": 10,
+  "wal_extra_rows": 1000,
+  "normal_runs": [
+    {
+      "rounds": 24,
+      "assertions": "PASS",
+      "layouts": {
+        "time-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 12047,
+              "execution_ms": 306.109
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.043
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.022
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 24,
+              "p50_ms": 238.361,
+              "p95_ms": 295.249
+            },
+            "common": {
+              "samples": 24,
+              "p50_ms": 1.252,
+              "p95_ms": 5.944
+            },
+            "global": {
+              "samples": 24,
+              "p50_ms": 2.191,
+              "p95_ms": 6.714
+            },
+            "write": {
+              "samples": 24,
+              "p50_ms": 1.916,
+              "p95_ms": 7.835
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3010,
+            "WAL FPI": 0,
+            "WAL Bytes": 259368
+          },
+          "final_count": 1001240
+        },
+        "both": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.035
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.05
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.019
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_owner": 40624128,
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 24,
+              "p50_ms": 1.772,
+              "p95_ms": 7.849
+            },
+            "common": {
+              "samples": 24,
+              "p50_ms": 2.184,
+              "p95_ms": 6.163
+            },
+            "global": {
+              "samples": 24,
+              "p50_ms": 2.085,
+              "p95_ms": 5.755
+            },
+            "write": {
+              "samples": 24,
+              "p50_ms": 3.897,
+              "p95_ms": 8.696
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 4019,
+            "WAL FPI": 0,
+            "WAL Bytes": 372992
+          },
+          "final_count": 1001240
+        },
+        "owner-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.087
+            },
+            "common": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.038
+            },
+            "global": {
+              "indexes": [],
+              "nodes": [
+                "Limit",
+                "Gather Merge",
+                "Sort",
+                "Seq Scan"
+              ],
+              "shared_visits": 8460,
+              "execution_ms": 877.918
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_owner": 40624128,
+            "feed_pkey": 22487040
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 24,
+              "p50_ms": 3.088,
+              "p95_ms": 88.571
+            },
+            "common": {
+              "samples": 24,
+              "p50_ms": 1.431,
+              "p95_ms": 16.943
+            },
+            "global": {
+              "samples": 24,
+              "p50_ms": 525.4,
+              "p95_ms": 743.797
+            },
+            "write": {
+              "samples": 24,
+              "p50_ms": 3.554,
+              "p95_ms": 16.902
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3012,
+            "WAL FPI": 0,
+            "WAL Bytes": 275904
+          },
+          "final_count": 1001240
+        }
+      }
+    },
+    {
+      "rounds": 24,
+      "assertions": "PASS",
+      "layouts": {
+        "time-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 12047,
+              "execution_ms": 276.439
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.047
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.023
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 24,
+              "p50_ms": 244.165,
+              "p95_ms": 574.32
+            },
+            "common": {
+              "samples": 24,
+              "p50_ms": 1.36,
+              "p95_ms": 7.443
+            },
+            "global": {
+              "samples": 24,
+              "p50_ms": 0.849,
+              "p95_ms": 5.993
+            },
+            "write": {
+              "samples": 24,
+              "p50_ms": 1.202,
+              "p95_ms": 8.015
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3010,
+            "WAL FPI": 0,
+            "WAL Bytes": 259368
+          },
+          "final_count": 1001240
+        },
+        "both": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.057
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.192
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.032
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_owner": 40624128,
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 24,
+              "p50_ms": 1.581,
+              "p95_ms": 5.023
+            },
+            "common": {
+              "samples": 24,
+              "p50_ms": 1.76,
+              "p95_ms": 5.682
+            },
+            "global": {
+              "samples": 24,
+              "p50_ms": 2.001,
+              "p95_ms": 8.206
+            },
+            "write": {
+              "samples": 24,
+              "p50_ms": 2.117,
+              "p95_ms": 6.834
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 4019,
+            "WAL FPI": 0,
+            "WAL Bytes": 372992
+          },
+          "final_count": 1001240
+        },
+        "owner-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.06
+            },
+            "common": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.089
+            },
+            "global": {
+              "indexes": [],
+              "nodes": [
+                "Limit",
+                "Gather Merge",
+                "Sort",
+                "Seq Scan"
+              ],
+              "shared_visits": 8460,
+              "execution_ms": 887.337
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_owner": 40624128,
+            "feed_pkey": 22487040
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 24,
+              "p50_ms": 2.486,
+              "p95_ms": 16.942
+            },
+            "common": {
+              "samples": 24,
+              "p50_ms": 3.263,
+              "p95_ms": 86.437
+            },
+            "global": {
+              "samples": 24,
+              "p50_ms": 596.456,
+              "p95_ms": 1343.288
+            },
+            "write": {
+              "samples": 24,
+              "p50_ms": 4.758,
+              "p95_ms": 22.628
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3012,
+            "WAL FPI": 0,
+            "WAL Bytes": 275904
+          },
+          "final_count": 1001240
+        }
+      }
+    }
+  ],
+  "missing_owner_index_runs": [
+    {
+      "rounds": 8,
+      "exit": 1,
+      "assertion": "FAIL: scoped feed needs owner-first access within 64 shared page visits",
+      "layouts": {
+        "time-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 12047,
+              "execution_ms": 773.554
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.063
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.022
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 8,
+              "p50_ms": 473.322,
+              "p95_ms": 635.085
+            },
+            "common": {
+              "samples": 8,
+              "p50_ms": 5.928,
+              "p95_ms": 11.511
+            },
+            "global": {
+              "samples": 8,
+              "p50_ms": 3.839,
+              "p95_ms": 9.206
+            },
+            "write": {
+              "samples": 8,
+              "p50_ms": 7.868,
+              "p95_ms": 19.098
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3010,
+            "WAL FPI": 0,
+            "WAL Bytes": 259368
+          },
+          "final_count": 1001080
+        },
+        "both": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 12047,
+              "execution_ms": 481.006
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.068
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.027
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 8,
+              "p50_ms": 308.3,
+              "p95_ms": 624.22
+            },
+            "common": {
+              "samples": 8,
+              "p50_ms": 2.524,
+              "p95_ms": 32.561
+            },
+            "global": {
+              "samples": 8,
+              "p50_ms": 2.374,
+              "p95_ms": 27.907
+            },
+            "write": {
+              "samples": 8,
+              "p50_ms": 3.052,
+              "p95_ms": 36.031
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3010,
+            "WAL FPI": 0,
+            "WAL Bytes": 259368
+          },
+          "final_count": 1001080
+        },
+        "owner-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.074
+            },
+            "common": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.045
+            },
+            "global": {
+              "indexes": [],
+              "nodes": [
+                "Limit",
+                "Gather Merge",
+                "Sort",
+                "Seq Scan"
+              ],
+              "shared_visits": 8460,
+              "execution_ms": 543.396
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_owner": 40624128,
+            "feed_pkey": 22487040
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 8,
+              "p50_ms": 3.925,
+              "p95_ms": 23.143
+            },
+            "common": {
+              "samples": 8,
+              "p50_ms": 15.126,
+              "p95_ms": 55.638
+            },
+            "global": {
+              "samples": 8,
+              "p50_ms": 547.225,
+              "p95_ms": 916.377
+            },
+            "write": {
+              "samples": 8,
+              "p50_ms": 3.886,
+              "p95_ms": 18.378
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3012,
+            "WAL FPI": 0,
+            "WAL Bytes": 275904
+          },
+          "final_count": 1001080
+        }
+      }
+    },
+    {
+      "rounds": 8,
+      "exit": 1,
+      "assertion": "FAIL: scoped feed needs owner-first access within 64 shared page visits",
+      "layouts": {
+        "time-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 12047,
+              "execution_ms": 1098.842
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.109
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.189
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 8,
+              "p50_ms": 394.865,
+              "p95_ms": 1398.017
+            },
+            "common": {
+              "samples": 8,
+              "p50_ms": 7.606,
+              "p95_ms": 25.932
+            },
+            "global": {
+              "samples": 8,
+              "p50_ms": 1.668,
+              "p95_ms": 22.464
+            },
+            "write": {
+              "samples": 8,
+              "p50_ms": 7.035,
+              "p95_ms": 66.224
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3010,
+            "WAL FPI": 0,
+            "WAL Bytes": 259368
+          },
+          "final_count": 1001080
+        },
+        "both": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 12047,
+              "execution_ms": 463.163
+            },
+            "common": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.046
+            },
+            "global": {
+              "indexes": [
+                "feed_time"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.018
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_pkey": 22487040,
+            "feed_time": 31555584
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 8,
+              "p50_ms": 372.96,
+              "p95_ms": 750.331
+            },
+            "common": {
+              "samples": 8,
+              "p50_ms": 5.04,
+              "p95_ms": 23.806
+            },
+            "global": {
+              "samples": 8,
+              "p50_ms": 3.139,
+              "p95_ms": 25.174
+            },
+            "write": {
+              "samples": 8,
+              "p50_ms": 6.561,
+              "p95_ms": 48.19
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3010,
+            "WAL FPI": 0,
+            "WAL Bytes": 259368
+          },
+          "final_count": 1001080
+        },
+        "owner-only": {
+          "plans": {
+            "rare": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.04
+            },
+            "common": {
+              "indexes": [
+                "feed_owner"
+              ],
+              "nodes": [
+                "Limit",
+                "Index Scan"
+              ],
+              "shared_visits": 4,
+              "execution_ms": 0.401
+            },
+            "global": {
+              "indexes": [],
+              "nodes": [
+                "Limit",
+                "Gather Merge",
+                "Sort",
+                "Seq Scan"
+              ],
+              "shared_visits": 8460,
+              "execution_ms": 321.967
+            }
+          },
+          "index_bytes_at_seed": {
+            "feed_owner": 40624128,
+            "feed_pkey": 22487040
+          },
+          "mixed_clients": {
+            "rare": {
+              "samples": 8,
+              "p50_ms": 2.677,
+              "p95_ms": 17.118
+            },
+            "common": {
+              "samples": 8,
+              "p50_ms": 1.197,
+              "p95_ms": 21.16
+            },
+            "global": {
+              "samples": 8,
+              "p50_ms": 242.827,
+              "p95_ms": 398.067
+            },
+            "write": {
+              "samples": 8,
+              "p50_ms": 3.189,
+              "p95_ms": 19.313
+            }
+          },
+          "extra_insert_wal": {
+            "WAL Records": 3012,
+            "WAL FPI": 0,
+            "WAL Bytes": 275904
+          },
+          "final_count": 1001080
+        }
+      }
+    }
+  ]
+}

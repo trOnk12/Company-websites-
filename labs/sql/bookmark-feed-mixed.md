@@ -136,6 +136,20 @@ expected IDs; all 72 write batches inserted ten rows. Each layout finished
 with 1,001,240 rows after the 1,000-row WAL measurement. The normal run
 passed both structural budgets and the single-index comparison checks.
 
+A repeat on a newly initialized local cluster, again with 24 rounds per
+layout and with Read Committed explicitly set by each connection, passed
+the same normal and missing-index checks. All nine shared-page counts,
+all three index-size totals, and all three recorded WAL byte counts were
+identical. The rare-read p95 for time-first changed from 295.249 to 574.320
+ms and for both from 7.849 to 5.023 ms. The owner-only global-read p95
+changed from 743.797 to 1,343.288 ms. Write p95 for both changed from 8.696 to
+6.834 ms. The repeated structural evidence is much more stable than the
+elapsed times on this shared test host.
+
+The [raw experiment reports](bookmark-feed-mixed-evidence.json) retain all four
+runs, including plan-node names, p50, p95, sample counts, WAL fields and final
+counts. No database credentials are included.
+
 ## 5. Make the professional decision
 
 For this deliberately skewed fixture, both indexes support both read patterns.

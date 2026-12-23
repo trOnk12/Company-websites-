@@ -31,3 +31,25 @@ rates, update/delete workloads, actual owner distributions and repeated
 cache/checkpoint-controlled measurements. The cross-course skills map and
 coverage record retain these acceptance gaps and the system-design roadmap
 links the exercise.
+
+Verification after publication: a second normal run and a second deliberate
+missing-index run on PostgreSQL 17.6 produced the same structural results,
+including identical shared visits, index sizes and statement WAL bytes.
+The [raw four-run reports](../../labs/sql/bookmark-feed-mixed-evidence.json)
+retain the plan summaries and measured latency variation. All previous
+practice lesson objects, order and keys were checked unchanged. Static build,
+course lint, design, automation, brand, learning and internal-link checks
+passed (349 pages and 147 exported practice topics). The new practice
+interaction passed on desktop, mobile iOS and mobile Android profiles in
+Chromium, then the focused practice/progress/workbench suite passed 21/21.
+The full 1,209-test suite was stopped after 56 passes and seven 30-second
+timeouts on unchanged desktop paths; all seven passed on an isolated rerun
+with a 120-second limit. A complete green full-suite run is still owed;
+timeouts were not waived in the checked-in suite.
+
+Published in `02c0e347ccd2` on main and the session branch. GitHub Pages
+run 51343787492 succeeded. The lesson HTML, Python runner, first evidence
+guide, progress index and offline vault matched checked-in bytes on
+pachulski.dev. The next session should start from the updated skills map:
+prioritize a real Docker/AOSP target where available or overlapping Kafka
+consumers writing to networked PostgreSQL with explicit stale ownership.
