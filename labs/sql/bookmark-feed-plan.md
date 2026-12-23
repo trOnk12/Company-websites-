@@ -39,3 +39,6 @@ cost of maintaining both indexes.
 - [PostgreSQL 17, Multicolumn indexes](https://www.postgresql.org/docs/17/indexes-multicolumn.html) describes how equality on leading B-tree columns limits the scanned range.
 - [PostgreSQL 17, Using EXPLAIN](https://www.postgresql.org/docs/17/using-explain.html) distinguishes an index condition, a filter, and actual executor measurements.
 - [“Querying Top-N Rows”](https://use-the-index-luke.com/sql/partial-results/top-n-queries) by Markus Winand, author of *SQL Performance Explained*, inspired the test of early stopping under an ordered index. The lab changes the location of matches within the order.
+
+Continue with the [permanent-table mixed workload](bookmark-feed-mixed.md) to
+compare three index layouts, concurrent result correctness, index space and WAL.
