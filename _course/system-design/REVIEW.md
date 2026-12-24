@@ -230,3 +230,40 @@ switch. The response from an earlier request remains coherent.
 This is a local in-memory safety check; it does not claim independent
 learner review, a durable checkpoint, a cross-partition cut or live
 service availability under load. Existing identifiers were not reordered.
+
+## 24 December 2026 · Refuse an old consumer at the database
+
+Lesson 9 is appended after all eight existing Kafka practice lessons.
+A strict learner (8.5/10) predicted the two final bills and writer tokens
+before seeing the answer, but requested the partition for E9, the action
+on mismatch and the stored writer/epoch. The expert (9/10) confirmed the
+actual classic-group poll timeout and two PostgreSQL blocking PID edges,
+identified the version-display bug and asked for full intermediate and
+final receipt/ownership assertions. These corrections were made. A final
+fresh learner (9/10) reproduced both final states and explained why the
+transfer case serializes the ownership change; the token/epoch wording was
+clarified. This is an appended practice exercise using existing controls,
+not a new diagram. No previous lesson object, order, anchor or progress
+key changes.
+
+The [new lab](../../labs/kafka-replay/fenced_bill.md) connects actual Kafka
+clients and PostgreSQL over TCP. Compare an unfinished live event write with
+another writer waiting on the bill; then wait for the broker to reassign
+A's partition, have the replacement install epoch 2 and reject the late
+A/1 transaction after its blocking read. Both repaired and intentionally
+broken runs retain the same final bill of 24, four receipt IDs and next
+offsets 3/1. Only the broken run has E7 applied by A/1 after epoch 2 commits;
+the repaired run shows B/2. Future work: trusted claim authorization/recovery,
+competing claimants, broker/database failures and independent deployed
+consumers. The exercise verifies the database ownership boundary, not the
+exact instant of Kafka reassignment.
+
+Final native fixture: two normal and two deliberately broken executions
+on Kafka 4.1.1 (be816b82d25370ce) and PostgreSQL 17.6 over TCP. Four
+unique topics/groups and schemas; both normal runs passed, both mutants
+exited nonzero for exactly the stale-writer assertion. All eight real
+blocking PID checks passed and all final offsets were 3/1. The
+[raw run records](../../labs/kafka-replay/fenced_bill_evidence.json) retain
+client versions, both locks, intermediate bill, full receipt provenance,
+ownership rows and offsets. The observed takeover delays were 15.746–16.630
+seconds under a 15-second max poll interval; this is not a failover SLA.

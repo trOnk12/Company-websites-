@@ -277,3 +277,13 @@ this Java object.
 - [Java 21 AtomicReference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html).
 - Martin Kleppmann, *Designing Data-Intensive Applications*, first edition,
   chapter 11, stream processing.
+
+## Refuse a stale owner at the networked database
+
+Continue the live-peer example with the [fenced billing experiment](fenced_bill.md).
+On Kafka 4.1.1 and PostgreSQL 17, two independent clients contend on a
+shared bill row; after a poll timeout, the surviving client changes a
+partition's database ownership token while the old client waits for the
+row lock. Removing only the token check leaves the correct final bill but
+the wrong writer for E7. The guide contains the exact schedule, prediction,
+repair and repeatable commands.

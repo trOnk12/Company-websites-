@@ -1,0 +1,423 @@
+{
+  "date": "2026-12-24",
+  "environment": "x86_64 Linux; broker and PostgreSQL on TCP loopback, two real consumer clients and independent DB sessions in one Python process; one broker and one PG instance; JDK 21, psycopg 3.2.10",
+  "kafka_version": "4.1.1",
+  "kafka_revision": "be816b82d25370ce",
+  "kafka_archive_sha512": "eb2433e5330e4915a777fcc47447780e81a5041aacf0f787e5b5d06d767da7d484afb9f2ca8651e61769f2256f36967f6481baf17429b289bc2b1e6962640deb",
+  "runs": [
+    {
+      "run": "good1",
+      "rule": "guarded",
+      "exit": 0,
+      "broker_poll_timeout_observed": true,
+      "result": {
+        "versions": {
+          "postgresql": "17.6",
+          "confluent_kafka": "2.12.2",
+          "librdkafka": "2.12.1"
+        },
+        "partitions": {
+          "A": 0,
+          "B": 1
+        },
+        "broker_takeover_ms": 16630,
+        "bill_wait": {
+          "waiter_pid": 1619,
+          "blocker_pid": 1618,
+          "blocking_pids": [
+            1618
+          ]
+        },
+        "ownership_wait": {
+          "waiter_pid": 1618,
+          "blocker_pid": 1619,
+          "blocking_pids": [
+            1619
+          ]
+        },
+        "stale_outcome": "stale",
+        "bill_after_old_attempt": [
+          19,
+          [
+            [
+              "E6",
+              0,
+              4,
+              "A",
+              1
+            ],
+            [
+              "E8",
+              1,
+              5,
+              "B",
+              1
+            ]
+          ]
+        ],
+        "replacement_E7_outcome": "applied",
+        "final_bill": 24,
+        "receipts": [
+          [
+            "E6",
+            0,
+            4,
+            "A",
+            1
+          ],
+          [
+            "E7",
+            0,
+            3,
+            "B",
+            2
+          ],
+          [
+            "E8",
+            1,
+            5,
+            "B",
+            1
+          ],
+          [
+            "E9",
+            0,
+            2,
+            "B",
+            2
+          ]
+        ],
+        "owners": [
+          [
+            0,
+            "B",
+            2
+          ],
+          [
+            1,
+            "B",
+            1
+          ]
+        ],
+        "next_offsets": {
+          "0": 3,
+          "1": 1
+        }
+      }
+    },
+    {
+      "run": "bad1",
+      "rule": "ignore-epoch",
+      "exit": 1,
+      "broker_poll_timeout_observed": true,
+      "result": {
+        "versions": {
+          "postgresql": "17.6",
+          "confluent_kafka": "2.12.2",
+          "librdkafka": "2.12.1"
+        },
+        "partitions": {
+          "A": 0,
+          "B": 1
+        },
+        "broker_takeover_ms": 15938,
+        "bill_wait": {
+          "waiter_pid": 1650,
+          "blocker_pid": 1649,
+          "blocking_pids": [
+            1649
+          ]
+        },
+        "ownership_wait": {
+          "waiter_pid": 1649,
+          "blocker_pid": 1650,
+          "blocking_pids": [
+            1650
+          ]
+        },
+        "stale_outcome": "applied",
+        "bill_after_old_attempt": [
+          22,
+          [
+            [
+              "E6",
+              0,
+              4,
+              "A",
+              1
+            ],
+            [
+              "E7",
+              0,
+              3,
+              "A",
+              1
+            ],
+            [
+              "E8",
+              1,
+              5,
+              "B",
+              1
+            ]
+          ]
+        ],
+        "replacement_E7_outcome": "duplicate",
+        "final_bill": 24,
+        "receipts": [
+          [
+            "E6",
+            0,
+            4,
+            "A",
+            1
+          ],
+          [
+            "E7",
+            0,
+            3,
+            "A",
+            1
+          ],
+          [
+            "E8",
+            1,
+            5,
+            "B",
+            1
+          ],
+          [
+            "E9",
+            0,
+            2,
+            "B",
+            2
+          ]
+        ],
+        "owners": [
+          [
+            0,
+            "B",
+            2
+          ],
+          [
+            1,
+            "B",
+            1
+          ]
+        ],
+        "next_offsets": {
+          "0": 3,
+          "1": 1
+        }
+      }
+    },
+    {
+      "run": "good2",
+      "rule": "guarded",
+      "exit": 0,
+      "broker_poll_timeout_observed": true,
+      "result": {
+        "versions": {
+          "postgresql": "17.6",
+          "confluent_kafka": "2.12.2",
+          "librdkafka": "2.12.1"
+        },
+        "partitions": {
+          "A": 0,
+          "B": 1
+        },
+        "broker_takeover_ms": 15746,
+        "bill_wait": {
+          "waiter_pid": 1678,
+          "blocker_pid": 1677,
+          "blocking_pids": [
+            1677
+          ]
+        },
+        "ownership_wait": {
+          "waiter_pid": 1677,
+          "blocker_pid": 1678,
+          "blocking_pids": [
+            1678
+          ]
+        },
+        "stale_outcome": "stale",
+        "bill_after_old_attempt": [
+          19,
+          [
+            [
+              "E6",
+              0,
+              4,
+              "A",
+              1
+            ],
+            [
+              "E8",
+              1,
+              5,
+              "B",
+              1
+            ]
+          ]
+        ],
+        "replacement_E7_outcome": "applied",
+        "final_bill": 24,
+        "receipts": [
+          [
+            "E6",
+            0,
+            4,
+            "A",
+            1
+          ],
+          [
+            "E7",
+            0,
+            3,
+            "B",
+            2
+          ],
+          [
+            "E8",
+            1,
+            5,
+            "B",
+            1
+          ],
+          [
+            "E9",
+            0,
+            2,
+            "B",
+            2
+          ]
+        ],
+        "owners": [
+          [
+            0,
+            "B",
+            2
+          ],
+          [
+            1,
+            "B",
+            1
+          ]
+        ],
+        "next_offsets": {
+          "0": 3,
+          "1": 1
+        }
+      }
+    },
+    {
+      "run": "bad2",
+      "rule": "ignore-epoch",
+      "exit": 1,
+      "broker_poll_timeout_observed": true,
+      "result": {
+        "versions": {
+          "postgresql": "17.6",
+          "confluent_kafka": "2.12.2",
+          "librdkafka": "2.12.1"
+        },
+        "partitions": {
+          "A": 0,
+          "B": 1
+        },
+        "broker_takeover_ms": 16323,
+        "bill_wait": {
+          "waiter_pid": 1706,
+          "blocker_pid": 1705,
+          "blocking_pids": [
+            1705
+          ]
+        },
+        "ownership_wait": {
+          "waiter_pid": 1705,
+          "blocker_pid": 1706,
+          "blocking_pids": [
+            1706
+          ]
+        },
+        "stale_outcome": "applied",
+        "bill_after_old_attempt": [
+          22,
+          [
+            [
+              "E6",
+              0,
+              4,
+              "A",
+              1
+            ],
+            [
+              "E7",
+              0,
+              3,
+              "A",
+              1
+            ],
+            [
+              "E8",
+              1,
+              5,
+              "B",
+              1
+            ]
+          ]
+        ],
+        "replacement_E7_outcome": "duplicate",
+        "final_bill": 24,
+        "receipts": [
+          [
+            "E6",
+            0,
+            4,
+            "A",
+            1
+          ],
+          [
+            "E7",
+            0,
+            3,
+            "A",
+            1
+          ],
+          [
+            "E8",
+            1,
+            5,
+            "B",
+            1
+          ],
+          [
+            "E9",
+            0,
+            2,
+            "B",
+            2
+          ]
+        ],
+        "owners": [
+          [
+            0,
+            "B",
+            2
+          ],
+          [
+            1,
+            "B",
+            1
+          ]
+        ],
+        "next_offsets": {
+          "0": 3,
+          "1": 1
+        }
+      }
+    }
+  ]
+}

@@ -86,3 +86,33 @@ test('mixed bookmark feed builds on prior practice and preserves progress', asyn
   await expect(done).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test('fenced billing follows the live rebuild without replacing previous practice progress', async ({page}) => {
+  const title = 'Can an old consumer still write after losing its partition?';
+  await page.goto('/course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-8');
+  const previous = page.locator('section[aria-labelledby="lesson-8"] input[data-practice-item]');
+  await previous.check();
+  await page.getByRole('link', {name:title, exact:true}).click();
+  await expect(page).toHaveURL(/#lesson-9$/);
+  const section = page.getByRole('region', {name:title});
+  const done = section.getByRole('checkbox');
+  await expect(done).not.toBeChecked();
+  const link = section.getByRole('link', {name:'fenced billing experiment'});
+  const guide = await page.request.get(await link.getAttribute('href'));
+  expect(guide.ok()).toBeTruthy();
+  expect(await guide.text()).toContain('--mutate ignore-epoch');
+  const program = await page.request.get('/labs/kafka-replay/fenced_bill.py');
+  expect(program.ok()).toBeTruthy();
+  expect(await program.text()).toContain('pg_blocking_pids');
+  await section.getByText('Hint 1', {exact:true}).click();
+  await expect(section.getByText(/When B commits, the row contains/)).toBeVisible();
+  await section.getByText('Compare your answer', {exact:true}).click();
+  await expect(section.getByText(/E7 records writer B and epoch 2/)).toBeVisible();
+  await section.getByText('Check your reasoning', {exact:true}).click();
+  await expect(section.getByText(/ownership update must wait for A/)).toBeVisible();
+  await done.check();
+  await page.reload();
+  await expect(previous).toBeChecked();
+  await expect(done).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
