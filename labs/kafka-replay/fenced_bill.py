@@ -130,6 +130,19 @@ def apply(c, record, owner, epoch, ignore_epoch=False):
         return apply_inside_transaction(c, record, owner, epoch, ignore_epoch)
 
 
+def claim_inside_transaction(c, partition):
+    changed = c.execute(
+        "UPDATE ownership SET owner='B', epoch=epoch+1 "
+        "WHERE partition=%s AND owner='A' AND epoch=1 RETURNING epoch", (partition,)
+    ).fetchone()
+    assert changed == (2,)
+
+
+def claim(c, partition):
+    with c.transaction():
+        claim_inside_transaction(c, partition)
+
+
 def bill(c):
     total = c.execute("SELECT total FROM bill WHERE id = 1").fetchone()[0]
     receipts = c.execute("SELECT id, partition, amount, writer, writer_epoch FROM receipt ORDER BY id").fetchall()
@@ -147,7 +160,7 @@ def wait_blocked(observer, waiter, blocker):
     return {"waiter_pid": waiter_pid, "blocker_pid": blocker_pid, "blocking_pids": actual}
 
 
-def run(dsn, broker, ignore_epoch):
+def run(dsn, broker, ignore_epoch, old_first):
     suffix = uuid.uuid4().hex
     schema = "fence_lab_" + suffix
     topic, group = "course-fence-" + suffix, "course-fence-group-" + suffix
@@ -216,17 +229,25 @@ def run(dsn, broker, ignore_epoch):
                 assert offsets(b, topic) == {pa: 1, pb: 1}
                 print(f"B took both partitions and read E7 again after {elapsed_ms} ms", flush=True)
 
-                # B's new epoch update is deliberately kept uncommitted while A tries E7.
-                with b_db.transaction():
-                    changed = b_db.execute(
-                        "UPDATE ownership SET owner='B', epoch=epoch+1 "
-                        "WHERE partition=%s AND owner='A' AND epoch=1 RETURNING epoch", (pa,)
-                    ).fetchone()
-                    assert changed == (2,)
-                    late_write = pool.submit(apply, a_db, held, "A", 1, ignore_epoch)
-                    ownership_wait = wait_blocked(observer, a_db, b_db)
-                    assert bill(observer)[0] == 19
-                stale_outcome = late_write.result(timeout=15)
+                if old_first:
+                    # Transfer: A locks the still-current database token first.
+                    # Kafka has already reassigned the partition, but the DB claim must wait.
+                    with a_db.transaction():
+                        stale_outcome = apply_inside_transaction(a_db, held, "A", 1)
+                        assert stale_outcome == "applied"
+                        pending_claim = pool.submit(claim, b_db, pa)
+                        ownership_wait = wait_blocked(observer, b_db, a_db)
+                        assert bill(observer) == (19, [("E6", pa, 4, "A", 1), ("E8", pb, 5, "B", 1)])
+                        assert observer.execute("SELECT owner, epoch FROM ownership WHERE partition=%s", (pa,)).fetchone() == ("A", 1)
+                    pending_claim.result(timeout=15)
+                else:
+                    # B holds the new epoch update open while A attempts E7.
+                    with b_db.transaction():
+                        claim_inside_transaction(b_db, pa)
+                        late_write = pool.submit(apply, a_db, held, "A", 1, ignore_epoch)
+                        ownership_wait = wait_blocked(observer, a_db, b_db)
+                        assert bill(observer)[0] == 19
+                    stale_outcome = late_write.result(timeout=15)
                 after_stale = bill(observer)
                 assert observer.execute("SELECT owner, epoch FROM ownership WHERE partition=%s", (pa,)).fetchone() == ("B", 2)
                 b_outcome = apply(b_db, replayed, "B", 2)
@@ -249,19 +270,29 @@ def run(dsn, broker, ignore_epoch):
                     "versions": {"postgresql": control.execute("SHOW server_version").fetchone()[0],
                                  "confluent_kafka": ck.__version__, "librdkafka": ck.libversion()[0]},
                     "partitions": {"A": pa, "B": pb}, "broker_takeover_ms": elapsed_ms,
+                    "schedule": "old-first" if old_first else "claim-first",
                     "bill_wait": bill_wait, "ownership_wait": ownership_wait,
                     "stale_outcome": stale_outcome, "bill_after_old_attempt": after_stale,
                     "replacement_E7_outcome": b_outcome, "final_bill": total,
                     "receipts": receipts, "owners": owners, "next_offsets": checkpoints,
                 }
                 print(json.dumps(result, indent=2), flush=True)
-                assert (stale_outcome == "stale"
-                        and after_stale == (19, [("E6", pa, 4, "A", 1), ("E8", pb, 5, "B", 1)])
-                        and b_outcome == "applied" and receipts == [
-                            ("E6", pa, 4, "A", 1), ("E7", pa, 3, "B", 2),
-                            ("E8", pb, 5, "B", 1), ("E9", pa, 2, "B", 2)]), (
-                    "FAIL: stale owner wrote E7 despite epoch change", stale_outcome, b_outcome, receipts[1])
-                print("PASS: stale write rejected; replacement owns E7; bill and offsets agree")
+                if old_first:
+                    assert (stale_outcome == "applied" and b_outcome == "duplicate"
+                            and after_stale == (22, [("E6", pa, 4, "A", 1),
+                                                     ("E7", pa, 3, "A", 1), ("E8", pb, 5, "B", 1)])
+                            and receipts == [("E6", pa, 4, "A", 1), ("E7", pa, 3, "A", 1),
+                                             ("E8", pb, 5, "B", 1), ("E9", pa, 2, "B", 2)]), (
+                        "FAIL: old owner did not serialize before claim", stale_outcome, b_outcome, receipts)
+                    print("PASS: old write serialized before database claim; replay deduplicated")
+                else:
+                    assert (stale_outcome == "stale"
+                            and after_stale == (19, [("E6", pa, 4, "A", 1), ("E8", pb, 5, "B", 1)])
+                            and b_outcome == "applied" and receipts == [
+                                ("E6", pa, 4, "A", 1), ("E7", pa, 3, "B", 2),
+                                ("E8", pb, 5, "B", 1), ("E9", pa, 2, "B", 2)]), (
+                        "FAIL: stale owner wrote E7 despite epoch change", stale_outcome, b_outcome, receipts[1])
+                    print("PASS: stale write rejected; replacement owns E7; bill and offsets agree")
         finally:
             # Never remove pre-existing objects: both names are generated for this run.
             if schema_created:
@@ -276,14 +307,16 @@ def run(dsn, broker, ignore_epoch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mutate", choices=["ignore-epoch"], help="deliberately ignore the ownership token")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--mutate", choices=["ignore-epoch"], help="deliberately ignore the ownership token")
+    mode.add_argument("--old-first", action="store_true", help="old token lock precedes the database ownership change")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run without -O: assertions enforce the checks.")
     dsn, broker = os.getenv("LAB_DSN"), os.getenv("LAB_KAFKA")
     if not dsn or not broker:
         parser.error("Set LAB_DSN and LAB_KAFKA to disposable local services, never production.")
-    run(dsn, broker, bool(args.mutate))
+    run(dsn, broker, bool(args.mutate), args.old_first)
 
 
 if __name__ == "__main__":

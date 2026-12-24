@@ -172,9 +172,9 @@ writer assertion after completing the other checks.
 All eight blocking observations identified the expected blocker in
 PostgreSQL. For example, in guarded run 1, session 1619 waited for 1618 on
 the bill; after A lost its partition, session 1618 waited for 1619 on the
-ownership row. The [raw four-run reports](fenced_bill_evidence.json) retain
-both blocking relationships for each run, intermediate and final receipts
-and both next offsets. The elapsed time is an observation of this configured
+ownership row. The [raw reports](fenced_bill_evidence.json) retain all four initial runs
+and three final-runner cases below, both blocking relationships for each run,
+intermediate and final receipts and both next offsets. The elapsed time is an observation of this configured
 poll timeout and reassignment, not a latency or availability benchmark.
 
 ## 5. Explain the boundary
@@ -187,6 +187,54 @@ epoch until A finishes. A SQL effect before the database ownership change
 may therefore be valid even after Kafka has reassigned the partition.
 The database and Kafka commits are independent; replay still needs the
 receipt guard.
+
+### Transfer: reverse the ownership lock order
+
+In the first schedule, B installs the new epoch and A waits. Change just
+that order. A still holds E7 after B receives the partition, but gets the
+ownership-row lock while its database token (A, 1) is still current.
+A's SQL transaction writes E7 and keeps the lock. B now tries to update
+the ownership row.
+
+Before running, predict which PostgreSQL session waits, whose token is
+current while it waits, who writes E7, and whether B adds 3 again after
+installing epoch 2. Compare the final record with the broken claim-first
+case. Can the identical writer and bill tell you whether the order was valid?
+
+```sh
+python fenced_bill.py --old-first
+```
+
+The expected result is that B waits for A, not the other way around. The
+database still reports A/1 and the committed bill 19 as B waits. A commits
+E7 under the still-current token. B installs its new token and sees the
+existing receipt, so its replay does not add 3 again. E7 has writer A/1,
+the bill is 24 and the offsets remain 3/1. This is valid for this database
+contract: the old write precedes the database ownership change even though
+Kafka already gave the partition to B. The broken claim-first run instead
+allows A to write after B's database claim commits. The same final receipt
+cannot distinguish those two schedules without the locking order and
+intermediate evidence.
+
+**Verification, 24 December 2026.** The final runner was executed on a
+newly initialized local Kafka 4.1.1 and PostgreSQL 17.6 pair. Normal and
+mutant claim-first runs reproduced the first four results; the old-first
+run passed too. Each used its own topic, group and schema.
+
+| Final runner schedule | Ownership lock waiter | E7 writer | B's E7 effect | After old attempt | Final bill | Exit |
+|---|---|---|---|---:|---:|---:|
+| Claim first, guard | A | B / 2 | applied | 19 | 24 | 0 |
+| Claim first, ignore epoch | A | A / 1 | duplicate | 22 | 24 | 1 |
+| Old first, guard | B | A / 1 | duplicate | 22 | 24 | 0 |
+
+In the old-first run, PostgreSQL session 1665 waited on 1664 in both
+the first bill conflict and the later ownership conflict. The old token
+and original committed bill were observed before releasing A's lock.
+All six blocking checks passed. In the JSON report, the field
+`stale_outcome` names the former Kafka member's attempted SQL effect:
+under old-first it is not a stale database token, so `applied` is correct.
+The schedule and actual blocker/waiter relationship distinguish this
+valid A/1 receipt from the deliberately unauthorized A/1 receipt.
 
 A real deployment needs an authenticated mechanism by which only the
 legitimate owner can install or recover a token, crash-safe claim/retry

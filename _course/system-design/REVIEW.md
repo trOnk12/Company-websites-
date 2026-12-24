@@ -267,3 +267,35 @@ blocking PID checks passed and all final offsets were 3/1. The
 client versions, both locks, intermediate bill, full receipt provenance,
 ownership rows and offsets. The observed takeover delays were 15.746–16.630
 seconds under a 15-second max poll interval; this is not a failover SLA.
+
+Portal checks: course build, clarity lint, generated course/design/automation/
+brand/learning checks and link audit (349 pages, 148 exported practice
+topics) passed. The focused Kafka, practice-chapter and progress checks
+passed 42/42 across Chromium desktop and two mobile profiles. Verified
+all old practice entries and order unchanged. The full 1,212-test run
+using a temporary Chromium 131 binary and 120-second test limit was
+stopped after 158 passes and one failure on the unchanged BLE timetable
+diagram (a caption remained hidden in a 5-second assertion). The same
+BLE case then passed independently across all three profiles (3/3).
+A complete green full-suite run is still owed; no checked-in browser
+timeout or test condition was weakened.
+
+Published in `d2a95cc1679e` on main and the session branch. GitHub Pages
+run 51598998665 succeeded. The live lesson HTML, first evidence guide,
+Python runner, JSON evidence, progress index and offline vault matched
+the committed bytes. The next agent should read the skills map and this
+entry; root coordination files were read, not rewritten.
+
+Follow-up transfer (same day): added `--old-first` to run the answer's
+reverse lock ordering, rather than only reasoning about it. A receives E7
+before losing its Kafka assignment and locks the database row while its
+token is still valid. B's claim waits on A; the observer sees A/1 and bill
+19 before A commits. B's update commits later, then B deduplicates E7.
+The two final receipts A/1 (mutant and reverse schedule) are identical, but
+only the mutant happens after the database claim. Independent expert
+review 9/10 found no correctness blocker and requested clear wording for
+the historical report field `stale_outcome`, now documented. Final runner
+normal, mutant and old-first runs all reached the expected verdict and
+all six blocking checks passed. The seven-run evidence is recorded via
+the same link. All three new-lesson browser tests passed again after the
+runner/guide update (3/3).
