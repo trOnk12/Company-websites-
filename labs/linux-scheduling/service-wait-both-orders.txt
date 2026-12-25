@@ -1,0 +1,77 @@
+$ python3 -B -u service_wait.py --rounds 3 --reverse
+Linux 6.18.64, Python 3.12.16, sum 1..4000000
+Each round starts on separate CPUs and finishes on a shared CPU.
+client_pid=8 worker_tid=11 competitor_pid=10
+Round 1
+request=1 worker_tid=11 sampled_tid=11 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=233.7 ms thread_cpu=229.5 ms sched_run=229.6 ms ready_wait=4.2 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=2 worker_tid=11 sampled_tid=11 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=310.1 ms thread_cpu=153.0 ms sched_run=155.9 ms ready_wait=157.1 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-76.4 thread_cpu=+76.4 ready_wait=-152.8
+Both ready wait and elapsed time fell by at least 30 ms.
+Round 2
+request=3 worker_tid=11 sampled_tid=11 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=221.4 ms thread_cpu=220.9 ms sched_run=221.0 ms ready_wait=0.4 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=4 worker_tid=11 sampled_tid=11 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=301.8 ms thread_cpu=150.4 ms sched_run=150.4 ms ready_wait=151.4 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-80.4 thread_cpu=+70.6 ready_wait=-151.0
+Both ready wait and elapsed time fell by at least 30 ms.
+Round 3
+request=5 worker_tid=11 sampled_tid=11 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=218.5 ms thread_cpu=218.3 ms sched_run=218.4 ms ready_wait=0.2 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=6 worker_tid=11 sampled_tid=11 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=268.0 ms thread_cpu=134.7 ms sched_run=134.7 ms ready_wait=133.3 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-49.4 thread_cpu=+83.6 ready_wait=-133.1
+Both ready wait and elapsed time fell by at least 30 ms.
+No finite worker cpu.max verified. Fixed-quota evidence remains open.
+exit=0
+
+$ python3 -B -u service_wait.py --rounds 3
+Linux 6.18.64, Python 3.12.16, sum 1..4000000
+client_pid=13 worker_tid=16 competitor_pid=15
+Round 1
+request=1 worker_tid=16 sampled_tid=16 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=377.5 ms thread_cpu=185.0 ms sched_run=185.1 ms ready_wait=192.5 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=2 worker_tid=16 sampled_tid=16 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=218.4 ms thread_cpu=217.1 ms sched_run=217.2 ms ready_wait=1.3 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-159.1 thread_cpu=+32.2 ready_wait=-191.2
+Both ready wait and elapsed time fell by at least 30 ms.
+Round 2
+request=3 worker_tid=16 sampled_tid=16 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=452.2 ms thread_cpu=224.4 ms sched_run=224.4 ms ready_wait=227.8 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=4 worker_tid=16 sampled_tid=16 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=231.4 ms thread_cpu=217.0 ms sched_run=217.0 ms ready_wait=14.5 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-220.7 thread_cpu=-7.4 ready_wait=-213.3
+Both ready wait and elapsed time fell by at least 30 ms.
+Round 3
+request=5 worker_tid=16 sampled_tid=16 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=319.7 ms thread_cpu=159.3 ms sched_run=159.4 ms ready_wait=160.4 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=6 worker_tid=16 sampled_tid=16 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=227.8 ms thread_cpu=222.2 ms sched_run=222.3 ms ready_wait=5.6 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-91.9 thread_cpu=+62.9 ready_wait=-154.8
+Both ready wait and elapsed time fell by at least 30 ms.
+No finite worker cpu.max verified. Fixed-quota evidence remains open.
+exit=0
+
+$ python3 -B -u service_wait.py --wrong-tid --reverse
+Linux 6.18.64, Python 3.12.16, sum 1..4000000
+Each round starts on separate CPUs and finishes on a shared CPU.
+client_pid=18 worker_tid=21 competitor_pid=20
+Round 1
+request=1 worker_tid=21 sampled_tid=18 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=238.9 ms thread_cpu=213.3 ms sched_run=0.0 ms ready_wait=0.0 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Rejected sample. The sampled TID differs from the handler TID.
+exit=1

@@ -39,6 +39,40 @@ python3 -u service_wait.py --rounds 3
 
 An inconclusive run can result from background load, unavailable accounting or the two placements having similar waits. Record the measurements and the failed condition. Do not select only runs that support a speedup.
 
+## Reverse the order
+
+Try [the phone report](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-11). A reviewer claims that putting the programs on different CPUs saved 8.9 ms. If you have Linux, run the same calculation with the competitor on the other CPU first.
+
+```sh
+python3 -u service_wait.py --rounds 3 --reverse
+```
+
+Open [the recording](service-wait-reversed.txt) at round 3. Cover the summary line. In request 5, the worker can run on CPU 0 and the competitor on CPU 1. In request 6, both can run only on CPU 0. Which request is the old configuration, even though we ran it second?
+
+| Measurement | Request 5, apart | Request 6, shared | Saving when moving apart |
+| --- | ---: | ---: | ---: |
+| Elapsed | 236.8 | 227.9 | −8.9 ms |
+| Waiting while ready | 2.1 | 114.7 | 112.6 ms |
+| Thread CPU | 234.6 | 113.2 | −121.4 ms |
+
+Request 6 is the reference. Changing to request 5 adds 8.9 ms. The summary in the recording always subtracts shared from apart. It prints +8.9 ms because it reports the change in duration. The phone report subtracts apart from shared because it reports time saved. The two signs describe the same slowdown.
+
+Do this independently for round 1. The displayed CPU times give 107.9 − 212.8 = −104.9 ms saved. The program subtracts the full readings and rounds at the end, so the printed change is +104.8 ms. Use the same precision when comparing calculations.
+
+The program labels readings by the competitor’s CPU. Reversing the trial order leaves the subtraction intact. If ready wait drops by less than 30 ms, the script keeps that observation, completes the other pairs and exits with an inconclusive result listing the affected rounds. An invalid thread identity or a changed group limit still stops the test immediately.
+
+Try deleting a placement label in the report. SQL [CASE](https://sqlite.org/lang_expr.html#the_case_expression) chooses the matching branch for each row. Neither label matches a question mark. Without an `ELSE` branch, the result is `NULL`. Recover the order from the two CPU assignments before restoring the label. Guessing the order can reverse a real result.
+
+This is a test of the report’s arithmetic. Runs on the host took place at different times under different background loads. The reversed run alone cannot tell us whether the order influenced the measurements.
+
+### Would you approve the change now?
+
+A colleague sends [two more runs](service-wait-both-orders.txt) from a session with browser tests in progress. Start with the first two requests. Which time is shared? Did this pair clear the target? Decide whether to approve a promise of at least 30 ms saved on **every** calculation.
+
+Request 2 is shared. Subtract 233.7 from 310.1 to find a saving of 76.4 ms. This time all three apart-first pairs saved at least 30 ms. So did all three shared-first pairs. These six successes cannot erase the earlier slowdown. They also cannot establish that the browser tests caused a change. We did not isolate background load, CPU topology or limits. For a deployment decision, alternate the order under a known workload and measure the complete request from the client.
+
+For a repeatable check of the arithmetic, save [test_service_wait.py](test_service_wait.py) next to [service_wait.py](service_wait.py) and run `python3 test_service_wait.py`. It supplies invented wait differences of 29, 30 and 40 ms in both orders. Only the first misses the threshold. The test checks that we still see the next two pairs. The real measurements above come from the Linux worker.
+
 ## A false zero
 
 Which thread did the work? The program can deliberately measure the main thread while it waits for the worker’s reply.
@@ -66,7 +100,7 @@ Check that the sampled ID matches the handler. Then compare the change in the fi
 
 The captured run reports the same visible group path at both boundaries. This machine did not expose a readable group CPU limit or count of throttled periods. Missing counters do not mean zero throttling. On a host with a known finite cgroup v2 CPU limit, capture membership, `cpu.max` and the change in `nr_throttled` from `cpu.stat` for each pair. The script checks visible worker membership and the local limit at sample boundaries when available. Group counters include other threads, and a parent group may impose another limit.
 
-Before using the result to choose a deployment, repeat with reversed run order, known CPU topology, controlled quotas and a representative service workload. Measure the time seen by the client as well as the calculation. These pairs show why a drop in ready wait alone cannot justify a placement change.
+Before using the result to choose a deployment, interleave both orders under known CPU topology and controlled quotas with a representative service workload. Measure the time seen by the client as well as the calculation. These pairs show why a drop in ready wait alone cannot justify a placement change.
 
 ## Read the definitions
 

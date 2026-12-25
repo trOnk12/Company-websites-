@@ -43,6 +43,8 @@ single-threaded drill measures its own process through `/proc/self/schedstat`.
 
 Try the [service thread experiment](service-wait.md). Hold the sum constant and predict whether reducing ready wait by more than 100 ms saves even 30 ms of elapsed time. The [interactive report](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-10) uses the recorded readings. In the fault run, look for a measurement of the wrong thread.
 
+Then [audit the claimed 8.9 ms saving](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-11). In the [reversed recording](service-wait-reversed.txt), identify which two CPU assignments belong together before subtracting.
+
 ## Sources
 
 - [Linux scheduler statistics](https://docs.kernel.org/scheduler/sched-stats.html#proc-pid-schedstat) names the second field “time spent waiting on a runqueue (in nanoseconds)”.

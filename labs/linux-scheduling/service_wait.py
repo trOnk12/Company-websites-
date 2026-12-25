@@ -146,13 +146,42 @@ def request(client, number, tid, cpu, control, pid, other, baseline):
     return wall, used, wait
 
 
-def run(rounds, wrong_tid):
+def measure_pairs(rounds, cpu, second, reverse, measure):
+    """Report separate minus shared, regardless of which request ran first."""
+    order = (second, cpu) if reverse else (cpu, second)
+    # A small wait difference is a valid observation. Keep measuring the
+    # remaining pairs, but never let a later large difference hide it.
+    inconclusive = []
+    for index in range(rounds):
+        print(f"Round {index + 1}")
+        # Use the competitor's CPU to identify each result in either order.
+        measurements = {}
+        for offset, other in enumerate(order, 1):
+            number = 2 * index + offset
+            measurements[other] = measure(number, other)
+        shared, separate = measurements[cpu], measurements[second]
+        wall, used, wait = [(b - a) / MS for a, b in zip(shared, separate)]
+        print(f"Separate minus shared (ms)  wall={wall:+.1f} "
+              f"thread_cpu={used:+.1f} ready_wait={wait:+.1f}")
+        if wait > -30:
+            inconclusive.append(index + 1)
+            print("Ready wait did not fall by at least 30 ms. Keep this pair.")
+        elif wall <= -30:
+            print("Both ready wait and elapsed time fell by at least 30 ms.")
+        else:
+            print("Ready wait fell by at least 30 ms. Elapsed time did not.")
+    return inconclusive
+
+
+def run(rounds, wrong_tid, reverse=False):
     require(hasattr(os, "sched_getaffinity") and Path("/proc/self/schedstat").is_file(),
             "Use Linux with CPU affinity and readable per-thread scheduler statistics.")
     allowed = sorted(os.sched_getaffinity(0))
     require(len(allowed) >= 2, "Two eligible logical CPUs are required.")
     cpu, second = allowed[:2]
     print(f"Linux {platform.release()}, Python {platform.python_version()}, sum 1..{COUNT}")
+    if reverse:
+        print("Each round starts on separate CPUs and finishes on a shared CPU.")
     context = multiprocessing.get_context("spawn")
     control, child = context.Pipe()
     competitor = context.Process(target=compete, args=(child,), daemon=True)
@@ -168,24 +197,17 @@ def run(rounds, wrong_tid):
         require(tid != os.getpid(), "Expected a dedicated service thread.")
         print(f"client_pid={os.getpid()} worker_tid={tid} competitor_pid={competitor.pid}")
         baseline = cgroup(tid)
-        for index in range(rounds):
-            print(f"Round {index + 1}")
-            shared, separate = [
-                request(client, 2 * index + offset, tid, cpu, control, competitor.pid, other, baseline)
-                for offset, other in enumerate((cpu, second), 1)
-            ]
-            wall, used, wait = [(b - a) / MS for a, b in zip(shared, separate)]
-            print(f"Separate minus shared (ms)  wall={wall:+.1f} "
-                  f"thread_cpu={used:+.1f} ready_wait={wait:+.1f}")
-            require(wait <= -30, "Inconclusive. Ready wait did not fall by at least 30 ms.")
-            if wall <= -30:
-                print("Both ready wait and elapsed time fell by at least 30 ms.")
-            else:
-                print("Ready wait fell by at least 30 ms. Elapsed time did not.")
+
+        def measure(number, other):
+            return request(client, number, tid, cpu, control, competitor.pid, other, baseline)
+
+        inconclusive = measure_pairs(rounds, cpu, second, reverse, measure)
         if not baseline[1] or baseline[1].startswith("max "):
             print("No finite worker cpu.max verified. Fixed-quota evidence remains open.")
         else:
             print("Equal finite worker cpu.max at sample boundaries. Ancestor limits untested.")
+        require(not inconclusive,
+                f"Inconclusive. Ready wait fell by less than 30 ms or rose in rounds {inconclusive}.")
     finally:
         client.close()
         worker.join(3)
@@ -202,9 +224,11 @@ def run(rounds, wrong_tid):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rounds", type=int, choices=range(1, 4), default=1)
+    parser.add_argument("--reverse", action="store_true",
+                        help="start each pair on separate CPUs and still report separate minus shared")
     parser.add_argument("--wrong-tid", action="store_true", help="sample the client as a negative control")
     args = parser.parse_args()
     try:
-        run(args.rounds, args.wrong_tid)
+        run(args.rounds, args.wrong_tid, args.reverse)
     except (OSError, EOFError) as error:
         raise SystemExit(f"Inconclusive. Check procfs, CPU affinity and timeouts ({type(error).__name__}).")

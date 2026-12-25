@@ -1,5 +1,15 @@
 # Review log — Android from the foundation
 
+## 25 December 2026 · Shared first or apart first?
+
+Base `bf5fd0d`. [Linux lesson 11](../../course/android/chapter-read-linux-resource-evidence.html#lesson-11) asks whether switching CPU placement saved 8.9 ms. The SQL exercise mixes the first pair from lesson 10 with three [apart-first pairs](../../labs/linux-scheduling/service-wait-reversed.txt). Row 4 lost 8.9 ms. The worker waited 112.6 ms less and used 121.4 ms more CPU time. The recordings alone cannot explain the change in CPU cost.
+
+The fresh learner scored the draft 8.5/10 and caught a question that expected the reader to know NULL. The revision asks what can be inferred first, introduces column naming and CASE, and connects row 4 to round 3. The technical review scored the draft 9/10. Clarified rounding, recovery of a missing label and the handling of small wait changes. One review run stopped early when the wait reduction missed the threshold. The revised script retains small differences and completes the remaining pairs. It still rejects invalid measurements immediately. A [deterministic test](../../labs/linux-scheduling/test_service_wait.py) checks both orders with synthetic reductions of 29, 30 and 40 ms.
+
+Rechecked the final script with [both orders](../../labs/linux-scheduling/service-wait-both-orders.txt) during a browser test run. Both series exited 0 and all six elapsed reductions exceeded 30 ms. Sampling the wrong thread with reversed order exited 1. Keep all recordings. Neither the order nor the background workload was isolated across runs.
+
+The focused browser suite passed 105 cases across three Chromium profiles. The new test reconstructs each placement from the two CPU numbers and compares all six SQL versions with the saved readings. It verifies the unknown result, manual repair, reset and earlier progress after reload. Inspected the editor and table at 320 CSS pixels and checked page width at 320, 360 and 1280. No physical phone test is implied.
+
 ## 25 December 2026 · Does less waiting meet the target?
 
 Based on `5728700`. [Linux lesson 10](../../course/android/chapter-read-linux-resource-evidence.html#lesson-10) fixes the amount of arithmetic, building on lesson 6’s fixed CPU cost. [First run](../../labs/linux-scheduling/service-wait-output.txt) and [repeat](../../labs/linux-scheduling/service-wait-repeat.txt) distinguish time spent running from ready wait and elapsed time. The same worker served six requests in each run. Each pair kept the worker eligible for the same CPU and changed the competitor’s CPU. The observed elapsed savings were 4.1, 3.5, 4.2, 31.2, 51.7 and 0.5 ms. Only two met the 30 ms goal. The wrong-thread case exited 1 in both checks.

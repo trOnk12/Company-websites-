@@ -53,7 +53,7 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">Android from the foundation</a></p>
       <p class="eyebrow">Practice chapter 7 of 7</p><h1>Read Linux resource evidence</h1>
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Account for memory shared by two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:account-for-memory-shared-by-two-processes"></span></li><li><a href="#lesson-2">Recognize a CPU budget in a trace</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:recognize-a-cpu-budget-in-a-trace"></span></li><li><a href="#lesson-3">Measure time lost to memory pressure</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:measure-time-lost-to-memory-pressure"></span></li><li><a href="#lesson-4">Why did deleting the log fail to free its space?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-did-deleting-the-log-fail-to-free-its-space"></span></li><li><a href="#lesson-5">Find what still holds a server's port</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-what-still-holds-a-server-s-port"></span></li><li><a href="#lesson-6">Find out why a short job finishes late</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-out-why-a-short-job-finishes-late"></span></li><li><a href="#lesson-7">Trace a listening port across two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:trace-a-listening-port-across-two-processes"></span></li><li><a href="#lesson-8">Why is the port busy after the worker exits?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-is-the-port-busy-after-the-worker-exits"></span></li><li><a href="#lesson-9">Which row explains the failed restart?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:which-row-explains-the-failed-restart"></span></li><li><a href="#lesson-10">We cut the wait by 119 ms. Did the work finish 119 ms sooner?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:we-cut-the-wait-by-119-ms-did-the-work-finish-119-ms-sooner"></span></li></ol></nav>
+      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Account for memory shared by two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:account-for-memory-shared-by-two-processes"></span></li><li><a href="#lesson-2">Recognize a CPU budget in a trace</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:recognize-a-cpu-budget-in-a-trace"></span></li><li><a href="#lesson-3">Measure time lost to memory pressure</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:measure-time-lost-to-memory-pressure"></span></li><li><a href="#lesson-4">Why did deleting the log fail to free its space?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-did-deleting-the-log-fail-to-free-its-space"></span></li><li><a href="#lesson-5">Find what still holds a server's port</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-what-still-holds-a-server-s-port"></span></li><li><a href="#lesson-6">Find out why a short job finishes late</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-out-why-a-short-job-finishes-late"></span></li><li><a href="#lesson-7">Trace a listening port across two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:trace-a-listening-port-across-two-processes"></span></li><li><a href="#lesson-8">Why is the port busy after the worker exits?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-is-the-port-busy-after-the-worker-exits"></span></li><li><a href="#lesson-9">Which row explains the failed restart?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:which-row-explains-the-failed-restart"></span></li><li><a href="#lesson-10">We cut the wait by 119 ms. Did the work finish 119 ms sooner?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:we-cut-the-wait-by-119-ms-did-the-work-finish-119-ms-sooner"></span></li><li><a href="#lesson-11">The report says we saved 8.9 ms. Why was the worker slower?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:the-report-says-we-saved-8-9-ms-why-was-the-worker-slower"></span></li></ol></nav>
       <section aria-labelledby="lesson-1">
       <h2 id="lesson-1" data-practice-heading="chapter-read-linux-resource-evidence:account-for-memory-shared-by-two-processes">Account for memory shared by two processes</h2>
       <p>Linux exposes a process's memory mappings under /proc. Resident set size (RSS) counts pages belonging to a mapping that are present in physical memory. Adding RSS across processes can count the same physical page several times. Proportional set size (PSS) apportions the cost of shared pages between their mappings. This matters on Android, where several processes may use the same code pages.</p>
@@ -268,9 +268,112 @@ ORDER BY trial;">Repeat the stopwatch test</option>
 <p>The repeat saved 31.2, 51.7 and 0.5 ms. Picking only the second pair would suggest success. A promise to save at least 30 ms on every calculation still fails. With six pairs we cannot estimate how often a real service would meet that goal.</p>
 <p>Reject the last sample. Thread 9 was waiting for a reply. Linux counted its time separately from the work on thread 12. The <a href="/labs/linux-scheduling/service-wait.md">Linux exercise</a> checks both numbers before accepting a result. Replace the wrong measurement with one from the worker and repeat the same calculation.</p>
 <p>Exit 0 in the first run means that the measurement checks passed. The performance target still failed. The machine did not expose its group CPU limit. We cannot claim the limit stayed fixed or rule out an effect from other work.</p>
-<p>One more boundary matters. Can the client time out while the worker keeps running? <a href="https://pachulski.dev/course/system-design/19-map-deadline.html">Try a gateway and two map requests</a>.</p></details>
+<p>One more boundary matters. Can the client time out while the worker keeps running? <a href="https://pachulski.dev/course/system-design/19-map-deadline.html">Try a gateway and two map requests</a>.</p>
+<p>What if the programs started on different CPUs? <a href="https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-11">Check the order of the measurements</a>.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-read-linux-resource-evidence:we-cut-the-wait-by-119-ms-did-the-work-finish-119-ms-sooner"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://docs.kernel.org/scheduler/sched-stats.html#proc-pid-schedstat">Linux kernel · Running time and time ready to run</a></p>
+    </section>
+<section aria-labelledby="lesson-11" data-coached>
+      <h2 id="lesson-11" data-practice-heading="chapter-read-linux-resource-evidence:the-report-says-we-saved-8-9-ms-why-was-the-worker-slower">The report says we saved 8.9 ms. Why was the worker slower?</h2>
+      <p>You review a proposed change to a Linux service. A worker adds the same four million numbers each time. Where should a competing program run? On the same logical CPU as the worker (<b>shared</b>, S) or on a different one (<b>apart</b>, A)?</p>
+<p>Here are the last two requests from a new test. With the programs apart, the calculation took 236.8 ms. When they shared a CPU, it took 227.9 ms. Which finished sooner? A teammate subtracts the second time from the first and claims that moving the programs apart saved 8.9 ms. Find the mistake before you change the service.</p>
+      <h3>Worked example</h3><p>We always want the time saved by going from shared to apart. Subtract the time apart from the time shared. A positive result means apart was faster. A negative result means apart was slower.</p>
+<p>The report combines one pair from the <a href="/labs/linux-scheduling/service-wait-output.txt">first recording</a> with all three pairs from a <a href="/labs/linux-scheduling/service-wait-reversed.txt">new recording</a>. We tried apart first in the new recording. Its rounds 1, 2 and 3 become rows 2, 3 and 4 here. Both timings measure the calculation inside the worker. They leave out the trip to the client.</p>
+<p>Each row holds a pair. <code>id</code> names the row, <code>p</code> tells you which placement came first, <code>a</code> is the first time and <code>b</code> is the second. Read <code>(4,'A',236.8,227.9)</code> as “pair 4, apart first, then shared”.</p>
+<p>The query rounds the difference to one decimal place. <code>AS saved</code> names the result column. It always subtracts <code>b</code> from <code>a</code>. Predict the signs in rows 1 and 4, then tap <b>Run SQL</b>. Which sign correctly describes the saving?</p><div class="lesson-sql" data-sql-exercise>
+<div class="diagram-choice" data-sql-picker hidden>
+<label>Query to try <select autocomplete="off">
+<option>Original report</option>
+<option data-query="WITH t(id, p, a, b) AS (
+ VALUES
+ (1,'S',238.9,234.8),
+ (2,'A',213.2,216.4),
+ (3,'A',215.6,224.6),
+ (4,'A',236.8,227.9)
+) SELECT id,
+ ROUND(b-a,1) AS saved
+FROM t ORDER BY id;">Flip every pair</option>
+<option data-query="WITH t(id, p, a, b) AS (
+ VALUES
+ (1,'S',238.9,234.8),
+ (2,'A',213.2,216.4),
+ (3,'A',215.6,224.6),
+ (4,'A',236.8,227.9)
+) SELECT id,
+ ROUND(CASE p
+ WHEN 'S' THEN a-b
+ WHEN 'A' THEN b-a
+ END,1) AS saved
+FROM t ORDER BY id;">Read the labels</option>
+<option data-query="WITH t(id, p, a, b) AS (
+ VALUES
+ (1,'S',118.9,0.0),
+ (2,'A',0.5,108.5),
+ (3,'A',1.9,111.4),
+ (4,'A',2.1,114.7)
+) SELECT id,
+ ROUND(CASE p
+ WHEN 'S' THEN a-b
+ WHEN 'A' THEN b-a
+ END,1) AS saved
+FROM t ORDER BY id;">Compare ready wait</option>
+<option data-query="WITH t(id, p, a, b) AS (
+ VALUES
+ (1,'S',120.1,234.8),
+ (2,'A',212.8,107.9),
+ (3,'A',213.7,113.1),
+ (4,'A',234.6,113.2)
+) SELECT id,
+ ROUND(CASE p
+ WHEN 'S' THEN a-b
+ WHEN 'A' THEN b-a
+ END,1) AS saved
+FROM t ORDER BY id;">Compare CPU time</option>
+<option data-query="WITH t(id, p, a, b) AS (
+ VALUES
+ (1,'S',238.9,234.8),
+ (2,'A',213.2,216.4),
+ (3,'A',215.6,224.6),
+ (4,'?',236.8,227.9)
+) SELECT id,
+ ROUND(CASE p
+ WHEN 'S' THEN a-b
+ WHEN 'A' THEN b-a
+ END,1) AS saved
+FROM t ORDER BY id;">Lose the last label</option>
+</select></label></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> t(id, p, a, b) <span class="hljs-keyword">AS</span> (
+ <span class="hljs-keyword">VALUES</span>
+ (<span class="hljs-number">1</span>,<span class="hljs-string">&#x27;S&#x27;</span>,<span class="hljs-number">238.9</span>,<span class="hljs-number">234.8</span>),
+ (<span class="hljs-number">2</span>,<span class="hljs-string">&#x27;A&#x27;</span>,<span class="hljs-number">213.2</span>,<span class="hljs-number">216.4</span>),
+ (<span class="hljs-number">3</span>,<span class="hljs-string">&#x27;A&#x27;</span>,<span class="hljs-number">215.6</span>,<span class="hljs-number">224.6</span>),
+ (<span class="hljs-number">4</span>,<span class="hljs-string">&#x27;A&#x27;</span>,<span class="hljs-number">236.8</span>,<span class="hljs-number">227.9</span>)
+) <span class="hljs-keyword">SELECT</span> id,
+ ROUND(a<span class="hljs-operator">-</span>b,<span class="hljs-number">1</span>) <span class="hljs-keyword">AS</span> saved
+<span class="hljs-keyword">FROM</span> t <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>Choose <b>Flip every pair</b>. Before you run it, decide which correct answer this will break.</p>
+<p>Choose <b>Read the labels</b>. <code>CASE p</code> chooses a calculation for each row, much like <code>when (p)</code> in Kotlin. It reads the first placement. Each <code>WHEN</code> gives a possible label. <code>THEN</code> says which subtraction to use for it. <code>END</code> closes the choice. Before running it, check which time comes first in each subtraction. Run the query. Which pair got slower when the programs ran apart?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>In row 1, the shared time is on the left. In row 4, it is on the right.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>Imagine two columns called shared and apart. Move the numbers under those headings before you subtract.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Row 1 starts shared. It saves 238.9 − 234.8 = 4.1 ms. Row 4 starts apart. The first report shows +8.9, but we need 227.9 − 236.8 = −8.9 ms. Flipping every pair repairs row 4 and breaks row 1.</p>
+<p>For S use <code>a-b</code>. For A use <code>b-a</code>. Reading the labels gives 4.1, 3.2, 9.0 and −8.9 ms. Only pair 4 took longer apart. None of these four pairs reached the earlier target of saving 30 ms.</p>
+<p>In round 3 of the new recording the worker stayed on CPU 0. The competitor used CPU 1 on request 5 and CPU 0 on request 6. That is how you can verify the A label. The recording prints apart minus shared. Our report answers the savings question in the opposite direction.</p></details>
+      <h3>Change one thing</h3><p>Could the worker have waited less in pair 4 and still finished later? Choose <b>Compare ready wait</b> and <b>Compare CPU time</b>. Use only row 4. Explain the missing time.</p>
+<p>Now suppose you lost row 4’s placement label. Would you publish a saving of zero? Choose <b>Lose the last label</b>. Can you tell which placement was faster? Run the query. What does SQL show when neither <code>WHEN</code> matches? Which two lines of the recording would let you repair the row?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>In pair 4 the worker waited 114.7 − 2.1 = 112.6 ms less when the programs ran apart. It spent 234.6 − 113.2 = 121.4 ms more running. The extra running time outweighed the wait it saved. The clocks cover slightly different intervals. SQL subtracts the displayed numbers. The recording rounds the difference after subtraction. This can change the last digit by 0.1 ms. We still do not know why the worker needed more CPU time.</p>
+<p>With <code>?</code> in place of A, neither <code>WHEN</code> matches. Without a fallback, SQL returns <code>NULL</code>, meaning the saving is unknown. A zero would claim that the timings were equal. Check <code>worker_cpu</code> and <code>competitor_cpu</code> on requests 5 and 6 in round 3 of the new recording. In the SQL editor, replace <code>?</code> with <code>A</code> and run the report again. If no reliable record of the placement order remains, keep the result unknown.</p>
+<p>Try <a href="/labs/linux-scheduling/service-wait.md#reverse-the-order">reversing the experiment</a> on Linux. Changing which placement runs first can expose a mistake in the report. Three pairs on one host cannot tell us how fast the deployed service will be.</p></details>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-read-linux-resource-evidence:the-report-says-we-saved-8-9-ms-why-was-the-worker-slower"> I attempted the exercise and compared my answer</label>
+      <p class="small">Source · <a href="https://sqlite.org/lang_expr.html#the_case_expression">SQLite · How CASE chooses a result</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="final-project.html">Start the final project →</a></nav>

@@ -4,7 +4,9 @@ Editorial review, 21 November 2026. The scope is the 13 catalog courses, their p
 
 The cross-course [verifiable engineering skills map](PROFESSIONAL-SKILLS.md) now tracks AOSP, Linux, Docker, Kafka, SQL and distributed system design from foundations through runnable failures and professional acceptance evidence.
 
-**25 December 2026.** The catalog has 15 courses, 206 main-path puzzles and 157 practice lessons, plus the final projects. [Docker lesson 6](../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6) asks which worker wrote the saved receipt. Predict two false positives, fix the query, then break it again by reusing a pair. The [four local stops](../labs/docker-runtime/attempt-output.txt) test process behavior and fresh reads. Docker Engine evidence is still open.
+**25 December 2026.** The catalog has 15 courses, 206 main-path puzzles and 158 practice lessons, plus the final projects. [Linux lesson 11](../course/android/chapter-read-linux-resource-evidence.html#lesson-11) combines a shared-first pair with three [apart-first pairs](../labs/linux-scheduling/service-wait-reversed.txt). Detect an inverted comparison, recover the correct sign from the two CPU assignments and leave an unknown result when a label goes missing. The last calculation took 8.9 ms longer despite 112.6 ms less ready wait.
+
+[Docker lesson 6](../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6) asks which worker wrote the saved receipt. Predict two false positives, fix the query, then break it again by reusing a pair. The [four local stops](../labs/docker-runtime/attempt-output.txt) test process behavior and fresh reads. Docker Engine evidence is still open.
 
 [Linux lesson 10](../course/android/chapter-read-linux-resource-evidence.html#lesson-10) uses two [service measurements](../labs/linux-scheduling/service-wait.md). Compare three clocks, try a hypothetical fixed CPU cost, then repeat the calculation on the next three pairs. Keep the 0.5 ms saving when evaluating the claim that every request saves 30 ms. The fault run samples the wrong thread. A finite group quota was unavailable.
 

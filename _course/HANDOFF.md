@@ -1,5 +1,13 @@
 # Course engineering handoff
 
+## 25 December 2026 · Could the comparison be backwards?
+
+Based on `bf5fd0d`. The previous Docker update passed 63 browser checks. GitHub Pages deployed it and all 11 selected public resources matched that revision byte for byte. The shell trace still needs a separate Docker Engine run.
+
+[Linux lesson 11](../course/android/chapter-read-linux-resource-evidence.html#lesson-11) now tests whether the report reads the placement or just assumes the first timing is the reference. Reproduce the [order change](../labs/linux-scheduling/service-wait.md#reverse-the-order) with `python3 -u labs/linux-scheduling/service_wait.py --rounds 3 --reverse`. Run `python3 labs/linux-scheduling/test_service_wait.py` for the threshold cases. See the [review](android/REVIEW.md) for contrasting measurements. Interleave both orders with verified CPU topology, a known finite group budget and ancestor limits before drawing a deployment conclusion. Retain the client’s full request time alongside the worker timings.
+
+Static checks passed for 350 pages and 158 exported practice lessons. Compared with `185939f`, the progress index adds system design 19, Linux 10–11 and Docker 6. Every earlier entry matches, including the legacy mapping. The Android, backend and system design archives passed integrity and content checks. The [six-area map](PROFESSIONAL-SKILLS.md) keeps platform and production checks open.
+
 ## 25 December 2026 · Two workers can claim job 41
 
 Based on `8d9a318`. GitHub Pages deployed Linux lesson 10. All 11 selected public resources matched that revision byte for byte and the broader integration run passed 117 cases. The manual [Docker run](https://github.com/trOnk12/Company-websites-/actions/runs/51850414315) ended before any steps ran. No Engine evidence was captured. Run the existing three-case check on an eligible Linux Docker Engine and retain the output and one changed condition.

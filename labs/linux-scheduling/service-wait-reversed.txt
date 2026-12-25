@@ -1,0 +1,33 @@
+$ python3 -u service_wait.py --rounds 3 --reverse
+Linux 6.18.64, Python 3.12.16, sum 1..4000000
+Each round starts on separate CPUs and finishes on a shared CPU.
+client_pid=24 worker_tid=27 competitor_pid=26
+Round 1
+request=1 worker_tid=27 sampled_tid=27 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=213.2 ms thread_cpu=212.8 ms sched_run=212.9 ms ready_wait=0.5 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=2 worker_tid=27 sampled_tid=27 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=216.4 ms thread_cpu=107.9 ms sched_run=108.0 ms ready_wait=108.5 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-3.2 thread_cpu=+104.8 ready_wait=-108.0
+Ready wait fell by at least 30 ms. Elapsed time did not.
+Round 2
+request=3 worker_tid=27 sampled_tid=27 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=215.6 ms thread_cpu=213.7 ms sched_run=213.7 ms ready_wait=1.9 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=4 worker_tid=27 sampled_tid=27 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=224.6 ms thread_cpu=113.1 ms sched_run=113.2 ms ready_wait=111.4 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-9.0 thread_cpu=+100.5 ready_wait=-109.5
+Ready wait fell by at least 30 ms. Elapsed time did not.
+Round 3
+request=5 worker_tid=27 sampled_tid=27 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=236.8 ms thread_cpu=234.6 ms sched_run=234.7 ms ready_wait=2.1 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=6 worker_tid=27 sampled_tid=27 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=227.9 ms thread_cpu=113.2 ms sched_run=113.3 ms ready_wait=114.7 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=+8.9 thread_cpu=+121.4 ready_wait=-112.6
+Ready wait fell by at least 30 ms. Elapsed time did not.
+No finite worker cpu.max verified. Fixed-quota evidence remains open.
+exit=0

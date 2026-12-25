@@ -182,3 +182,52 @@ test('Docker receipt reports distinguish a retry from the next job, then expose 
   await lab.check([first,last], original.replace('WHERE job = file_job', 'WHERE job = file_job AND n = file_n'));
   await lab.finish(jobs);
 });
+
+test('Linux reads placement from the two CPU numbers even when the experiment starts apart', async ({page}) => {
+  function capture(filename) {
+    const file = require('node:path').join(__dirname, '..', 'labs/linux-scheduling', filename);
+    const text = require('node:fs').readFileSync(file, 'utf8').split('exit=0')[0];
+    const rows = [...text.matchAll(/worker_tid=(\d+) sampled_tid=(\d+) worker_cpu=(\d+) competitor_cpu=(\d+) sum=8000002000000\n  wall=([\d.]+) ms thread_cpu=([\d.]+) ms .*?ready_wait=([\d.]+) ms/g)];
+    expect(rows).toHaveLength(6);
+    expect(new Set(rows.flatMap(r => [r[1], r[2]]))).toHaveProperty('size', 1);
+    return [0,2,4].map(i => {
+      const first = rows[i], second = rows[i+1];
+      expect(first[3]).toBe(second[3]);
+      expect(first[3] === first[4]).not.toBe(second[3] === second[4]);
+      return [first[3] === first[4] ? 'S' : 'A', first.slice(5).map(Number), second.slice(5).map(Number)];
+    });
+  }
+  const pairs = [capture('service-wait-output.txt')[0], ...capture('service-wait-reversed.txt')];
+  expect(pairs.map(r => r[0])).toEqual(['S','A','A','A']);
+  await page.setViewportSize({width:320, height:740});
+  const lab = await openExercise(page, 'android/chapter-read-linux-resource-evidence', 11);
+  const section = page.locator('section[aria-labelledby="lesson-11"]');
+  const picker = section.getByRole('combobox', {name:'Query to try'});
+  const editor = section.getByRole('textbox');
+  const original = [[1,4.1],[2,-3.2],[3,-9],[4,8.9]];
+  const fixed = [[1,4.1],[2,3.2],[3,9],[4,-8.9]];
+  const initial = await lab.start(original);
+  function verifyRows(sql,clock,lost=false) {
+    const rows = [...sql.matchAll(/\((\d+),'([AS?])',([\d.]+),([\d.]+)\)/g)];
+    expect(rows.map(([,id,p,a,b]) => [+id,p,+a,+b])).toEqual(
+      pairs.map(([p,a,b],i) => [i+1, lost && i===3 ? '?' : p, a[clock], b[clock]]));
+  }
+  verifyRows(initial,0);
+  for (const [label,clock,expected] of [
+    ['Flip every pair',0,[[1,-4.1],[2,3.2],[3,9],[4,-8.9]]],
+    ['Read the labels',0,fixed],
+    ['Compare ready wait',2,[[1,118.9],[2,108],[3,109.5],[4,112.6]]],
+    ['Compare CPU time',1,[[1,-114.7],[2,-104.9],[3,-100.6],[4,-121.4]]],
+    ['Lose the last label',0,[...fixed.slice(0,3),[4,'NULL']]]
+  ]) {
+    await picker.selectOption({label});
+    await expect(section.getByRole('table')).toHaveCount(0);
+    verifyRows(await editor.inputValue(),clock,label === 'Lose the last label');
+    expect(await editor.evaluate(e => e.scrollWidth <= e.clientWidth+1 && e.scrollHeight <= e.clientHeight+1)).toBe(true);
+    await lab.check(expected);
+  }
+  await lab.check(fixed, (await editor.inputValue()).replace("'?'", "'A'"));
+  await picker.selectOption({label:'Original report'});
+  await lab.check(original,initial);
+  await lab.finish(original);
+});
