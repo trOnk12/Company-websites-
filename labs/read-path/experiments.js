@@ -206,8 +206,43 @@ async function compareWaiters(split, bothExpire = false) {
   return rows;
 }
 
+// Times in ms from receipt at the gateway. Dan always arrives after east starts.
+// One read at a time, no queue. A deadline wins a tie. Release precedes arrival.
+function compareLimits(route, work, back, checks, dan) {
+  const deadline = 1000;
+  const ready = route + work;
+  function tryLimit(limit) {
+    const stop = checks && ready >= limit;
+    const free = stop ? limit : ready;
+    const cara = !stop && ready + back < deadline ? 200 : 504;
+    const north = dan >= free ? 200 : 503;
+    return [limit, free, stop ? 'stop' : 'finish', cara, north];
+  }
+  const fresh =
+    tryLimit(route + 1000);
+  const original =
+    tryLimit(deadline);
+  return ['Limit (ms)', 'Free at (ms)', 'East', 'Cara', 'Dan'].map((item, i) =>
+    ({ Check: item, Fresh: fresh[i], Original: original[i] }));
+}
+
 const traffic = [[0, 100], [0, 10], [10, 10], [20, 10]];
 const readPathExamples = {
+  limits: {
+    run: compareLimits, focus: ['const fresh =', 'tryLimit(deadline);'],
+    summary(rows, arrival) {
+      const { Fresh, Original } = rows.find(row => row.Check === 'Dan');
+      if (Fresh === Original) return 'At ' + arrival + ' ms, Dan gets ' + Fresh + ' under both rules.';
+      return 'At ' + arrival + ' ms, Dan gets ' + Fresh + ' with a fresh second and ' + Original + ' with the original limit.';
+    },
+    range: { label: 'Dan arrives at', min: 700, max: 1350, step: 25, unit: 'ms' },
+    variants: [
+      ['Slow route', [600, 650, 0, true, 1050]],
+      ['Fast route', [100, 650, 0, true, 1050]],
+      ['Ignore the clock', [600, 650, 0, false, 1050]],
+      ['Slow reply', [600, 300, 150, true, 1050]]
+    ]
+  },
   routing: { run: routeRequests, focus: ['const busy =', 'if (policy ==='], variants: [
     ['Round robin', ['round robin', traffic]],
     ['Fewest outstanding requests', ['fewest outstanding', traffic]],

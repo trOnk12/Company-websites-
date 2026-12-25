@@ -1,5 +1,20 @@
 # Distributed system design review
 
+## 25 December 2026 · Does a 504 release a map slot?
+
+Based on `185939f`. [Puzzle 19](19-map-deadline.md) extends the service in puzzle 18. The first 19 saved puzzle names are unchanged. The complete index matches the previous index with only `map-deadline` appended.
+
+| Check | Result | Revision |
+| --- | --- | --- |
+| Learner | 8/10 → 9.5/10 | Start the independent task at 975 ms. Test the release instant. Move the late-reply case to 1,025 so Dan starts while the result travels. Explain the time units, field conversion and both names in the log. |
+| Diagram | Mobile 7 → 9, desktop 9 → 9.5, explanation 8 → 9 | Enlarge the labels, align ticks, shorten the prediction, fit the code on a narrow phone and keep both navigation buttons together. The final wording asks for east’s remaining 200 ms, distinct from the 250 ms gap and 100 ms north read. |
+| Technical review | 8.5/10 before corrections | Give the map’s own expiry a distinct 503 stopped response. Reserve 504 for the gateway. Report the next actual acquisition separately from the last clock check. Start the recording with Dan’s run. |
+| Clarity and transfer | Clean lint | The main check changes the route, separates a sent limit from enforcement and revisits a second waiter. Optional answers are unnecessary for the three main questions. |
+
+[Recorded experiment](../../labs/read-path/hop-deadline-output.txt) on Linux with Python 3.12.16 passed nine two-client schedules, three controls without Dan and rejected the missing header with exit 1. Python 3.13.5 passed all three two-client cases. The [browser checks](../../tests/read-path-limits.test.js) run the exported function at 108 positions and a return-time tie. New and existing read-path, workbench, practice progress and snippet tests passed 84 cases. Another 102 checks covered all system design diagrams without JavaScript, the five module chains, earlier saves and exports on desktop, iPhone-sized and Pixel-sized Chromium. Page, table, diagram and code also fit 320 and 360 CSS pixels. These are targeted suites.
+
+[Limits and reproduction](../../labs/read-path/hop-deadline.md). The simulator uses idealized time. The HTTP run observes ordering under a bounded schedule on a single host. Keep cross-host deadline translation, an actual interruptible storage call across services and capacity under sustained load open.
+
 ## 25 December 2026 · A stale price at the end of the stream
 
 Based on `935d746`. The [tenth Kafka lesson](../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-10) follows the in-memory handover with a restart. A separate reader predicted all four outcomes, including the missed deletion, and rated the draft 9/10. The revised explanation states that each condition sees the row left by the preceding change and that each browser run starts fresh.

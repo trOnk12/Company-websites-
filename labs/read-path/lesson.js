@@ -7,8 +7,18 @@ for (const box of document.querySelectorAll('[data-read-path]')) {
   const output = box.querySelector('[data-output]');
   const status = box.querySelector(':scope > [role="status"]');
   const call = box.querySelector('[data-call]');
-  const args = () => example.variants[Number(select.value)][1];
+  const dial = box.querySelector('input[type="range"]');
+  function args() {
+    const values = example.variants[Number(select.value)][1].slice();
+    if (dial) values[values.length - 1] = dial.valueAsNumber;
+    return values;
+  }
   function updateCall() {
+    if (dial) {
+      const reading = dial.value + ' ' + example.range.unit;
+      box.querySelector('output').value = reading;
+      dial.setAttribute('aria-valuetext', reading);
+    }
     call.textContent = example.run.name + '(' + args().map(a => JSON.stringify(a)).join(', ') + ')';
     output.replaceChildren();
     status.textContent = '';
@@ -16,8 +26,11 @@ for (const box of document.querySelectorAll('[data-read-path]')) {
   updateCall();
   box.querySelector('[data-controls]').hidden = false;
   select.addEventListener('change', updateCall);
+  if (dial) dial.addEventListener('input', updateCall);
   run.addEventListener('click', async () => {
-    run.disabled = true;
+    if (run.getAttribute('aria-disabled') === 'true') return;
+    run.setAttribute('aria-disabled', 'true');
+    if (dial) dial.disabled = true;
     select.disabled = true;
     try {
       const rows = await example.run(...args());
@@ -35,9 +48,12 @@ for (const box of document.querySelectorAll('[data-read-path]')) {
         for (const value of Object.values(values)) row.insertCell().textContent = value;
       }
       output.replaceChildren(table);
-      status.textContent = select.selectedOptions[0].textContent + ' completed.';
+      status.textContent = example.summary
+        ? example.summary(rows, dial.valueAsNumber)
+        : select.selectedOptions[0].textContent + ' completed.';
     } finally {
-      run.disabled = false;
+      run.removeAttribute('aria-disabled');
+      if (dial) dial.disabled = false;
       select.disabled = false;
     }
   });

@@ -1,0 +1,61 @@
+$ python3 hop_deadline.py --next --rounds 3
+Python 3.12.16 on Linux 6.18.64
+Cara asks the gate on 127.0.0.1 for GET /maps/east. Times in ms from gate handler entry.
+Gate deadline 1000 ms. Simulated map read 650 ms.
+Dan targets 1050 ms for GET /maps/north. One map slot. North needs 100 ms.
+Round 1/3
+reset    gate pid=9  routed=600.2  decided=1000.3  Cara read 504 deadline at 1000.9
+         map  pid=8  start=601.8  deadline=1601.8 (fresh)  left=1000.0  completed at 1251.9  returned 200 east to gate
+         Dan  called=1050.1  slot=busy at 1051.2  read 503 busy at 1051.5
+shared   gate pid=16  routed=600.3  decided=1000.2  Cara read 504 deadline at 1000.8
+         map  pid=15  start=602.0  deadline=1000.0 (header)  left=398.0  stopped at 1000.1  returned 503 stopped to gate
+         Dan  called=1050.1  slot=acquired at 1050.9  read 200 north at 1151.5
+healthy  gate pid=23  routed=100.3  decided=752.5  Cara read 200 east at 753.2
+         map  pid=22  start=101.8  deadline=1000.0 (header)  left=898.2  completed at 751.9  returned 200 east to gate
+         Dan  called=1050.1  slot=acquired at 1051.0  read 200 north at 1151.6
+Round 2/3
+reset    gate pid=30  routed=600.8  decided=1000.2  Cara read 504 deadline at 1000.7
+         map  pid=29  start=603.1  deadline=1603.1 (fresh)  left=1000.0  completed at 1253.2  returned 200 east to gate
+         Dan  called=1050.1  slot=busy at 1051.1  read 503 busy at 1051.4
+shared   gate pid=37  routed=600.2  decided=1000.3  Cara read 504 deadline at 1001.1
+         map  pid=36  start=601.9  deadline=1000.0 (header)  left=398.1  stopped at 1000.1  returned 503 stopped to gate
+         Dan  called=1050.1  slot=acquired at 1051.0  read 200 north at 1151.5
+healthy  gate pid=44  routed=100.2  decided=754.6  Cara read 200 east at 755.2
+         map  pid=43  start=101.4  deadline=1000.0 (header)  left=898.6  completed at 751.5  returned 200 east to gate
+         Dan  called=1050.1  slot=acquired at 1050.9  read 200 north at 1151.6
+Round 3/3
+reset    gate pid=51  routed=600.2  decided=1002.2  Cara read 504 deadline at 1003.8
+         map  pid=50  start=601.7  deadline=1601.7 (fresh)  left=1000.0  completed at 1251.8  returned 200 east to gate
+         Dan  called=1051.8  slot=busy at 1052.7  read 503 busy at 1057.0
+shared   gate pid=58  routed=600.2  decided=1000.2  Cara read 504 deadline at 1000.8
+         map  pid=57  start=602.1  deadline=1000.0 (header)  left=397.9  stopped at 1000.1  returned 503 stopped to gate
+         Dan  called=1050.2  slot=acquired at 1051.0  read 200 north at 1151.5
+healthy  gate pid=65  routed=100.4  decided=753.6  Cara read 200 east at 754.0
+         map  pid=64  start=102.7  deadline=1000.0 (header)  left=897.3  completed at 752.8  returned 200 east to gate
+         Dan  called=1050.1  slot=acquired at 1051.1  read 200 north at 1151.6
+PASS 9 cases
+
+$ python3 hop_deadline.py --next --break-repair
+Python 3.12.16 on Linux 6.18.64
+Cara asks the gate on 127.0.0.1 for GET /maps/east. Times in ms from gate handler entry.
+Gate deadline 1000 ms. Simulated map read 650 ms.
+Dan targets 1050 ms for GET /maps/north. One map slot. North needs 100 ms.
+Round 1/1
+shared   gate pid=74  routed=600.2  decided=1000.3  Cara read 504 deadline at 1000.9
+         map  pid=73  start=601.9  deadline=1601.9 (fresh)  left=1000.0  completed at 1252.0  returned 200 east to gate
+         Dan  called=1050.1  slot=busy at 1051.1  read 503 busy at 1051.4
+FAIL phone got 504 but the map completed instead of stopping
+Exit code 1
+
+$ python3 hop_deadline.py
+Python 3.12.16 on Linux 6.18.64
+Cara asks the gate on 127.0.0.1 for GET /maps/east. Times in ms from gate handler entry.
+Gate deadline 1000 ms. Simulated map read 650 ms.
+Round 1/1
+reset    gate pid=83  routed=600.2  decided=1000.2  Cara read 504 deadline at 1000.8
+         map  pid=82  start=601.9  deadline=1601.9 (fresh)  left=1000.0  completed at 1252.1  returned 200 east to gate
+shared   gate pid=89  routed=600.3  decided=1000.7  Cara read 504 deadline at 1001.2
+         map  pid=88  start=602.3  deadline=1000.0 (header)  left=397.7  stopped at 1000.1  returned 503 stopped to gate
+healthy  gate pid=95  routed=100.2  decided=752.5  Cara read 200 east at 753.0
+         map  pid=94  start=101.6  deadline=1000.0 (header)  left=898.4  completed at 751.7  returned 200 east to gate
+PASS 3 cases

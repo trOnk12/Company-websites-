@@ -1,5 +1,11 @@
 # Course engineering handoff
 
+## 25 December 2026 · Two timeouts, one empty slot
+
+Started from `185939f`. [System design 19](system-design/19-map-deadline.md) adds the twentieth main-path puzzle. Keep 18’s two controls intact. Puzzle 19 adds a slider to the existing code runner and preserves prior IDs. [Review and evidence](system-design/REVIEW.md) include 186 focused browser passes and the Python fault check. The site check saw 350 pages and 155 exported practice lessons. The progress index changed only by one appended puzzle. Regenerate the sitemap with `npm run build:learning` after adding pages.
+
+Run `python3 labs/read-path/hop_deadline.py --next --rounds 3`. Add `--break-repair` for a deliberate failure. The [two-process run](../labs/read-path/hop-deadline-output.txt) connects an actual 504 to two different outcomes on a second phone client. Both programs use one machine’s monotonic clock. For the next transfer, test different host clocks and the return trip, then query completion racing cancellation under real load. Do not copy the raw clock header across machines. The [six-area map](PROFESSIONAL-SKILLS.md) retains the device and Docker Engine criteria.
+
 ## 25 December 2026 · Partial refunds and consistent reads
 
 Based on `615df8e`. The two Linux and Docker exercises passed 15 browser tests. Compared 14 deployed files with the release, including three offline archives. See the [SQL review](backend-ops/REVIEW.md) for the next lesson. A phone reader can switch between six queries. The editor keeps drafts during the current page visit. The [two-session experiment](../labs/sql/report-snapshot.md) changes the bill between reads. Run `python3 scripts/check-report-sql.py` and add `--postgres "$LAB_DSN"` for a disposable database. Use the same environment variable for `python3 labs/sql/report_snapshot.py`. The intentional `--split` failure must report (1000, 100) instead of (1000, 150).
