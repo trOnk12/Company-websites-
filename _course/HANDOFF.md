@@ -1,5 +1,9 @@
 # Course engineering handoff
 
+## 25 December 2026 · Identify the open socket and the completed job
+
+The Kafka release `f4ca4d7` matched six public files including its archive. Follow the [Linux review](android/REVIEW.md), [Docker puzzle review](docker/REVIEW.md) and [worker evidence](backend-ops/REVIEW.md) for the next pair of investigations. Run `python3 labs/linux-open-file/activation.py`, `python3 labs/linux-open-file/socket_owner.py --move-in-helper` and `python3 labs/docker-runtime/test_worker.py`. The latter runs under a local shell only. Run `npx playwright test tests/diagnose-runtime.test.js` for the two browser chapters and the Docker course link. The [six-area map](PROFESSIONAL-SKILLS.md) keeps the container, cgroup and managed-unit gates open.
+
 ## 25 December 2026 · Reopen checkout prices
 
 The AOSP release at `935d746` matched five served files including its archive. [Kafka lesson 10](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-10) adds one practice item to the existing chapter. See the [review](system-design/REVIEW.md) and [failure matrix](../labs/kafka-replay/checkpoint.md). Run `python3 labs/kafka-replay/checkpoint.py` and repeat with `21`. Adding `--split-commit` must reproduce a failing comparison. Run `npx playwright test tests/kafka-checkpoint.test.js` for the phone exercise. For the next broker run, retain the assigned partition, its saved next position and all prices on recovery. Replay on a real reassignment and compare against a trusted rebuild.

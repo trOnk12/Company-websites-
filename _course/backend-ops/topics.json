@@ -176,6 +176,24 @@
         },
         "source": "https://docs.docker.com/reference/cli/docker/container/stop/",
         "sourceTitle": "Docker Engine · Stop signals and timeout"
+      },
+      {
+        "title": "Why is there a receipt if Docker killed the worker?",
+        "explanation": "A worker is finishing job 42. Docker asks it to stop and kills it one second later. The last line of its log says `draining`. You start another container and find a file called `/data/receipt`. Would you mark job 42 complete?\n\nEach worker takes its turn using the same **named volume**. This is storage that survives when a container is removed. All the workers use the same path. A new worker can read an old receipt before writing a single byte.",
+        "example": "In the [Docker lab runner](https://pachulski.dev/labs/docker-runtime/verify.py), look for `shutdown_case`. Each worker starts with a job number. When [Docker asks it to stop](https://docs.docker.com/reference/cli/docker/container/stop/), it logs `draining` and waits three seconds. Only then does it write its job ID, such as `job-41`, to a temporary file and rename it to `/data/receipt`. Another container reads that path after each stop.\n\nRun 1 starts job 41 on an empty volume. Docker gives it one second to stop. Run 2 retries job 41 with eight seconds and finishes. Now give job 42 one second on that same volume. All three workers reach `draining`. What will the reader find after each stop?\n\nYour browser runs SQLite on predictions for the first three stops in the lab. No Docker Engine runs here.\n\n`WITH` gives the table a name, `stops`. Each line in `VALUES` is one run. Read across to find the run number, seconds allowed (`sec`), job number and number in the receipt (`seen`). Here `NULL` means the file was missing.\n\n`SELECT` picks the columns to show. We leave out the seconds. `WHERE seen IS NOT NULL` keeps every row where the reader found a number. The last line sorts by run number. Predict which runs appear, then tap **Run SQL**.",
+        "sql": "WITH stops(\n  run, sec, job, seen\n) AS (\n  VALUES\n    (1, 1, 41, NULL),\n    (2, 8, 41, 41),\n    (3, 1, 42, 41)\n)\nSELECT run, job, seen\nFROM stops\nWHERE seen IS NOT NULL\nORDER BY run;",
+        "exercise": "Runs 1 and 3 had the same deadline. Why does only one of them appear?\n\nTap **Edit SQL**. Change only the `WHERE` line so a row passes when the receipt belongs to the requested job. Use `=` to compare two columns. Predict which row will disappear, then tap **Run SQL** again.",
+        "hints": [
+          "What was in the volume just before run 1? Now read the last number in run 2. That is what run 3 inherited.",
+          "In run 3, `job` is 42 and `seen` is 41. What comparison would reject that pair and keep the pair in run 2?"
+        ],
+        "answer": "The original query returns runs 2 and 3. Neither one-second worker got past the three-second wait. Run 1 had no earlier receipt to leave behind. Run 3 left run 2’s receipt in place. Keep job 42 unconfirmed.\n\nWith `WHERE seen = job`, only run 2 remains. A missing file gives no match, and 41 fails the comparison with 42.\n\nFollow [case 3 of the lab](https://pachulski.dev/labs/docker-runtime/README.md) on a disposable Linux Docker Engine. Compare the first three reader results with the rows above. In run 4 a replacement gets eight seconds for job 42. Predict what should replace `job-41`, then check the final reader.",
+        "transfer": {
+          "prompt": "Suppose the third worker retries job 41 instead. In the repaired query change only `42` to `41`. Will run 3 pass? Does that tell you which worker wrote the file? Predict, then run it.",
+          "answer": "Runs 2 and 3 pass. The receipt already said `job-41` before run 3 began. Run 3 died during the wait, so run 2 wrote the file. The job number alone cannot tell the attempts apart. To identify the writer, include a unique attempt number in the receipt and check both numbers.\n\nFor more on how containers share stored data, see [Docker in Action, second edition, section 4.4.1](https://www.manning.com/preview/docker-in-action-second-edition/chapter-4).\n\nIf you have Linux without Docker, put [test_worker.py](https://pachulski.dev/labs/docker-runtime/test_worker.py) beside `verify.py`. Run `python3 test_worker.py` or read the [shell results](https://pachulski.dev/labs/docker-runtime/worker-output.txt). The shell uses a temporary folder. Find the worker that logged `recorded` but left the wrong job number. This checks the worker alone. Docker still needs a separate run."
+        },
+        "source": "https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle",
+        "sourceTitle": "Docker Engine · How long does a volume keep its data?"
       }
     ]
   },

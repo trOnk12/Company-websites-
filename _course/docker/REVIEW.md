@@ -1,5 +1,11 @@
 # Docker course: review log
 
+## 25 December 2026 · Writable layer and handover to the receipt lab
+
+[Puzzle 11](11-the-containers-own-layer.md) now distinguishes the first copy from subsequent writes to a file in the upper layer. It links directly to the [new receipt exercise](../../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5). The earlier machine transcript is clearly labelled. The runnable block avoids removing existing containers named box or w2.
+
+Review identified two ambiguous failures in the draft. The new commands check file absence inside the container and fail on a Docker command error. A temporary command stub checked ID-specific cleanup in both /bin/sh and Bash, with normal execution and failures at first creation, second creation, the second container check and the last run. All ten shell paths matched. These tests cover shell control flow only. Repeat the commands with notes:v1 on Docker Engine before treating the edited block as a fresh container measurement.
+
 | Date | Version | Lint | Scores | Found → changed |
 | --- | --- | --- | --- | --- |
 | 2026-11-22 | Module 1 (puzzles 0–7), first draft | clean | Diagram rubric (author's self-score, /20): process 19, kernel-vm 18, pid-ns 18, mount-ns 18, ns-links 19, user-ns 19, cgroup-limits 18, run-sequence 18. Fresh-learner (pass 2), picture (2b) and expert (2d) reviews: **not yet run**. | Picture check of `.shots/docker/strips/`: the container hid behind the VM box in kernel-vm step 6 → drawn on top, VM label moved above the box; "UID 1000 on host" touched its arrow → boxes widened; "no such process" overlapped a card → moved into the gap. Facts: Android-emulator, Mac `uname`, Kata and userns-remap claims without a fetched quote → removed or replaced by quoted text. Lint: terms that collided with other courses' baselines (process, kernel, image, UID, interface) → linked under "from" or renamed (container image, network interface). |

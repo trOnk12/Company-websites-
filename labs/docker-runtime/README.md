@@ -2,7 +2,7 @@
 
 Follow [the Docker diagnosis practice chapter](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-4). Each case changes a single boundary. The broken result is expected and checked; the repaired result must be exact.
 
-**Runtime evidence pending (25 December 2026).** The script is syntax-checked and independently reviewed. A [dedicated GitHub Actions run](https://github.com/trOnk12/Company-websites-/actions/runs/51792494146) failed before a runner started, with no executed steps and no artifact. The local authoring environment has no Docker daemon. The expected outcomes below are not claimed as observed Docker results. The manual-only workflow `Course Docker runtime evidence` can be run after an eligible Linux runner is available.
+**Docker Engine evidence pending (25 December 2026).** An earlier [GitHub Actions run](https://github.com/trOnk12/Company-websites-/actions/runs/51792494146) failed before a runner started, with no executed steps and no artifact. The local authoring environment has no Docker daemon. The Docker outcomes below are predictions. A separate local shell check of the worker is described in case 3. The manual-only workflow `Course Docker runtime evidence` can be run when an eligible Linux runner is available.
 
 ## Before running: choose the evidence
 
@@ -10,7 +10,7 @@ Follow [the Docker diagnosis practice chapter](https://pachulski.dev/course/back
 | --- | --- | --- | --- |
 | Client cannot reach the web server | Which network address is the client actually contacting? | Client tries its own loopback; connection refused | Client on the same bridge uses the server container's name; receives COURSE-READY |
 | A welcome page disappears after deployment | Is the running process reading the image directory or a volume mounted on top of it? | Fresh volume with no-copy has no index file | The same image still has its page; a fresh ordinary volume is initialized with that page |
-| Worker announces draining but a result is absent | Did the process complete its cleanup before it was killed? | One-second stop budget cannot cover the three-second cleanup | A replacement on the same volume receives eight seconds and records job-41 |
+| A worker stops and a receipt exists | Which job ID is in the file? | Stopping job 42 after one second leaves job 41’s receipt in place | An eight-second retry replaces `job-41` with `job-42` on the same volume |
 
 Do not rebuild an unrelated image layer to fix any of these failures. Predict the output for each case first.
 
@@ -57,7 +57,11 @@ Both volumes must be fresh. No-copy leaves the index absent, while the ordinary 
 
 ## Case 3 · Stopping and recording are different events
 
-The worker installs a handler for SIGTERM, the signal Docker sends first in this experiment. It logs `draining`, waits three seconds, writes the job's receipt into a named volume, renames the temporary file, logs `recorded` and exits zero. The receipt is written only after the wait.
+Try the [receipt exercise on your phone](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5) before looking at the table. It uses SQLite to check your diagnosis of the first three stops.
+
+The runner starts four workers in turn. Each mounts the same named volume at `/data`. When Docker sends SIGTERM, the worker logs `draining` and waits three seconds. Only then does it write its job ID to `/data/receipt.tmp`, rename that file to `/data/receipt`, log `recorded` and exit zero. The old receipt stays visible until the rename.
+
+For a one-second stop, the runner uses commands like these.
 
 ```sh
 docker stop --timeout 1 COURSE_WORKER
@@ -65,18 +69,36 @@ docker logs COURSE_WORKER
 docker inspect --format '{{.State.ExitCode}}' COURSE_WORKER
 ```
 
-At the one-second timeout, Docker forcibly stops the process. The expected log contains `ready` and `draining`, but no `recorded`; the exit code is 137 and the file is absent. A replacement container uses the same volume but an eight-second stop budget. It records job-41, exits zero, and another container reads the same receipt. An exit code or log line alone does not establish a durable outcome.
+After each stop, a new container mounts the volume read-only and reports the job ID in the receipt or `MISSING` if the file is absent. Runs 1 and 3 both give the worker one second. Predict why those two readers should disagree.
 
-This is an observable marker that survives **container replacement**, not a guarantee of persistence through power loss or a complete exactly-once processing protocol. Production systems also need correct job identity, durable effect/acknowledgment ordering and a recovery policy.
+| Run and worker | Job | Timeout | Expected exit | Expected last log | Expected reader result |
+| --- | --- | --- | --- | --- | --- |
+| 1 · `forced` | `job-41` | 1 s | 137 | `draining` | `MISSING` |
+| 2 · `repaired` | `job-41` | 8 s | 0 | `recorded` | `job-41` |
+| 3 · `stale` | `job-42` | 1 s | 137 | `draining` | `job-41` |
+| 4 · `retry` | `job-42` | 8 s | 0 | `recorded` | `job-42` |
+
+Run 1 starts with an empty volume. Run 3 inherits the receipt from run 2. Docker kills both one-second workers during the wait, so each reader sees what was there before the worker started. A check for any file would incorrectly credit job 42 in run 3. The runner compares the exact ID, exit code and full log. After runs 2 and 4 it also starts another reader to confirm the replacement sees the expected ID.
+
+This checks whether a receipt survives **container replacement**. Power loss, duplicate job processing and the ordering of a real business operation and its acknowledgment need separate tests.
+
+### What the local shell check verified
+
+Try the [receipt exercise](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5) before looking at the [recorded output](worker-output.txt). To repeat the worker check on Linux, put [test_worker.py](test_worker.py) and [verify.py](verify.py) in the same folder and run `python3 -u test_worker.py`. The test uses Python 3, `/bin/sh` and standard Linux utilities. A Python exit result of `-9` means the process received signal 9. Docker reports the status separately in its own run.
+
+On 25 December 2026 the test ran the worker under Debian’s `/bin/sh` with a fresh directory standing in for `/data`. The test sent SIGTERM, enforced the deadlines with SIGKILL and read the shared directory from separate processes. The four reads matched the last column. Two additional reads returned `job-41` after run 2 and `job-42` after run 4.
+
+Two deliberately broken workers failed the checks. Clearing the receipt on startup caused `MISSING` in run 3. Always writing `job-41` caused a wrong ID in run 4 even with exit zero and a `recorded` log. This tests the worker logic and the Python assertions. Docker’s signal delivery, BusyBox, named volumes and container replacement still need a Docker Engine run.
 
 ## Transfer
 
-A deployment uses an existing volume and an earlier job already has a receipt. Predict why rebuilding the image might not update the mounted directory, and why checking only whether *any* receipt exists might falsely say that a new job succeeded. Describe two changed inputs and which contents you would inspect. Always identify the exact image and receipt for the job under test.
+Suppose run 3 retries job 41. The job number in the file now matches. What evidence would tell you which attempt wrote it? In the phone exercise, change the requested job and check the result. For the welcome page in case 2, predict what rebuilding the image would change if the mounted volume already held an old page. Identify the exact image, volume and file you would inspect.
 
 ## Sources
 
 - [Docker bridge networks](https://docs.docker.com/engine/network/drivers/bridge/): custom bridges resolve container names or aliases; the shared network does not require host publication for peer communication.
 - [Docker volumes](https://docs.docker.com/engine/storage/volumes/): a fresh empty volume receives existing image contents by default; no-copy prevents it.
+- [A volume’s lifecycle](https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle) explains why a replacement can read a previous worker’s receipt. For a longer example, see [Docker in Action, second edition, section 4.4.1](https://www.manning.com/preview/docker-in-action-second-edition/chapter-4).
 - [Docker stop](https://docs.docker.com/reference/cli/docker/container/stop/): stop sends the configured signal and forcibly kills after the timeout.
 - [Docker container list and exit codes](https://docs.docker.com/reference/cli/docker/container/ls/#filter-by-exit-signal): 137 identifies a process killed by signal 9; zero denotes a successful exit.
 - [Official BusyBox image metadata](https://hub.docker.com/v2/repositories/library/busybox/tags/1.36.1): observed manifest digest pinned in the runner.

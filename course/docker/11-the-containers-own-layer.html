@@ -71,7 +71,7 @@
       </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../android/00-a-running-app-is-a-process.html"><b>process</b></a> <span class="small">Android from the foundation, puzzle 0: A running app is a process</span></li><li><a href="../android/01-the-kernel-is-in-charge.html"><b>kernel</b></a> <span class="small">Android from the foundation, puzzle 1: The kernel is in charge</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>Puzzle 10 showed that all of a container's writes land in one upper directory. In practice that raises the questions you hit first with a real service. Your container writes a cache file, or worse, a database. A second container from the same image starts beside it: does it see the file? The container is restarted after a crash: is the file still there? And when you replace the container with a new one from the same image, as every deployment does?</p>
+<p>Puzzle 10 traced a write to an image file into the container’s upper directory. Here we write to a path with no volume mounted on it. In practice that raises the questions you hit first with a real service. Your container writes a cache file, or worse, a database. A second container from the same image starts beside it: does it see the file? The container is restarted after a crash: is the file still there? And when you replace the container with a new one from the same image?</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -101,7 +101,7 @@
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>The upper directory of a container's overlay mount is its <b>writable layer</b>. Docker makes a new, empty one for each container, over the same read-only image layers. On the run behind this page, two containers from notes:v1, box and w2:</p>
+<p>The upper directory of a container's overlay mount is its <b>writable layer</b>. Docker makes a new, empty one for each container, over the same read-only image layers. The transcript below shows a past run with two containers from notes:v1, box and w2. Those names belonged to the test machine. Use the commands under Run it yourself to keep your own containers safe.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-plaintext">$ docker exec box sh -c 'echo draft &gt; /tmp/draft.txt'
@@ -121,7 +121,8 @@ cat: can't open '/tmp/draft.txt': No such file or directory</code></pre>
 <p>Line by line:</p>
 <ul><li>w2 can't see box's file. Each container's tree is its own writable layer over the shared ones; another container's writable layer isn't in it.</li><li>A restart keeps it. Stopping a container stops its processes; the writable layer stays on disk until the container is removed. (<code>docker restart -t 1</code> stops and starts it, waiting at most a second for the program to exit.)</li><li><code>docker ps -s</code> shows each container's writable layer (the first number) next to the image's size (virtual). box's writable layer takes 12.3 kB (a 6-byte file plus the /tmp directory it sits in, counted in disk blocks); both share the 8.5 MB.</li><li><code>docker rm</code> deletes the container and its writable layer. A new container from the same image starts with an empty one. Every deployment that replaces a container, and every <code>docker run --rm</code>, throws its writable layer away.</li></ul>
 <p>On the host, the writable layer is an ordinary directory, the upperdir of puzzle 10's mount line; for box it was …/snapshots/114/fs. Docker's documentation warns not to change anything under /var/lib/docker by hand: Docker owns that folder and removes the writable layer with the container.</p>
-<p>So the writable layer is for scratch files only. Anything that must survive the container, a database, uploads, a cache you want to keep, goes into a volume or a bind mount, which live outside the container's layers (Module 5, coming soon). And since every write to an image file costs a copy-up (puzzle 10), heavy writes are faster there too.</p>
+<p>If a database or upload must survive replacement, put it on storage outside the writable layer. One option is a <b>named volume</b>, a storage area that Docker can attach to successive containers. A <b>bind mount</b> gives a container access to a chosen host path. For a file from an image, OverlayFS copies it up on the first write. Later writes use that copy. The cost depends on the file and the workload.</p>
+<p>What if an old file survives when you expected a new one? In the <a href="https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5">receipt exercise</a>, a container finds a result after the worker was killed. Decide which job finished. You can try it on your phone.</p>
       </section>
       <section aria-labelledby="the-analogy">
         <h2 id="the-analogy">The analogy</h2>
@@ -129,18 +130,28 @@ cat: can't open '/tmp/draft.txt': No such file or directory</code></pre>
       </section>
       <section aria-labelledby="run-it-yourself">
         <h2 id="run-it-yourself">Run it yourself</h2>
-<p>With notes:v1 from puzzle 9. Predict each <code>cat</code> before you run it.</p>
+<p>Use a disposable local Docker Engine with notes:v1 from puzzle 9. Predict which two checks should print “missing” and which should show the text in the file.</p>
+<p>The shell stores the two new container IDs, so cleanup removes only containers from this exercise. Each <code>exit trap</code> schedules cleanup for when the shell inside the parentheses exits. The second replaces the first once there are two containers. The check inside each new container prints “missing” only if the file is absent. A Docker command error stops the exercise.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">docker run -d --name box notes:v1 <span class="hljs-built_in">sleep</span> 1000
-docker run -d --name w2 notes:v1 <span class="hljs-built_in">sleep</span> 1000
-docker <span class="hljs-built_in">exec</span> box sh -c <span class="hljs-string">&#x27;echo draft &gt; /tmp/draft.txt&#x27;</span>
-docker <span class="hljs-built_in">exec</span> w2 <span class="hljs-built_in">cat</span> /tmp/draft.txt
-docker restart -t 1 box; docker <span class="hljs-built_in">exec</span> box <span class="hljs-built_in">cat</span> /tmp/draft.txt
-docker ps -s --format <span class="hljs-string">&#x27;{{.Names}} {{.Size}}&#x27;</span>
-docker <span class="hljs-built_in">rm</span> -f box w2
-docker run --<span class="hljs-built_in">rm</span> notes:v1 <span class="hljs-built_in">cat</span> /tmp/draft.txt</code></pre>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">(
+  <span class="hljs-built_in">set</span> -eu
+  box=$(docker run -d notes:v1 <span class="hljs-built_in">sleep</span> 1000)
+  <span class="hljs-built_in">trap</span> <span class="hljs-string">&#x27;docker rm -f &quot;$box&quot;&#x27;</span> EXIT
+  other=$(docker run -d notes:v1 <span class="hljs-built_in">sleep</span> 1000)
+  <span class="hljs-built_in">trap</span> <span class="hljs-string">&#x27;docker rm -f &quot;$box&quot; &quot;$other&quot;&#x27;</span> EXIT
+  docker <span class="hljs-built_in">exec</span> <span class="hljs-string">&quot;<span class="hljs-variable">$box</span>&quot;</span> sh -c <span class="hljs-string">&#x27;echo draft &gt; /tmp/draft.txt&#x27;</span>
+  absent=<span class="hljs-string">&#x27;test ! -e /tmp/draft.txt &amp;&amp; echo missing&#x27;</span>
+  docker <span class="hljs-built_in">exec</span> <span class="hljs-string">&quot;<span class="hljs-variable">$other</span>&quot;</span> sh -c <span class="hljs-string">&quot;<span class="hljs-variable">$absent</span>&quot;</span>
+  docker restart -t 1 <span class="hljs-string">&quot;<span class="hljs-variable">$box</span>&quot;</span>
+  docker <span class="hljs-built_in">exec</span> <span class="hljs-string">&quot;<span class="hljs-variable">$box</span>&quot;</span> <span class="hljs-built_in">cat</span> /tmp/draft.txt
+  docker ps -s --format <span class="hljs-string">&#x27;{{.Names}} {{.Size}}&#x27;</span>
+  docker <span class="hljs-built_in">rm</span> -f <span class="hljs-string">&quot;<span class="hljs-variable">$box</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$other</span>&quot;</span>
+  <span class="hljs-built_in">trap</span> - EXIT
+  docker run --<span class="hljs-built_in">rm</span> notes:v1 sh -c <span class="hljs-string">&quot;<span class="hljs-variable">$absent</span>&quot;</span>
+)</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The other container and the fresh one should report a missing file. The restarted container should print the word you wrote into the file. The command that clears the exit trap runs after both containers have been removed.</p>
 <p>The output from the run behind this page is the listing above. Sizes depend on how your machine stores images: on a second daemon using Docker's older way of storing images (puzzle 12), the same steps showed box at 6B and w2 at 0B, counting file contents rather than disk blocks.</p>
       </section>
       <section aria-labelledby="check-yourself">
@@ -173,7 +184,7 @@ docker run --<span class="hljs-built_in">rm</span> notes:v1 <span class="hljs-bu
 <p class="fb no opt-3"><b>Not quite.</b> The image's layers are shared read-only lower directories. <label class="show-me" for="st-writable-layer-1" data-goto="st-writable-layer">Show me step 1 again ↑</label></p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">Docker docs: What is a container?</a> (&quot;When a container starts, it uses the image’s layers as they are and adds one thin writable layer of its own on top. Anything the running app writes, such as a new to-do in its database, goes into that writable layer, never into the image.&quot;)</li><li><a href="https://docs.docker.com/engine/storage/drivers/">Docker docs: Storage drivers</a> (&quot;All writes to the container that add new or modify existing data are stored in this writable layer. When the container is deleted, the writable layer is also deleted. The underlying image remains unchanged.&quot;)</li><li><a href="https://docs.docker.com/engine/storage/drivers/overlayfs-driver/">Docker docs: OverlayFS storage driver</a> (&quot;Don't directly manipulate any files or directories within /var/lib/docker/ .&quot;; &quot;As with other copy-on-write filesystems, OverlayFS performs copy-up operations whenever a container writes to a file for the first time. This can add latency into the write operation, especially for large files.&quot;)</li><li>All output on this page was produced in this session with Docker Engine 29.9.2 (containerd image store) on the test machine (Ubuntu 24.04 userland in a Firecracker microVM, custom kernel 6.18.44, cgroup v1).</li></ul></details>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.docker.com/engine/storage/volumes/">Docker docs on volumes</a> (&quot;A volume's contents exist outside the lifecycle of a given container.&quot;)</li><li><a href="https://docs.docker.com/engine/containers/run/">Docker docs on container identification</a> (&quot;The UUID identifier is a random ID assigned to the container by the daemon.&quot;)</li><li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">Docker docs: What is a container?</a> (&quot;When a container starts, it uses the image’s layers as they are and adds one thin writable layer of its own on top. Anything the running app writes, such as a new to-do in its database, goes into that writable layer, never into the image.&quot;)</li><li><a href="https://docs.docker.com/engine/storage/drivers/">Docker docs: Storage drivers</a> (&quot;All writes to the container that add new or modify existing data are stored in this writable layer. When the container is deleted, the writable layer is also deleted. The underlying image remains unchanged.&quot;)</li><li><a href="https://docs.docker.com/engine/storage/drivers/overlayfs-driver/">Docker docs: OverlayFS storage driver</a> (&quot;Don't directly manipulate any files or directories within /var/lib/docker/ .&quot;; &quot;As with other copy-on-write filesystems, OverlayFS performs copy-up operations whenever a container writes to a file for the first time. This can add latency into the write operation, especially for large files.&quot;)</li><li>The listing with box and w2 came from Docker Engine 29.9.2 (containerd image store) on the test machine (Ubuntu 24.04 userland in a Firecracker microVM, custom kernel 6.18.44, cgroup v1).</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Every container gets its own writable layer, the upper directory of its overlay mount, over the image's shared read-only layers. Its writes are invisible to other containers, survive stopping and restarting, and are deleted with the container by docker rm. Data that must outlive the container doesn't belong there.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <nav class="pager" aria-label="Previous and next puzzle">

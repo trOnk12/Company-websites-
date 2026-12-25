@@ -1,5 +1,11 @@
 # Backend operations review
 
+## 25 December 2026 · Which job wrote the file?
+
+The [fifth Docker diagnosis exercise](../../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5) adds job 42 on the same volume. A reader initially scored 8.5/10. Clarifying the job variable, signal timing and selected columns lifted the review to 9.5/10. The reader predicted that matching a repeated job number still fails to identify the writer.
+
+[Worker checks](../../labs/docker-runtime/test_worker.py) exercise the actual shell program from [verify.py](../../labs/docker-runtime/verify.py) under Debian sh with a temporary directory. The [trace](../../labs/docker-runtime/worker-output.txt) shows four stops, two additional reads and two rejected changes. Removing the receipt too early hides the stale result. Always writing job 41 fails on the last retry, even after a successful exit. The browser rows are predictions for Docker. They are consistent with this shell run. The dedicated GitHub Actions job 160116904979 had zero steps and no runner. Keep the Engine check open.
+
 ## 25 December 2026 · Check a report one row at a time
 
 The new SQL controls reuse the puzzle SQLite worker and run against a fresh database. Try a change, inspect every output row and restore the starter. The three chapter anchors and saved IDs match the earlier version. A separate progress slug preserves the second ID after correcting its title. Only order 10's contribution doubles. The total rises by half.

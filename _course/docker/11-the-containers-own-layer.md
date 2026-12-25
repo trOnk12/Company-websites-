@@ -7,7 +7,7 @@ takeaway: Every container gets its own writable layer, the upper directory of it
 
 ## The problem
 
-Puzzle 10 showed that all of a container's writes land in one upper directory. In practice that raises the questions you hit first with a real service. Your container writes a cache file, or worse, a database. A second container from the same image starts beside it: does it see the file? The container is restarted after a crash: is the file still there? And when you replace the container with a new one from the same image, as every deployment does?
+Puzzle 10 traced a write to an image file into the container’s upper directory. Here we write to a path with no volume mounted on it. In practice that raises the questions you hit first with a real service. Your container writes a cache file, or worse, a database. A second container from the same image starts beside it: does it see the file? The container is restarted after a crash: is the file still there? And when you replace the container with a new one from the same image?
 
 ## See it
 
@@ -16,7 +16,7 @@ Puzzle 10 showed that all of a container's writes land in one upper directory. I
 
 ## The building block
 
-The upper directory of a container's overlay mount is its **writable layer**. Docker makes a new, empty one for each container, over the same read-only image layers. On the run behind this page, two containers from notes:v1, box and w2:
+The upper directory of a container's overlay mount is its **writable layer**. Docker makes a new, empty one for each container, over the same read-only image layers. The transcript below shows a past run with two containers from notes:v1, box and w2. Those names belonged to the test machine. Use the commands under Run it yourself to keep your own containers safe.
 
 ```
 $ docker exec box sh -c 'echo draft > /tmp/draft.txt'
@@ -43,7 +43,9 @@ Line by line:
 
 On the host, the writable layer is an ordinary directory, the upperdir of puzzle 10's mount line; for box it was …/snapshots/114/fs. Docker's documentation warns not to change anything under /var/lib/docker by hand: Docker owns that folder and removes the writable layer with the container.
 
-So the writable layer is for scratch files only. Anything that must survive the container, a database, uploads, a cache you want to keep, goes into a volume or a bind mount, which live outside the container's layers (Module 5, coming soon). And since every write to an image file costs a copy-up (puzzle 10), heavy writes are faster there too.
+If a database or upload must survive replacement, put it on storage outside the writable layer. One option is a **named volume**, a storage area that Docker can attach to successive containers. A **bind mount** gives a container access to a chosen host path. For a file from an image, OverlayFS copies it up on the first write. Later writes use that copy. The cost depends on the file and the workload.
+
+What if an old file survives when you expected a new one? In the [receipt exercise](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5), a container finds a result after the worker was killed. Decide which job finished. You can try it on your phone.
 
 ## The analogy
 
@@ -51,18 +53,30 @@ Each flat gets its own sheet of tracing paper over the shared printed plan. A te
 
 ## Run it yourself
 
-With notes:v1 from puzzle 9. Predict each `cat` before you run it.
+Use a disposable local Docker Engine with notes:v1 from puzzle 9. Predict which two checks should print “missing” and which should show the text in the file.
+
+The shell stores the two new container IDs, so cleanup removes only containers from this exercise. Each `exit trap` schedules cleanup for when the shell inside the parentheses exits. The second replaces the first once there are two containers. The check inside each new container prints “missing” only if the file is absent. A Docker command error stops the exercise.
 
 ```sh
-docker run -d --name box notes:v1 sleep 1000
-docker run -d --name w2 notes:v1 sleep 1000
-docker exec box sh -c 'echo draft > /tmp/draft.txt'
-docker exec w2 cat /tmp/draft.txt
-docker restart -t 1 box; docker exec box cat /tmp/draft.txt
-docker ps -s --format '{{.Names}} {{.Size}}'
-docker rm -f box w2
-docker run --rm notes:v1 cat /tmp/draft.txt
+(
+  set -eu
+  box=$(docker run -d notes:v1 sleep 1000)
+  trap 'docker rm -f "$box"' EXIT
+  other=$(docker run -d notes:v1 sleep 1000)
+  trap 'docker rm -f "$box" "$other"' EXIT
+  docker exec "$box" sh -c 'echo draft > /tmp/draft.txt'
+  absent='test ! -e /tmp/draft.txt && echo missing'
+  docker exec "$other" sh -c "$absent"
+  docker restart -t 1 "$box"
+  docker exec "$box" cat /tmp/draft.txt
+  docker ps -s --format '{{.Names}} {{.Size}}'
+  docker rm -f "$box" "$other"
+  trap - EXIT
+  docker run --rm notes:v1 sh -c "$absent"
+)
 ```
+
+The other container and the fresh one should report a missing file. The restarted container should print the word you wrote into the file. The command that clears the exit trap runs after both containers have been removed.
 
 The output from the run behind this page is the listing above. Sizes depend on how your machine stores images: on a second daemon using Docker's older way of storing images (puzzle 12), the same steps showed box at 6B and w2 at 0B, counting file contents rather than disk blocks.
 
@@ -74,7 +88,9 @@ The output from the run behind this page is the listing above. Sizes depend on h
 
 ## Sources
 
+- [Docker docs on volumes](https://docs.docker.com/engine/storage/volumes/) ("A volume's contents exist outside the lifecycle of a given container.")
+- [Docker docs on container identification](https://docs.docker.com/engine/containers/run/) ("The UUID identifier is a random ID assigned to the container by the daemon.")
 - [Docker docs: What is a container?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/) ("When a container starts, it uses the image’s layers as they are and adds one thin writable layer of its own on top. Anything the running app writes, such as a new to-do in its database, goes into that writable layer, never into the image.")
 - [Docker docs: Storage drivers](https://docs.docker.com/engine/storage/drivers/) ("All writes to the container that add new or modify existing data are stored in this writable layer. When the container is deleted, the writable layer is also deleted. The underlying image remains unchanged.")
 - [Docker docs: OverlayFS storage driver](https://docs.docker.com/engine/storage/drivers/overlayfs-driver/) ("Don't directly manipulate any files or directories within /var/lib/docker/ ."; "As with other copy-on-write filesystems, OverlayFS performs copy-up operations whenever a container writes to a file for the first time. This can add latency into the write operation, especially for large files.")
-- All output on this page was produced in this session with Docker Engine 29.9.2 (containerd image store) on the test machine (Ubuntu 24.04 userland in a Firecracker microVM, custom kernel 6.18.44, cgroup v1).
+- The listing with box and w2 came from Docker Engine 29.9.2 (containerd image store) on the test machine (Ubuntu 24.04 userland in a Firecracker microVM, custom kernel 6.18.44, cgroup v1).

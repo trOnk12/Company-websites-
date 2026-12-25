@@ -1,5 +1,13 @@
 # Review log — Android from the foundation
 
+## 25 December 2026 · Trace the listener across two processes
+
+From `f4ca4d7`. In [Linux lesson 9](../../course/android/chapter-read-linux-resource-evidence.html#lesson-9) the [actual activation output](../../labs/linux-open-file/activation-output.txt) gives the worker and launcher different sockets for descriptor 3. Read the observations in time order. Matching the port alone or the local descriptor returns both PIDs. The listener inode returns 10. The extra browser row for 18 is hypothetical. [Move the inherited descriptor](../../labs/linux-open-file/README.md#one-socket-under-two-descriptor-numbers) to reproduce that mechanism with two live processes.
+
+On Linux 6.18.64 with Python 3.12.16 and systemd 257.13, both activation modes answered a request and the replacements read a byte. Three runs each of `socket_owner.py` with no argument, `--duplicate-first`, `--with-helper`, `--without-passing` and `--move-in-helper` passed. Changing the helper assertion to demand the original descriptor failed in the last case. The first independent review scored 7/10 for a missing socket explanation. After identifying the two socket roles before the query, the next reading scored 9/10. The exercise now distinguishes accepting a new connection from reading more requests on one existing connection.
+
+The host supplied a launcher. A managed systemd unit or restricted container and scheduler observations with a controlled cgroup quota remain separate field checks.
+
 Every course-clarity run adds a row: what changed, the lint result, and the fresh-learner scores
 ("a beginner can follow this without outside help", 1–10). Newest last. Pass bar: lint clean and every
 puzzle ≥ 8.

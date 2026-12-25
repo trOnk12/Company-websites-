@@ -27,6 +27,8 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -51,7 +53,7 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">Backend engineering from first request to production</a></p>
       <p class="eyebrow">Practice chapter 4 of 5</p><h1>Diagnose a running Docker container</h1>
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Why does localhost work in one container and fail in its neighbor?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:why-does-localhost-work-in-one-container-and-fail-in-its-neighbor"></span></li><li><a href="#lesson-2">Where did the image's welcome page go?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:where-did-the-image-s-welcome-page-go"></span></li><li><a href="#lesson-3">What can a worker finish during docker stop?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:what-can-a-worker-finish-during-docker-stop"></span></li><li><a href="#lesson-4">Which evidence proves a Docker deployment repair worked?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:which-evidence-proves-a-docker-deployment-repair-worked"></span></li></ol></nav>
+      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Why does localhost work in one container and fail in its neighbor?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:why-does-localhost-work-in-one-container-and-fail-in-its-neighbor"></span></li><li><a href="#lesson-2">Where did the image's welcome page go?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:where-did-the-image-s-welcome-page-go"></span></li><li><a href="#lesson-3">What can a worker finish during docker stop?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:what-can-a-worker-finish-during-docker-stop"></span></li><li><a href="#lesson-4">Which evidence proves a Docker deployment repair worked?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:which-evidence-proves-a-docker-deployment-repair-worked"></span></li><li><a href="#lesson-5">Why is there a receipt if Docker killed the worker?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:why-is-there-a-receipt-if-docker-killed-the-worker"></span></li></ol></nav>
       <section aria-labelledby="lesson-1">
       <h2 id="lesson-1" data-practice-heading="chapter-diagnose-a-running-docker-container:why-does-localhost-work-in-one-container-and-fail-in-its-neighbor">Why does localhost work in one container and fail in its neighbor?</h2>
       <p>A port belongs to a listening process at a network address. With ordinary bridge networking, each container has its own loopback address. On a user-defined Docker bridge, peers can also resolve each other's container names. Publishing a port sets up a host entry point. Two containers on the same bridge can talk directly to a listening service without publishing it.</p>
@@ -90,6 +92,50 @@
       <h3>Change one thing</h3><p>Suppose a mounted volume has existing files and an older successful job has left a receipt. Which two checks could appear healthy even though the new deployment and new job are wrong? What would you compare instead?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>A healthy image file check can miss the stale mounted contents because the running process reads the volume, not the underlying image. Checking whether any receipt exists can confuse the previous job's receipt with the current one. Inspect the running container's actual mount and exact file contents; compare the receipt's expected job identity and outcome after the replacement.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-running-docker-container:which-evidence-proves-a-docker-deployment-repair-worked"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://docs.docker.com/reference/cli/docker/container/stop/">Docker Engine · Stop signals and timeout</a></p>
+    </section>
+<section aria-labelledby="lesson-5" data-coached>
+      <h2 id="lesson-5" data-practice-heading="chapter-diagnose-a-running-docker-container:why-is-there-a-receipt-if-docker-killed-the-worker">Why is there a receipt if Docker killed the worker?</h2>
+      <p>A worker is finishing job 42. Docker asks it to stop and kills it one second later. The last line of its log says <code>draining</code>. You start another container and find a file called <code>/data/receipt</code>. Would you mark job 42 complete?</p>
+<p>Each worker takes its turn using the same <b>named volume</b>. This is storage that survives when a container is removed. All the workers use the same path. A new worker can read an old receipt before writing a single byte.</p>
+      <h3>Worked example</h3><p>In the <a href="/labs/docker-runtime/verify.py">Docker lab runner</a>, look for <code>shutdown_case</code>. Each worker starts with a job number. When <a href="https://docs.docker.com/reference/cli/docker/container/stop/">Docker asks it to stop</a>, it logs <code>draining</code> and waits three seconds. Only then does it write its job ID, such as <code>job-41</code>, to a temporary file and rename it to <code>/data/receipt</code>. Another container reads that path after each stop.</p>
+<p>Run 1 starts job 41 on an empty volume. Docker gives it one second to stop. Run 2 retries job 41 with eight seconds and finishes. Now give job 42 one second on that same volume. All three workers reach <code>draining</code>. What will the reader find after each stop?</p>
+<p>Your browser runs SQLite on predictions for the first three stops in the lab. No Docker Engine runs here.</p>
+<p><code>WITH</code> gives the table a name, <code>stops</code>. Each line in <code>VALUES</code> is one run. Read across to find the run number, seconds allowed (<code>sec</code>), job number and number in the receipt (<code>seen</code>). Here <code>NULL</code> means the file was missing.</p>
+<p><code>SELECT</code> picks the columns to show. We leave out the seconds. <code>WHERE seen IS NOT NULL</code> keeps every row where the reader found a number. The last line sorts by run number. Predict which runs appear, then tap <b>Run SQL</b>.</p><div class="lesson-sql" data-sql-exercise>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> stops(
+  run, sec, job, seen
+) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span>
+    (<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">41</span>, <span class="hljs-keyword">NULL</span>),
+    (<span class="hljs-number">2</span>, <span class="hljs-number">8</span>, <span class="hljs-number">41</span>, <span class="hljs-number">41</span>),
+    (<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">42</span>, <span class="hljs-number">41</span>)
+)
+<span class="hljs-keyword">SELECT</span> run, job, seen
+<span class="hljs-keyword">FROM</span> stops
+<span class="hljs-keyword">WHERE</span> seen <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NOT NULL</span>
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> run;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>Runs 1 and 3 had the same deadline. Why does only one of them appear?</p>
+<p>Tap <b>Edit SQL</b>. Change only the <code>WHERE</code> line so a row passes when the receipt belongs to the requested job. Use <code>=</code> to compare two columns. Predict which row will disappear, then tap <b>Run SQL</b> again.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>What was in the volume just before run 1? Now read the last number in run 2. That is what run 3 inherited.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>In run 3, <code>job</code> is 42 and <code>seen</code> is 41. What comparison would reject that pair and keep the pair in run 2?</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>The original query returns runs 2 and 3. Neither one-second worker got past the three-second wait. Run 1 had no earlier receipt to leave behind. Run 3 left run 2’s receipt in place. Keep job 42 unconfirmed.</p>
+<p>With <code>WHERE seen = job</code>, only run 2 remains. A missing file gives no match, and 41 fails the comparison with 42.</p>
+<p>Follow <a href="/labs/docker-runtime/README.md">case 3 of the lab</a> on a disposable Linux Docker Engine. Compare the first three reader results with the rows above. In run 4 a replacement gets eight seconds for job 42. Predict what should replace <code>job-41</code>, then check the final reader.</p></details>
+      <h3>Change one thing</h3><p>Suppose the third worker retries job 41 instead. In the repaired query change only <code>42</code> to <code>41</code>. Will run 3 pass? Does that tell you which worker wrote the file? Predict, then run it.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Runs 2 and 3 pass. The receipt already said <code>job-41</code> before run 3 began. Run 3 died during the wait, so run 2 wrote the file. The job number alone cannot tell the attempts apart. To identify the writer, include a unique attempt number in the receipt and check both numbers.</p>
+<p>For more on how containers share stored data, see <a href="https://www.manning.com/preview/docker-in-action-second-edition/chapter-4">Docker in Action, second edition, section 4.4.1</a>.</p>
+<p>If you have Linux without Docker, put <a href="/labs/docker-runtime/test_worker.py">test_worker.py</a> beside <code>verify.py</code>. Run <code>python3 test_worker.py</code> or read the <a href="/labs/docker-runtime/worker-output.txt">shell results</a>. The shell uses a temporary folder. Find the worker that logged <code>recorded</code> but left the wrong job number. This checks the worker alone. Docker still needs a separate run.</p></details>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-running-docker-container:why-is-there-a-receipt-if-docker-killed-the-worker"> I attempted the exercise and compared my answer</label>
+      <p class="small">Source · <a href="https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle">Docker Engine · How long does a volume keep its data?</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="chapter-build-a-sql-report-that-survives-awkward-data.html">Build a SQL report that survives awkward data →</a></nav>

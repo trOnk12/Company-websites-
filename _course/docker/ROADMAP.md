@@ -117,7 +117,7 @@ Still to add here (from the earlier plan): registry authentication, credential h
 ## Practical acceptance bridge
 
 Before qualifying Modules 4, 5 and 9 on a real engine, complete the
-[Docker diagnosis practice](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-4)
+[Docker diagnosis practice](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-4), then [trace a stale receipt](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5)
 and run the [three-case disposable lab](../../labs/docker-runtime/README.md).
 The runner pins one base manifest and tests a peer request, the contents
 visible through fresh volumes and a replacement container's receipt.

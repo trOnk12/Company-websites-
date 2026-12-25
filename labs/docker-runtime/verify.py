@@ -15,7 +15,6 @@ PREFIX = "course-docker-" + uuid.uuid4().hex[:12]
 TAG = PREFIX + ":fixture"
 LABEL = "dev.pachulski.course.lab=" + PREFIX
 BODY = "COURSE-READY"
-RECEIPT = "job-41"
 
 
 def require(condition, reason):
@@ -167,16 +166,25 @@ def mount_case(lab):
     print(f"image={raw}; fresh no-copy volume={no_copy}; image after mount={raw_after}; seeded={copied}")
 
 
-WORKER = """
+WORKER = r"""
 set -eu
-trap 'echo draining; sleep 3; printf "job-41\\n" > /data/receipt.tmp; mv /data/receipt.tmp /data/receipt; echo recorded; exit 0' TERM
+job=$1
+trap '
+    echo draining
+    sleep 3
+    printf "%s\n" "$job" > /data/receipt.tmp
+    mv /data/receipt.tmp /data/receipt
+    echo recorded
+    exit 0
+' TERM
 echo ready
 while :; do sleep 0.1; done
 """
 
 
-def worker_case(lab, suffix, volume, seconds, expected):
-    worker, _ = lab.run(suffix, "sh", "-c", WORKER,
+def worker_case(lab, suffix, volume, job, seconds, *, expected_exit, expected_receipt):
+    # sh -c sets $0 to "worker" and $1 to the requested job ID.
+    worker, _ = lab.run(suffix, "sh", "-c", WORKER, "worker", job,
                         options=("--mount", f"type=volume,src={volume},dst=/data",
                                  "--stop-signal", "SIGTERM"), detached=True)
     ready(lambda: docker("logs", worker)[0], "ready")
@@ -186,23 +194,34 @@ def worker_case(lab, suffix, volume, seconds, expected):
     receipt, _ = lab.run(suffix + "-reader", "sh", "-c",
                          "if test -f /data/receipt; then cat /data/receipt; else echo MISSING; fi",
                          options=("--mount", f"type=volume,src={volume},dst=/data,readonly"))
-    print(f"worker={suffix}; stop timeout={seconds}; exit={state}; logs={lines}; receipt={receipt}")
-    require(lines == (["ready", "draining", "recorded"] if expected == RECEIPT
-                      else ["ready", "draining"]), "unexpected stop log")
-    require(state == ("0" if expected == RECEIPT else "137"), "unexpected worker exit")
-    require(receipt == expected, "durable marker did not match outcome")
+    print(f"worker={suffix}; job={job}; stop timeout={seconds}; exit={state}; logs={lines}; receipt={receipt}")
+    # A killed worker can leave an earlier job's file in place. Check each observation independently.
+    expected_lines = ["ready", "draining"] + (["recorded"] if expected_exit == 0 else [])
+    require(lines == expected_lines, f"{suffix}: unexpected stop log {lines}")
+    require(state == str(expected_exit), f"{suffix}: expected exit {expected_exit}, got {state}")
+    require(receipt == expected_receipt,
+            f"{suffix}: expected receipt {expected_receipt}, got {receipt} after stopping {job}")
+
+
+def check_replacement(lab, suffix, volume, job):
+    stored, _ = lab.run(suffix, "cat", "/data/receipt",
+                        options=("--mount", f"type=volume,src={volume},dst=/data,readonly"))
+    require(stored == job, f"{suffix}: replacement expected {job}, got {stored}")
+    print(f"new container sees {stored} on the same volume")
 
 
 def shutdown_case(lab):
     print("\nSTOP AND REPLACEMENT")
     volume = lab.volume("jobs")
-    worker_case(lab, "forced", volume, 1, "MISSING")
+    worker_case(lab, "forced", volume, "job-41", 1, expected_exit=137, expected_receipt="MISSING")
     # Same volume and job, different worker and stop timeout.
-    worker_case(lab, "repaired", volume, 8, RECEIPT)
-    stored, _ = lab.run("final-check", "cat", "/data/receipt",
-                        options=("--mount", f"type=volume,src={volume},dst=/data,readonly"))
-    require(stored == RECEIPT, "replacement receipt not retained")
-    print(f"new container sees {stored} on the same volume")
+    worker_case(lab, "repaired", volume, "job-41", 8, expected_exit=0, expected_receipt="job-41")
+    check_replacement(lab, "final-check", volume, "job-41")
+
+    # Leave job-41's receipt in place for the next job.
+    worker_case(lab, "stale", volume, "job-42", 1, expected_exit=137, expected_receipt="job-41")
+    worker_case(lab, "retry", volume, "job-42", 8, expected_exit=0, expected_receipt="job-42")
+    check_replacement(lab, "retry-check", volume, "job-42")
 
 
 def main():

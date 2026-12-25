@@ -91,7 +91,21 @@ def verify_replacement(address: tuple[str, int]) -> None:
         print(f"  replacement bind and one-byte receipt: passed (socket inode {new_inode})")
 
 
-def run_helper(pass_listener: bool) -> None:
+HELPER = """
+import os
+import sys
+
+original, dest = map(int, sys.argv[1:])
+if original != dest:
+    # Move the inherited listener before telling the parent to inspect us.
+    os.dup2(original, dest)
+    os.close(original)
+print('ready', flush=True)
+sys.stdin.buffer.read(1)
+"""
+
+
+def run_helper(pass_listener: bool, move: bool = False) -> None:
     """Keep the helper alive while starting a replacement for the parent listener."""
     with socket.socket() as listener:
         listener.bind((LOOPBACK, 0))
@@ -101,8 +115,9 @@ def run_helper(pass_listener: bool) -> None:
         inode = os.fstat(descriptor).st_ino
         target = f"socket:[{inode}]"
         parent_link = PROC / "fd" / str(descriptor)
+        destination = (8 if descriptor != 8 else 9) if move else descriptor
         helper = subprocess.Popen(
-            [sys.executable, "-c", "import sys; print('ready', flush=True); sys.stdin.buffer.read(1)"],
+            [sys.executable, "-c", HELPER, str(descriptor), str(destination)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             pass_fds=(descriptor,) if pass_listener else (),
         )
@@ -117,7 +132,7 @@ def run_helper(pass_listener: bool) -> None:
             namespace = os.readlink(PROC / "ns/net")
             assert os.readlink(child_proc / "ns/net") == namespace
             assert os.readlink(parent_link) == target
-            assert child_holders == ([str(descriptor)] if pass_listener else [])
+            assert child_holders == ([str(destination)] if pass_listener else [])
             print(f"{address[0]}:{address[1]} in {namespace}: parent PID {os.getpid()} fd {descriptor} -> {target}")
             print(f"  helper PID {helper.pid}: matching descriptors {child_holders}")
 
@@ -125,7 +140,7 @@ def run_helper(pass_listener: bool) -> None:
             assert not parent_link.is_symlink()
             assert helper.poll() is None
             if pass_listener:
-                child_link = child_proc / "fd" / str(descriptor)
+                child_link = child_proc / "fd" / str(destination)
                 assert os.readlink(child_link) == target
                 assert listener_present(address, inode)
                 print("After the parent closes: the helper still holds the old LISTEN socket")
@@ -160,8 +175,9 @@ if __name__ == "__main__":
     modes.add_argument("--duplicate-first", action="store_true", help="close the duplicate before the original")
     modes.add_argument("--with-helper", action="store_true", help="pass the listener to a separate process")
     modes.add_argument("--without-passing", action="store_true", help="start the helper without the listener")
+    modes.add_argument("--move-in-helper", action="store_true", help="move the inherited listener to another descriptor")
     args = parser.parse_args()
-    if args.with_helper or args.without_passing:
-        run_helper(pass_listener=args.with_helper)
+    if args.with_helper or args.without_passing or args.move_in_helper:
+        run_helper(pass_listener=not args.without_passing, move=args.move_in_helper)
     else:
         run(args.duplicate_first)

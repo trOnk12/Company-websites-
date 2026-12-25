@@ -79,6 +79,20 @@ its own stop policy remains a separate check.
 - [Linux descriptor links](https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html) shows how a socket's inode appears under each process's `fd` directory.
 - Michael Kerrisk, [*The Linux Programming Interface*](https://man7.org/tlpi/), covers descriptor lifetime and child process startup.
 
+## One socket under two descriptor numbers
+
+[Predict the report on your phone](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-9).
+The [activation trace](activation-output.txt) shows two different sockets under descriptor 3 in different processes. Now turn the question around. Can two different descriptor numbers keep the same socket alive?
+
+```sh
+python3 socket_owner.py --move-in-helper
+python3 socket_owner.py --without-passing
+```
+
+With the first flag, the helper duplicates the inherited listener onto descriptor 8 and closes its original before the parent inspects it. If the original is already 8, the script chooses 9. On the [recorded run](moved-output.txt), parent 39 held descriptor 3 for socket 140344 and helper 40 held descriptor 8 for that socket. The parent closed 3. A replacement could only bind once the helper exited. It then read a byte. Without passing the listener, the replacement read the byte while the helper was still alive.
+
+Linux [dup2](https://man7.org/linux/man-pages/man2/dup.2.html) gives the caller another descriptor referring to the same open file description. [accept](https://man7.org/linux/man-pages/man2/accept.2.html) gives it a new socket for a connection. Trace each link while the descriptor is live. Process IDs, ports and inode numbers can change across runs.
+
 ## Who accepts calls when the worker is gone?
 
 [Predict first in the practice chapter](https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-8).
