@@ -326,7 +326,18 @@ function sitemap(cards) {
       .map(d => d.name).sort().reverse().map(name => ({ loc: `${SITE}/measured/${name}/`, freq: 'monthly', prio: '0.7' })),
     ...cards.map(c => ({ loc: `${SITE}/learning/${c.slug}`, freq: 'monthly', prio: '0.6', mod: c.meta.date })),
     ...require('./build-course').courseUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.7' })),
-    { loc: `${SITE}/labs/tls-pinning/`, freq: 'monthly', prio: '0.7' },
+    // Include public lab pages only. The labs directory also contains exercise files.
+    ...[
+      'backend-workbench/',
+      'jvm-workbench/',
+      'kafka-replay/handoff.html',
+      'kafka-replay/rebuild.html',
+      'kafka-replay/receipt.html',
+      'offline-sync/',
+      'parking-design/',
+      'parking-design/cases.html',
+      'tls-pinning/',
+    ].map(route => ({ loc: `${SITE}/labs/${route}`, freq: 'monthly', prio: '0.7' })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
