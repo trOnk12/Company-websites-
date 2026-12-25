@@ -53,3 +53,54 @@ guide, progress index and offline vault matched checked-in bytes on
 pachulski.dev. The next session should start from the updated skills map:
 prioritize a real Docker/AOSP target where available or overlapping Kafka
 consumers writing to networked PostgreSQL with explicit stale ownership.
+
+## 25 December 2026 · A three-boundary Docker diagnosis
+
+Based on main `34433b8`. Added one lesson to *Diagnose a running Docker
+container* without changing the three previous lesson titles or progress
+keys. [Practice](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-4)
+and [disposable lab](../../labs/docker-runtime/README.md) connect three
+existing lessons to a pinned, self-checking Python runner. The learner
+predicts each failure, checks a page or exact job receipt, and transfers
+the diagnosis to existing volumes and old receipts.
+
+Independent strict beginner review **8/10**: correctly predicted each
+failure and changed-condition reasoning but needed the default volume
+initialization rule, an explicit receipt definition, the exit-code
+convention and precise page content. Added all four before the exercise.
+Independent technical review **9/10 pending actual engine execution**:
+confirmed the immutable base manifest, case isolation, ownership-scoped
+cleanup and least-privilege workflow; noted one-second scheduling
+sensitivity and mutable action tags. Final manual-only workflow pins
+both action commit IDs and does not change the tutoring workflow or
+any schedule.
+
+The [separate branch run](https://github.com/trOnk12/Company-websites-/actions/runs/51792494146)
+failed before a runner started (runner ID 0, no steps, no artifact).
+The local environment lacks Docker CLI and daemon. Verified Python
+syntax and the explicit missing-CLI diagnostic, not container behavior.
+**Do not mark Docker field evidence complete.** Next: an eligible Linux
+Docker Engine, retain the actual command output and run one changed
+condition without rewriting the image. No account or payment changes
+were made.
+
+The system-design latency regression exposed a scheduler-sensitive
+intermediate-state capture in the older SQLite drill. Replaced its
+observer sleep with a bounded event gate inside the actual SQL
+function; the observer records the pending request before releasing
+the query. The pool wait is deliberately held longer, and the original
+assertions and expected output are unchanged. Thirty combined runs
+with six concurrent workers returned the exact original output.
+
+Final checks: build, lint, consistency, design, automation, brand,
+learning and link checks passed (349 pages, 150 exported practice
+topics). The 69-case practice/read-path/latency suite across desktop
+and both mobile Chromium profiles reached 67 passes and two
+timing-sensitive failures in the old latency fixture. After the final
+event gate and wider controlled timing separation, all nine latency
+cases passed (9/9) and the separate 30-run six-worker repetition passed
+on the final source. Existing expectations were not relaxed. All three
+new Docker practice navigation/progress cases passed. A comparison of
+the original and final progress indexes confirmed that all old main,
+practice and legacy keys remain in order. The full portal suite
+remains open; see the linked system-design review for its partial run.

@@ -113,3 +113,15 @@ Still to add here (from the earlier plan): registry authentication, credential h
 - CDI (Container Device Interface) and GPUs in containers.
 - BuildKit's LLB: the build graph underneath a Dockerfile.
 - How a hypervisor uses the processor's virtualization extensions.
+
+## Practical acceptance bridge
+
+Before qualifying Modules 4, 5 and 9 on a real engine, complete the
+[Docker diagnosis practice](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-4)
+and run the [three-case disposable lab](../../labs/docker-runtime/README.md).
+The runner pins one base manifest and tests a peer request, the contents
+visible through fresh volumes and a replacement container's receipt.
+The runner is prepared; its first hosted job did not start, and no
+actual Docker Engine results have been captured. The professional
+criterion remains open until the captured trace and changed-condition
+run exist.

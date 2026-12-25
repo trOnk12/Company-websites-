@@ -10,7 +10,10 @@ import threading
 import time
 
 
-def open_pool() -> queue.Queue[sqlite3.Connection]:
+def open_pool(
+    entered_query: threading.Event | None = None,
+    release_query: threading.Event | None = None,
+) -> queue.Queue[sqlite3.Connection]:
     connection = sqlite3.connect(":memory:", check_same_thread=False)
     connection.executescript(
         """
@@ -18,9 +21,18 @@ def open_pool() -> queue.Queue[sqlite3.Connection]:
         INSERT INTO booking VALUES (7), (11);
         """
     )
-    connection.create_function(
-        "pause_ms", 1, lambda milliseconds: time.sleep(milliseconds / 1000) or 0
-    )
+    def pause(milliseconds: int) -> int:
+        # Optional observation gate inside the SQL statement, not a sleep in the
+        # observer. This makes the intermediate state deterministic under load.
+        if entered_query is not None and release_query is not None:
+            entered_query.set()
+            if not release_query.wait(timeout=5):
+                raise RuntimeError("observer failed to release the query")
+        if milliseconds:
+            time.sleep(milliseconds / 1000)
+        return 0
+
+    connection.create_function("pause_ms", 1, pause)
     pool: queue.Queue[sqlite3.Connection] = queue.Queue(maxsize=1)
     pool.put(connection)
     return pool
@@ -61,18 +73,20 @@ def pool_wait_trace() -> list[str]:
     measurement: dict[str, float | int] = {}
     worker = threading.Thread(
         target=request,
-        args=(pool, 5, started, acquired, finished, measurement),
+        args=(pool, 0, started, acquired, finished, measurement),
         name="request-pool-wait",
     )
     worker.start()
-    assert started.wait(timeout=1), "request thread did not start"
-    time.sleep(0.08)
+    assert started.wait(timeout=5), "request thread did not start"
+    # Keep the borrowed connection for a full second; a quick SQL command
+    # then needs to be five times faster, including scheduling delays.
+    time.sleep(1.0)
     before = (
         f"pool_wait before_release acquired={'yes' if acquired.is_set() else 'no'} "
         f"available={pool.qsize()}"
     )
     pool.put(owner)
-    worker.join(timeout=1)
+    worker.join(timeout=5)
     assert not worker.is_alive()
     assert measurement["wait_ms"] > measurement["query_ms"] * 5
     after = (
@@ -84,22 +98,25 @@ def pool_wait_trace() -> list[str]:
 
 
 def slow_query_trace() -> list[str]:
-    pool = open_pool()
+    entered_query, release_query = threading.Event(), threading.Event()
+    pool = open_pool(entered_query, release_query)
     started, acquired, finished = (threading.Event() for _ in range(3))
     measurement: dict[str, float | int] = {}
     worker = threading.Thread(
         target=request,
-        args=(pool, 80, started, acquired, finished, measurement),
+        args=(pool, 250, started, acquired, finished, measurement),
         name="request-slow-query",
     )
     worker.start()
-    assert acquired.wait(timeout=1), "request did not acquire the connection"
-    time.sleep(0.01)
-    during = (
-        f"slow_query during_query acquired={'yes' if acquired.is_set() else 'no'} "
-        f"response={'complete' if finished.is_set() else 'pending'} available={pool.qsize()}"
-    )
-    worker.join(timeout=1)
+    try:
+        assert entered_query.wait(timeout=5), "query did not enter its SQL function"
+        during = (
+            f"slow_query during_query acquired={'yes' if acquired.is_set() else 'no'} "
+            f"response={'complete' if finished.is_set() else 'pending'} available={pool.qsize()}"
+        )
+    finally:
+        release_query.set()
+        worker.join(timeout=5)
     assert not worker.is_alive()
     assert measurement["query_ms"] > max(measurement["wait_ms"] * 5, 50)
     after = (

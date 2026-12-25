@@ -147,3 +147,34 @@ test('pool cancellation separates SQL failure from checkout and retains practice
   await expect(done).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test('Docker diagnosis synthesizes network mount and shutdown without changing earlier progress', async ({page}) => {
+  const title = 'Which evidence proves a Docker deployment repair worked?';
+  await page.goto('/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-3');
+  const previous = page.locator('section[aria-labelledby="lesson-3"] input[data-practice-item]');
+  await previous.check();
+  await page.getByRole('link', {name:title, exact:true}).click();
+  await expect(page).toHaveURL(/#lesson-4$/);
+  const section = page.getByRole('region', {name:title});
+  const done = section.getByRole('checkbox');
+  await expect(done).not.toBeChecked();
+  const link = section.getByRole('link', {name:'three-case lab'});
+  const guide = await page.request.get(await link.getAttribute('href'));
+  expect(guide.ok()).toBeTruthy();
+  expect(await guide.text()).toContain('docker stop --timeout 1');
+  const program = section.getByRole('link', {name:'self-checking Python runner'});
+  const code = await page.request.get(await program.getAttribute('href'));
+  expect(code.ok()).toBeTruthy();
+  expect(await code.text()).toContain('volume-nocopy');
+  await section.getByText('Hint 1', {exact:true}).click();
+  await expect(section.getByText(/loopback refers to that client/)).toBeVisible();
+  await section.getByText('Compare your answer', {exact:true}).click();
+  await expect(section.getByText(/the worker exits zero and a new container reads job-41/)).toBeVisible();
+  await section.getByText('Check your reasoning', {exact:true}).click();
+  await expect(section.getByText(/previous job's receipt with the current one/)).toBeVisible();
+  await done.check();
+  await page.reload();
+  await expect(previous).toBeChecked();
+  await expect(done).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

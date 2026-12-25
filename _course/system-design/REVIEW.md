@@ -340,3 +340,12 @@ Read the [local experiment](../../labs/read-path/pool-cancel.md) and
   See [six-area skills map](../PROFESSIONAL-SKILLS.md) and
   [coverage](../COVERAGE.md). Root coordination files were read, not
   rewritten; this note is the next-session handoff.
+
+Follow-up broad browser pass on the same publication: the 1,215-case run
+was stopped after 93 passes and seven failures at six workers. Six old
+course-chain checks reached their default test timeout and one old
+Android diagram step failed. All seven passed when rerun in isolation
+with one worker (7/7); no test expectations were weakened. Full suite
+completion is still open. The Pages deployment was checked against the
+lesson, guide, program, retained evidence and progress index; all five
+live files matched the committed bytes.
