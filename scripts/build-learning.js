@@ -212,7 +212,7 @@ function page({ alternates = {}, archive = false, title, description, canonical,
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src ${scripts.length ? "'self'" : "'none'"}; style-src 'self'; font-src 'self'; img-src 'self' data: ${GOATCOUNTER}; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src ${(scripts.length || analyticsImage) ? "'self'" : "'none'"}; style-src 'self'; font-src 'self'; img-src 'self' data: ${GOATCOUNTER}; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
   <title>${esc(title)}</title>
   <link rel="canonical" href="${canonical}">${Object.entries(alternates).map(([code, url]) => `\n  <link rel="alternate" hreflang="${esc(code)}" href="${esc(url)}">`).join('')}
 ${feed ? `  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="${base}learning/feed.xml">\n` : ''}  <link rel="icon" href="${FAVICON}">
@@ -227,7 +227,7 @@ ${feed ? `  <link rel="alternate" type="application/atom+xml" title="Mateusz Pac
 
   <main id="main">
 ${body}
-  </main>${analyticsImage ? `\n  ${script ? '<noscript>' : ''}<img class="gc" src="${GOATCOUNTER}/count?p=${encodeURIComponent(new URL(canonical).pathname)}" alt="" width="1" height="1">${script ? '</noscript>' : ''}` : ''}
+  </main>${analyticsImage ? `\n  ${script ? '' : '<script src="/count-views.js" defer></script>'}<noscript><img class="gc" src="${GOATCOUNTER}/count?p=${encodeURIComponent(new URL(canonical).pathname)}" alt="" width="1" height="1"></noscript>` : ''}
 
   <footer class="site-footer">
     <div class="wrap footer-inner">

@@ -174,15 +174,19 @@ test.describe('Contact and privacy', () => {
     expect(await page.locator('body').innerText()).not.toMatch(/€|PLN|per day/i);
   });
 
-  test('page loads nothing from third parties but the visit counter, and runs no scripts', async ({ page }) => {
+  test('the home page loads only the local visit gate and makes no external requests in previews', async ({ page }) => {
     const external = [];
     page.on('request', req => {
       const u = new URL(req.url());
       if (!['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http')) external.push(u.hostname + u.pathname);
     });
     await page.goto('/', { waitUntil: 'load' });
-    expect(external).toEqual(['tronk12.goatcounter.com/count']);
-    await expect(page.locator('script')).toHaveCount(0);
+    expect(external).toEqual([]);
+    const scripts = await page.locator('script').evaluateAll(nodes =>
+      nodes.map(node => ({ src: node.getAttribute('src'), defer: node.defer, text: node.textContent })));
+    expect(scripts).toEqual([{ src: '/count-views.js', defer: true, text: '' }]);
+    await expect(page.locator('img.gc')).toHaveCount(0);
+    expect(await page.locator('noscript').textContent()).toContain('https://tronk12.goatcounter.com/count?p=%2F"');
     await expect(page.locator('footer')).toContainText('counted anonymously with GoatCounter');
   });
 });
@@ -297,11 +301,12 @@ test.describe('Security meta tags', () => {
     expect(await page.$eval('meta[name="referrer"]', el => el.content)).toBe('strict-origin-when-cross-origin');
   });
 
-  test('Content-Security-Policy blocks scripts and objects', async ({ page }) => {
+  test('Content-Security-Policy allows only local scripts and blocks objects', async ({ page }) => {
     await page.goto('/');
     const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', el => el.content);
     expect(csp).toContain("default-src 'self'");
-    expect(csp).toContain("script-src 'none'");
+    const scripts = csp.split(';').map(d => d.trim()).filter(d => d.startsWith('script-src'));
+    expect(scripts).toEqual(["script-src 'self'"]);
     expect(csp).toContain("object-src 'none'");
   });
 });

@@ -106,7 +106,7 @@ ON CONFLICT(op) DO NOTHING</code></pre>
       <p class="email">${action('Email me about a retry bug','secondary','mailto:m.pachulski94@gmail.com?subject=App%20review%20%E2%80%93%20missing%20trip')}</p>
       <p class="hint">Tell me what you expected and what the app did. Please leave out customer data, credentials and private code.</p>
     </section>
-    <p class="small">Built with AI assistance. This page counts visits, inspections, replays and link actions in aggregate. Your key choices stay on this device. <a id="quiet" href="?analytics=off">Open without analytics</a>.</p>
+    <p class="small">Built with AI assistance. This page counts visits, inspections, replays and link actions in aggregate. Your key choices stay on this device. <a id="quiet" href="?analytics=off">Open without analytics</a>. <a href="../../visits/#en">Exclude my visits</a>.</p>
   </div>
 </article>`,
     footer:'      <p class="small"><a href="../../">Mateusz Pachulski</a> · <a href="../../learning/">Learning log</a> · <a href="../../#contact">Contact</a></p>'

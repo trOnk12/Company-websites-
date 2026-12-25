@@ -16,6 +16,10 @@
     .map(value => value?.toUpperCase()).find(value => /^F\d{2,3}$/.test(value || ''));
   const privacy = navigator.globalPrivacyControl || ['1','yes'].includes(navigator.doNotTrack) ||
     globalThis.doNotTrack === '1' || navigator.webdriver || search.get('analytics') === 'off';
+  const siteOff = () => {
+    try { return globalThis.localStorage.getItem('pachulski:analytics') === 'off'; }
+    catch { return true; }
+  };
   const optKey = 'services-analytics-optout';
   let optedOut = false;
   try { optedOut = localStorage.getItem(optKey) === '1'; } catch {}
@@ -48,7 +52,11 @@
 
   const toggle = document.querySelector('#services-optout');
   if (toggle) {
-    document.querySelector('#services-control').hidden = false;
+    const control = document.querySelector('#services-control');
+    const sync = () => { control.hidden = siteOff(); };
+    sync();
+    globalThis.addEventListener('pageshow', sync);
+    globalThis.addEventListener('storage', sync);
     const label = () => {
       toggle.textContent = nl
         ? (optedOut ? 'Statistieken inschakelen' : 'Statistieken uitschakelen')
@@ -68,7 +76,7 @@
   const suffix = campaign || media || 'unspecified';
   const seen = new Set();
   function count(eventPath, isEvent, once = false) {
-    if (optedOut || (once && seen.has(eventPath))) return;
+    if (optedOut || siteOff() || (once && seen.has(eventPath))) return;
     if (once) seen.add(eventPath);
     const query = new URLSearchParams({ p: eventPath, rnd: String(Math.random()).slice(2, 8) });
     const source = media || referral;

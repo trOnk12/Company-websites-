@@ -28,6 +28,10 @@
     if (!/(^|\.)pachulski\.dev$/.test(location.hostname)) return; // never count local previews or tests
     if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver ||
         new URLSearchParams(location.search).get('analytics') === 'off') return;
+    // A preference change in another tab also applies to an open lesson.
+    try {
+      if (window.localStorage.getItem('pachulski:analytics') === 'off') return;
+    } catch { return; }
     const q = new URLSearchParams({ p, t: title || document.title, rnd: String(Math.random()).slice(2, 8) });
     q.set('r',source);
     if (window.screen?.width > 0) q.set('s',String(window.screen.width));

@@ -13,9 +13,13 @@
   const source = sources.get(tag);
   const off = location.hostname !== 'pachulski.dev' || params.get('analytics') === 'off' ||
     navigator.globalPrivacyControl || navigator.webdriver || /^(1|yes)$/i.test(navigator.doNotTrack || window.doNotTrack || '');
+  function siteOff() {
+    try { return localStorage.getItem('pachulski:analytics') === 'off'; }
+    catch { return true; }
+  }
   const sent = new Set();
   function count(event) {
-    if (off || sent.has(event)) return;
+    if (off || siteOff() || sent.has(event)) return;
     sent.add(event);
     const q = new URLSearchParams({p:event?'rides/'+event+'/'+(source?tag:'untagged'):'/labs/missing-trip/',rnd:String(Math.random()).slice(2)});
     if (event) q.set('e','true');
@@ -27,7 +31,7 @@
     pixel.referrerPolicy='no-referrer';
     pixel.src='https://tronk12.goatcounter.com/count?'+q;
   }
-  if (off) byId('quiet').replaceWith('Analytics are off for this page.');
+  if (off || siteOff()) byId('quiet').replaceWith('Analytics are off for this page');
   if (params.get('analytics') === 'off') {
     byId('other').href='../trip-receipts/?analytics=off';
     byId('offer').href='../../automatyzacja/?analytics=off#zakres';

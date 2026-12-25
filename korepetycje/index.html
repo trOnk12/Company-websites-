@@ -266,8 +266,12 @@ const analytics = (() => {
         domain('pachulski.dev') ? 'own-site' : domain('whatsapp.com') ? 'whatsapp' : 'other';
     }
   } catch { ref = 'direct-or-unknown'; }
+  const siteOff = () => {
+    try { return window.localStorage.getItem('pachulski:analytics') === 'off'; }
+    catch { return true; }
+  };
   const enabled = () => location.hostname === 'pachulski.dev' &&
-    !queryOff && !protectedBrowser && !optedOut;
+    !queryOff && !protectedBrowser && !optedOut && !siteOff();
   // Milestones count at most once per document. Send channel clicks separately as attempts.
   const reached = new Set();
   let firstChannel;
@@ -298,7 +302,16 @@ const analytics = (() => {
     status.textContent = 'Statystyki są wyłączone dla tej wizyty.';
   } else {
     toggle.checked = optedOut;
-    get('analytics-choice').hidden = false;
+    const sync = () => {
+      const off = siteOff();
+      get('analytics-choice').hidden = off;
+      status.textContent = off ? 'Statystyki są wyłączone dla tej wizyty.' : '';
+    };
+    sync();
+    window.addEventListener('pageshow', sync);
+    window.addEventListener('storage', event => {
+      if (!event.key || event.key === 'pachulski:analytics') sync();
+    });
     toggle.addEventListener('change', () => {
       optedOut = toggle.checked;
       status.textContent = '';

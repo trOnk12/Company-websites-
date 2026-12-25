@@ -79,7 +79,7 @@ ${content}
 <p><a href="../005-compose-accessibility/">Two identical buttons. One accessibility bug.</a> · <a href="../${config[number==='006'?1:0][0]}/">${number==='006'?'The Java rollback test':'What the MCP client missed'}</a></p></section>
 </div></article></main>
 <footer class="site-footer"><div class="wrap footer-inner"><a href="../">All experiments</a><a href="../../">Mateusz Pachulski</a></div></footer>
-<img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2F${slug}%2F" alt="" width="1" height="1">
+<script src="/count-views.js" defer></script><noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2F${slug}%2F" alt="" width="1" height="1"></noscript>
 </body></html>`;
  fs.writeFileSync(path.join(dir,'index.html'),html+'\n');
 }

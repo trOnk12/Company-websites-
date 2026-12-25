@@ -54,10 +54,14 @@ test.describe('Learning log', () => {
       const hasCode = /^```/m.test(markdown);
       const scripts = await page.locator('script').evaluateAll(nodes =>
         nodes.map(node => ({ src: node.getAttribute('src'), defer: node.defer, text: node.textContent })));
-      expect(scripts).toEqual(hasCode ? [{ src: '../snippets.js', defer: true, text: '' }] : []);
+      const gate = '/count-views.js';
+      expect(scripts.filter(s => s.src === gate)).toEqual([{ src: gate, defer: true, text: '' }]);
+      expect(scripts.filter(s => s.src !== gate)).toEqual(hasCode ? [{ src: '../snippets.js', defer: true, text: '' }] : []);
+      await expect(page.locator('img.gc')).toHaveCount(0);
+      expect(await page.locator('noscript').textContent()).toContain('https://tronk12.goatcounter.com/count?p=' + encodeURIComponent('/learning/' + slug) + '"');
       const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', el => el.content);
       const directives = csp.split(';').map(d => d.trim()).filter(d => d.startsWith('script-src'));
-      expect(directives).toEqual([hasCode ? "script-src 'self'" : "script-src 'none'"]);
+      expect(directives).toEqual(["script-src 'self'"]);
     });
   }
 

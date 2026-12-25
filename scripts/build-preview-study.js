@@ -275,6 +275,6 @@ ${detail('Read the underlying sources',`<ul>
 </section>
 </div></article></main>
 <footer class="site-footer"><div class="wrap footer-inner"><a href="../">All experiments</a><a href="../../#android-accessibility">Android accessibility work</a></div></footer>
-<img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2F005-compose-accessibility%2F" alt="" width="1" height="1">
+<script src="/count-views.js" defer></script><noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fmeasured%2F005-compose-accessibility%2F" alt="" width="1" height="1"></noscript>
 </body></html>`;
 fs.writeFileSync(path.join(dir,'index.html'),html+rest+'\n');

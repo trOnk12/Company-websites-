@@ -114,3 +114,40 @@ test('course traffic is grouped by source, with no arbitrary attributes or raw r
   }
   expect(hits).toHaveLength(1);
 });
+
+test('static pages count their canonical path once and honour a persistent opt-out', async ({ page, request }) => {
+  const hits = await mirror(page, request);
+  const domain = 'https://pachulski.dev';
+  const pagePaths = [
+    '/', '/course/how-its-made.html', '/design-system/', '/learning/',
+    ...require('node:fs').readdirSync(require('node:path').join(__dirname, '../learning'))
+      .filter(f => f.endsWith('.html') && f !== 'index.html').map(f => '/learning/' + f),
+    '/measured/', '/measured/findings/', '/measured/001-caveman/', '/measured/004-ai-written-tests/',
+    '/measured/004-ai-written-tests/trace-spec.html', '/measured/004-ai-written-tests/trace-mutation.html',
+    '/measured/005-compose-accessibility/', '/measured/006-mcp-preview/', '/measured/007-rollback/',
+  ];
+  for (const path of pagePaths) {
+    await page.goto(domain + path + '?note=SECRET');
+    const href = await page.locator('link[rel=canonical]').getAttribute('href');
+    const canonical = new URL(href);
+    expect(canonical.origin, path).toBe(domain);
+    expect(hits.map(hit => hit.params.get('p')), path).toEqual([canonical.pathname]);
+    expect(hits[0].params.toString(), path).not.toContain('SECRET');
+    expect(hits[0].ref, path).toBeUndefined();
+    hits.length = 0;
+  }
+  for (const suffix of ['?analytics=off', '?dnt=1']) {
+    await page.goto(domain + '/' + suffix);
+    expect(hits, suffix).toEqual([]);
+  }
+  await page.evaluate(() => localStorage.setItem('pachulski:analytics', 'off'));
+  for (const path of pagePaths) {
+    await page.goto(domain + path);
+    await expect(page.locator('script[src="/count-views.js"][defer]')).toHaveCount(1);
+    await expect(page.locator('img.gc')).toHaveCount(0);
+    expect(hits, path).toEqual([]);
+  }
+  await page.evaluate(() => localStorage.removeItem('pachulski:analytics'));
+  await page.goto(domain + '/');
+  expect(hits.map(hit => hit.params.get('p'))).toEqual(['/']);
+});
