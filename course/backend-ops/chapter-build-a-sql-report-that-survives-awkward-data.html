@@ -53,7 +53,7 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">Backend engineering from first request to production</a></p>
       <p class="eyebrow">Practice chapter 5 of 5</p><h1>Build a SQL report that survives awkward data</h1>
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Can a customer with zero paid orders appear in the report?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:can-a-customer-with-zero-paid-orders-appear-in-the-report"></span></li><li><a href="#lesson-2">Why does order 10 count twice?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:why-does-a-second-tag-double-the-reported-revenue"></span></li><li><a href="#lesson-3">Which payment took the balance below zero?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:which-payment-took-the-balance-below-zero"></span></li></ol></nav>
+      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Can a customer with zero paid orders appear in the report?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:can-a-customer-with-zero-paid-orders-appear-in-the-report"></span></li><li><a href="#lesson-2">Why does order 10 count twice?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:why-does-a-second-tag-double-the-reported-revenue"></span></li><li><a href="#lesson-3">Which payment took the balance below zero?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:which-payment-took-the-balance-below-zero"></span></li><li><a href="#lesson-4">How can a refund make the amount paid go up?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:how-can-a-refund-make-the-amount-paid-go-up"></span></li></ol></nav>
       <section aria-labelledby="lesson-1" data-coached>
       <h2 id="lesson-1" data-practice-heading="chapter-build-a-sql-report-that-survives-awkward-data:can-a-customer-with-zero-paid-orders-appear-in-the-report">Can a customer with zero paid orders appear in the report?</h2>
       <p>List each paid order beside its customer number. Keep every customer in the report, even if the order number has to stay blank.</p>
@@ -186,6 +186,162 @@ tags(order_id, tag) <span class="hljs-keyword">AS</span> (
       <h3>Change one thing</h3><p>What if the 300 cents came in before the 700 went out? Keep the repaired query and change <code>('a', 2, 21, 300)</code> to <code>('a', 2, 19, 300)</code>. Leave the row where it is. Predict the balances and check whether the account still goes below zero.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Entry 19 raises the balance to 800 cents before entry 20 lowers it to 100. The account stays above zero after both entries. The earlier deposit prevents the overdraft without changing the closing balance. In another ledger, check how the bank records the sequence before relying on entry numbers.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-build-a-sql-report-that-survives-awkward-data:which-payment-took-the-balance-below-zero"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://www.sqlite.org/windowfunctions.html">SQLite · Window frames and the default treatment of ties</a></p>
+    </section>
+<section aria-labelledby="lesson-4" data-coached>
+      <h2 id="lesson-4" data-practice-heading="chapter-build-a-sql-report-that-survives-awkward-data:how-can-a-refund-make-the-amount-paid-go-up">How can a refund make the amount paid go up?</h2>
+      <p>Customer 1 buys two tickets in separate payments of 500 cents each. The show starts late. The box office gives back 100 cents, then another 50. These are <b>partial refunds</b>. The customer gets back only part of the ticket money.</p>
+<p>Report one row per customer. Show how much each paid and how much the box office gave back, both in cents. Customer 2 paid 400 and got nothing back. Customer 3 bought nothing. Write down all three rows before you run the report.</p>
+      <h3>Worked example</h3><p>Picture two piles of receipts. In both <code>payments</code> and <code>refunds</code>, each row gives the receipt number (<code>id</code>), customer number (<code>owner</code>) and amount (<code>cents</code>). Payments 10 and 11 have the same price and different receipts. Both count.</p>
+<p>The first <code>LEFT JOIN</code> finds payments for each customer. The second matches refunds by customer number alone. Take payment 10. It matches refunds 20 and 21. Which refunds match payment 11?</p>
+<p><code>GROUP BY c.id</code> collects the joined rows for each customer into one group. Each <code>SUM</code> adds the amounts in that group. <code>COALESCE</code> shows zero when there is no amount to add.</p>
+<p>Predict how many times the report counts each receipt for customer 1. Choose Run SQL. Can you trust the totals just because you got three rows?</p>
+<p>On a phone, choose a version under <b>Query to try</b>, predict the rows and tap <b>Run SQL</b>. The versions change the same query one step at a time. Your edits to each version stay here until you reload the page. To make the changes by hand, start with the original report and follow the steps below.</p><div class="lesson-sql" data-sql-exercise>
+<div class="diagram-choice" data-sql-picker hidden>
+<label>Query to try <select autocomplete="off">
+<option>Original report</option>
+<option data-query="WITH customers(id) AS (
+  VALUES (1), (2), (3)
+),
+payments(id, owner, cents) AS (
+  VALUES (10, 1, 500),
+         (11, 1, 500),
+         (12, 2, 400)
+),
+refunds(id, owner, cents) AS (
+  VALUES (20, 1, 100),
+         (21, 1, 50)
+)
+SELECT c.id AS customer, p.id AS payment, r.id AS refund
+FROM customers AS c
+LEFT JOIN payments AS p ON p.owner = c.id
+LEFT JOIN refunds AS r ON r.owner = c.id
+ORDER BY c.id, p.id, r.id;">Show the receipt pairs</option>
+<option data-query="WITH customers(id) AS (
+  VALUES (1), (2), (3)
+),
+payments(id, owner, cents) AS (
+  VALUES (10, 1, 500),
+         (11, 1, 500),
+         (12, 2, 400)
+),
+refunds(id, owner, cents) AS (
+  VALUES (20, 1, 100),
+         (21, 1, 50)
+)
+SELECT c.id AS customer,
+       COALESCE(SUM(p.cents), 0) AS paid,
+       COALESCE(SUM(r.cents), 0) AS refunded
+FROM customers AS c
+LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner) AS p ON p.owner = c.id
+LEFT JOIN refunds AS r ON r.owner = c.id
+GROUP BY c.id
+ORDER BY c.id;">Group payments only</option>
+<option data-query="WITH customers(id) AS (
+  VALUES (1), (2), (3)
+),
+payments(id, owner, cents) AS (
+  VALUES (10, 1, 500),
+         (11, 1, 500),
+         (12, 2, 400)
+),
+refunds(id, owner, cents) AS (
+  VALUES (20, 1, 100),
+         (21, 1, 50)
+)
+SELECT c.id AS customer,
+       COALESCE(SUM(p.cents), 0) AS paid,
+       COALESCE(SUM(r.cents), 0) AS refunded
+FROM customers AS c
+LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner) AS p ON p.owner = c.id
+LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM refunds GROUP BY owner) AS r ON r.owner = c.id
+GROUP BY c.id
+ORDER BY c.id;">Group both sides</option>
+<option data-query="WITH customers(id) AS (
+  VALUES (1), (2), (3)
+),
+payments(id, owner, cents) AS (
+  VALUES (10, 1, 500),
+         (11, 1, 500),
+         (12, 2, 400)
+),
+refunds(id, owner, cents) AS (
+  VALUES (20, 1, 100),
+         (21, 1, 50), (22, 1, 50)
+)
+SELECT c.id AS customer,
+       COALESCE(SUM(p.cents), 0) AS paid,
+       COALESCE(SUM(r.cents), 0) AS refunded
+FROM customers AS c
+LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner) AS p ON p.owner = c.id
+LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM refunds GROUP BY owner) AS r ON r.owner = c.id
+GROUP BY c.id
+ORDER BY c.id;">Third refund after grouping</option>
+<option data-query="WITH customers(id) AS (
+  VALUES (1), (2), (3)
+),
+payments(id, owner, cents) AS (
+  VALUES (10, 1, 500),
+         (11, 1, 500),
+         (12, 2, 400)
+),
+refunds(id, owner, cents) AS (
+  VALUES (20, 1, 100),
+         (21, 1, 50), (22, 1, 50)
+)
+SELECT c.id AS customer,
+       COALESCE(SUM(p.cents), 0) AS paid,
+       COALESCE(SUM(r.cents), 0) AS refunded
+FROM customers AS c
+LEFT JOIN payments AS p ON p.owner = c.id
+LEFT JOIN refunds AS r ON r.owner = c.id
+GROUP BY c.id
+ORDER BY c.id;">Third refund before grouping</option>
+</select></label></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> customers(id) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">1</span>), (<span class="hljs-number">2</span>), (<span class="hljs-number">3</span>)
+),
+payments(id, owner, cents) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">10</span>, <span class="hljs-number">1</span>, <span class="hljs-number">500</span>),
+         (<span class="hljs-number">11</span>, <span class="hljs-number">1</span>, <span class="hljs-number">500</span>),
+         (<span class="hljs-number">12</span>, <span class="hljs-number">2</span>, <span class="hljs-number">400</span>)
+),
+refunds(id, owner, cents) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">20</span>, <span class="hljs-number">1</span>, <span class="hljs-number">100</span>),
+         (<span class="hljs-number">21</span>, <span class="hljs-number">1</span>, <span class="hljs-number">50</span>)
+)
+<span class="hljs-keyword">SELECT</span> c.id <span class="hljs-keyword">AS</span> customer,
+       <span class="hljs-built_in">COALESCE</span>(<span class="hljs-built_in">SUM</span>(p.cents), <span class="hljs-number">0</span>) <span class="hljs-keyword">AS</span> paid,
+       <span class="hljs-built_in">COALESCE</span>(<span class="hljs-built_in">SUM</span>(r.cents), <span class="hljs-number">0</span>) <span class="hljs-keyword">AS</span> refunded
+<span class="hljs-keyword">FROM</span> customers <span class="hljs-keyword">AS</span> c
+<span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> payments <span class="hljs-keyword">AS</span> p <span class="hljs-keyword">ON</span> p.owner <span class="hljs-operator">=</span> c.id
+<span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> refunds <span class="hljs-keyword">AS</span> r <span class="hljs-keyword">ON</span> r.owner <span class="hljs-operator">=</span> c.id
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> c.id
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> c.id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>Choose Edit SQL. To see the pairs before addition, replace everything from <code>SELECT</code> through <code>AS refunded</code> with <code>SELECT c.id AS customer, p.id AS payment, r.id AS refund</code>. Keep <code>FROM customers AS c</code> and both joins. Remove <code>GROUP BY c.id</code> and change the last line to <code>ORDER BY c.id, p.id, r.id;</code>. Run it. How many times does receipt 20 appear?</p>
+<p>Return to the original report and choose Restore original SQL if you edited it. You can join the result of a query by putting it in parentheses where the table name goes. First add up the payments for each customer. <code>GROUP BY owner</code> makes one row per customer who paid. <code>AS cents</code> gives the total the name the outer query expects.</p>
+<p>After the first <code>LEFT JOIN</code>, replace only <code>payments</code> with <code>(SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner)</code>. Keep <code>AS p</code> and the rest of the line. Run it. Which total is still too high?</p>
+<p>Keep the first change. After the second <code>LEFT JOIN</code>, replace only <code>refunds</code> with <code>(SELECT owner, SUM(cents) AS cents FROM refunds GROUP BY owner)</code>. Predict all three rows and run it again.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Write payment 10 beside each of the two refunds. Now do the same with payment 11. How often did you write each refund number?</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>After the first edit to the joins, customer 1 has a single payment total of 1000 cents. How many refund rows still match it?</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Customer 1 produces four pairs. They are <code>(10, 20)</code>, <code>(10, 21)</code>, <code>(11, 20)</code> and <code>(11, 21)</code>. Each receipt appears twice. The original sums give 2000 paid and 300 refunded. Trying <code>SUM(DISTINCT p.cents)</code> gives only 500 because both payments have the same amount.</p>
+<p>Grouping just the payments fixes the refund total. Each refund now appears once, but both still match the 1000-cent payment total. That leaves 2000 paid and 150 refunded.</p>
+<p>With both changes, each side has at most one row per customer. The two left joins keep all three customers. You get <code>(1, 1000, 150)</code>, <code>(2, 400, 0)</code> and <code>(3, 0, 0)</code>. The box office kept 850 cents from customer 1.</p>
+<p>You can now simplify the report. At the top of the final <code>SELECT</code>, replace <code>SUM(p.cents)</code> with <code>p.cents</code> and <code>SUM(r.cents)</code> with <code>r.cents</code>. Remove only <code>GROUP BY c.id</code>. Run it to check that all three rows stay the same.</p></details>
+      <h3>Change one thing</h3><p>The box office gives customer 1 another 50 cents back. Predict the two totals for customer 1 in the repaired report and in the original. Add <code>, (22, 1, 50)</code> after <code>(21, 1, 50)</code> in the repaired query and run it. Then make the same addition to the original report. You can also try the last two prepared queries.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The repaired row is <code>(1, 1000, 200)</code>. Refunds 21 and 22 both count even though the amounts match. The original query now pairs two payments with three refunds. Each payment appears three times and each refund twice, giving <code>(1, 3000, 400)</code>. If issuing a refund changes the amount paid on a real report, inspect the receipt numbers before the sums.</p>
+<p>For the general rule, see Kimball and Ross, <em>The Data Warehouse Toolkit</em>, third edition, page 61. Their <a href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/multipass-sql/">advice on combining reports</a> also applies when two sets of rows record shipments and returns.</p>
+<p>What if someone corrects the ticket price between two reads? In the <a href="/labs/sql/report-snapshot.md">two-connection lab</a>, the box office keeps 850 cents in both versions. Predict how the report can still print 900 or 800. <a href="/labs/sql/report-snapshot-output.txt">Check the PostgreSQL results</a>.</p></details>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-build-a-sql-report-that-survives-awkward-data:how-can-a-refund-make-the-amount-paid-go-up"> I attempted the exercise and compared my answer</label>
+      <p class="small">Source · <a href="https://www.postgresql.org/docs/17/queries-table-expressions.html">PostgreSQL 17 · Joined tables, subqueries and GROUP BY</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="final-project.html">Start the final project →</a></nav>

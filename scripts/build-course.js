@@ -53,6 +53,7 @@ function loadChapters(dir) {
           lesson.hints.some(hint => typeof hint !== 'string' || !hint.trim()))) {
         throw new Error(`${file}: ${lesson.title} needs nonempty hints`);
       }
+      lesson.queries = preparedQueries(lesson, file);
       if (lesson.transfer !== undefined && (!lesson.transfer ||
           ['prompt', 'answer'].some(key => typeof lesson.transfer[key] !== 'string' || !lesson.transfer[key].trim()))) {
         throw new Error(`${file}: ${lesson.title} needs a transfer prompt and answer`);
@@ -244,9 +245,35 @@ function buildsOnHere(course, p) {
 
 const sectionId = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-function sqlExercise(block, ctx) {
+// A practice lesson may offer short edits to the starter query. Compile them
+// at build time so an edited example cannot leave a stale or ambiguous patch.
+function preparedQueries(lesson, file) {
+  const versions = lesson.sqlVariants;
+  if (versions === undefined) return [];
+  const failVariant = () => { throw new Error(`${file}: invalid SQL variant in ${lesson.title}`); };
+  if (!lesson.sql || !versions || Array.isArray(versions) || typeof versions !== 'object' ||
+      !Object.keys(versions).length) failVariant();
+  return Object.entries(versions).map(([label, edits]) => {
+    if (!label.trim() || !Array.isArray(edits) || !edits.length) failVariant();
+    let sql = lesson.sql;
+    for (const edit of edits) {
+      if (!Array.isArray(edit) || edit.length !== 2 || !edit[0] ||
+          edit.some(value => typeof value !== 'string') || sql.split(edit[0]).length !== 2) failVariant();
+      sql = sql.replace(edit[0], () => edit[1]);
+    }
+    if (!sql.trim() || sql === lesson.sql) failVariant();
+    return { label, sql };
+  });
+}
+
+function sqlExercise(block, ctx, versions = []) {
+  const picker = versions.length ? `<div class="diagram-choice" data-sql-picker hidden>
+<label>Query to try <select autocomplete="off">
+<option>Original report</option>
+${versions.map(v => `<option data-query="${L.esc(v.sql)}">${L.esc(v.label)}</option>`).join('\n')}
+</select></label></div>\n` : '';
   return `<div class="lesson-sql" data-sql-exercise>
-${L.renderBlocks([{ ...block, lang: 'sql' }], ctx)}
+${picker}${L.renderBlocks([{ ...block, lang: 'sql' }], ctx)}
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
 <button type="button" class="button" data-run>Run SQL</button>
@@ -607,7 +634,7 @@ function renderChapter(c, chapter, index) {
   const lessons = chapter.lessons.map((lesson, i) => `<section aria-labelledby="lesson-${i + 1}"${lesson.hints ? ' data-coached' : ''}>
       <h2 id="lesson-${i + 1}" data-practice-heading="${lesson.key}">${L.esc(lesson.title)}</h2>
       ${paragraphs(lesson.explanation)}
-      <h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx) : ''}
+      <h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx, lesson.queries) : ''}
       <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
       <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>

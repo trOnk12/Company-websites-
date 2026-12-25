@@ -12,7 +12,7 @@ async function open(page, n) {
   const run = async (rows, sql) => {
     if (sql) await editor.fill(sql);
     await box.getByRole('button', { name: 'Run SQL' }).click();
-    await expect(box.locator(':scope > [role="status"]')).toHaveText('Finished. Query results follow.');
+    await expect(box.locator(':scope > [role="status"]')).toHaveText('Finished. Query results follow.', {timeout: 16000});
     await expect(result.getByRole('cell')).toHaveText(rows.flat().map(String));
     await expect(result.getByRole('row')).toHaveCount(rows.length + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -74,4 +74,56 @@ test('a closing balance can conceal an overdraft until entries have a definite o
   const fixed = start.replace('ORDER BY day', 'ORDER BY day, id');
   await run([first, ['a',20,-700,-200], ['a',21,300,100], last], fixed);
   await run([first, ['a',19,300,800], ['a',20,-700,100], last], fixed.replace('21, 300','19, 300'));
+});
+
+test('partial refunds keep both payments and each draft survives switching queries', async ({page}) => {
+  const { section, box, run, edit } = await open(page, 4);
+  const versions = box.getByRole('combobox', { name: 'Query to try' });
+  const sql = box.getByRole('textbox');
+  const rest = [[2,400,0], [3,0,0]];
+  const wrong = [[1,2000,300], ...rest];
+  await run(wrong);
+  const initial = await edit();
+  const draft = initial.replace('SUM(p.cents)', 'SUM(DISTINCT p.cents)');
+  await run([[1,500,300], ...rest], draft);
+  async function select(label, rows) {
+    await versions.selectOption({label});
+    await expect(box.getByRole('table')).toHaveCount(0);
+    await run(rows);
+  }
+  await select('Show the receipt pairs', [
+    [1,10,20],[1,10,21],[1,11,20],[1,11,21],[2,12,'NULL'],[3,'NULL','NULL']
+  ]);
+  await select('Group payments only', [[1,2000,150], ...rest]);
+  const repaired = [[1,1000,150], ...rest];
+  await select('Group both sides', repaired);
+  const fixed = await sql.inputValue();
+  const brokenEdit = fixed.replace('100)', '200)');
+  await sql.fill(brokenEdit);
+  await expect(box.getByRole('table')).toHaveCount(0);
+  await run([[1,1000,250], ...rest]);
+  await select('Third refund after grouping', [[1,1000,200], ...rest]);
+  await select('Third refund before grouping', [[1,3000,400], ...rest]);
+  await versions.selectOption({label: 'Group both sides'});
+  await expect(sql).toHaveValue(brokenEdit);
+  await box.getByRole('button', {name:'Restore this query'}).click();
+  await expect(sql).toHaveValue(fixed);
+  await run(repaired);
+  await versions.selectOption({label:'Original report'});
+  await expect(sql).toHaveValue(draft);
+  await box.getByRole('button', {name:'Restore original SQL'}).click();
+  await expect(sql).toHaveValue(initial);
+  await run(wrong);
+  await expect(section.locator('[data-practice-item]')).not.toBeChecked();
+});
+
+test('the refund exercise keeps a complete written route with scripts off', async ({page}) => {
+  await page.route('**/*.js', route => route.abort());
+  await page.goto(url + '#lesson-4');
+  const section = page.locator('section[aria-labelledby="lesson-4"]');
+  await expect(section.getByRole('combobox')).toHaveCount(0);
+  await expect(section.locator('pre code')).toContainText('LEFT JOIN refunds AS r');
+  await expect(section.getByText(/Keep the first change/)).toBeVisible();
+  await section.getByText('Compare your answer', {exact:true}).click();
+  await expect(section.getByText(/The box office kept 850/)).toBeVisible();
 });

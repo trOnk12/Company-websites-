@@ -1,0 +1,15 @@
+PostgreSQL 170006, psycopg 3.2.13
+One statement before and after each correction gives (1000, 150) then (950, 100).
+READ_COMMITTED   payments between reads     (1000, 100) net=900
+READ_COMMITTED   payments before first read (950, 100) net=850
+READ_COMMITTED   refunds  between reads     (950, 150) net=800
+READ_COMMITTED   refunds  before first read (950, 100) net=850
+REPEATABLE_READ  payments between reads     (1000, 150) net=850
+REPEATABLE_READ  payments before first read (950, 100) net=850
+REPEATABLE_READ  refunds  between reads     (1000, 150) net=850
+REPEATABLE_READ  refunds  before first read (950, 100) net=850
+PASS 8 schedules, same net in both committed versions
+
+With --split (intentional failure, repeated lines and traceback omitted)
+REPEATABLE_READ  payments between reads     (1000, 100) net=900
+AssertionError: two reads expected (1000, 150), got (1000, 100)

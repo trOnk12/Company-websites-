@@ -254,6 +254,76 @@
         },
         "source": "https://www.sqlite.org/windowfunctions.html",
         "sourceTitle": "SQLite · Window frames and the default treatment of ties"
+      },
+      {
+        "title": "How can a refund make the amount paid go up?",
+        "explanation": "Customer 1 buys two tickets in separate payments of 500 cents each. The show starts late. The box office gives back 100 cents, then another 50. These are **partial refunds**. The customer gets back only part of the ticket money.\n\nReport one row per customer. Show how much each paid and how much the box office gave back, both in cents. Customer 2 paid 400 and got nothing back. Customer 3 bought nothing. Write down all three rows before you run the report.",
+        "example": "Picture two piles of receipts. In both `payments` and `refunds`, each row gives the receipt number (`id`), customer number (`owner`) and amount (`cents`). Payments 10 and 11 have the same price and different receipts. Both count.\n\nThe first `LEFT JOIN` finds payments for each customer. The second matches refunds by customer number alone. Take payment 10. It matches refunds 20 and 21. Which refunds match payment 11?\n\n`GROUP BY c.id` collects the joined rows for each customer into one group. Each `SUM` adds the amounts in that group. `COALESCE` shows zero when there is no amount to add.\n\nPredict how many times the report counts each receipt for customer 1. Choose Run SQL. Can you trust the totals just because you got three rows?\n\nOn a phone, choose a version under **Query to try**, predict the rows and tap **Run SQL**. The versions change the same query one step at a time. Your edits to each version stay here until you reload the page. To make the changes by hand, start with the original report and follow the steps below.",
+        "sql": "WITH customers(id) AS (\n  VALUES (1), (2), (3)\n),\npayments(id, owner, cents) AS (\n  VALUES (10, 1, 500),\n         (11, 1, 500),\n         (12, 2, 400)\n),\nrefunds(id, owner, cents) AS (\n  VALUES (20, 1, 100),\n         (21, 1, 50)\n)\nSELECT c.id AS customer,\n       COALESCE(SUM(p.cents), 0) AS paid,\n       COALESCE(SUM(r.cents), 0) AS refunded\nFROM customers AS c\nLEFT JOIN payments AS p ON p.owner = c.id\nLEFT JOIN refunds AS r ON r.owner = c.id\nGROUP BY c.id\nORDER BY c.id;",
+        "exercise": "Choose Edit SQL. To see the pairs before addition, replace everything from `SELECT` through `AS refunded` with `SELECT c.id AS customer, p.id AS payment, r.id AS refund`. Keep `FROM customers AS c` and both joins. Remove `GROUP BY c.id` and change the last line to `ORDER BY c.id, p.id, r.id;`. Run it. How many times does receipt 20 appear?\n\nReturn to the original report and choose Restore original SQL if you edited it. You can join the result of a query by putting it in parentheses where the table name goes. First add up the payments for each customer. `GROUP BY owner` makes one row per customer who paid. `AS cents` gives the total the name the outer query expects.\n\nAfter the first `LEFT JOIN`, replace only `payments` with `(SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner)`. Keep `AS p` and the rest of the line. Run it. Which total is still too high?\n\nKeep the first change. After the second `LEFT JOIN`, replace only `refunds` with `(SELECT owner, SUM(cents) AS cents FROM refunds GROUP BY owner)`. Predict all three rows and run it again.",
+        "hints": [
+          "Write payment 10 beside each of the two refunds. Now do the same with payment 11. How often did you write each refund number?",
+          "After the first edit to the joins, customer 1 has a single payment total of 1000 cents. How many refund rows still match it?"
+        ],
+        "answer": "Customer 1 produces four pairs. They are `(10, 20)`, `(10, 21)`, `(11, 20)` and `(11, 21)`. Each receipt appears twice. The original sums give 2000 paid and 300 refunded. Trying `SUM(DISTINCT p.cents)` gives only 500 because both payments have the same amount.\n\nGrouping just the payments fixes the refund total. Each refund now appears once, but both still match the 1000-cent payment total. That leaves 2000 paid and 150 refunded.\n\nWith both changes, each side has at most one row per customer. The two left joins keep all three customers. You get `(1, 1000, 150)`, `(2, 400, 0)` and `(3, 0, 0)`. The box office kept 850 cents from customer 1.\n\nYou can now simplify the report. At the top of the final `SELECT`, replace `SUM(p.cents)` with `p.cents` and `SUM(r.cents)` with `r.cents`. Remove only `GROUP BY c.id`. Run it to check that all three rows stay the same.",
+        "transfer": {
+          "prompt": "The box office gives customer 1 another 50 cents back. Predict the two totals for customer 1 in the repaired report and in the original. Add `, (22, 1, 50)` after `(21, 1, 50)` in the repaired query and run it. Then make the same addition to the original report. You can also try the last two prepared queries.",
+          "answer": "The repaired row is `(1, 1000, 200)`. Refunds 21 and 22 both count even though the amounts match. The original query now pairs two payments with three refunds. Each payment appears three times and each refund twice, giving `(1, 3000, 400)`. If issuing a refund changes the amount paid on a real report, inspect the receipt numbers before the sums.\n\nFor the general rule, see Kimball and Ross, *The Data Warehouse Toolkit*, third edition, page 61. Their [advice on combining reports](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/multipass-sql/) also applies when two sets of rows record shipments and returns.\n\nWhat if someone corrects the ticket price between two reads? In the [two-connection lab](https://pachulski.dev/labs/sql/report-snapshot.md), the box office keeps 850 cents in both versions. Predict how the report can still print 900 or 800. [Check the PostgreSQL results](https://pachulski.dev/labs/sql/report-snapshot-output.txt)."
+        },
+        "source": "https://www.postgresql.org/docs/17/queries-table-expressions.html",
+        "sourceTitle": "PostgreSQL 17 · Joined tables, subqueries and GROUP BY",
+        "sqlVariants": {
+          "Show the receipt pairs": [
+            [
+              "SELECT c.id AS customer,\n       COALESCE(SUM(p.cents), 0) AS paid,\n       COALESCE(SUM(r.cents), 0) AS refunded",
+              "SELECT c.id AS customer, p.id AS payment, r.id AS refund"
+            ],
+            [
+              "GROUP BY c.id\n",
+              ""
+            ],
+            [
+              "ORDER BY c.id;",
+              "ORDER BY c.id, p.id, r.id;"
+            ]
+          ],
+          "Group payments only": [
+            [
+              "LEFT JOIN payments",
+              "LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner)"
+            ]
+          ],
+          "Group both sides": [
+            [
+              "LEFT JOIN payments",
+              "LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner)"
+            ],
+            [
+              "LEFT JOIN refunds",
+              "LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM refunds GROUP BY owner)"
+            ]
+          ],
+          "Third refund after grouping": [
+            [
+              "LEFT JOIN payments",
+              "LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM payments GROUP BY owner)"
+            ],
+            [
+              "LEFT JOIN refunds",
+              "LEFT JOIN (SELECT owner, SUM(cents) AS cents FROM refunds GROUP BY owner)"
+            ],
+            [
+              "(21, 1, 50)",
+              "(21, 1, 50), (22, 1, 50)"
+            ]
+          ],
+          "Third refund before grouping": [
+            [
+              "(21, 1, 50)",
+              "(21, 1, 50), (22, 1, 50)"
+            ]
+          ]
+        }
       }
     ]
   }

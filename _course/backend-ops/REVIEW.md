@@ -1,5 +1,15 @@
 # Backend operations review
 
+## 25 December 2026 · A refund changes the reported sales
+
+Base `615df8e`. [The fourth report](../../course/backend-ops/chapter-build-a-sql-report-that-survives-awkward-data.html#lesson-4) follows two equal payments and two partial refunds. A fresh reader predicted the four pairs, both halfway totals and the third-refund case, scoring the draft 9/10. Line counts are unreliable on a phone, so the final instructions name the SQL boundaries. The query selector loads each version without running it. It keeps drafts separate while the page is open. An edit clears the old output. Written steps remain available without JavaScript.
+
+- Python 3.12.16, SQLite 3.55.0 and PostgreSQL 17.6 passed all 24 row sets in [the checker](../../scripts/check-report-sql.py). Equal payments remain distinct even though both are 500. A third refund of 50 changes the correct refund total from 150 to 200 while payments stay at 1000. Browser and vault versions matched and all six examples produced the expected rows on both engines.
+- [The snapshot lab](../../labs/sql/report-snapshot.md) ran twice under psycopg 3.2.13. Both sets of eight schedules matched byte for byte. Committing between two Read Committed statements produced 900 or 800 depending on the order. The repair gave 850 in all four cases. Moving the second statement to a new transaction failed the first Repeatable Read comparison as predicted. No test schemas remained after both paths.
+- The [query source](https://www.postgresql.org/docs/17/queries-table-expressions.html) explains joined rows and grouping. Kimball and Ross, *The Data Warehouse Toolkit*, third edition, page 61, discuss separate aggregation. The [isolation rules](https://www.postgresql.org/docs/17/transaction-iso.html) and Kleppmann, *Designing Data-Intensive Applications*, first edition, chapter 7, motivate the follow-up.
+
+These checks use one server, one customer for the correction and a controlled order. Feed updates under sustained load, multiple replicas and real accounting policies require separate evidence.
+
 ## 25 December 2026 · Which job wrote the file?
 
 The [fifth Docker diagnosis exercise](../../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-5) adds job 42 on the same volume. A reader initially scored 8.5/10. Clarifying the job variable, signal timing and selected columns lifted the review to 9.5/10. The reader predicted that matching a repeated job number still fails to identify the writer.

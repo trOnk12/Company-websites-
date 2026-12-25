@@ -10,7 +10,11 @@ const COURSE = JSON.parse(fs.readFileSync(path.join(ROOT, '_course/android/cours
 const PUZZLES = COURSE.modules.flatMap(m => m.puzzles).map(f => f.replace(/\.md$/, ''));
 // Every live course, for the tests that every puzzle must pass.
 const COURSES = fs.readdirSync(path.join(ROOT, '_course')).filter(d => fs.existsSync(path.join(ROOT, '_course', d, 'course.json')))
-  .map(id => ({ id, puzzles: JSON.parse(fs.readFileSync(path.join(ROOT, '_course', id, 'course.json'), 'utf8')).modules.flatMap(m => m.puzzles).map(f => f.replace(/\.md$/, '')) }));
+  .map(id => {
+    const { modules } = JSON.parse(fs.readFileSync(path.join(ROOT, '_course', id, 'course.json'), 'utf8'));
+    const groups = modules.map(m => m.puzzles.map(f => f.replace(/\.md$/, '')));
+    return { id, groups, puzzles: groups.flat() };
+  });
 
 test.describe('Course', () => {
   test('generated pages match the sources', () => {
@@ -77,14 +81,35 @@ test.describe('Course', () => {
     for (const p of PUZZLES) await expect(page.locator(`.modules a[href="${p}.html"]`)).toHaveCount(1);
   });
 
-  for (const c of COURSES) test(`${c.id}: puzzles chain in order with next and back links`, async ({ page }) => {
-    const P = c.puzzles;
-    for (let i = 0; i < P.length; i++) {
-      await page.goto(`/course/${c.id}/${P[i]}.html`);
-      await expect(page.locator('.progress a[aria-current="page"]')).toHaveText(String(i));
-      if (i < P.length - 1) await expect(page.locator('.pager a.primary')).toHaveAttribute('href', `${P[i + 1]}.html`);
-      if (i > 0) await expect(page.locator('.pager a').first()).toHaveAttribute('href', `${P[i - 1]}.html`);
-    }
+  // Check all three kinds of links on one visit. A module remains small as the catalog grows.
+  for (const c of COURSES) c.groups.forEach((group, index) => {
+    test(`${c.id}: puzzles chain in module ${index + 1} with next, back and prerequisite links`, async ({ page }) => {
+      test.setTimeout(90000);
+      const P = c.puzzles;
+      for (const slug of group) {
+        const i = P.indexOf(slug);
+        await page.goto(`/course/${c.id}/${P[i]}.html`);
+        await expect(page.locator('.progress a[aria-current="page"]')).toHaveText(String(i));
+        if (i < P.length - 1) await expect(page.locator('.pager a.primary')).toHaveAttribute('href', `${P[i + 1]}.html`);
+        if (i > 0) {
+          await expect(page.locator('.pager a').first()).toHaveAttribute('href', `${P[i - 1]}.html`);
+          await expect(page.locator('.builds-on:not(.from-other)')).toHaveCount(1);
+        }
+        const links = await page.locator('.builds-on li a').evaluateAll(as => as.map(a => ({
+          href: a.getAttribute('href'), external: Boolean(a.closest('.from-other'))
+        })));
+        for (const { href, external } of links) {
+          if (external) {
+            const other = COURSES.find(o => href.startsWith('../' + o.id + '/'));
+            expect(other, href).toBeDefined();
+            expect(other.puzzles.map(slug => `../${other.id}/${slug}.html`)).toContain(href);
+          } else {
+            // A missing destination has index -1, which also passes a bare less-than check.
+            expect(P.slice(0, i).map(slug => slug + '.html'), P[i]).toContain(href);
+          }
+        }
+      }
+    });
   });
 
   for (const { id, slug } of COURSES.flatMap(c => c.puzzles.map(slug => ({ id: c.id, slug })))) {
@@ -153,17 +178,6 @@ test.describe('Course', () => {
     await page.goto('/course/android/');
     await expect(page.locator(`.modules li[data-n="0"]`)).toHaveAttribute('data-state', 'done');
     await expect(page.locator('[data-resume]')).toContainText('Continue: The kernel is in charge');
-  });
-
-  test('every puzzle after the first shows its building blocks, and they link to earlier puzzles', async ({ page }) => {
-    // This one test navigates the full catalog, including more than 190 separate documents.
-    test.setTimeout(90000);
-    for (const c of COURSES) for (const slug of c.puzzles.slice(1)) {
-      await page.goto(`/course/${c.id}/${slug}.html`);
-      await expect(page.locator('.builds-on:not(.from-other)')).toHaveCount(1);
-      const links = page.locator('.builds-on li a');
-      for (const href of await links.evaluateAll(as => as.map(a => a.getAttribute('href')))) expect(c.puzzles.indexOf(href.replace(/\.html$/, ''))).toBeLessThan(c.puzzles.indexOf(slug));
-    }
   });
 
   test('a module check marks the puzzles you answered right, and points to the first one you missed', async ({ page }) => {

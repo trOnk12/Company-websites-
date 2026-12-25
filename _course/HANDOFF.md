@@ -1,5 +1,15 @@
 # Course engineering handoff
 
+## 25 December 2026 · Partial refunds and consistent reads
+
+Based on `615df8e`. The two Linux and Docker exercises passed 15 browser tests. Compared 14 deployed files with the release, including three offline archives. See the [SQL review](backend-ops/REVIEW.md) for the next lesson. A phone reader can switch between six queries. The editor keeps drafts during the current page visit. The [two-session experiment](../labs/sql/report-snapshot.md) changes the bill between reads. Run `python3 scripts/check-report-sql.py` and add `--postgres "$LAB_DSN"` for a disposable database. Use the same environment variable for `python3 labs/sql/report_snapshot.py`. The intentional `--split` failure must report (1000, 100) instead of (1000, 150).
+
+The broad Chromium run at `7178eb3` recorded 1223 passes, three layout skips by viewport and seven timeouts. Six occurred in two catalog-wide loops. The seventh was the KMP 27 diagram on the Android profile. Navigation now shares a visit for previous, next and prerequisite links and runs by module. Reject missing destinations, including unrecognised cross-course links. Each course has its own final project check. Follow-up runs passed all 117 module checks and all 51 project and diagram checks (15 projects, Docker 11 and KMP 27 across three profiles). These were focused reruns, not another end-to-end pass over the whole portal.
+
+The final targeted Playwright run passed 75 checks across the desktop, iPhone-sized and Pixel-sized Chromium profiles. It covered SQL, progress export and import, scanner, checkout, Linux and Docker exercises. Widths 320 and 360 both fit the page. The static check found 349 linked pages and 155 exported practice lessons. Comparing the complete progress index with `8575d58` found five added practice entries and no earlier ID or target losses.
+
+The [six-area map](PROFESSIONAL-SKILLS.md) remains open. Prioritize evidence from a real Android build and a local Linux Docker Engine when available. Further local work can measure the impact of corrections and deletions on the PostgreSQL feed or propagate an absolute deadline through a second service. Do not equate example traces with passing the remaining deployment criteria.
+
 ## 25 December 2026 · Identify the open socket and the completed job
 
 The Kafka release `f4ca4d7` matched six public files including its archive. Follow the [Linux review](android/REVIEW.md), [Docker puzzle review](docker/REVIEW.md) and [worker evidence](backend-ops/REVIEW.md) for the next pair of investigations. Run `python3 labs/linux-open-file/activation.py`, `python3 labs/linux-open-file/socket_owner.py --move-in-helper` and `python3 labs/docker-runtime/test_worker.py`. The latter runs under a local shell only. Run `npx playwright test tests/diagnose-runtime.test.js` for the two browser chapters and the Docker course link. The [six-area map](PROFESSIONAL-SKILLS.md) keeps the container, cgroup and managed-unit gates open.

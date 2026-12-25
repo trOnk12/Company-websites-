@@ -10,6 +10,40 @@ import sqlite3
 SOURCE = Path(__file__).resolve().parents[1] / '_course/backend-ops/topics.json'
 
 
+def refunds(lesson):
+    query = lesson['sql']
+    others = [(2, 400, 0), (3, 0, 0)]
+    yield 'two payments and two refunds', query, [(1, 2000, 300), *others]
+
+    steps = lesson['exercise'].split('`')
+    detail = next(s for s in steps if s.startswith('SELECT '))
+    order = next(s for s in steps if s.startswith('ORDER BY '))
+    data, report = query.split('SELECT ', 1)
+    joins = report[report.index('FROM customers'):report.index('GROUP BY c.id')]
+    yield 'receipt pairs', data + detail + '\n' + joins + order, [
+        (1, 10, 20), (1, 10, 21), (1, 11, 20), (1, 11, 21), (2, 12, None), (3, None, None)
+    ]
+    distinct = query.replace('SUM(p.cents)', 'SUM(DISTINCT p.cents)')
+    yield 'equal payments collapse', distinct, [(1, 500, 300), *others]
+
+    paid, returned = [s for s in steps if s.startswith('(SELECT ')]
+    partial = query.replace('LEFT JOIN payments', 'LEFT JOIN ' + paid)
+    yield 'group payments alone', partial, [(1, 2000, 150), *others]
+    fixed = partial.replace('LEFT JOIN refunds', 'LEFT JOIN ' + returned)
+    expected = [(1, 1000, 150), *others]
+    yield 'group both sides', fixed, expected
+    simple = fixed.replace('SUM(p.cents)', 'p.cents').replace('SUM(r.cents)', 'r.cents')
+    simple = simple.replace('GROUP BY c.id\n', '')
+    yield 'remove outer grouping', simple, expected
+
+    def third_refund(sql):
+        addition, after = lesson['transfer']['prompt'].split('`')[1::2]
+        return sql.replace(after, after + addition)
+
+    yield 'another equal refund', third_refund(simple), [(1, 1000, 200), *others]
+    yield 'six pairs before repair', third_refund(query), [(1, 3000, 400), *others]
+
+
 def examples():
     chapters = json.loads(SOURCE.read_text())
     chapter = next(c for c in chapters if c['title'] == 'Build a SQL report that survives awkward data')
@@ -53,6 +87,8 @@ def examples():
     yield 'explicit frame', fixed.replace('ORDER BY day, id', frame), expected
     earlier = fixed.replace('21, 300', '19, 300')
     yield 'deposit first', earlier, [first, ('a', 19, 300, 800), ('a', 20, -700, 100), last]
+
+    yield from refunds(chapter['lessons'][3])
 
 
 def main():

@@ -9,22 +9,53 @@ for (const exercise of document.querySelectorAll('[data-sql-exercise]')) {
   const output = exercise.querySelector('[data-output]');
   const status = exercise.querySelector(':scope > [role="status"]');
 
+  const picker = exercise.querySelector('[data-sql-picker] select');
+  const drafts = new Map();
+  let active = 0;
+  const starter = () => active ? picker.options[active].dataset.query : original;
   controls.hidden = false;
   editor.value = original;
-  edit.onclick = () => {
+  function showEditor() {
     exercise.querySelector('[data-code-snippet]').hidden = true;
     editor.parentElement.hidden = false;
     edit.hidden = true;
     reset.hidden = false;
+  }
+  edit.onclick = () => {
+    showEditor();
     editor.focus();
   };
+  if (picker) {
+    picker.selectedIndex = 0;
+    picker.closest('[data-sql-picker]').hidden = false;
+    picker.onchange = () => {
+      drafts.set(active, editor.value);
+      active = picker.selectedIndex;
+      showEditor();
+      editor.value = drafts.get(active) ?? starter();
+      // Keep the selector in place and bring the first change into the editor viewport.
+      const lines = editor.value.split('\n');
+      const base = original.split('\n');
+      const changed = lines.findIndex((line, i) => line !== base[i]);
+      editor.scrollTop = Math.max(0, changed - 2) * parseFloat(getComputedStyle(editor).lineHeight);
+      output.replaceChildren();
+      reset.textContent = active ? 'Restore this query' : 'Restore original SQL';
+      status.textContent = 'Query loaded. Predict the result, then run it.';
+    };
+  }
   reset.onclick = () => {
-    editor.value = original;
+    editor.value = starter();
     output.replaceChildren();
-    status.textContent = 'Original SQL restored.';
+    status.textContent = active ? 'Query restored.' : 'Original SQL restored.';
     editor.focus();
+  };
+  editor.oninput = () => {
+    if (!output.hasChildNodes()) return;
+    output.replaceChildren();
+    status.textContent = 'SQL changed. Run it to see the new result.';
   };
   run.onclick = () => {
+    if (picker) picker.disabled = true;
     run.disabled = true;
     edit.disabled = true;
     reset.disabled = true;
@@ -36,6 +67,7 @@ for (const exercise of document.querySelectorAll('[data-sql-exercise]')) {
     function finish(message) {
       clearTimeout(timer);
       if (worker) worker.terminate();
+      if (picker) picker.disabled = false;
       run.disabled = false;
       edit.disabled = false;
       reset.disabled = false;
