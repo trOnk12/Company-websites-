@@ -54,31 +54,50 @@ for (const exercise of document.querySelectorAll('[data-sql-exercise]')) {
     output.replaceChildren();
     status.textContent = 'SQL changed. Run it to see the new result.';
   };
+  // Keep the same button focused while a run can be cancelled.
+  const runLabel = run.textContent;
+  let stop;
   run.onclick = () => {
+    if (stop) return stop();
     if (picker) picker.disabled = true;
-    run.disabled = true;
+    run.textContent = 'Stop';
     edit.disabled = true;
     reset.disabled = true;
     editor.readOnly = true;
     output.replaceChildren();
-    status.textContent = 'Running in a fresh SQLite database…';
+    status.textContent = 'Loading SQLite… Your query is waiting.';
     let worker;
     let timer;
+    let finished = false;
+    let ready = false;
     function finish(message) {
+      if (finished) return;
+      finished = true;
       clearTimeout(timer);
       if (worker) worker.terminate();
+      stop = null;
       if (picker) picker.disabled = false;
-      run.disabled = false;
+      run.textContent = runLabel;
       edit.disabled = false;
       reset.disabled = false;
       editor.readOnly = false;
       status.textContent = message;
     }
+    stop = () => finish('Stopped. Your SQL is still here.');
     try {
-      worker = new Worker('/labs/sql/worker.js');
-      timer = setTimeout(() => finish('Stopped after 15 seconds. Shorten the query and run again.'), 15000);
-      worker.onerror = () => finish('SQLite could not start. Run again to retry.');
+      worker = new Worker('/labs/sql/worker.js?ready=1');
+      timer = setTimeout(() => finish('SQLite did not load within 60 seconds. Check your connection and try again.'), 60000);
+      worker.onerror = () => finish(ready ? 'SQLite stopped. Run again to retry.' : 'SQLite could not start. Run again to retry.');
       worker.onmessage = ({ data }) => {
+        if (finished) return;
+        if (data.ready) {
+          if (ready) return;
+          ready = true;
+          clearTimeout(timer);
+          status.textContent = 'Running in a fresh SQLite database…';
+          timer = setTimeout(() => finish('Stopped after 15 seconds. Shorten the query and run again.'), 15000);
+          return;
+        }
         if (data.error) return finish('SQLite: ' + data.error);
         for (const [index, result] of data.results.entries()) {
           const table = document.createElement('table');

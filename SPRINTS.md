@@ -13,6 +13,11 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 26 December 2026 · Keep slow loading separate from slow SQL
+
+- [x] Reproduce the false timeout in the new download lesson, then [test startup, cancellation and retry](tests/sql-startup.test.js) in the shared runner used by 34 exercises on 18 pages. The [handoff](_course/HANDOFF.md) records the before and after results.
+- [ ] Verify the status announcements with a screen reader on a physical phone.
+
 ## 26 December 2026 · One incomplete download, three diagnoses
 
 - [x] Add seven linked [practice lessons](_course/backend-ops/REVIEW.md) with two interactive diagrams and 20 SQL runs. Preserve existing course and practice keys.

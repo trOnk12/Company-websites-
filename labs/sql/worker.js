@@ -5,6 +5,8 @@ self.onmessage = async ({ data: sql }) => {
   try {
     const sqlite = await initSqlJs();
     const db = new sqlite.Database();
+    // Older lesson scripts expect a single reply. Only newer clients time execution separately.
+    if (self.location.search === '?ready=1') self.postMessage({ ready: true });
     const results = [];
     try {
       db.run('PRAGMA foreign_keys = ON');

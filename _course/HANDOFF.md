@@ -1,5 +1,13 @@
 # Course engineering handoff
 
+## 26 December 2026 · When a short query seems to hang
+
+[Pages deployed](https://github.com/trOnk12/Company-websites-/actions/runs/51866107682) the bookmark chapter at `4708b96`. All 24 changed public resources matched that revision byte for byte. The canonical chapter URL returned 200. A mobile Chromium replay of the public resources checked both choices after a lost reply and restored progress after reload. The first cold run produced no table. With the verified worker and engine files already downloaded, the three local save queries rendered in 166–204 ms in that run. Those times describe this test environment only.
+
+Reproduction in [lesson 6](../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html#lesson-6) used the same SQL in two fresh Pixel 5 browser profiles. Hold the worker script for 17 seconds. The client from `4708b96` blamed the query at 15 seconds. The updated client displayed position 4 with IDs 9 and 8. This isolates a timing bug without treating the first network delay as a measured visitor experience.
+
+The [shared runner](../labs/sql/lesson.js) now gives startup 60 seconds. [The worker](../labs/sql/worker.js) sends a ready message once the in-memory database exists, starting a separate 15 second execution budget. Keep the unversioned worker URL compatible with open tabs. The same button stops either phase and restores the editor. [Regression tests](../tests/sql-startup.test.js) check both limits, keyboard focus, draft retention, late replies, retry and the original worker protocol. 183 targeted browser checks passed on three Chromium profiles. Static checks covered 353 pages and 165 exported practice topics. Remaining checks include a physical phone on a slow connection and screen reader announcements during startup and cancellation.
+
 ## 26 December 2026 · Five bookmarks, three places to look
 
 Started at `4b1bd77` and integrated the independent website update `6c25361` without replacing its files. The preceding `e10fa08` release had 15 public resources verified byte for byte. The new [chapter](../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html) is also reachable from [system design 05](system-design/05-history.md) and [the findings page](../measured/findings/index.html#missing-bookmarks). The [review](backend-ops/REVIEW.md) records independent reviews, local evidence and failure commands. The [professional map](PROFESSIONAL-SKILLS.md) retains work requiring a device, live infrastructure or a production workload.
