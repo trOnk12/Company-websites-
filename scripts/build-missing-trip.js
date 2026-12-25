@@ -41,7 +41,7 @@ module.exports = function missingTrip() {
     title:'14 km. One trip is missing. An interactive SQLite retry puzzle · Mateusz Pachulski',
     description:'The phone logged two trips and the right distance. Inspect the saved rows, fix a retry key and compare four SQLite runs.',
     image:SITE+'/labs/missing-trip/og.png',imageAlt:'Two drives, 7 km at 08:00 and 7 km at 18:00. The database total is 14 km. One trip is missing.',
-    styles:['rides.css'],script:'rides.js',portalHeader:render('site-header','menu',{base:'../../'}),
+    styles:['rides.css'],script:'rides.js?v=4',portalHeader:render('site-header','menu',{base:'../../'}),
     body:`    <article class="wrap rides">
   <div class="opening">
     <header>
@@ -99,7 +99,7 @@ ON CONFLICT(op) DO NOTHING</code></pre>
         <p>The page replays those results. The script models sequential writes with synthetic data. It assumes the lost reply and never opens a network connection. See <a href="https://sqlite.org/lang_upsert.html">SQLite’s conflict rules</a>.</p>`)}
       <p>On the phone, save the key with the pending trip before the first send. Reuse it for retries. Give the next drive a fresh key.</p>
       <p class="further">${action('Retry without charging twice →','primary','../../course/sysdesign/10-retry-without-charging-twice.html')}</p>
-      <p><a id="origin" href="../../learning/one-tap-two-trips.html#the-gap">Same requests, different trip counts</a> · <a id="other" href="../trip-receipts/">Check six AI tool replies</a></p>
+      <p><a id="origin" href="../../learning/one-tap-two-trips.html#the-gap">Same requests, different trip counts</a> · <a id="other" href="../trip-receipts/#practice">Check six AI tool replies</a></p>
     </section>
     <section class="contact"><h2>Could a retry duplicate a booking?</h2>
       <p>I can test one scenario on a test copy of your app and check it again after your fix. <a id="offer" href="../../automatyzacja/#zakres" hreflang="pl">See what the 249 zł review covers (in Polish)</a>.</p>

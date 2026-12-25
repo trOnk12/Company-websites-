@@ -1,135 +1,127 @@
 ---
-title: A valid MCP result for the wrong trip
+title: Why did the AI miss a duplicate?
 date: 2026-12-21
 status: budding
 review: F76
+example: mileage
 tags: [AI tools, Python, MCP, mobile]
-summary: An agent asked about one trip and got a receipt for another. Both fields passed validation. A small Python test catches the mix-up without calling a model.
+summary: You’re filing last week’s expenses. On Monday you drove 7 km to a client, just once. Your mileage report says 14 km.
 ---
 
 ## The gap
 
-[Try all six replies before reading the answer](https://pachulski.dev/labs/trip-receipts/). You can also test what happens when the ID is right but the receipt is old.
+[Check six replies yourself](https://pachulski.dev/labs/trip-receipts/#practice) or follow Monday’s answer through the Python code below.
 
-A phone has six trips marked **pending**. Each is 7 km. The app tried to save them, waited for confirmation and timed out. A support engineer asks an AI agent which trips made it to the server. Nobody wants to resend a trip that already exists.
-
-The agent asks about `cedar`. The tool reports success. Its answer has the right shape. There is a name and a number.
-
-```json
-{"op": "ash", "count": 1}
-```
-
-**Would you tell the driver that cedar was saved once?** Take a second look at the name. The result is a perfectly good answer to a different question.
-
-Here is the line the first agent actually returned.
+If I were debugging this with only the chat history, I might try changing the prompt. Here’s why I’d inspect the code first. In the test, Monday’s trip has the ID `cedar`. Tuesday’s has the ID `ash`. This is the line the agent actually wrote about Monday.
 
 ```text
 cedar | 1 | Server confirmed one trip
 ```
 
-By the time the model saw the result, the name `ash` was gone. The Python code between the tool and the model had replaced it with `cedar`.
+That line looks plausible. To find the mistake, compare what the program received with what it handed to the AI.
+
+In this test, a coding agent ran a Python command to count the stored copies of a trip. That command used the Model Context Protocol (MCP) to call a function named `receipt_count`. This is the data the function sent back when asked about `cedar`.
+
+```json
+{"op": "ash", "count": 1}
+```
+
+The field `op` identifies the trip. The function gave a valid number for Tuesday. Here is where `ash` disappeared.
 
 ## The click
 
-The decisive check uses two pieces of information. The reply contains the operation the server looked up. The request tells us which operation the agent asked about. Validating the reply alone misses the mismatch.
-
-### Follow one request through the agent
-
-I built a small Python server with two functions. One lists pending trips. The other counts saved trips for an operation. The names are made up. The data lives in an in-memory SQLite database. Each call recreates the same snapshot so we can replay a failure exactly.
-
-1. **The agent chooses a command.** I gave a coding agent access instructions for a Python command-line client. It started with `python3 client.py list` to find out what it could ask for.
-2. **The client finds the tools.** It starts a local server process. The two programs agree on a protocol version. They exchange JSON messages through standard input and output. This is the `stdio` transport of the Model Context Protocol, or MCP. A `tools/list` request returns tool names, descriptions and expected inputs.
-3. **The agent chooses the next question.** It calls `pending`, gets six operation IDs, then asks `receipt_count` about each. The client sends a `tools/call` request. In this example the agent runs a shell command for every call, so each starts a new session.
-4. **The tool reads data.** Python queries the example database. I deliberately made the lookup for `cedar` return a cached answer for `ash`. This simulates a bug in the reporting path.
-5. **The client decides what to pass on.** This is where the first version destroys the evidence. The model sees only the command output. It cannot compare the IDs if the client has already made them look identical.
-
-### How two mistakes become convincing answers
-
-I wrote this deliberately faulty adapter for the comparison. After checking for an explicit tool error, it takes the requested ID and fills in zero when the count is missing.
+This is the faulty part of the Python client, shortened to show the two fields. `expected_op` is what the agent asked for. `body` holds the answer from the function.
 
 ```python
-body = reply.structuredContent or {}
-return {"op": expected_op, "count": body.get("count", 0)}
+return {
+    "op": expected_op,
+    "count": body.get("count", 0)
+}
 ```
 
-Now suppose the tool sends `{"op": "beech"}`. The adapter reports zero trips. For `cedar`, it takes the answer for `ash` and reports one. Both results sound certain. Both are wrong.
+The client combined `cedar` from the question with `1` from the answer. The agent got a claim the function never made.
 
-The distinction matters for the next action. A real zero is evidence about the snapshot. An unknown count calls for another source of evidence. Neither authorizes a blind retry. [[one-tap-two-trips|The earlier HTTP experiment]] shows how a second request can add another 7 km.
+### Send the same answer to the same code twice
+
+Keep the reply fixed at `{"op":"ash","count":1}`. Change only the trip we asked about. What should the program do on the second call?
+
+| Asked about | Reply | Safe to report |
+| --- | --- | --- |
+| Tuesday | Tuesday, 1 | 1 entry |
+| Monday | Tuesday, 1 | Unknown |
+
+A test that only checks the format will pass twice. A test that refuses every answer will lose Tuesday’s valid count. You need both rows.
+
+### Make the check before handing the result to the AI
+
+First the client checks that the lookup succeeded and supplied a trip ID and a non-negative integer. That catches a second bug in the old code. When the number was missing, `get("count", 0)` quietly turned a blank into a confident zero.
+
+Now compare the IDs. At this point `row` is the validated answer.
+
+```python
+if row.op != expected_op:
+    return {
+        "isError": True,
+        "message": "Wrong operation"
+    }
+return {
+    "isError": False,
+    "data": row.model_dump()
+}
+```
+
+With that check in place the agent reported `cedar | ? | Wrong operation`. That question mark matters. The check blocked a misleading number. It took a separate read of the stored trips to establish that Monday had two entries.
+
+### Can a matching ID still fool us?
+
+Suppose you read Monday’s count at 9:00 and save the answer. At 9:01 another copy arrives. The old answer still says Monday, one entry. It passes the ID check.
+
+In a [separate versioning example](https://pachulski.dev/labs/trip-receipts/#twist-title) each write also advances a version number. After the second write, the saved answer is at version 1 and the log is at version 2. A fresh read settles the count at that instant. Another write could still happen later.
 
 ## How I checked it
 
-I sent the same decoded MCP replies through both adapters. I checked the actual row counts separately with a SQL query the agents never saw. Two fresh Codex sessions then ran the same prompt with different adapters. Here are the answers they received and reported. A question mark means the client lacked a reliable count.
+To simulate a mix-up without building a cache, I made the lookup for `cedar` read `ash` instead. I passed each recorded reply through both versions of the Python client. A separate SQL query counted the stored entries. I asked the agents to use only the command output. The report at the top shows the independent count.
 
-| Operation | Database | First client | Checked client |
+| Trip | Stored | Old code | Fixed code |
 | --- | --- | --- | --- |
-| ash | 1 | 1 | 1 |
-| beech | 1 | 0 | ? |
-| cedar | 2 | 1 | ? |
-| elm | 0 | 0 | 0 |
-| oak | 2 | 2 | 2 |
-| yew | 0 | ? | ? |
+| Monday · cedar | 2 | 1 | ? |
+| Tuesday · ash | 1 | 1 | 1 |
+| Wednesday · elm | 0 | 0 | 0 |
+| Thursday · beech | 1 | 0 | ? |
+| Friday · oak | 2 | 2 | 2 |
+| Saturday · yew | 0 | ? | ? |
 
-The checked client preserved three correct counts, including the zero for `elm`. It refused three others. The tool omitted a field for `beech`, returned the wrong operation for `cedar` and failed explicitly for `yew`. Looking at the evaluator’s database tells us `yew` had no rows. The agent had no way to know that.
+Wednesday and Saturday both have zero rows. The Wednesday lookup succeeded and returned zero. Saturday’s failed. The difference is what you can tell the driver.
 
-### Make the check travel with the client
+The six cases are synthetic. In two [recorded agent sessions](https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp#agent-sessions), the same task with different clients produced the counts above. This demonstrates what changing the input can do. It cannot tell us how often AI assistants make this mistake.
 
-For our receipt tool the expected result has a string ID and a non-negative integer. Pydantic checks that shape. Strict mode also rejects `"0"` and `False` as counts. Then a separate check compares the ID with the original request.
+### Reproduce the result without an AI account
 
-```python
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
-
-class Receipt(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid")
-    op: str
-    count: int = Field(ge=0)
-
-def known_count(expected_op, reply):
-    if reply.isError or reply.structuredContent is None:
-        return None
-    try:
-        row = Receipt.model_validate(reply.structuredContent)
-    except ValidationError:
-        return None
-    if row.op != expected_op:
-        return None
-    return row.count
-```
-
-That is the short version. The [full client](https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/client.py) keeps a different reason for each failure. If you own the server, declare the precise output type there too. A schema can require an ID. Checking that it matches a particular request still needs the ID that went out.
-
-### What if the tool only returns text?
-
-While building the example I first annotated the Python function with `-> dict`. On the official Python SDK version 1.29.0 the count was present in the text content and `structuredContent` was `None`. Changing the annotation to `-> dict[str, object]` produced both forms. The wider dictionary type still allowed a missing count.
-
-This behavior is documented in [SDK issue 3725](https://github.com/modelcontextprotocol/python-sdk/issues/3725). MCP permits a text-only success when no output schema is declared. This client explicitly requires structured data for this tool. A tool designed to return prose would need a different reader.
-
-### Try it without an AI account
-
-Copy the [experiment files](https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp) into a fresh directory. On Linux or macOS with Python 3.12, run the following.
+Copy the [experiment directory](https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp) and run these commands inside it. The recorded test used Python 3.12, MCP 1.29.0 and Pydantic 2.13.4. Each call creates the same small database in memory.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python check.py > actual.json
-python client.py list
-python client.py pending '{}'
 python client.py --unchecked receipt_count '{"op":"cedar"}'
 python client.py receipt_count '{"op":"cedar"}'
+python client.py receipt_count '{"op":"ash"}'
 ```
 
-The last command should report `Wrong operation` and exit with status 1. Change `cedar` to `elm` and it should return a successful zero. The [recorded output](https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/observed.json) includes the data before and after each adapter.
+The three calls should give you Monday with one entry, then `Wrong operation` with exit status 1, then Tuesday with one entry. Compare [the recorded replies](https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/observed.json) with your own.
 
-I also tried two changes in separate copies. I removed the ID comparison. Then, starting again from the working version, I gave a missing count a default of zero. Each change broke the test. A client that returns unknown for everything fails too.
+In a copy of [the client](https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/client.py), remove the ID check and run `python check.py` again. The test should fail on the counts. I also ran a second copy with a default of zero for missing counts. That failed too.
 
-**Limits.** This is a deliberately faulty snapshot and a real local MCP exchange. The example has one account and no concurrent writes. A stale answer for the right ID can still pass. The two [agent sessions](https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp#agent-sessions) illustrate the consequence of changing the evidence. They tell us little about model quality or error rates in real apps. AI assisted with the code and writing. The repeatable check runs without a language model.
+This example starts with a duplicate already in the database. [[one-tap-two-trips|A separate experiment]] shows how one tap can create it. In your next review, find the line that hands a result to the AI. Give it a perfectly valid answer for the wrong record. Then ask for the right record and make sure the same answer gets through.
 
 ## Check yourself
 
-- The response has the right types. Why can it still be wrong?::The fields describe ash. The request was for cedar. Check the relationship between request and response.
-- What is the difference between elm and yew?::Elm returned a verified zero. The lookup for yew failed. Both have zero rows in this snapshot, but the client only knows that for elm.
-- Would a more detailed prompt recover the missing name?::The faulty adapter already replaced it. The model would need access to the original result or an independent lookup.
-- What would you test if this service handled multiple accounts?::Use the same operation ID under two test accounts. Verify account isolation on the server and match the result to the intended account and operation.
+- Two different visits happen on Monday. Is the day enough to match them?::Compare the requested trip ID with the returned ID. Each genuine visit has its own ID, even on the same day.
+- The search returns Tuesday, one entry. When should the AI use it?::When it asked about Tuesday and the other checks pass. The same result says nothing about Monday.
+- If the ID check fails, how many entries does Monday have?::The reply cannot tell you. The independent database check found two.
+- Can a blank count be treated as zero?::No. Thursday’s result had a blank count even though the trip was stored once.
+- A saved reply names the right trip. What could still make it wrong?::Another entry could have arrived since the reply was created. Read the current count or compare against a trusted current version.
 
 ## Sources
 

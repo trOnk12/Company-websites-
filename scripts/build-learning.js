@@ -247,10 +247,12 @@ ${footer || `      <p class="small">Drafted with AI from my own learning session
 
 function cardPage(card, ctx, backlinks) {
   const { meta, sections } = card;
+  const mileage = meta.example === 'mileage';
   const body = sections.map(s => {
     const id = s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const headline = mileage && s.title === 'The gap' ? 'The gap in the AI’s evidence' : s.title;
     return `      <section aria-labelledby="${id}">
-        <h2 id="${id}">${inline(s.title, ctx)}</h2>
+        <h2 id="${id}">${inline(headline, ctx)}</h2>
 ${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
       </section>`;
   }).join('\n');
@@ -265,10 +267,12 @@ ${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
     canonical: `${SITE}/learning/${card.slug}`,
     image: `${SITE}/learning/og/${card.slug}.png`,
     imageAlt: esc(meta.title),
-    body: `    <article class="card wrap narrow">
+    styles: mileage ? ['../labs/trip-receipts/story.css?v=4'] : [],
+    portalHeader: mileage ? require('./design-system').render('site-header','menu',{base:'../'}) : undefined,
+    body: `    <article class="card wrap ${mileage ? 'example-note' : 'narrow'}">${mileage ? '\n      ' + require('./trip-example').opening(meta) : ''}
       <p class="eyebrow"><time datetime="${meta.date}">${meta.date}</time> · <span class="status status-${meta.status}">${meta.status}</span> · ${meta.tags.map(esc).join(', ')}</p>
-      <h1>${esc(meta.title)}</h1>
-      <p class="lede">${inline(meta.summary, ctx)}</p>
+${mileage ? '' : `      <h1>${esc(meta.title)}</h1>
+      <p class="lede">${inline(meta.summary, ctx)}</p>` }
       ${buildsOn(meta.blocks, card.file)}
 ${body}
 ${back}${meta.review ? `      <section aria-labelledby="more-notes">

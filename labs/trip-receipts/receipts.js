@@ -33,27 +33,34 @@
   }
   if (noStats || siteOff()) get('quiet').replaceWith('Analytics are off for this visit');
   count('');
-  document.querySelectorAll('.sources a:not(#quiet)').forEach(link => link.addEventListener('click', () =>
+  document.querySelectorAll('.article-link a, .sources a:not(#quiet)').forEach(link => link.addEventListener('click', () =>
     count(link.hostname === 'github.com' ? 'source' : 'article')));
   document.querySelector('a[download]').addEventListener('click', () => count('python'));
   const follow = get('follow').querySelectorAll('a');
-  if (params.get('analytics') === 'off') follow[0].href = '../missing-trip/?analytics=off';
-  follow[0].addEventListener('click',()=>count('next'));
+  if (params.get('analytics') === 'off') {
+    document.querySelectorAll('.article-link a, .sources a[href^="../../learning"], #follow a[href^="../../learning"]').forEach(link=>{
+      const target = new URL(link.href);
+      target.searchParams.set('analytics','off');
+      link.href=target.href;
+    });
+    follow[1].href = '../missing-trip/?analytics=off';
+  }
+  follow[1].addEventListener('click',()=>count('next'));
   follow[2].addEventListener('click',()=>count('retry-article'));
   let n = 0, right = 0, locked = false;
   const missed = [];
-  const label = v => v === null ? 'Can’t tell' : ['Not saved','Saved once','Saved twice'][v];
+  const label = count => count === null ? 'Check again' : 'Use the count';
   function paint(move) {
     const d = trips[n];
     const lookup = d.error ? null : trips.find(t=>t.id===d.reply.op);
     get('round').textContent = 'Trip ' + (n+1) + ' of ' + trips.length;
     get('asked').textContent = d.name;
-    get('lookup').textContent = d.error ? 'App search' : 'App found';
     get('returned').textContent = d.error ? 'Failed' : lookup.name;
-    get('copies').textContent = d.error ? 'No reply' : d.reply.count == null ? 'No count' : d.reply.count===0 ? '0 entries' : label(d.reply.count);
+    get('copies').textContent = d.error ? 'No answer' : d.reply.count == null ? 'Count missing' :
+      d.reply.count+(d.reply.count===1?' entry':' entries');
     const question = get('question');
-    question.textContent = 'From this reply, what can you say about your ' + d.phrase + '?';
-    question.setAttribute('aria-label',get('round').textContent + '. Your trip, ' + d.name + ', 7 kilometres. ' + get('lookup').textContent + ', ' + get('returned').textContent + '. ' + get('copies').textContent + '. ' + question.textContent);
+    question.textContent = 'Is this enough to report a count for '+d.name+'?';
+    question.setAttribute('aria-label',get('round').textContent+'. Asked about '+d.name+'. Search result, '+get('returned').textContent+', '+get('copies').textContent+'. '+question.textContent);
     get('score').textContent = n ? right + ' of ' + n + ' correct' : '';
     track.forEach((v,i)=>{v.className = i<n ? 'done' : i===n ? 'now' : ''});
     get('answer').textContent = '';
@@ -65,12 +72,12 @@
     if(move) question.focus({preventScroll:true});
   }
   const reasons = {
-    cedar:'“Saved once” refers to the drive home. Check your drive to work before saving again.',
-    elm:'The app checked the gym trip and explicitly found zero entries.',
-    beech:'The trip matches, but the reply gives no number. A blank count could hide a saved trip.',
-    oak:'The app checked the shop trip and found two entries for that one drive.',
-    yew:'The search failed. You would need another check to find out what was saved.',
-    ash:'Remember the first reply? This time you asked about the drive home, so “saved once” answers your question.'
+    ash:'Tuesday matches. The same answer would be wrong if you had asked about Monday.',
+    elm:'The search for Wednesday succeeded and found zero entries. Zero is a valid count.',
+    cedar:'The result is for Tuesday. It tells you nothing about Monday. Check Monday’s record separately.',
+    beech:'The trip matches, but the count is blank. Treating a blank as zero would hide a trip.',
+    oak:'The day matches and the answer gives a number. Flag the two entries for review before submitting expenses.',
+    yew:'The search failed. Only a separate check of the log revealed that Saturday had zero entries.'
   };
   function preference() {
     try {
@@ -99,16 +106,8 @@
     track[n].className='done';
     const msg = get('answer');
     msg.dataset.variant=ok ? 'success':'error';
-    const finding=d.after===null?'We can’t tell from this reply.':expected+'.';
-    msg.textContent=(ok?'Correct. ':'You chose “'+b.textContent+'”. ')+finding+' '+reasons[d.id];
-    const actual=['No entry','One entry · 7 km','Two entries · 14 km'][d.rows];
-    get('actual').textContent=d.id==='cedar'
-      ? 'We checked the mileage log separately. Your drive to work appears twice, for a total of 14 km.'
-      : 'In the mileage log: '+d.name+' → '+actual;
-    get('bug').hidden=!['cedar','beech'].includes(d.id);
-    get('bug').textContent=d.id==='cedar'
-      ? 'Why did the AI say “saved once”? The app changed “Drive home” to “To work” and kept “Saved once”. That’s what the AI saw.'
-      : 'The original code filled in the blank with zero. That made a saved trip look missing.';
+    msg.textContent=(ok?'Correct. ':'The correct choice was “'+expected+'”. ')+reasons[d.id];
+    get('actual').textContent='Independent check · '+d.name+' · '+d.rows+(d.rows===1?' entry':' entries');
     get('score').textContent=right+' of '+(n+1)+' correct';
     next.textContent = n===trips.length-1 ? 'See results →':'Next trip →';
     get('step').hidden=false;
@@ -126,10 +125,10 @@
       get('result').textContent=right+' of '+trips.length+' correct';
       const recap=get('recap');
       recap.textContent=missed.length
-        ? 'Review your '+missed[0].phrase+'. '+reasons[missed[0].id]
-        : 'You caught both traps. Now try a report where the total is right, but a whole trip is missing.';
+        ? 'Review '+missed[0].name+'. '+reasons[missed[0].id]
+        : 'You caught all three unreliable results. Now try a search that gives the right day and an old count.';
       if (missed.length>1) {
-        recap.append(' Also check '+missed.slice(1).map(d=>d.phrase).join(', ')+'.');
+        recap.append(' Also check '+missed.slice(1).map(d=>d.name).join(', ')+'.');
         const review=document.createElement('a');
         review.href='#replay';
         review.textContent='Review all six replies';
@@ -155,11 +154,11 @@
   save.addEventListener('click',()=>{
     phase=(phase+1)%3;
     count('extra');
-    get('version').textContent=phase?'cedar · v2':'cedar · v1';
-    document.querySelector('.versions span:first-child b').textContent = phase===2?'cedar · v2':'cedar · v1';
+    get('version').textContent=phase?'Monday · 2 entries':'Monday · 1 entry';
+    document.querySelector('.versions span:first-child b').textContent = phase===2?'Monday · 2 entries':'Monday · 1 entry';
     get('stale').dataset.variant=['idle','error','success'][phase];
-    get('stale').textContent=['','Both IDs match. The cached receipt says one, but the database now holds two. A version check catches the old receipt.','A fresh read returns two copies at version 2. That count is valid for this snapshot.'][phase];
-    save.textContent=['Save a second copy','Read a fresh receipt','Reset example'][phase];
+    get('stale').textContent=['','Both answers name Monday. The saved answer is now out of date. Read the log again before reporting a count.','The fresh answer now shows both entries.'][phase];
+    save.textContent=['Add another entry','Refresh the answer','Reset example'][phase];
   });
   paint(false);
   get('play').hidden=get('snapshot').hidden=false;

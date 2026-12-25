@@ -4,29 +4,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="You drove 7 km and tapped Save. No confirmation. Saving again could turn 7 km into 14. Can the app’s AI assistant tell you what happened?">
+  <meta name="description" content="You drove 7 km once. Your expense report shows 14 km. The AI says it found one entry. Trace the mistake, then try the same check on six trips.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Did my drive get saved? A six-trip AI debugging quiz · Mateusz Pachulski">
-  <meta property="og:description" content="You drove 7 km and tapped Save. No confirmation. Saving again could turn 7 km into 14. Can the app’s AI assistant tell you what happened?">
+  <meta property="og:title" content="Why did the AI miss a duplicate? A mileage app in six examples · Mateusz Pachulski">
+  <meta property="og:description" content="You drove 7 km once. Your expense report shows 14 km. The AI says it found one entry. Trace the mistake, then try the same check on six trips.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/labs/trip-receipts/">
   <meta property="og:site_name" content="Mateusz Pachulski">
-  <meta property="og:image" content="https://pachulski.dev/labs/trip-receipts/og.png?v=3">
+  <meta property="og:image" content="https://pachulski.dev/labs/trip-receipts/og.png?v=4">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Did my drive get saved? Your trip was 7 km to work. The app found a drive home, saved once.">
+  <meta property="og:image:alt" content="The mileage report lists Monday’s 7 km drive twice. The AI assistant says it found one entry for Monday.">
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Did my drive get saved? A six-trip AI debugging quiz · Mateusz Pachulski</title>
+  <title>Why did the AI miss a duplicate? A mileage app in six examples · Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/labs/trip-receipts/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css">
-  <link rel="stylesheet" href="tickets.css?v=3">
-  <script src="receipts.js?v=3" defer></script>
+  <link rel="stylesheet" href="story.css?v=4">
+  <link rel="stylesheet" href="tickets.css?v=4">
+  <script src="receipts.js?v=4" defer></script>
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -53,80 +54,105 @@
   </header>
 
   <main id="main">
-    <article class="wrap trips">
-  <header class="intro">
-    <p class="kicker"><svg aria-hidden="true" width="46" height="22" viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17h7q3 0 6-4l4-5q2-3 6-3h8"/><circle cx="5" cy="17" r="3.3"/><circle cx="41" cy="5" r="3.3"/></svg> Mileage tracker</p>
-    <h1>Did my drive <em>get saved?</em></h1>
-    <p>You drove <b>7 km</b> to work. You tapped <b>Save</b> and got no confirmation. If you try again, your mileage log could show <b>14 km</b>.</p>
-    <p>You ask the app’s AI assistant to check. Here’s what the app found.</p>
-  </header>
-  <div id="play" hidden data-cases="[{&quot;id&quot;:&quot;cedar&quot;,&quot;name&quot;:&quot;To work&quot;,&quot;phrase&quot;:&quot;drive to work&quot;,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:1,&quot;after&quot;:null},{&quot;id&quot;:&quot;elm&quot;,&quot;name&quot;:&quot;To the gym&quot;,&quot;phrase&quot;:&quot;drive to the gym&quot;,&quot;reply&quot;:{&quot;count&quot;:0,&quot;op&quot;:&quot;elm&quot;},&quot;error&quot;:false,&quot;rows&quot;:0,&quot;before&quot;:0,&quot;after&quot;:0},{&quot;id&quot;:&quot;beech&quot;,&quot;name&quot;:&quot;To the park&quot;,&quot;phrase&quot;:&quot;drive to the park&quot;,&quot;reply&quot;:{&quot;op&quot;:&quot;beech&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:0,&quot;after&quot;:null},{&quot;id&quot;:&quot;oak&quot;,&quot;name&quot;:&quot;To the shop&quot;,&quot;phrase&quot;:&quot;drive to the shop&quot;,&quot;reply&quot;:{&quot;count&quot;:2,&quot;op&quot;:&quot;oak&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:2,&quot;after&quot;:2},{&quot;id&quot;:&quot;yew&quot;,&quot;name&quot;:&quot;To the lake&quot;,&quot;phrase&quot;:&quot;drive to the lake&quot;,&quot;reply&quot;:null,&quot;error&quot;:true,&quot;rows&quot;:0,&quot;before&quot;:null,&quot;after&quot;:null},{&quot;id&quot;:&quot;ash&quot;,&quot;name&quot;:&quot;Drive home&quot;,&quot;phrase&quot;:&quot;drive home&quot;,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:1,&quot;after&quot;:1}]">
-    <div class="board">
-      <div class="topline"><span id="round">Trip 1 of 6</span><div class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-      <div class="tickets">
-        <div class="pass"><div><span>Your trip</span><b id="asked">To work</b></div><div><strong>7 km</strong></div></div>
-        <div class="pass receipt"><div><span id="lookup">App found</span><b id="returned">Drive home</b></div><div><strong id="copies">Saved once</strong></div></div>
+    <article class="wrap trip-lab">
+  <header class="trip-story">
+      <div class="trip-intro">
+        <p class="trip-kind">AI debugging · Practice</p>
+        <h1>Why did the AI miss a duplicate?</h1>
+        <p>You’re filing last week’s expenses. On Monday you drove 7 km to a client, just once. Your mileage report says 14 km.</p>
       </div>
-      <div id="decision">
-        <h2 tabindex="-1" id="question">From this reply, what can you say about your drive to work?</h2>
-        <div class="options"><button type="button" class="button" data-ui="action" data-variant="secondary">Not saved</button><button type="button" class="button" data-ui="action" data-variant="secondary">Saved once</button><button type="button" class="button" data-ui="action" data-variant="secondary">Saved twice</button><button type="button" class="button" data-ui="action" data-variant="secondary">Can’t tell</button></div>
+      <figure class="mileage">
+        <figcaption>Monday’s mileage report</figcaption>
+        <div class="paper">
+          <div><span>09:00 · Client visit</span><strong>7 km</strong></div>
+          <div><span>09:00 · Client visit</span><strong>7 km</strong></div>
+          <div><b>Total</b><strong>14 km</strong></div>
+        </div>
+        <p class="ask"><b>You</b> “Is Monday’s trip listed twice?”</p>
+        <p class="says"><b>AI assistant</b> “I found one entry for Monday.”</p>
+      </figure>
+      <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#practice">Try six examples ↓</a></div>
+    </header>
+    <section class="trace-story" aria-labelledby="origin">
+      <h2 id="origin">Where did “one” come from?</h2>
+      <p><strong>Tuesday’s trip.</strong> The AI can’t see your report. It asks the app to look up Monday’s trip. Imagine the app has kept an earlier answer about Tuesday and sends it back by mistake. I simulated that mix-up in the test.</p>
+      <dl>
+        <div><dt>The AI asks about</dt><dd>Monday</dd></div>
+        <div><dt>The search returns</dt><dd><strong>Tuesday</strong> · 1 entry</dd></div>
+        <div><dt>The code tells the AI</dt><dd><strong>Monday</strong> · 1 entry</dd></div>
+      </dl>
+      <p>The search found the wrong trip. Then the code copied <b>Monday</b> from the question and kept the <b>1</b> from Tuesday’s answer. By the time Monday’s answer reached the AI, the clue was gone.</p>
+      <h3>How to catch it</h3>
+      <p>Check whether the trip you asked for is the one the search found. Here, Monday and Tuesday don’t match. The assistant should say “I couldn’t verify Monday’s trip.” If you’d asked about Tuesday, the very same answer would be right.</p>
+      <p>A separate check of Monday’s records found two entries. Remove the duplicate from the report and the total falls from 14 km to <b>7 km</b>.</p>
+      <p>This example uses one trip per day. The app gives each trip a unique label, called a trip ID. Both copies of Monday’s visit share that ID. Two separate visits on Monday would have different IDs.</p>
+      <p class="small">The report and dialogue illustrate a recorded test with fictional trips.</p>
+    </section>
+  <div class="lab-steps">
+    <section id="practice" aria-labelledby="turn">
+      <h2 id="turn">Your turn</h2>
+      <p>Check six results before the AI sees them. Each day stands for one trip. <b>Use the count</b> when the day matches and the search returns a whole number, zero or more. Otherwise <b>check again</b>.</p>
+      <div id="play" hidden data-cases="[{&quot;id&quot;:&quot;ash&quot;,&quot;name&quot;:&quot;Tuesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:1,&quot;after&quot;:1},{&quot;id&quot;:&quot;elm&quot;,&quot;name&quot;:&quot;Wednesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:0,&quot;op&quot;:&quot;elm&quot;},&quot;error&quot;:false,&quot;rows&quot;:0,&quot;before&quot;:0,&quot;after&quot;:0},{&quot;id&quot;:&quot;cedar&quot;,&quot;name&quot;:&quot;Monday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:1,&quot;after&quot;:null},{&quot;id&quot;:&quot;beech&quot;,&quot;name&quot;:&quot;Thursday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;op&quot;:&quot;beech&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:0,&quot;after&quot;:null},{&quot;id&quot;:&quot;oak&quot;,&quot;name&quot;:&quot;Friday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:2,&quot;op&quot;:&quot;oak&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:2,&quot;after&quot;:2},{&quot;id&quot;:&quot;yew&quot;,&quot;name&quot;:&quot;Saturday&quot;,&quot;km&quot;:7,&quot;reply&quot;:null,&quot;error&quot;:true,&quot;rows&quot;:0,&quot;before&quot;:null,&quot;after&quot;:null}]">
+        <div class="board">
+          <div class="topline"><span id="round">Trip 1 of 6</span><div class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="tickets">
+            <div class="pass"><div><span>AI asks about</span><b id="asked"></b></div></div>
+            <div class="pass receipt"><div><span>Search result</span><b id="returned"></b><strong id="copies"></strong></div></div>
+          </div>
+          <div id="decision">
+            <h3 tabindex="-1" id="question">Can the AI use this count?</h3>
+            <div class="options"><button type="button" class="button" data-ui="action" data-variant="secondary">Use the count</button><button type="button" class="button" data-ui="action" data-variant="secondary">Check again</button></div>
+          </div>
+          <p class="operation-status" data-ui="status" data-variant="idle" id="answer" role="status" aria-atomic="true"></p>
+          <div id="step" hidden>
+            <p id="actual"></p>
+            <div id="advance"><button type="button" class="button primary" data-ui="action" data-variant="primary">Next trip →</button></div>
+          </div>
+          <div class="bottomline"><span>Practice trips</span><span id="score"></span></div>
+        </div>
+        <div id="finish" hidden>
+          <h2 id="result" tabindex="-1">Six trips checked</h2>
+          <p>Tuesday, Wednesday and Friday gave us usable counts. Monday’s answer was for a different trip. Thursday’s count was missing. Saturday’s search failed.</p>
+          <div id="recap"></div>
+          <div id="follow">
+            <a href="#twist-title">Can the right trip still have the wrong count?</a>
+            <a href="../missing-trip/?utm_source=lab&amp;utm_campaign=rides-lab1">Try another case with a missing drive →</a>
+            <a href="../../learning/one-tap-two-trips.html#the-gap">How can one tap save two copies?</a>
+          </div>
+          <div id="again"><button type="button" class="button" data-ui="action" data-variant="secondary">Play again</button></div>
+        </div>
       </div>
-      <p class="operation-status" data-ui="status" data-variant="idle" id="answer" role="status" aria-atomic="true"></p>
-      <div id="step" hidden>
-        <p id="actual"></p>
-        <p id="bug" hidden></p>
-        <div id="advance"><button type="button" class="button primary" data-ui="action" data-variant="primary">Next trip →</button></div>
-      </div>
-      <div class="bottomline"><span>Practice trips</span><span id="score"></span></div>
-    </div>
-    <div class="visits"><span id="pref-status"></span><a id="privacy" href="../../visits/#en">Exclude my visits</a></div>
-    <div id="finish" hidden>
-      <h2 id="result" tabindex="-1">Six trips checked</h2>
-      <p>The app could give a number for three drives. For the other three it needed another check. A reply about the wrong trip, a missing number and a failed search all leave the question open.</p>
-      <div id="recap"></div>
-      <div id="follow">
-        <a class="button primary" data-ui="action" data-variant="primary" href="../missing-trip/?utm_source=lab&amp;utm_campaign=rides-lab1">Find the missing 7 km drive →</a>
-        <a href="#twist-title">What if the reply is out of date?</a>
-        <a href="../../learning/one-tap-two-trips.html#the-gap">How did 7 km become 14 km?</a>
-      </div>
-      <div id="again"><button type="button" class="button" data-ui="action" data-variant="secondary">Play again</button></div>
-    </div>
-  </div>
-  <noscript><p>You asked about the drive to work. The app found the drive home, saved once. That tells you nothing about the drive to work. Open the comparison below to see all six examples.</p></noscript>
-  <div class="notes">
-    <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Why did the AI say “saved once”?</summary><p>Each drive has a short name in the test. The drive to work is <code>cedar</code>. The drive home is <code>ash</code>. When asked about <code>cedar</code>, the tool returned <code>{"op":"ash","count":1}</code>. Before the model saw the reply, the first client replaced the returned ID with the requested one. The agent got <code>cedar | 1</code>. The clue was gone.</p>
-    <p>A second bug turned a missing count into zero. In the revised client we first require a successful reply, a string ID and a non-negative integer. Then we compare IDs.</p>
-    <pre><code>if row.op != requested_id:
-    return None
-return row.count</code></pre>
-    <p>Unknown means we need more evidence. Resending a trip on a guess could add another 7 km.</p></details>
+      <noscript><p>Open the comparison below to check each of the six replies against the mileage log.</p></noscript>
+    </section>
+    <p class="article-link"><a href="../../learning/ai-agent-mcp-queue.html#the-gap">See the bug in Python →</a></p>
     <div id="replay">
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare all six replies with the saved trips</summary><p>The destination names help you follow the example. The codes below them are the original trip IDs. We opened the database separately to check each trip. “Before” and “After” show what the AI received before and after the code fix. A question mark means the code withheld the count.</p>
-      <table><caption>Saved trips in the SQLite test</caption><thead><tr><th>Trip</th><th>Reply</th><th>Actual</th><th>Before</th><th>After</th></tr></thead><tbody><tr><th scope="row">To work<br><code>cedar</code></th><td>ash × 1</td><td>2</td><td>1</td><td>?</td></tr>
-<tr><th scope="row">To the gym<br><code>elm</code></th><td>elm × 0</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><th scope="row">To the park<br><code>beech</code></th><td>beech × missing</td><td>1</td><td>0</td><td>?</td></tr>
-<tr><th scope="row">To the shop<br><code>oak</code></th><td>oak × 2</td><td>2</td><td>2</td><td>2</td></tr>
-<tr><th scope="row">To the lake<br><code>yew</code></th><td>failed</td><td>0</td><td>?</td><td>?</td></tr>
-<tr><th scope="row">Drive home<br><code>ash</code></th><td>ash × 1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table>
-      <p>These are six deliberately chosen cases. These results describe the two clients. The test cannot estimate how often a model makes mistakes.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare all six trips with the log</summary><p>Each day represents a trip ID. The log shows what the database held. “Old” and “Fixed” show the counts passed to the AI before and after the code change. A question mark means the client withheld the count.</p>
+      <table><caption>Six recorded searches</caption><thead><tr><th>Trip</th><th>Search result</th><th>Log</th><th>Old</th><th>Fixed</th></tr></thead><tbody><tr><th scope="row">Monday<br><code>cedar</code></th><td>Tuesday · 1</td><td>2</td><td>1</td><td>?</td></tr>
+<tr><th scope="row">Tuesday<br><code>ash</code></th><td>Tuesday · 1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">Wednesday<br><code>elm</code></th><td>Wednesday · 0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Thursday<br><code>beech</code></th><td>Thursday · blank</td><td>1</td><td>0</td><td>?</td></tr>
+<tr><th scope="row">Friday<br><code>oak</code></th><td>Friday · 2</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><th scope="row">Saturday<br><code>yew</code></th><td>Failed</td><td>0</td><td>?</td><td>?</td></tr></tbody></table>
+      <p>Each case was chosen to test the code. These results tell us little about how often an AI gets things wrong in real apps.</p></details>
     </div>
     <section class="twist" aria-labelledby="twist-title">
-      <p class="kicker"><svg aria-hidden="true" width="46" height="22" viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17h7q3 0 6-4l4-5q2-3 6-3h8"/><circle cx="5" cy="17" r="3.3"/><circle cx="41" cy="5" r="3.3"/></svg> One more test</p>
-      <h2 id="twist-title" tabindex="-1">What if the right trip has an old count?</h2>
-      <p>Start fresh. The drive to work is saved once. Keep that reply on your phone, then save a second copy and watch the version numbers change.</p>
+      <p class="kicker">One more test</p>
+      <h2 id="twist-title" tabindex="-1">Can the right trip still have the wrong count?</h2>
+      <p>Start a new example. The app saved Monday’s trip once and kept a copy of the answer. Add another entry to the log. Watch what happens to the saved answer.</p>
       <div id="snapshot" hidden>
-        <div class="versions"><span>Receipt <b>cedar · v1</b></span><span>Database <b id="version">cedar · v1</b></span></div>
-        <div id="change"><button type="button" class="button primary" data-ui="action" data-variant="primary">Save a second copy</button></div>
+        <div class="versions"><span>Saved answer<b>Monday · 1 entry</b></span><span>Current log<b id="version">Monday · 1 entry</b></span></div>
+        <div id="change"><button type="button" class="button primary" data-ui="action" data-variant="primary">Add another entry</button></div>
         <p class="operation-status" data-ui="status" data-variant="idle" id="stale" role="status" aria-atomic="true"></p>
       </div>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Why a matching ID can fail</summary><p>The cached receipt still says one. The database now holds two. Both ID and count type pass, so a client checking just those fields would confidently report one.</p><p>Here each write also advances a version in the same transaction. Compare the receipt’s version with a trusted current version for that trip, or read the count again. A new write could still race the next action. This check only describes the snapshot you just read.</p>
-      <p>Download <a href="replay.py" download>replay.py</a> and run <code>python3 replay.py</code> with Python 3.10 or later. This separate example uses SQLite in memory. It requires no API key or external packages.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>How to detect an old answer</summary><p>In this separate test, every write increases the trip’s version number. The old answer has version 1. Adding a second entry raises the current version to 2. Compare the saved version with the current one or read the count again. Another change can still happen after the check.</p>
+      <p>Download <a href="replay.py" download>replay.py</a> and run <code>python3 replay.py</code> with Python 3.10 or later. This example uses SQLite in memory. It requires no API key or external packages.</p></details>
     </section>
     <section class="sources" aria-labelledby="sources"><h2 id="sources">Try the original test</h2>
-      <p>The first six cases replay recorded results from a local Model Context Protocol (MCP) server. The extra test illustrates a separate SQLite run. Your choices stay in the browser. The demo never sends a trip or calls a model.</p>
-      <p><a href="../../learning/ai-agent-mcp-queue.html">Trace the first agent’s answer</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
+      <p>The six searches replay a recorded Python test. It used the Model Context Protocol (MCP) to connect the AI’s client to a local trip lookup. You can run the test without an AI account. Your choices stay in the browser.</p>
+      <p><a href="../../learning/ai-agent-mcp-queue.html#the-gap">Follow the code step by step</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
       <p class="small">Built with AI assistance. This lab counts visits, starts, completed rounds of six, the extra test and outbound clicks in aggregate. <a id="quiet" href="?analytics=off">Open without analytics</a>.</p>
     </section>
+    <div class="visits"><span id="pref-status"></span><a id="privacy" href="../../visits/#en">Exclude my visits</a></div>
   </div>
 </article>
   </main>

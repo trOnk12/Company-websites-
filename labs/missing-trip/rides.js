@@ -33,7 +33,8 @@
   }
   if (off || siteOff()) byId('quiet').replaceWith('Analytics are off for this page');
   if (params.get('analytics') === 'off') {
-    byId('other').href='../trip-receipts/?analytics=off';
+    byId('other').href='../trip-receipts/?analytics=off#practice';
+    byId('origin').href='../../learning/one-tap-two-trips.html?analytics=off#the-gap';
     byId('offer').href='../../automatyzacja/?analytics=off#zakres';
   }
   const explain = {

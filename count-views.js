@@ -1,9 +1,19 @@
 // Static pages only. Keep the existing canonical paths without forwarding the current URL.
 (() => {
   'use strict';
+  if (new URLSearchParams(location.search).get('analytics') === 'off') {
+    // Preserve uncounted previews between the mileage notes and their exercises.
+    document.querySelectorAll('article.card a[href]').forEach(a => {
+      const url = new URL(a.href);
+      if (url.origin !== location.origin ||
+          !/^\/(?:labs\/(?:trip-receipts|missing-trip)\/|learning\/(?:ai-agent-mcp-queue|one-tap-two-trips)(?:\.html)?)$/.test(url.pathname)) return;
+      url.searchParams.set('analytics','off');
+      a.href = url.href;
+    });
+    return;
+  }
   if (location.hostname !== 'pachulski.dev' || navigator.webdriver || navigator.globalPrivacyControl ||
-      /^(1|yes)$/i.test(navigator.doNotTrack || window.doNotTrack || '') ||
-      new URLSearchParams(location.search).get('analytics') === 'off') return;
+      /^(1|yes)$/i.test(navigator.doNotTrack || window.doNotTrack || '')) return;
   try {
     if (localStorage.getItem('pachulski:analytics') === 'off') return;
   } catch { return; }
