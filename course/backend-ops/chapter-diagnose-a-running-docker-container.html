@@ -53,7 +53,7 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">Backend engineering from first request to production</a></p>
       <p class="eyebrow">Practice chapter 4 of 5</p><h1>Diagnose a running Docker container</h1>
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Why does localhost work in one container and fail in its neighbor?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:why-does-localhost-work-in-one-container-and-fail-in-its-neighbor"></span></li><li><a href="#lesson-2">Where did the image's welcome page go?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:where-did-the-image-s-welcome-page-go"></span></li><li><a href="#lesson-3">What can a worker finish during docker stop?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:what-can-a-worker-finish-during-docker-stop"></span></li><li><a href="#lesson-4">Which evidence proves a Docker deployment repair worked?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:which-evidence-proves-a-docker-deployment-repair-worked"></span></li><li><a href="#lesson-5">Why is there a receipt if Docker killed the worker?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:why-is-there-a-receipt-if-docker-killed-the-worker"></span></li></ol></nav>
+      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Why does localhost work in one container and fail in its neighbor?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:why-does-localhost-work-in-one-container-and-fail-in-its-neighbor"></span></li><li><a href="#lesson-2">Where did the image's welcome page go?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:where-did-the-image-s-welcome-page-go"></span></li><li><a href="#lesson-3">What can a worker finish during docker stop?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:what-can-a-worker-finish-during-docker-stop"></span></li><li><a href="#lesson-4">Which evidence proves a Docker deployment repair worked?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:which-evidence-proves-a-docker-deployment-repair-worked"></span></li><li><a href="#lesson-5">Why is there a receipt if Docker killed the worker?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:why-is-there-a-receipt-if-docker-killed-the-worker"></span></li><li><a href="#lesson-6">Job 41 has a receipt. Which attempt wrote it?</a> <span class="small" data-practice-nav="chapter-diagnose-a-running-docker-container:job-41-has-a-receipt-which-attempt-wrote-it"></span></li></ol></nav>
       <section aria-labelledby="lesson-1">
       <h2 id="lesson-1" data-practice-heading="chapter-diagnose-a-running-docker-container:why-does-localhost-work-in-one-container-and-fail-in-its-neighbor">Why does localhost work in one container and fail in its neighbor?</h2>
       <p>A port belongs to a listening process at a network address. With ordinary bridge networking, each container has its own loopback address. On a user-defined Docker bridge, peers can also resolve each other's container names. Publishing a port sets up a host entry point. Two containers on the same bridge can talk directly to a listening service without publishing it.</p>
@@ -133,9 +133,90 @@
 <p>Follow <a href="/labs/docker-runtime/README.md">case 3 of the lab</a> on a disposable Linux Docker Engine. Compare the first three reader results with the rows above. In run 4 a replacement gets eight seconds for job 42. Predict what should replace <code>job-41</code>, then check the final reader.</p></details>
       <h3>Change one thing</h3><p>Suppose the third worker retries job 41 instead. In the repaired query change only <code>42</code> to <code>41</code>. Will run 3 pass? Does that tell you which worker wrote the file? Predict, then run it.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Runs 2 and 3 pass. The receipt already said <code>job-41</code> before run 3 began. Run 3 died during the wait, so run 2 wrote the file. The job number alone cannot tell the attempts apart. To identify the writer, include a unique attempt number in the receipt and check both numbers.</p>
 <p>For more on how containers share stored data, see <a href="https://www.manning.com/preview/docker-in-action-second-edition/chapter-4">Docker in Action, second edition, section 4.4.1</a>.</p>
-<p>If you have Linux without Docker, put <a href="/labs/docker-runtime/test_worker.py">test_worker.py</a> beside <code>verify.py</code>. Run <code>python3 test_worker.py</code> or read the <a href="/labs/docker-runtime/worker-output.txt">shell results</a>. The shell uses a temporary folder. Find the worker that logged <code>recorded</code> but left the wrong job number. This checks the worker alone. Docker still needs a separate run.</p></details>
+<p>If you have Linux without Docker, put <a href="/labs/docker-runtime/test_worker.py">test_worker.py</a> beside <code>verify.py</code>. Run <code>python3 test_worker.py</code> or read the <a href="/labs/docker-runtime/worker-output.txt">shell results</a>. The shell uses a temporary folder. Find the worker that logged <code>recorded</code> but left the wrong job number. This checks the worker alone. Docker still needs a separate run.</p>
+<p><a href="https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6">Try two interrupted attempts</a> and see when even matching two numbers can mislead you.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-running-docker-container:why-is-there-a-receipt-if-docker-killed-the-worker"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle">Docker Engine · How long does a volume keep its data?</a></p>
+    </section>
+<section aria-labelledby="lesson-6" data-coached>
+      <h2 id="lesson-6" data-practice-heading="chapter-diagnose-a-running-docker-container:job-41-has-a-receipt-which-attempt-wrote-it">Job 41 has a receipt. Which attempt wrote it?</h2>
+      <p>At 9:00 a worker writes a receipt for job 41. At 9:01 another worker tries that job again. The second worker stops early. A file still says 41. Did someone record job 41? Did the second worker write that receipt? You can answer those questions differently.</p>
+<p>Give each try, or <b>attempt</b>, its own number within the job. Write both numbers in the receipt. Read <code>41/2</code> as “job 41, attempt 2”. The slash separates the numbers. Job 42 has its own attempt 1.</p>
+      <h3>Worked example</h3><p>Here is one <a href="/labs/docker-runtime/attempt-output.txt">recorded run</a>. The workers take turns. Each needs three seconds after the stop request to replace the file. The next worker sees whatever the previous worker left behind. The Linux experiment uses one temporary folder in place of a shared Docker volume.</p>
+<p>Run 1 gives <code>41/1</code> eight seconds. Run 2 gives <code>41/2</code> one second. Run 3 gives <code>42/1</code> one second. Run 4 gives <code>42/2</code> eight seconds. Before reading the table, predict the file after each stop.</p>
+<p>Each row starts with a run number. Then come the requested pair (<code>job</code>, <code>n</code>) and the pair read from the file (<code>file_job</code>, <code>file_n</code>). The question is whether this particular attempt wrote the receipt.</p>
+<p>The SQL report puts the request and the file side by side. Read the first three numbers as the request and the last two as the file after the stop. The <code>WHERE</code> line keeps a row if the job numbers match. Which interrupted run will it count as a success? Tap <b>Run SQL</b>.</p><div class="lesson-sql" data-sql-exercise>
+<div class="diagram-choice" data-sql-picker hidden>
+<label>Query to try <select autocomplete="off">
+<option>Original report</option>
+<option data-query="WITH stops(run, job, n,
+ file_job, file_n) AS (
+ VALUES (1,41,1,41,1),
+        (2,41,2,41,1),
+        (3,42,1,41,1),
+        (4,42,2,42,2)
+) SELECT run, job, n,
+ file_job, file_n
+FROM stops
+WHERE n = file_n
+ORDER BY run;">Only the attempt</option>
+<option data-query="WITH stops(run, job, n,
+ file_job, file_n) AS (
+ VALUES (1,41,1,41,1),
+        (2,41,2,41,1),
+        (3,42,1,41,1),
+        (4,42,2,42,2)
+) SELECT run, job, n,
+ file_job, file_n
+FROM stops
+WHERE job = file_job
+  AND n = file_n
+ORDER BY run;">Check both numbers</option>
+<option data-query="WITH stops(run, job, n,
+ file_job, file_n) AS (
+ VALUES (1,41,1,41,1),
+        (2,41,1,41,1),
+        (3,42,1,41,1),
+        (4,42,2,42,2)
+) SELECT run, job, n,
+ file_job, file_n
+FROM stops
+WHERE job = file_job
+  AND n = file_n
+ORDER BY run;">Reuse a number</option>
+</select></label></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> stops(run, job, n,
+ file_job, file_n) <span class="hljs-keyword">AS</span> (
+ <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">1</span>,<span class="hljs-number">41</span>,<span class="hljs-number">1</span>,<span class="hljs-number">41</span>,<span class="hljs-number">1</span>),
+        (<span class="hljs-number">2</span>,<span class="hljs-number">41</span>,<span class="hljs-number">2</span>,<span class="hljs-number">41</span>,<span class="hljs-number">1</span>),
+        (<span class="hljs-number">3</span>,<span class="hljs-number">42</span>,<span class="hljs-number">1</span>,<span class="hljs-number">41</span>,<span class="hljs-number">1</span>),
+        (<span class="hljs-number">4</span>,<span class="hljs-number">42</span>,<span class="hljs-number">2</span>,<span class="hljs-number">42</span>,<span class="hljs-number">2</span>)
+) <span class="hljs-keyword">SELECT</span> run, job, n,
+ file_job, file_n
+<span class="hljs-keyword">FROM</span> stops
+<span class="hljs-keyword">WHERE</span> job <span class="hljs-operator">=</span> file_job
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> run;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>In <b>Query to try</b>, choose <b>Only the attempt</b>. Which interrupted run gets through this time? Predict the run number, then run the query.</p>
+<p>Choose <b>Check both numbers</b>. The word <code>AND</code> means both comparisons must pass in the same row. Which run numbers should remain? Check the result. Explain why the two rejected rows fail for different reasons.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>After run 1 the file reads 41/1. Neither one-second worker gets to replace it.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>Compare 41/2 with 41/1. Now compare 42/1 with 41/1. In each pair, which number still matches?</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>The four reads are 41/1, 41/1, 41/1 and 42/2. Checking only the job keeps runs 1, 2 and 4. Run 2 inherits an earlier attempt’s receipt for the same job. Checking only the attempt keeps 1, 3 and 4. Run 3 inherits the right attempt number from the wrong job.</p>
+<p>Checking both leaves 1 and 4. In run 2 you have evidence that job 41 was recorded before. You have no evidence that the retry wrote a new receipt. The two questions need different answers.</p>
+<p>To repeat the <a href="/labs/docker-runtime/README.md#which-attempt-wrote-the-receipt">local experiment</a>, save <code>attempt.py</code>, <code>test_worker.py</code> and <code>verify.py</code> together on Linux. Run <code>python3 attempt.py --job-only</code>. The job-only rule accepts run 2. The experiment knows the second worker stopped early, so it reports this as a failed test. Run <code>python3 attempt.py</code> to restore both comparisons. The <a href="https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle">Docker volume lifecycle</a> explains how two containers could see the same file. These measurements come from shell processes.</p></details>
+      <h3>Change one thing</h3><p>A restart loses the counter. Run 2 again gets one second but now calls itself 41/1. Choose <b>Reuse a number</b>. Predict whether the two comparisons will detect the interrupted retry. What would you change before starting a replacement worker?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Run 2 appears again. Try the same fault on Linux with <code>python3 attempt.py --reuse</code>. The test catches the false match even with both comparisons enabled. Its requested pair is identical to the pair already on disk. Neither comparison can distinguish the attempts. Assign a fresh number before each attempt and keep the counter across restarts. If several workers can start together, make sure only one can claim each pair.</p>
+<p>Here the workers take turns and we read the latest receipt after each stop. A single overwritable file cannot reconstruct every earlier attempt or prove an outside effect happened exactly once. For example, a printer might print a label just before the worker stops without writing the receipt.</p></details>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-running-docker-container:job-41-has-a-receipt-which-attempt-wrote-it"> I attempted the exercise and compared my answer</label>
+      <p class="small">Source · <a href="https://www.manning.com/preview/docker-in-action-second-edition/chapter-4">Jeff Nickoloff and Stephen Kuenzli · Docker in Action, second edition, chapter 4</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="chapter-build-a-sql-report-that-survives-awkward-data.html">Build a SQL report that survives awkward data →</a></nav>

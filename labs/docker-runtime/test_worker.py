@@ -12,6 +12,8 @@ import tempfile
 
 ENV = {"PATH": "/usr/bin:/bin"}
 READER = "if test -f receipt; then cat receipt; else echo MISSING; fi"
+fixture = runpy.run_path(str(Path(__file__).with_name("verify.py")))
+WORKER, ready, require = fixture["WORKER"], fixture["ready"], fixture["require"]
 
 
 def interrupted(signum, frame):
@@ -76,12 +78,17 @@ def reject_fault(label, broken, seconds, expected, wrong):
         raise AssertionError(f"{label} escaped the receipt check")
 
 
-def main():
+def prepare_worker():
     if sys.platform != "linux":
         raise SystemExit("This worker check needs Linux.")
     signal.signal(signal.SIGTERM, interrupted)
     script = WORKER.replace("/data/", "./")
     require(script != WORKER and "/data" not in script, "check the worker paths before running")
+    return script
+
+
+def main():
+    script = prepare_worker()
     print("Local /bin/sh only. Negative exit values identify the terminating signal.")
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -99,6 +106,4 @@ def main():
 
 
 if __name__ == "__main__":
-    fixture = runpy.run_path(str(Path(__file__).with_name("verify.py")))
-    WORKER, ready, require = fixture["WORKER"], fixture["ready"], fixture["require"]
     main()

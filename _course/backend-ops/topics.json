@@ -190,10 +190,52 @@
         "answer": "The original query returns runs 2 and 3. Neither one-second worker got past the three-second wait. Run 1 had no earlier receipt to leave behind. Run 3 left run 2’s receipt in place. Keep job 42 unconfirmed.\n\nWith `WHERE seen = job`, only run 2 remains. A missing file gives no match, and 41 fails the comparison with 42.\n\nFollow [case 3 of the lab](https://pachulski.dev/labs/docker-runtime/README.md) on a disposable Linux Docker Engine. Compare the first three reader results with the rows above. In run 4 a replacement gets eight seconds for job 42. Predict what should replace `job-41`, then check the final reader.",
         "transfer": {
           "prompt": "Suppose the third worker retries job 41 instead. In the repaired query change only `42` to `41`. Will run 3 pass? Does that tell you which worker wrote the file? Predict, then run it.",
-          "answer": "Runs 2 and 3 pass. The receipt already said `job-41` before run 3 began. Run 3 died during the wait, so run 2 wrote the file. The job number alone cannot tell the attempts apart. To identify the writer, include a unique attempt number in the receipt and check both numbers.\n\nFor more on how containers share stored data, see [Docker in Action, second edition, section 4.4.1](https://www.manning.com/preview/docker-in-action-second-edition/chapter-4).\n\nIf you have Linux without Docker, put [test_worker.py](https://pachulski.dev/labs/docker-runtime/test_worker.py) beside `verify.py`. Run `python3 test_worker.py` or read the [shell results](https://pachulski.dev/labs/docker-runtime/worker-output.txt). The shell uses a temporary folder. Find the worker that logged `recorded` but left the wrong job number. This checks the worker alone. Docker still needs a separate run."
+          "answer": "Runs 2 and 3 pass. The receipt already said `job-41` before run 3 began. Run 3 died during the wait, so run 2 wrote the file. The job number alone cannot tell the attempts apart. To identify the writer, include a unique attempt number in the receipt and check both numbers.\n\nFor more on how containers share stored data, see [Docker in Action, second edition, section 4.4.1](https://www.manning.com/preview/docker-in-action-second-edition/chapter-4).\n\nIf you have Linux without Docker, put [test_worker.py](https://pachulski.dev/labs/docker-runtime/test_worker.py) beside `verify.py`. Run `python3 test_worker.py` or read the [shell results](https://pachulski.dev/labs/docker-runtime/worker-output.txt). The shell uses a temporary folder. Find the worker that logged `recorded` but left the wrong job number. This checks the worker alone. Docker still needs a separate run.\n\n[Try two interrupted attempts](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6) and see when even matching two numbers can mislead you."
         },
         "source": "https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle",
         "sourceTitle": "Docker Engine · How long does a volume keep its data?"
+      },
+      {
+        "title": "Job 41 has a receipt. Which attempt wrote it?",
+        "explanation": "At 9:00 a worker writes a receipt for job 41. At 9:01 another worker tries that job again. The second worker stops early. A file still says 41. Did someone record job 41? Did the second worker write that receipt? You can answer those questions differently.\n\nGive each try, or **attempt**, its own number within the job. Write both numbers in the receipt. Read `41/2` as “job 41, attempt 2”. The slash separates the numbers. Job 42 has its own attempt 1.",
+        "example": "Here is one [recorded run](https://pachulski.dev/labs/docker-runtime/attempt-output.txt). The workers take turns. Each needs three seconds after the stop request to replace the file. The next worker sees whatever the previous worker left behind. The Linux experiment uses one temporary folder in place of a shared Docker volume.\n\nRun 1 gives `41/1` eight seconds. Run 2 gives `41/2` one second. Run 3 gives `42/1` one second. Run 4 gives `42/2` eight seconds. Before reading the table, predict the file after each stop.\n\nEach row starts with a run number. Then come the requested pair (`job`, `n`) and the pair read from the file (`file_job`, `file_n`). The question is whether this particular attempt wrote the receipt.\n\nThe SQL report puts the request and the file side by side. Read the first three numbers as the request and the last two as the file after the stop. The `WHERE` line keeps a row if the job numbers match. Which interrupted run will it count as a success? Tap **Run SQL**.",
+        "sql": "WITH stops(run, job, n,\n file_job, file_n) AS (\n VALUES (1,41,1,41,1),\n        (2,41,2,41,1),\n        (3,42,1,41,1),\n        (4,42,2,42,2)\n) SELECT run, job, n,\n file_job, file_n\nFROM stops\nWHERE job = file_job\nORDER BY run;",
+        "sqlVariants": {
+          "Only the attempt": [
+            [
+              "WHERE job = file_job",
+              "WHERE n = file_n"
+            ]
+          ],
+          "Check both numbers": [
+            [
+              "WHERE job = file_job",
+              "WHERE job = file_job\n  AND n = file_n"
+            ]
+          ],
+          "Reuse a number": [
+            [
+              "WHERE job = file_job",
+              "WHERE job = file_job\n  AND n = file_n"
+            ],
+            [
+              "(2,41,2,41,1)",
+              "(2,41,1,41,1)"
+            ]
+          ]
+        },
+        "exercise": "In **Query to try**, choose **Only the attempt**. Which interrupted run gets through this time? Predict the run number, then run the query.\n\nChoose **Check both numbers**. The word `AND` means both comparisons must pass in the same row. Which run numbers should remain? Check the result. Explain why the two rejected rows fail for different reasons.",
+        "hints": [
+          "After run 1 the file reads 41/1. Neither one-second worker gets to replace it.",
+          "Compare 41/2 with 41/1. Now compare 42/1 with 41/1. In each pair, which number still matches?"
+        ],
+        "answer": "The four reads are 41/1, 41/1, 41/1 and 42/2. Checking only the job keeps runs 1, 2 and 4. Run 2 inherits an earlier attempt’s receipt for the same job. Checking only the attempt keeps 1, 3 and 4. Run 3 inherits the right attempt number from the wrong job.\n\nChecking both leaves 1 and 4. In run 2 you have evidence that job 41 was recorded before. You have no evidence that the retry wrote a new receipt. The two questions need different answers.\n\nTo repeat the [local experiment](https://pachulski.dev/labs/docker-runtime/README.md#which-attempt-wrote-the-receipt), save `attempt.py`, `test_worker.py` and `verify.py` together on Linux. Run `python3 attempt.py --job-only`. The job-only rule accepts run 2. The experiment knows the second worker stopped early, so it reports this as a failed test. Run `python3 attempt.py` to restore both comparisons. The [Docker volume lifecycle](https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle) explains how two containers could see the same file. These measurements come from shell processes.",
+        "transfer": {
+          "prompt": "A restart loses the counter. Run 2 again gets one second but now calls itself 41/1. Choose **Reuse a number**. Predict whether the two comparisons will detect the interrupted retry. What would you change before starting a replacement worker?",
+          "answer": "Run 2 appears again. Try the same fault on Linux with `python3 attempt.py --reuse`. The test catches the false match even with both comparisons enabled. Its requested pair is identical to the pair already on disk. Neither comparison can distinguish the attempts. Assign a fresh number before each attempt and keep the counter across restarts. If several workers can start together, make sure only one can claim each pair.\n\nHere the workers take turns and we read the latest receipt after each stop. A single overwritable file cannot reconstruct every earlier attempt or prove an outside effect happened exactly once. For example, a printer might print a label just before the worker stops without writing the receipt."
+        },
+        "source": "https://www.manning.com/preview/docker-in-action-second-edition/chapter-4",
+        "sourceTitle": "Jeff Nickoloff and Stephen Kuenzli · Docker in Action, second edition, chapter 4"
       }
     ]
   },

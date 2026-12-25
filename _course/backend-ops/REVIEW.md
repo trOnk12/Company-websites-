@@ -1,5 +1,13 @@
 # Backend operations review
 
+## 25 December 2026 · What can one saved receipt prove?
+
+Base `8d9a318`. The [sixth Docker lesson](../../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6) introduces an attempt only after the learner sees a retry inherit the right job number. A fresh reader scored the draft 9/10. The revision distinguishes an earlier recorded job from a new write, puts the request and file together in the results, and explains why accepting an interrupted attempt should make the test fail.
+
+Reproduced both [the original worker output](../../labs/docker-runtime/worker-output.txt) and [all three new transcripts](../../labs/docker-runtime/attempt-output.txt) byte for byte. The shell checks the last log line, exit and independent file read. The job comparison credited run 2 and the attempt comparison credited run 3. Checking both kept only 1 and 4 until run 2 reused the pair. Both deliberate faults exited 1. This uses separate Linux processes in a temporary directory. A printer’s own output and a container replacement need independent evidence.
+
+The browser test checks the actual SQL inputs against the recorded pairs, including the two captured rows before the reuse fault stops the experiment. It checks all four reports, the learner’s edit, reset, reload and earlier progress. At 320 CSS pixels the result shows both pairs together. The written exercise still gives the full sequence and answers.
+
 ## 25 December 2026 · A refund changes the reported sales
 
 Base `615df8e`. [The fourth report](../../course/backend-ops/chapter-build-a-sql-report-that-survives-awkward-data.html#lesson-4) follows two equal payments and two partial refunds. A fresh reader predicted the four pairs, both halfway totals and the third-refund case, scoring the draft 9/10. Line counts are unreliable on a phone, so the final instructions name the SQL boundaries. The query selector loads each version without running it. It keeps drafts separate while the page is open. An edit clears the old output. Written steps remain available without JavaScript.

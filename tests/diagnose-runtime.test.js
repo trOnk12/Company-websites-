@@ -141,3 +141,44 @@ test('the two stopwatch reports use all pairs from the recorded Linux worker, in
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
+
+test('Docker receipt reports distinguish a retry from the next job, then expose a reused pair', async ({page}) => {
+  const lab = await openExercise(page, 'backend-ops/chapter-diagnose-a-running-docker-container', 6);
+  const section = page.locator('section[aria-labelledby="lesson-6"]');
+  const picker = section.getByRole('combobox', {name:'Query to try'});
+  const first = [1,41,1,41,1], last = [4,42,2,42,2];
+  const jobs = [first, [2,41,2,41,1], last];
+  const original = await lab.start(jobs);
+  const traceFile = require('node:path').join(__dirname, '..', 'labs/docker-runtime/attempt-output.txt');
+  const trace = require('node:fs').readFileSync(traceFile, 'utf8');
+  function recorded(output) {
+    return Array.from(output.matchAll(/^(\d+)\/(\d+) .*receipt=(\d+)\/(\d+)$/gm),
+      (match, i) => [i+1, ...match.slice(1).map(Number)]);
+  }
+  function inputs(query) {
+    return Array.from(query.matchAll(/\((\d+),(\d+),(\d+),(\d+),(\d+)\)/g), m => m.slice(1).map(Number));
+  }
+  const stops = recorded(trace.split('PASS.')[0]);
+  const reused = recorded(trace.split('attempt.py --reuse')[1]);
+  expect(stops).toHaveLength(4);
+  expect(reused).toHaveLength(2);
+  expect(inputs(original)).toEqual(stops);
+  await page.setViewportSize({width:320,height:740});
+  for (const [label, rows] of [
+    ['Only the attempt', [first, [3,42,1,41,1], last]],
+    ['Check both numbers', [first, last]],
+    ['Reuse a number', [first, [2,41,1,41,1], last]]
+  ]) {
+    await picker.selectOption({label});
+    await expect(section.getByRole('table')).toHaveCount(0);
+    await lab.check(rows);
+    expect(await section.getByRole('table').evaluate(e => e.scrollWidth <= e.clientWidth+1)).toBe(true);
+    const input = section.getByRole('textbox');
+    const expected = label === 'Reuse a number' ? [...reused, ...stops.slice(2)] : stops;
+    expect(inputs(await input.inputValue())).toEqual(expected);
+    expect(await input.evaluate(e => e.scrollWidth <= e.clientWidth+1 && e.scrollHeight <= e.clientHeight+1)).toBe(true);
+  }
+  await picker.selectOption({label: 'Original report'});
+  await lab.check([first,last], original.replace('WHERE job = file_job', 'WHERE job = file_job AND n = file_n'));
+  await lab.finish(jobs);
+});

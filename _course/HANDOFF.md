@@ -1,5 +1,11 @@
 # Course engineering handoff
 
+## 25 December 2026 · Two workers can claim job 41
+
+Based on `8d9a318`. GitHub Pages deployed Linux lesson 10. All 11 selected public resources matched that revision byte for byte and the broader integration run passed 117 cases. The manual [Docker run](https://github.com/trOnk12/Company-websites-/actions/runs/51850414315) ended before any steps ran. No Engine evidence was captured. Run the existing three-case check on an eligible Linux Docker Engine and retain the output and one changed condition.
+
+[Docker lesson 6](../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6) follows the earlier job check with two failed attempts. Run `python3 -u labs/docker-runtime/attempt.py` on Linux. Try `--job-only` and `--reuse` separately. Each should fail on run 2. See the [review](backend-ops/REVIEW.md) and [skill map](PROFESSIONAL-SKILLS.md). The old progress index from `185939f` is unchanged after removing the three additions for comparison. Static checks covered 350 pages and 157 practice lessons.
+
 ## 25 December 2026 · Is the saved time visible to the caller?
 
 Based on `5728700`. GitHub Pages deployed system design 19 and 14 fetched resources matched that commit byte for byte, including the code, styles, index, lab files, sitemap and archive. [Linux lesson 10](../course/android/chapter-read-linux-resource-evidence.html#lesson-10) now connects the fixed CPU exercise to fixed arithmetic and the map deadline. Preserve the earlier progress keys. The [review](android/REVIEW.md) covers the two captures, deliberate wrong-thread failure and browser checks. The site check saw 350 pages and 156 exported practice lessons.

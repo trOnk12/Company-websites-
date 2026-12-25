@@ -2,7 +2,7 @@
 
 Follow [the Docker diagnosis practice chapter](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-4). Each case changes a single boundary. The broken result is expected and checked; the repaired result must be exact.
 
-**Docker Engine evidence pending (25 December 2026).** An earlier [GitHub Actions run](https://github.com/trOnk12/Company-websites-/actions/runs/51792494146) failed before a runner started, with no executed steps and no artifact. The local authoring environment has no Docker daemon. The Docker outcomes below are predictions. A separate local shell check of the worker is described in case 3. The manual-only workflow `Course Docker runtime evidence` can be run when an eligible Linux runner is available.
+**Docker Engine evidence pending (25 December 2026).** The [first run](https://github.com/trOnk12/Company-websites-/actions/runs/51792494146) and [second run](https://github.com/trOnk12/Company-websites-/actions/runs/51850414315) stopped before any steps ran. Neither produced a Docker trace. The local authoring environment has no Docker daemon. The Docker outcomes below are predictions. A separate local shell check of the worker is described in case 3. The manual-only workflow `Course Docker runtime evidence` can be run when an eligible Linux runner is available.
 
 ## Before running: choose the evidence
 
@@ -89,6 +89,18 @@ Try the [receipt exercise](https://pachulski.dev/course/backend-ops/chapter-diag
 On 25 December 2026 the test ran the worker under Debian’s `/bin/sh` with a fresh directory standing in for `/data`. The test sent SIGTERM, enforced the deadlines with SIGKILL and read the shared directory from separate processes. The four reads matched the last column. Two additional reads returned `job-41` after run 2 and `job-42` after run 4.
 
 Two deliberately broken workers failed the checks. Clearing the receipt on startup caused `MISSING` in run 3. Always writing `job-41` caused a wrong ID in run 4 even with exit zero and a `recorded` log. This tests the worker logic and the Python assertions. Docker’s signal delivery, BusyBox, named volumes and container replacement still need a Docker Engine run.
+
+## Which attempt wrote the receipt?
+
+A printer operator asks two questions. “Have we ever recorded job 41?” and “Did the retry just record it?” A single file can give those questions different answers. Try the [phone exercise](https://pachulski.dev/course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6) first.
+
+Save [attempt.py](attempt.py), [test_worker.py](test_worker.py) and [verify.py](verify.py) in one directory on Linux. Each command starts with an empty temporary directory. The shell writes one value such as `41/1` for job 41, attempt 1. Before you run the commands, predict which value a new reader will see if the second worker has only one second to stop.
+
+1. Run `python3 -u attempt.py --job-only`. The test exits with status 1 on purpose. The reader accepts the file from the first worker because job 41 matches. Look at the second worker’s last log line. Did it finish?
+2. Run `python3 -u attempt.py`. Check the job and attempt together. Run 2 changes only the attempt. Run 3 changes only the job compared with the saved pair. Both workers stop early. Only runs 1 and 4 should pass the pair check. The program exits with status 0.
+3. Run `python3 -u attempt.py --reuse`. The retry calls itself `41/1` again. The test exits with status 1. Even an exact match now credits the wrong attempt. Give each attempt a fresh identity that survives a restart and repeat step 2.
+
+Compare the [recorded output](attempt-output.txt) with your prediction. The test compares the file with the worker’s independently checked exit status and log. It uses local shell processes running one at a time. A printer could finish printing before the worker records anything. To investigate a duplicate label, you would also need evidence from the printer. Docker Engine behavior remains a separate check.
 
 ## Transfer
 
