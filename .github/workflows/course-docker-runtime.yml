@@ -1,0 +1,32 @@
+# Disposable test only. No schedules, secrets, deployments or remote control.
+name: Course Docker runtime evidence
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/docker-runtime-20261225
+    paths:
+      - labs/docker-runtime/verify.py
+      - .github/workflows/course-docker-runtime.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run Docker exercise
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u labs/docker-runtime/verify.py 2>&1 | tee docker-course-evidence.txt
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-course-evidence
+          path: docker-course-evidence.txt
+          retention-days: 7
