@@ -1,0 +1,132 @@
+PostgreSQL connection-pool cancellation drill | 25 December 2026
+Actual local TCP run on PostgreSQL 17.6; Python 3.12.16; Psycopg 3.2.13; psycopg_pool 3.2.6.
+One separate lock holder and observer; two pooled connections.
+Each heading records the actual command arguments and exit status; DSN omitted.
+For mutant failures, keep the exact final exception but omit the traceback path.
+
+python pool_cancel.py "$LAB_DSN" --rounds 3 | exit 0
+PostgreSQL 170006; Psycopg 3.2.13; psycopg_pool 3.2.6; pool size=2
+Round 1/3
+  pid=39 ('active', 'Lock', 'advisory') blockers=[33, 40]
+  pid=40 ('active', 'Lock', 'advisory') blockers=[33]
+  pool_available=0 requests_waiting=2
+  cancelled pid=39: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=2; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=2; lease held
+  returned A before newcomer deadlines
+  new-1: pid=39 result=east acquisition=10.1ms query=0.8ms
+  new-2: pid=39 result=east acquisition=10.8ms query=0.6ms
+  requests_errors_delta=0
+  cancelled pid=40: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+Round 2/3
+  pid=40 ('active', 'Lock', 'advisory') blockers=[33]
+  pid=39 ('active', 'Lock', 'advisory') blockers=[33, 40]
+  pool_available=0 requests_waiting=2
+  cancelled pid=40: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=2; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=2; lease held
+  returned A before newcomer deadlines
+  new-1: pid=40 result=east acquisition=14.2ms query=1.5ms
+  new-2: pid=40 result=east acquisition=14.9ms query=2.4ms
+  requests_errors_delta=0
+  cancelled pid=39: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+Round 3/3
+  pid=39 ('active', 'Lock', 'advisory') blockers=[33]
+  pid=40 ('active', 'Lock', 'advisory') blockers=[33, 39]
+  pool_available=0 requests_waiting=2
+  cancelled pid=39: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=2; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=2; lease held
+  returned A before newcomer deadlines
+  new-1: pid=39 result=east acquisition=15.2ms query=1.0ms
+  new-2: pid=39 result=east acquisition=16.3ms query=0.7ms
+  requests_errors_delta=0
+  cancelled pid=40: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+PASS: 6 queued reads completed on the original backends
+
+python pool_cancel.py "$LAB_DSN" --rounds 2 --newcomers 4 | exit 0
+PostgreSQL 170006; Psycopg 3.2.13; psycopg_pool 3.2.6; pool size=2
+Round 1/2
+  pid=67 ('active', 'Lock', 'advisory') blockers=[61]
+  pid=68 ('active', 'Lock', 'advisory') blockers=[61, 67]
+  pool_available=0 requests_waiting=4
+  cancelled pid=67: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=4; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=4; lease held
+  returned A before newcomer deadlines
+  new-1: pid=67 result=east acquisition=19.6ms query=0.9ms
+  new-2: pid=67 result=east acquisition=20.3ms query=0.6ms
+  new-3: pid=67 result=east acquisition=19.6ms query=0.3ms
+  new-4: pid=67 result=east acquisition=20.0ms query=0.2ms
+  requests_errors_delta=0
+  cancelled pid=68: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+Round 2/2
+  pid=68 ('active', 'Lock', 'advisory') blockers=[61]
+  pid=67 ('active', 'Lock', 'advisory') blockers=[61, 68]
+  pool_available=0 requests_waiting=4
+  cancelled pid=68: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=4; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=4; lease held
+  returned A before newcomer deadlines
+  new-1: pid=68 result=east acquisition=13.8ms query=3.8ms
+  new-2: pid=68 result=east acquisition=17.9ms query=1.7ms
+  new-3: pid=68 result=east acquisition=19.7ms query=0.5ms
+  new-4: pid=68 result=east acquisition=19.5ms query=1.5ms
+  requests_errors_delta=0
+  cancelled pid=67: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+PASS: 8 queued reads completed on the original backends
+
+python pool_cancel.py "$LAB_DSN" --rounds 2 --mutate retain-lease | exit 1
+PostgreSQL 170006; Psycopg 3.2.13; psycopg_pool 3.2.6; pool size=2
+Round 1/2
+  pid=94 ('active', 'Lock', 'advisory') blockers=[87]
+  pid=93 ('active', 'Lock', 'advisory') blockers=[87, 94]
+  pool_available=0 requests_waiting=2
+  cancelled pid=94: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=2; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=2; lease held
+  MUTATION: keep A checked out until newcomers expire
+  new-1: PoolTimeout acquisition=5004.9ms sql=not-started
+  new-2: PoolTimeout acquisition=5004.9ms sql=not-started
+  requests_errors_delta=2
+  cancelled pid=93: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+Round 2/2
+  pid=93 ('active', 'Lock', 'advisory') blockers=[87]
+  pid=94 ('active', 'Lock', 'advisory') blockers=[87, 93]
+  pool_available=0 requests_waiting=2
+  cancelled pid=93: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=2; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=2; lease held
+  MUTATION: keep A checked out until newcomers expire
+  new-1: PoolTimeout acquisition=5001.2ms sql=not-started
+  new-2: PoolTimeout acquisition=5000.4ms sql=not-started
+  requests_errors_delta=2
+  cancelled pid=94: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+RuntimeError: ACCEPTANCE FAILED: newcomers expired despite completed rollback
+
+python pool_cancel.py "$LAB_DSN" --rounds 1 --newcomers 4 --mutate retain-lease | exit 1
+PostgreSQL 170006; Psycopg 3.2.13; psycopg_pool 3.2.6; pool size=2
+Round 1/1
+  pid=117 ('active', 'Lock', 'advisory') blockers=[110, 116]
+  pid=116 ('active', 'Lock', 'advisory') blockers=[110]
+  pool_available=0 requests_waiting=4
+  cancelled pid=117: SQLSTATE 57014, idle in transaction (aborted)
+  after cancel: available=0 waiting=4; B still waits; observer reads east
+  after rollback: backend idle; available=0 waiting=4; lease held
+  MUTATION: keep A checked out until newcomers expire
+  new-1: PoolTimeout acquisition=5000.7ms sql=not-started
+  new-2: PoolTimeout acquisition=5001.0ms sql=not-started
+  new-3: PoolTimeout acquisition=5000.1ms sql=not-started
+  new-4: PoolTimeout acquisition=5030.6ms sql=not-started
+  requests_errors_delta=4
+  cancelled pid=116: SQLSTATE 57014, idle in transaction (aborted)
+  recovery: both original backends usable; available=2, waiting=0
+RuntimeError: ACCEPTANCE FAILED: newcomers expired despite completed rollback
+

@@ -116,3 +116,34 @@ test('fenced billing follows the live rebuild without replacing previous practic
   await expect(done).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test('pool cancellation separates SQL failure from checkout and retains practice progress', async ({page}) => {
+  const title = 'Why do new reads time out after an old SQL query is cancelled?';
+  await page.goto('/course/system-design/chapter-choosing-boundaries-that-hold-during-overload.html#lesson-3');
+  const previous = page.locator('section[aria-labelledby="lesson-3"] input[data-practice-item]');
+  await previous.check();
+  await page.getByRole('link', {name:title, exact:true}).click();
+  await expect(page).toHaveURL(/#lesson-4$/);
+  const section = page.getByRole('region', {name:title});
+  const done = section.getByRole('checkbox');
+  await expect(done).not.toBeChecked();
+  const link = section.getByRole('link', {name:'pool cancellation experiment'});
+  const guide = await page.request.get(await link.getAttribute('href'));
+  expect(guide.ok()).toBeTruthy();
+  expect(await guide.text()).toContain('--mutate retain-lease');
+  const program = section.getByRole('link', {name:'Python program'});
+  const code = await page.request.get(await program.getAttribute('href'));
+  expect(code.ok()).toBeTruthy();
+  expect(await code.text()).toContain('ConnectionPool');
+  await section.getByText('Hint 1', {exact:true}).click();
+  await expect(section.getByText(/idle database session can still be borrowed/)).toBeVisible();
+  await section.getByText('Compare your answer', {exact:true}).click();
+  await expect(section.getByText(/Zero connections are free after either cancellation or rollback/)).toBeVisible();
+  await section.getByText('Check your reasoning', {exact:true}).click();
+  await expect(section.getByText(/all four readers time out without starting SQL/)).toBeVisible();
+  await done.check();
+  await page.reload();
+  await expect(previous).toBeChecked();
+  await expect(done).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

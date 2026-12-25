@@ -299,3 +299,44 @@ normal, mutant and old-first runs all reached the expected verdict and
 all six blocking checks passed. The seven-run evidence is recorded via
 the same link. All three new-lesson browser tests passed again after the
 runner/guide update (3/3).
+
+## 25 December 2026 · A cancelled command is not a returned connection
+
+Based on main `dde1c01`. Added one lesson to *Choosing boundaries that
+hold during overload*: [Why do new reads time out after an old SQL query
+is cancelled?](https://pachulski.dev/course/system-design/chapter-choosing-boundaries-that-hold-during-overload.html#lesson-4).
+The earlier three lesson titles, URLs and progress keys are unchanged.
+The new lesson predicts the pool queue before showing the repair, gives
+two hints, and changes the burst from two to four readers for transfer.
+Read the [local experiment](../../labs/read-path/pool-cancel.md) and
+[actual captured trace](../../labs/read-path/pool-cancel-evidence.txt).
+
+- PostgreSQL 17.6 over TCP, Python 3.12.16, Psycopg 3.2.13 and
+  psycopg_pool 3.2.6. Two reused pooled sessions, one holder, one observer.
+- Final runner: three normal two-reader rounds, two normal four-reader
+  rounds, two deliberately broken two-reader rounds and one broken
+  four-reader round. Fourteen newcomer successes on the returned
+  original session; eight acquisition timeouts before SQL in the two
+  nonzero mutant runs. All eight rounds show lock waits, SQLSTATE 57014
+  and zero available connections after rollback, with both original
+  sessions usable again at the end. Actual client interval samples and
+  commands retained; no production performance claim.
+- Strict fresh learner **9/10**, correctly predicted all outcomes and
+  transfer; clarified checkout, SQLSTATE, broken variant and the checked
+  acceptance condition. Independent expert **9/10**, no correctness
+  blockers; added the explicit zero-available assertion after rollback,
+  bounded observation of B and a more precise fallback-timeout comment.
+  Repeated every schedule and added the four-reader mutant evidence.
+- Build, course lint/check, design, automation, brand, learning and
+  site links passed (349 pages, 149 exported practice topics). All
+  15 practice-chapter browser cases passed across desktop and both
+  mobile Chromium profiles, including previous and new progress.
+  This is targeted verification, not a completed full-suite claim.
+- Next: a real HTTP service with independent client deadlines,
+  cancellation propagation, production driver/pool trace correlation
+  under sustained representative load and network-failure handling.
+  Docker Engine and AOSP device evidence remain open: this environment
+  has no Docker binary/socket, Linux capabilities or cgroup mount.
+  See [six-area skills map](../PROFESSIONAL-SKILLS.md) and
+  [coverage](../COVERAGE.md). Root coordination files were read, not
+  rewritten; this note is the next-session handoff.
