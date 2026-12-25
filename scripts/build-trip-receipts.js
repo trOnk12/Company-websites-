@@ -23,7 +23,7 @@ module.exports = function tripPage() {
     title:'Was this trip saved once? An interactive MCP debugging exercise · Mateusz Pachulski',
     description:'A phone times out while saving a trip. Check six replies from an MCP tool, spot two client bugs and try the case where even a matching ID can mislead you.',
     image:SITE+'/labs/trip-receipts/og.png',imageAlt:'An MCP request for cedar receives a reply for ash with a count of 1.',
-    portalHeader:render('site-header','menu',{base:'../../'}),styles:['tickets.css'],script:'receipts.js',
+    portalHeader:render('site-header','menu',{base:'../../'}),styles:['tickets.css?v=2'],script:'receipts.js?v=2',
     body:`    <article class="wrap trips">
   <header class="intro">
     <p class="kicker">${route} MCP debugging lab</p>
@@ -51,7 +51,13 @@ module.exports = function tripPage() {
     <div id="finish" hidden>
       <h2 id="result" tabindex="-1">Six trips checked</h2>
       <p>The first client gave two wrong counts. The checked client kept the three reliable counts, including a real zero. It returned “unknown” for the other three.</p>
-      ${action('Play again')}
+      <div id="recap"></div>
+      <div id="follow">
+        ${render('action','primary',{text:'Find the missing 7 km drive →',href:'../missing-trip/?utm_source=lab&utm_campaign=rides-lab1'})}
+        <a href="#twist-title">Try a stale receipt</a>
+        <a href="../../learning/one-tap-two-trips.html#the-gap">How did 7 km become 14 km?</a>
+      </div>
+      <div id="again">${action('Play again')}</div>
     </div>
   </div>
   <noscript><p>Read the six receipts below. For each one, decide what the agent can know before looking at the database.</p></noscript>
@@ -69,7 +75,7 @@ return row.count</code></pre>
     </div>
     <section class="twist" aria-labelledby="twist-title">
       <p class="kicker">${route} One more test</p>
-      <h2 id="twist-title">Same ID. Can it still be wrong?</h2>
+      <h2 id="twist-title" tabindex="-1">Same ID. Can it still be wrong?</h2>
       <p>A separate SQLite test starts with one saved copy of <code>cedar</code>. We cache the reply, then save the trip again.</p>
       <div id="snapshot" hidden>
         <div class="versions"><span>Receipt <b>cedar · v1</b></span><span>Database <b id="version">cedar · v1</b></span></div>

@@ -1,0 +1,128 @@
+{
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "expected": [
+    {
+      "time": "08:00",
+      "km": 7
+    },
+    {
+      "time": "18:00",
+      "km": 7
+    }
+  ],
+  "cases": [
+    {
+      "keys": "ABB",
+      "accepted": [
+        true,
+        true,
+        false
+      ],
+      "rows": [
+        {
+          "op": "A",
+          "time": "08:00",
+          "km": 7
+        },
+        {
+          "op": "B",
+          "time": "08:00",
+          "km": 7
+        }
+      ],
+      "km": 14,
+      "aggregate": true,
+      "exact": false,
+      "guarded": [
+        "inserted",
+        "inserted",
+        "conflict"
+      ]
+    },
+    {
+      "keys": "AAB",
+      "accepted": [
+        true,
+        false,
+        true
+      ],
+      "rows": [
+        {
+          "op": "A",
+          "time": "08:00",
+          "km": 7
+        },
+        {
+          "op": "B",
+          "time": "18:00",
+          "km": 7
+        }
+      ],
+      "km": 14,
+      "aggregate": true,
+      "exact": true,
+      "guarded": [
+        "inserted",
+        "replay",
+        "inserted"
+      ]
+    },
+    {
+      "keys": "AAA",
+      "accepted": [
+        true,
+        false,
+        false
+      ],
+      "rows": [
+        {
+          "op": "A",
+          "time": "08:00",
+          "km": 7
+        }
+      ],
+      "km": 7,
+      "aggregate": false,
+      "exact": false,
+      "guarded": [
+        "inserted",
+        "replay",
+        "conflict"
+      ]
+    },
+    {
+      "keys": "ABC",
+      "accepted": [
+        true,
+        true,
+        true
+      ],
+      "rows": [
+        {
+          "op": "A",
+          "time": "08:00",
+          "km": 7
+        },
+        {
+          "op": "B",
+          "time": "08:00",
+          "km": 7
+        },
+        {
+          "op": "C",
+          "time": "18:00",
+          "km": 7
+        }
+      ],
+      "km": 21,
+      "aggregate": false,
+      "exact": false,
+      "guarded": [
+        "inserted",
+        "inserted",
+        "inserted"
+      ]
+    }
+  ]
+}

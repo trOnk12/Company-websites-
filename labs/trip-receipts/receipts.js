@@ -4,7 +4,7 @@
   const trips = JSON.parse(get('play').dataset.cases);
   const choices = [...document.querySelectorAll('.options button')];
   const next = get('advance').querySelector('button');
-  const restart = get('finish').querySelector('button');
+  const restart = get('again').querySelector('button');
   const save = get('change').querySelector('button');
   const track = [...document.querySelectorAll('.track i')];
   const params = new URLSearchParams(location.search);
@@ -32,7 +32,12 @@
   document.querySelectorAll('.sources a:not(#quiet)').forEach(link => link.addEventListener('click', () =>
     count(link.hostname === 'github.com' ? 'source' : 'article')));
   document.querySelector('a[download]').addEventListener('click', () => count('python'));
+  const follow = get('follow').querySelectorAll('a');
+  if (params.get('analytics') === 'off') follow[0].href = '../missing-trip/?analytics=off';
+  follow[0].addEventListener('click',()=>count('next'));
+  follow[2].addEventListener('click',()=>count('retry-article'));
   let n = 0, right = 0, locked = false;
+  const missed = [];
   const word = v => v === null ? 'Unknown' : String(v);
   function paint(move) {
     const d = trips[n];
@@ -50,7 +55,7 @@
     get('decision').hidden = false;
     choices.forEach(b=>{b.removeAttribute('aria-disabled'); b.tabIndex=0; b.className='button'});
     locked=false;
-    if(move) get('question').focus();
+    if(move) get('question').focus({preventScroll:true});
   }
   const reasons = {
     cedar:'The reply counts ash. The first client silently replaced ash with cedar. Only a separate database query showed two copies of cedar.',
@@ -67,6 +72,7 @@
     const d=trips[n], expected=word(d.after);
     const ok = b.textContent===expected;
     if(ok) right++;
+    else missed.push(d.id);
     choices.forEach(x=>{
       x.setAttribute('aria-disabled','true');
       x.tabIndex=-1;
@@ -85,24 +91,39 @@
     next.textContent = n===trips.length-1 ? 'See results →':'Next trip →';
     get('step').hidden=false;
     if(n===trips.length-1) count('finish');
-    if (next.getBoundingClientRect().bottom > innerHeight-8 && innerHeight >= 610) next.scrollIntoView({block:'end'});
+    const top=msg.getBoundingClientRect().top, bottom=next.getBoundingClientRect().bottom;
+    if(bottom>innerHeight-8 || top<0) {
+      if(bottom-top>innerHeight-32) msg.scrollIntoView({block:'start'});
+      else next.scrollIntoView({block:'end'});
+    }
   }));
   next.addEventListener('click',()=>{
     if(!locked) return;
     if(n===trips.length-1) {
       get('finish').hidden=false;
       get('result').textContent=right+' of '+trips.length+' correct';
-      get('result').focus();
-      get('replay').querySelector('details').open=true;
+      const recap=get('recap');
+      recap.textContent=missed.length
+        ? 'Check '+missed.join(', ')+'. '+reasons[missed[0]]
+        : 'You caught both traps. Now try a report where the total is right, but a whole trip is missing.';
+      if (missed.length>1) {
+        const review=document.createElement('a');
+        review.href='#replay';
+        review.textContent='Review all six replies';
+        review.addEventListener('click',()=>{get('replay').querySelector('details').open=true;});
+        recap.append(' ',review);
+      }
+      get('result').focus({preventScroll:true});
       get('finish').scrollIntoView({block:'start'});
     } else {
       n++;
       paint(true);
-      get('play').scrollIntoView({block:'nearest'});
+      get('play').scrollIntoView({block:'start'});
     }
   });
   restart.addEventListener('click',()=>{
     n=right=0;
+    missed.length=0;
     get('replay').querySelector('details').open=false;
     paint(true);
     get('play').scrollIntoView({block:'start'});

@@ -120,6 +120,8 @@ api.send(pending.key, pending.km)</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>This is a design sketch. Move <code>newKey()</code> inside the worker and the next attempt can look like Hill. A genuinely new trip needs a new key even if the distance is also 7 km.</p>
 <p>On the server, tie the key to the authenticated account and record it together with the change in one transaction. Reuse the saved result when the same action returns. Reject a different payload under the old key. The toy server exercises only the one-account, fixed-payload case. Ktor can decide when to retry. The client and server still have to agree on what counts as the same action.</p>
+<h3>Can the total be right while a trip is missing?</h3>
+<p><a href="/labs/missing-trip/">Inspect a 14 km report</a>. A second SQLite experiment adds a real drive home. The report passes both checks, two trips and 14 km. Open the saved rows and change one letter in the retry sequence to recover the drive home in a fresh run.</p>
 <h3>Run it yourself</h3>
 <p>In a fresh folder, copy the three <code>.cjs</code> files from the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/mobile-retry">experiment directory</a>. With Node 24, run the following.</p>
 <div class="code-snippet" data-code-snippet>

@@ -109,6 +109,10 @@ This is a design sketch. Move `newKey()` inside the worker and the next attempt 
 
 On the server, tie the key to the authenticated account and record it together with the change in one transaction. Reuse the saved result when the same action returns. Reject a different payload under the old key. The toy server exercises only the one-account, fixed-payload case. Ktor can decide when to retry. The client and server still have to agree on what counts as the same action.
 
+### Can the total be right while a trip is missing?
+
+[Inspect a 14 km report](https://pachulski.dev/labs/missing-trip/). A second SQLite experiment adds a real drive home. The report passes both checks, two trips and 14 km. Open the saved rows and change one letter in the retry sequence to recover the drive home in a fresh run.
+
 ### Run it yourself
 
 In a fresh folder, copy the three `.cjs` files from the [experiment directory](https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/mobile-retry). With Node 24, run the following.

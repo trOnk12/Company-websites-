@@ -31,6 +31,10 @@ When to retry matters too. If the server is struggling and every client retries 
 
 Posting a cheque with a reference number written on it. If you're not sure it arrived, you send another with the same number. The bank sees the number, recognises the duplicate, and cashes only one.
 
+## Try it
+
+[Find the missing trip](https://pachulski.dev/labs/missing-trip/). You drove 7 km to work and 7 km home. The app shows two trips and 14 km. Check the times in the saved rows, then change the keys to keep each trip exactly once.
+
 ## Check yourself
 
 - `POST /payments` timed out. You retry with a new idempotency key. What can happen?::*The user may be charged twice, since the server sees two different requests||Nothing bad: the server recognises the retry because it's the same payment >> The server recognises retries by the key; a new key looks like a new payment. >> s3||The retry fails, because the server rejects repeated amounts >> Servers don't match by amount; only the key marks a retry. >> s3::Same action, same key.

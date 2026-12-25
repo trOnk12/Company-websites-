@@ -25,8 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css">
-  <link rel="stylesheet" href="tickets.css">
-  <script src="receipts.js" defer></script>
+  <link rel="stylesheet" href="tickets.css?v=2">
+  <script src="receipts.js?v=2" defer></script>
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -80,7 +80,13 @@
     <div id="finish" hidden>
       <h2 id="result" tabindex="-1">Six trips checked</h2>
       <p>The first client gave two wrong counts. The checked client kept the three reliable counts, including a real zero. It returned “unknown” for the other three.</p>
-      <button type="button" class="button" data-ui="action" data-variant="secondary">Play again</button>
+      <div id="recap"></div>
+      <div id="follow">
+        <a class="button primary" data-ui="action" data-variant="primary" href="../missing-trip/?utm_source=lab&amp;utm_campaign=rides-lab1">Find the missing 7 km drive →</a>
+        <a href="#twist-title">Try a stale receipt</a>
+        <a href="../../learning/one-tap-two-trips.html#the-gap">How did 7 km become 14 km?</a>
+      </div>
+      <div id="again"><button type="button" class="button" data-ui="action" data-variant="secondary">Play again</button></div>
     </div>
   </div>
   <noscript><p>Read the six receipts below. For each one, decide what the agent can know before looking at the database.</p></noscript>
@@ -103,7 +109,7 @@ return row.count</code></pre>
     </div>
     <section class="twist" aria-labelledby="twist-title">
       <p class="kicker"><svg aria-hidden="true" width="46" height="22" viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17h7q3 0 6-4l4-5q2-3 6-3h8"/><circle cx="5" cy="17" r="3.3"/><circle cx="41" cy="5" r="3.3"/></svg> One more test</p>
-      <h2 id="twist-title">Same ID. Can it still be wrong?</h2>
+      <h2 id="twist-title" tabindex="-1">Same ID. Can it still be wrong?</h2>
       <p>A separate SQLite test starts with one saved copy of <code>cedar</code>. We cache the reply, then save the trip again.</p>
       <div id="snapshot" hidden>
         <div class="versions"><span>Receipt <b>cedar · v1</b></span><span>Database <b id="version">cedar · v1</b></span></div>

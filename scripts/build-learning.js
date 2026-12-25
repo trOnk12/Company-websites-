@@ -338,6 +338,7 @@ function sitemap(cards) {
       'parking-design/cases.html',
       'tls-pinning/',
       'trip-receipts/',
+      'missing-trip/',
     ].map(route => ({ loc: `${SITE}/labs/${route}`, freq: 'monthly', prio: '0.7' })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -413,6 +414,8 @@ function build() {
   out.set(path.join(ROOT, 'sitemap.xml'), sitemap(sorted));
   const trips = require('./build-trip-receipts')().replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-trip-receipts.js. Edit the generator.');
   out.set(path.join(ROOT, 'labs/trip-receipts/index.html'), trips);
+  const missing = require('./build-missing-trip')().replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-missing-trip.js. Edit the generator.');
+  out.set(path.join(ROOT, 'labs/missing-trip/index.html'), missing);
   return out;
 }
 
@@ -433,7 +436,7 @@ function main() {
       [...changed, ...stale].forEach(f => console.error(`  ${path.relative(ROOT, f)}`));
       process.exit(1);
     }
-    console.log(`learning/ is up to date (${out.size - 4} cards).`);
+    console.log(`learning/ is up to date (${out.size - 5} cards).`);
     return;
   }
   fs.mkdirSync(OUT, { recursive: true });
@@ -442,7 +445,7 @@ function main() {
     fs.writeFileSync(f, html);
   }
   for (const f of stale) fs.unlinkSync(f);
-  console.log(`Built ${out.size - 4} cards into learning/.`);
+  console.log(`Built ${out.size - 5} cards into learning/.`);
 }
 
 module.exports = { build, SRC, ROOT, SITE, GOATCOUNTER, parseFrontmatter, parseBody, renderBlocks, inline, esc, page, privateTerms, TICKET_KEY, NOT_TICKETS };
