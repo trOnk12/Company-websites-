@@ -1,0 +1,73 @@
+<!-- label: Which bookmarks reach the phone after the list changes? -->
+<label class="diagram-choice">While offline
+<select data-compare-step="3"><option value="original">Move 7 and delete 6</option><option value="changed">Keep 7 at 10:00, delete 6</option></select></label>
+<svg class="design-figure" viewBox="0 0 320 258" role="img" aria-labelledby="bookmarks-title">
+<title id="bookmarks-title">The server orders bookmarks by time. The phone keeps page one while the list changes.</title>
+<text class="d-b" x="68" y="23" text-anchor="middle">Server</text>
+<text class="d-b" x="249" y="23" text-anchor="middle">Phone</text>
+<g class="step upto-2">
+  <rect class="d-band" x="4" y="35" width="128" height="32" rx="4"/>
+  <rect class="d-band" x="4" y="73" width="128" height="32" rx="4"/>
+  <rect class="d-band" x="4" y="111" width="128" height="32" rx="4"/>
+  <rect class="d-band" x="4" y="149" width="128" height="32" rx="4"/>
+  <rect class="d-band" x="4" y="187" width="128" height="32" rx="4"/>
+  <g class="d-mi d-code" text-anchor="middle">
+    <text x="68" y="58">9 · 10:00</text><text x="68" y="96">8 · 10:00</text>
+    <text x="68" y="134">7 · 10:00</text><text x="68" y="172">6 · 09:00</text>
+    <text x="68" y="210">5 · 08:00</text>
+  </g>
+</g>
+<rect class="d-box" x="186" y="35" width="128" height="184" rx="17"/>
+<g class="step only-1">
+  <text class="d-t" x="250" y="134" text-anchor="middle">Empty</text>
+</g>
+<g class="step s2">
+  <rect class="d-hl" x="196" y="48" width="108" height="54" rx="6"/>
+  <text class="d-a" x="250" y="68" text-anchor="middle">Page 1</text>
+  <text class="d-b" x="250" y="92" text-anchor="middle">9, 8</text>
+  <path class="d-dash" d="M197,111 H303"/>
+  <text class="d-t" x="250" y="139" text-anchor="middle">Page 2</text>
+  <text class="d-a" x="160" y="247" text-anchor="middle">Resume after 8 at 10:00</text>
+</g>
+<g class="step s2 hide-4"><text class="d-b" x="250" y="163" text-anchor="middle">?</text></g>
+<g class="step only-2">
+  <x-arrow tone="acc" d="M136,52 H180"/>
+  <x-arrow tone="acc" d="M136,90 H180"/>
+  <path class="d-acc" d="M4,108 H132"/>
+</g>
+<g class="step s3">
+  <rect class="d-band" x="4" y="35" width="128" height="32" rx="4"/>
+  <rect class="d-band" x="4" y="73" width="128" height="32" rx="4"/>
+  <rect class="d-band" x="4" y="111" width="128" height="32" rx="4"/>
+  <rect class="d-band" x="4" y="149" width="128" height="32" rx="4"/>
+  <g class="original-outcome">
+    <rect class="d-bad" x="4" y="35" width="128" height="32" rx="4"/>
+    <g class="d-mi d-code" text-anchor="middle">
+      <text x="68" y="58">7 · 11:00</text><text x="68" y="96">9 · 10:00</text>
+      <text x="68" y="134">8 · 10:00</text>
+    </g>
+    <path class="d-acc" d="M4,146 H146"/>
+  </g>
+  <g class="changed-outcome">
+    <g class="d-mi d-code" text-anchor="middle">
+      <text x="68" y="58">9 · 10:00</text><text x="68" y="96">8 · 10:00</text>
+      <text x="68" y="134">7 · 10:00</text>
+    </g>
+    <path class="d-acc" d="M4,108 H146"/>
+  </g>
+  <text class="d-mi d-code" x="68" y="172" text-anchor="middle">5 · 08:00</text>
+  <text class="d-r" x="68" y="211" text-anchor="middle">6 deleted</text>
+</g>
+<g class="step s4">
+  <x-arrow class="changed-outcome" tone="acc" d="M136,127 L181,148"/>
+  <x-arrow tone="acc" d="M136,165 H181"/>
+  <text class="d-b" x="250" y="163" text-anchor="middle"><tspan class="original-outcome">5</tspan><tspan class="changed-outcome">7, 5</tspan></text>
+  <text class="d-a" x="250" y="202" text-anchor="middle"><tspan class="original-outcome">3 saved</tspan><tspan class="changed-outcome">4 saved</tspan></text>
+</g>
+</svg>
+<ol class="caps">
+<li><p>Read the left column as bookmark number and time. Newer bookmarks come first. At 10:00, the larger number wins the tie. Which two go to the phone first?</p></li>
+<li><p>The phone keeps 9 and 8. The line under 8 marks where to resume. The phone goes offline.</p></li>
+<li><p><span class="original-outcome">Someone moves 7 to 11:00 and deletes 6.</span><span class="changed-outcome">This time 7 stays at 10:00 and only 6 disappears.</span> The phone asks for up to two bookmarks below the line. Predict the reply.</p></li>
+<li><p><span class="original-outcome">Only 5 is below the line. The phone has three bookmarks. Change the menu above to leave 7 at 10:00.</span><span class="changed-outcome">Both 7 and 5 are below the line. The phone now has four bookmarks. What would let it recover 6?</span></p></li>
+</ol>

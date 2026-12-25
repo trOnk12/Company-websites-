@@ -1,5 +1,13 @@
 # Course engineering handoff
 
+## 26 December 2026 · Five bookmarks, three places to look
+
+Started at `4b1bd77` and integrated the independent website update `6c25361` without replacing its files. The preceding `e10fa08` release had 15 public resources verified byte for byte. The new [chapter](../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html) is also reachable from [system design 05](system-design/05-history.md) and [the findings page](../measured/findings/index.html#missing-bookmarks). The [review](backend-ops/REVIEW.md) records independent reviews, local evidence and failure commands. The [professional map](PROFESSIONAL-SKILLS.md) retains work requiring a device, live infrastructure or a production workload.
+
+For the next run, start with file 42 and interrupt the client after receiving only part of page two. Find out which position can safely survive. On Android verify that the remote key and items share a Room transaction and test a real process restart. Keep the existing exercise keys and the earlier seven lesson anchors. The synthetic identities used in the Python run are a data access check only.
+
+Verified all seven new keys against the earlier progress index. Removing those seven from the comparison leaves the original index identical. The browser run passed 1,413 tests with three viewport-specific skips. After integrating the parallel change, 75 targeted tests of its articles, attribution and interactive examples passed. The static checks covered 353 pages and 165 exported exercises. The three recorded failure commands returned status 1 and the three repaired checks returned 0.
+
 ## 25 December 2026 · Could the comparison be backwards?
 
 Based on `bf5fd0d`. The previous Docker update passed 63 browser checks. GitHub Pages deployed it and all 11 selected public resources matched that revision byte for byte. The shell trace still needs a separate Docker Engine run.

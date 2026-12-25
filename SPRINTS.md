@@ -13,6 +13,12 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 26 December 2026 · One incomplete download, three diagnoses
+
+- [x] Add seven linked [practice lessons](_course/backend-ops/REVIEW.md) with two interactive diagrams and 20 SQL runs. Preserve existing course and practice keys.
+- [x] Reproduce the missing rows in SQLite, across an HTTP server restart and after a client exits while saving a page. Show that the tests reject all three deliberately broken versions.
+- [ ] Repeat on an Android device with Room and process restoration. Verify behavior during an interrupted response and when an export expires between two requests.
+
 ## 21 December 2026 · A live Kafka peer and a shared bill
 
 - [x] Run a real two-member group on Kafka 4.1.1. B handles E8 while A is alive, then B takes over after A stops.

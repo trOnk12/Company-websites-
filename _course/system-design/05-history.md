@@ -127,7 +127,9 @@ UPDATE history SET started = 101 WHERE id = 7;
 
 Page one was already delivered. Session 7 now moves above its saved boundary. The cursor query returns no rows, so Ada misses 7 during this walk.
 
-Use ordering fields that do not change after creation. If the product requires an exact export of all rows that existed at one instant, a moving-list cursor is the wrong promise; create a fixed snapshot—a stored view of the rows as they existed at one moment—and define how long it lives.
+Choose a position that stays fixed if the product allows it. Even then a record can be deleted. For an export of the original list, the service needs a **snapshot**, a view of all the rows at one moment.
+
+[Try a download that loses two bookmarks](https://pachulski.dev/course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html). Change what happens while the phone is offline. Then run the Python experiment to check whether a list of IDs brings back the original titles after both connections close.
 
 ## Go deeper: Can the database find the right page with less work?
 

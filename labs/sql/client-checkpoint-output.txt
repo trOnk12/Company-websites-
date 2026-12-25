@@ -1,0 +1,26 @@
+$ python3 -u labs/sql/client_checkpoint.py
+Python 3.12.16, SQLite 3.55.0, export 42
+Expected split save, exit before rows (early commit = True)
+  Child sees position 4 before inserting 7 and 6. Exiting.
+  Reopened (4, [(1, 9), (2, 8)]), requested after [4], final (None, [(1, 9), (2, 8), (5, 5)])
+Expected atomic save, exit before rows (early commit = False)
+  Child sees position 4 before inserting 7 and 6. Exiting.
+  Reopened (2, [(1, 9), (2, 8)]), requested after [2, 4], final (None, [(1, 9), (2, 8), (3, 7), (4, 6), (5, 5)])
+Expected atomic save, exit after commit (early commit = False)
+  Child committed position 4 together with 7 and 6. Exiting.
+  Reopened (4, [(1, 9), (2, 8), (3, 7), (4, 6)]), requested after [4], final (None, [(1, 9), (2, 8), (3, 7), (4, 6), (5, 5)])
+PASS. The split save lost 7 and 6. Both atomic saves recovered all five pairs.
+Exit status 0
+
+$ python3 -u labs/sql/client_checkpoint.py --mutate split
+Python 3.12.16, SQLite 3.55.0, export 42
+Expected split save, exit before rows (early commit = True)
+  Child sees position 4 before inserting 7 and 6. Exiting.
+  Reopened (4, [(1, 9), (2, 8)]), requested after [4], final (None, [(1, 9), (2, 8), (5, 5)])
+Expected atomic save, exit before rows (early commit = True)
+  Child sees position 4 before inserting 7 and 6. Exiting.
+  Reopened (4, [(1, 9), (2, 8)]), requested after [4], final (None, [(1, 9), (2, 8), (5, 5)])
+FAIL final download
+  expected (None, [(1, 9), (2, 8), (3, 7), (4, 6), (5, 5)])
+  got      (None, [(1, 9), (2, 8), (5, 5)])
+Exit status 1

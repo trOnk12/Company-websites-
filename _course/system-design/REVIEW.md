@@ -1,5 +1,9 @@
 # Distributed system design review
 
+## 26 December 2026 · From cursor position to a repeatable download
+
+[History](05-history.md) now distinguishes an unchanged ordering key from a promise to export the original content. Follow the [bookmark exercise](../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html) to compare a live cursor, a frozen view, a persisted copy, an HTTP retry and a client restart. The two existing SQL programs, diagram, quiz and progress slug remain in place. The reviewer asked for a clear distinction between the browser replay and actually closing both database connections. The link now identifies the Python experiment. See [the review and evidence](../backend-ops/REVIEW.md).
+
 ## 25 December 2026 · Does a 504 release a map slot?
 
 Based on `185939f`. [Puzzle 19](19-map-deadline.md) extends the service in puzzle 18. The first 19 saved puzzle names are unchanged. The complete index matches the previous index with only `map-deadline` appended.

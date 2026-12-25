@@ -71,11 +71,18 @@ function vault(c, blocks) {
   const chapters = c.chapters || [];
   const chapterLinks = chapters.map((ch, i) => `[[Practice chapter ${i + 1}|${ch.title}]]`);
   chapters.forEach((ch, i) => {
-    const lessons = ch.lessons.flatMap(lesson => [
-      `## ${lesson.title}`, lesson.explanation, '### Worked example', lesson.example,
+    const lessons = ch.lessons.flatMap((lesson, number) => [
+      `## ${lesson.title}`, lesson.explanation,
+      '### Worked example', lesson.example,
       ...(lesson.sql ? ['```sql\n' + lesson.sql + '\n```'] : []),
       ...(lesson.queries || []).map(v => '#### ' + v.label + '\n\n```sql\n' + v.sql + '\n```'),
       '### Try it', lesson.exercise,
+      ...(lesson.diagram ? [
+        `[Open the interactive diagram](${url(c)}${ch.slug}.html#lesson-${number + 1})`,
+        lesson.prediction.question, lesson.prediction.options.map(option => '- ' + option).join('\n'),
+        `> [!success]- Check your prediction\n> ${lesson.prediction.why}` +
+          (lesson.prediction.changed ? `\n>\n> ${lesson.prediction.changed.why}` : ''),
+      ] : []),
       ...(lesson.hints || []).map((hint, n) => `> [!hint]- Hint ${n + 1}\n> ${hint.replace(/\n/g, '\n> ')}`),
       '### Compare your answer', lesson.answer,
       ...(lesson.transfer ? ['### Change one thing', lesson.transfer.prompt,
@@ -83,7 +90,7 @@ function vault(c, blocks) {
       `[Source · ${lesson.sourceTitle}](${lesson.source})`
     ]);
     files.set(`${dir}/Practice chapter ${i + 1}.md`, [
-      `# ${ch.title}`, ...lessons, chapterLinks[i + 1] || '[[Final project]]', '[[Course map]]'
+      `# ${ch.title}`, ...(ch.intro ? [ch.intro] : []), ...lessons, chapterLinks[i + 1] || '[[Final project]]', '[[Course map]]'
     ].join('\n\n'));
   });
   files.set(`${dir}/Course map.md`, [

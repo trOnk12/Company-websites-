@@ -1,5 +1,25 @@
 # Backend operations review
 
+## 26 December 2026 · Five bookmarks, three different failures
+
+Based on `4b1bd77`, brought forward onto `6c25361` before publication. In [one chapter](../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html) the same final IDs 9, 8, 5 can follow a changed list, a lost reply or a split client transaction. The original task is to preserve one ordered download. A live list with different product requirements can legitimately show newer data.
+
+| Review | Draft | Changes |
+| --- | --- | --- |
+| Fresh Kotlin reader with no SQL assumed | 9, 9, 8, 8.5, 9, 9, 8.5 out of 10 in reading order | Explain time ties, the missing source row, what closing a connection loses, what an uncommitted reader can see, ascending order, account selection and the meaning of the final response. |
+| Pictures without the lesson | List 8 mobile and 9 desktop, retry 9 on both | Shorten the first question, show the saved count, limit diagram width, move the retry arrow to the boundary after 2 and fit the phone controls. |
+| Technical review | 8.5 for the first four, 9.5 for the HTTP and local save checks | Place the offline data before the prediction. Explain the controlled gap before page one. The HTTP run tests the very first page against a live title change. An empty page or a null next key cannot prove that every item arrived. |
+
+### Reproduce the evidence
+
+- [Changing list](../../labs/sql/feed-changes.md) uses two connections in WAL mode. After updating 7 and deleting 6, the next page is 5 on the new view and 7, 6 in the old one. A control keeps the time of 7 unchanged. Reopening the file exposes why even ordered IDs lose one row and a title.
+- [HTTP recording](../../labs/sql/download-restart-output.txt) checks that the old server has exited, the new one sees file 42, the first reply for page two is absent and the same retry returns 7 and 6. A second test account receives 404 with no row data. The test supplies fixed identities. It does not implement login.
+- [Client recording](../../labs/sql/client-checkpoint-output.txt) distinguishes an exit before the insert, an exit inside one uncommitted save and an exit after the final commit. A fresh connection checks both the saved position and the rows. The client uses fixed pages. The separate HTTP run uses a Python client on loopback.
+- The three normal programs exit 0. With `--mutate ids-only`, `--mutate advance` and `--mutate split`, respectively, each exits 1 on the intended assertion. Tested on Python 3.12.16 with SQLite 3.55.0 and Python 3.13.5 with SQLite 3.46.1. Each pair of versions ran each mode five times and once with Python optimization enabled. The linked text files capture the first environment.
+- [Browser checks](../../tests/bookmark-download.test.js) cover all 20 SQLite queries, both diagrams and their alternatives, wrong answers, progress after reload and the written route without site scripts. Mobile checks use Chromium emulation. The standalone ZIP includes both decision prompts and all SQL variants.
+
+Still open are real Android process restoration and Room, concurrent downloads, service authorization under account changes, export expiry, a partial response and PostgreSQL update/delete measurements under load.
+
 ## 25 December 2026 · What can one saved receipt prove?
 
 Base `8d9a318`. The [sixth Docker lesson](../../course/backend-ops/chapter-diagnose-a-running-docker-container.html#lesson-6) introduces an attempt only after the learner sees a retry inherit the right job number. A fresh reader scored the draft 9/10. The revision distinguishes an earlier recorded job from a new write, puts the request and file together in the results, and explains why accepting an interrupted attempt should make the test fail.

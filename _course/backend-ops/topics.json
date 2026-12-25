@@ -50,7 +50,7 @@
         "answer": "Time-first alone can find recent global rows immediately but must pass many rows for owner 1 when serving owner 99. Owner-first alone can go directly to owner 99 but does not put rows from all owners in one global time order. With both, PostgreSQL can choose the appropriate index. The latest global ID is either 1,000,000 or 1,000,010; owner 99's latest is always 10,000. The both-index layout stores one more secondary index than either single-index layout and must maintain more entries per insert. Check the actual plan rather than assuming PostgreSQL always chooses an index. The broken run gives the same correct IDs but fails the one-owner page-visit budget. This is a performance regression, not corruption.\n\nThe experiment uses short concurrent client bursts on one database and an artificial 99%/1% distribution. Starting calls together does not guarantee simultaneous execution on the database server. The measured times are sample observations, not a production latency (elapsed request time) guarantee. WAL (write-ahead log) is change data PostgreSQL records for recovery; its byte count for the additional insert statement is a separate measurement from index disk size. PostgreSQL can log whole changed pages as well as row and index changes, depending on when the last checkpoint (when modified pages are written to storage) occurred.",
         "transfer": {
           "prompt": "Imagine the product removes the global feed. All remaining reads select one owner. Which layout would you evaluate first? What evidence would you retain before dropping the time-first index?",
-          "answer": "Evaluate owner-first only. First verify that no other queries depend on global time order, that rare and common owner queries keep their correct result and acceptable latency under representative writes, and that enough storage and write work are saved. The fixed four-client experiment is a starting point, not evidence that every production query will behave the same way."
+          "answer": "Evaluate owner-first only. First verify that no other queries depend on global time order, that rare and common owner queries keep their correct result and acceptable latency under representative writes, and that enough storage and write work are saved. The fixed four-client experiment is a starting point, not evidence that every production query will behave the same way.\n\nWhat if a page arrives quickly but leaves out a bookmark? [Recover a five-bookmark download](https://pachulski.dev/course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html)."
         },
         "source": "https://www.postgresql.org/docs/17/indexes-intro.html",
         "sourceTitle": "PostgreSQL 17 · Indexes introduction"
@@ -366,6 +366,312 @@
             ]
           ]
         }
+      }
+    ]
+  },
+  {
+    "title": "Why did my phone download only three of five bookmarks?",
+    "intro": "You expected 9, 8, 7, 6, 5. You got 9, 8, 5. Reproduce three failures that leave the same file. Then use the evidence to decide which part of the app to fix.",
+    "lessons": [
+      {
+        "title": "Which bookmarks reach the phone?",
+        "explanation": "You tap “Download all” with five bookmarks in your account. The phone gets two, loses its connection and resumes a minute later. It says “Done”. You open the file and find three bookmarks.\n\nThe app promises all five as they were when the download began. Find the two missing bookmarks. Only one was deleted.",
+        "diagram": "bookmark-download",
+        "prediction": {
+          "step": 3,
+          "question": "What arrives on page 2?",
+          "options": [
+            "Only 5",
+            "7 and 5"
+          ],
+          "answer": 0,
+          "hint": "Find 8 on the server. Is 7 above or below the line?",
+          "why": "7 moved to 11:00, above 8. The phone has already passed that part of the list. Only 5 remains below 8.",
+          "bridge": "Keep the same position and try reading a different version of the list.",
+          "changed": {
+            "answer": 1,
+            "hint": "7 still has the same time as 8. Which number comes first when the times tie?",
+            "why": "If 7 stays at 10:00, it still follows 8. With 6 gone, the next two are 7 and 5."
+          }
+        },
+        "example": "The server is the computer that stores the list. It sends at most two bookmarks per request. Each has a unique number called an **ID**. The server puts newer bookmarks first. For equal times it puts the larger ID first. The first page contains 9 and 8. Both show 10:00. The phone saves the time and ID of the last one, `(10:00, 8)`. This saved position is called a **cursor**.",
+        "exercise": "Start with 9, 8, 7, 6, 5 in that order. While the phone is offline, someone corrects the time on 7 from 10:00 to 11:00 and deletes 6. Write down what is on the server and what is already on the phone. Draw a line after 8 on the server. Which IDs can the next page still deliver?",
+        "hints": [
+          "Moving 7 to 11:00 puts it above 9 and 8.",
+          "The phone only asks for records below its saved position. It keeps what it already downloaded."
+        ],
+        "answer": "The server now has 7, 9, 8, 5. The phone already has 9 and 8. Page two brings just 5. The downloaded file is 9, 8, 5.\n\n6 was deleted. 7 still exists. It crossed the line before the phone could read it. Retrying the same request against the same list can only return 5 again.",
+        "transfer": {
+          "prompt": "Keep 7 at 10:00 and delete 6. Predict the new second page before changing **While offline** above. Could this one change restore all five?",
+          "answer": "The list is 9, 8, 7, 5. The next page contains 7 and 5. That recovers one bookmark. To include 6 you need a record of what existed before it disappeared."
+        },
+        "source": "https://www.sqlite.org/rowvalue.html#scrolling_window_queries",
+        "sourceTitle": "SQLite · Scrolling through ordered rows"
+      },
+      {
+        "title": "Can the same cursor return a different page?",
+        "explanation": "The last bookmark on page one was 8. Its saved time was 10:00. Try its next request twice. First give it the current list. Then give it the list as it looked at the start. Leave the cursor alone.",
+        "example": "SQL is how we ask the database for rows. Here one row is one bookmark. `WITH` gives a small table the name `list`. Each pair under `VALUES` gives a bookmark ID and its time `t`. These are one person’s bookmarks on one day.\n\n`SELECT` picks the two columns to show. `WHERE` keeps earlier times and, at 10:00, IDs below 8. `ORDER BY` puts later times first, then larger IDs first. `DESC` means largest first. `LIMIT 2` stops after two matches.\n\nThe first query uses the changed list. Compare the times before comparing IDs. Find the row for 7. Will it pass the test? Tap **Run SQL**.",
+        "sql": "WITH list(id,t) AS (\n VALUES (7,'11:00'),\n (9,'10:00'),(8,'10:00'),\n (5,'08:00')\n)\nSELECT id,t FROM list\nWHERE (t,id)<('10:00',8)\nORDER BY t DESC,id DESC\nLIMIT 2;",
+        "sqlVariants": {
+          "Keep 7 at 10:00": [
+            [
+              "(7,'11:00')",
+              "(7,'10:00')"
+            ]
+          ],
+          "Use the starting list": [
+            [
+              "(7,'11:00')",
+              "(7,'10:00')"
+            ],
+            [
+              "(5,'08:00')",
+              "(6,'09:00'),(5,'08:00')"
+            ]
+          ],
+          "Use only the time": [
+            [
+              "(7,'11:00')",
+              "(7,'10:00')"
+            ],
+            [
+              "(5,'08:00')",
+              "(6,'09:00'),(5,'08:00')"
+            ],
+            [
+              "(t,id)<('10:00',8)",
+              "t < '10:00'"
+            ]
+          ]
+        },
+        "exercise": "Choose **Keep 7 at 10:00** under **Query to try**. Predict the two IDs and run it. Then choose **Use the starting list**. Which row takes the second place now? Run it before opening the answer.",
+        "hints": [
+          "Compare the times before comparing IDs. The smaller ID only matters when the times match.",
+          "In the starting list, 6 still exists at 09:00. Which comes first, 09:00 or 08:00?"
+        ],
+        "answer": "The changed list gives 5. Keeping 7 at 10:00 gives 7 and 5. Reading the starting list gives 7 and 6. Then the next page would start after 6 at 09:00 and return 5.\n\nA **snapshot** is a view of the data at one moment. The three queries replay different lists in your browser. The [recorded experiment](https://pachulski.dev/labs/sql/feed-changes-output.txt) uses two connections to one SQLite database file. A connection is how a program opens the database to read or change it. One reader keeps its starting view while another connection saves the changes. Ending the read and starting a new one lets the reader see them too.",
+        "transfer": {
+          "prompt": "Choose **Use only the time**. The data still comes from the starting list. Which original bookmark disappears if the phone asks only for times before 10:00?",
+          "answer": "The result is 6 and 5. Bookmark 7 has the same time as 8, so a strict time comparison loses it. You need both a precise position and the intended version of the list. [Try the parking history example](https://pachulski.dev/course/system-design/05-history.html#see-it) to see what a new arrival changes."
+        },
+        "source": "https://www.sqlite.org/isolation.html",
+        "sourceTitle": "SQLite · What an open reader can see"
+      },
+      {
+        "title": "What survives a restart?",
+        "explanation": "The server closes its database connection. That ends its view of the old list. A copy saved in the database file can be read again after the server reconnects. What should the service copy before anyone edits the list? Are IDs enough?",
+        "example": "Zoom in on the three bookmarks you still need. They were 7 Elm, 6 Ash and 5 Fir, in that order. First, save their IDs. Someone then renames Elm to New Elm and deletes Ash.\n\n`CREATE TABLE` makes a table. `INSERT` fills it. Here `src` is the live source table. The line under `CREATE TABLE saved AS` chooses what to copy before the edit. `UPDATE` changes the name and `DELETE` removes a row. At the end, `JOIN` looks up each saved ID in the live table. `USING(id)` says the two IDs must match. A saved ID with no match drops out.\n\nPredict the name beside 7 and whether you will see 6. Run the query. Every run starts fresh. This browser example replays the steps in one connection.",
+        "sql": "CREATE TABLE src(id,name);\nINSERT INTO src VALUES\n (7,'Elm'),(6,'Ash'),\n (5,'Fir');\nCREATE TABLE saved AS\n SELECT id FROM src;\nUPDATE src SET name=\n 'New Elm' WHERE id=7;\nDELETE FROM src WHERE id=6;\nSELECT id,name FROM saved\n JOIN src USING(id)\nORDER BY id DESC;",
+        "sqlVariants": {
+          "Keep unmatched IDs": [
+            [
+              " JOIN src",
+              " LEFT JOIN src"
+            ]
+          ],
+          "Copy names too": [
+            [
+              "SELECT id FROM src",
+              "SELECT id,name FROM src"
+            ],
+            [
+              "\n JOIN src USING(id)",
+              ""
+            ]
+          ],
+          "Rename without deleting": [
+            [
+              "DELETE FROM src WHERE id=6;",
+              ""
+            ]
+          ]
+        },
+        "exercise": "Choose **Keep unmatched IDs**. `LEFT JOIN` keeps every saved ID even if the current list has no match. What name can it show for 6? Run it.\n\nChoose **Copy names too**. Read the line under `CREATE TABLE saved AS`. Now check the final `SELECT`. Which table does it read? Predict all three names before you run the repair.",
+        "hints": [
+          "Imagine writing only 7, 6 and 5 on paper. Could you read the old spelling of a title from that paper?",
+          "In the repair, the final query reads only the saved table. When did the copy happen?"
+        ],
+        "answer": "With the first query you get 7 New Elm and 5 Fir. A left join also gives you 6, but its name is `NULL`. That means no name was found. It cannot tell you that the name was Ash.\n\nCopying the names before the edits brings back Elm, Ash and Fir. The full download also needs the original times and order. The [Python experiment](https://pachulski.dev/labs/sql/feed_changes.py) stores each bookmark’s original position, ID, time and title for this owner. It closes both connections and reads the saved rows through a new one.\n\nIn the experiment, nobody writes between making the copy and reading page one. In a real export, serve even the first page from the same saved copy. Otherwise a change in that gap can mix two versions.",
+        "transfer": {
+          "prompt": "Choose **Rename without deleting**. Will checking the number of rows and all their IDs catch the bad download? Run it. Which value would you check next?",
+          "answer": "All three IDs are there, in order. The first title is New Elm. The file promised Elm. Count and identity both pass while the content is wrong."
+        },
+        "source": "https://www.sqlite.org/lang_createtable.html",
+        "sourceTitle": "SQLite · Copying a query result into a table"
+      },
+      {
+        "title": "Would your test catch a wrong file?",
+        "explanation": "You are reviewing a fix. The phone got five bookmarks and every ID matches. One title still comes from a later edit. Find out which check reveals the wrong title.",
+        "example": "Start with the three unfinished bookmarks again. `want` holds the promised rows. `got` holds the file. The first query compares just the IDs.\n\nRead `EXCEPT` as “show me rows on the left that are absent on the right”. It compares only the columns you select. Predict whether the first result will be empty, then run it.",
+        "sql": "WITH want(id,name) AS (\n VALUES (7,'Elm'),\n (6,'Ash'),(5,'Fir')\n), got(id,name) AS (\n VALUES (7,'New Elm'),\n (6,'Ash'),(5,'Fir')\n)\nSELECT id FROM want\nEXCEPT\nSELECT id FROM got;",
+        "sqlVariants": {
+          "Find missing content": [
+            [
+              "SELECT id FROM want",
+              "SELECT id,name FROM want"
+            ],
+            [
+              "SELECT id FROM got",
+              "SELECT id,name FROM got"
+            ]
+          ],
+          "Find unexpected content": [
+            [
+              "SELECT id FROM want",
+              "SELECT id,name FROM got"
+            ],
+            [
+              "SELECT id FROM got",
+              "SELECT id,name FROM want"
+            ]
+          ],
+          "Try the fixed file": [
+            [
+              "'New Elm'",
+              "'Elm'"
+            ],
+            [
+              "SELECT id FROM want",
+              "SELECT id,name FROM want"
+            ],
+            [
+              "SELECT id FROM got",
+              "SELECT id,name FROM got"
+            ]
+          ],
+          "Repeat a row": [
+            [
+              "(7,'New Elm'),",
+              "(7,'Elm'),(7,'Elm'),"
+            ],
+            [
+              "SELECT id FROM want\nEXCEPT\nSELECT id FROM got;",
+              "SELECT id,COUNT(*) AS n\nFROM got GROUP BY id\nHAVING COUNT(*) > 1;"
+            ]
+          ]
+        },
+        "exercise": "Choose **Find missing content**. Predict the exact pair that the original file should contain. Choose **Find unexpected content** to reverse the comparison. What did the user receive in its place? Finally, run **Try the fixed file**.",
+        "hints": [
+          "The ID 7 occurs on both sides. Does the pair (7, Elm) occur on both sides?",
+          "Swapping the two lists changes the question. Look for an unexpected title in the file."
+        ],
+        "answer": "The first comparison returns no rows. Every requested ID is present. Comparing titles too reveals the missing pair 7 Elm. The reverse check reveals the unexpected pair 7 New Elm. After the repair the missing pair disappears. Check both directions to catch additions as well as omissions.\n\nThere is one more trap. `EXCEPT` treats repeated copies as one row and ignores their order. For this download each ID must appear once in its original position.",
+        "transfer": {
+          "prompt": "Suppose the file contains two copies of 7 Elm and otherwise matches. Would either difference show it? Try **Repeat a row**. `GROUP BY id` gathers copies of each ID. `COUNT(*)` counts each group. `HAVING` keeps groups with more than one entry. What would happen if you swapped two rows instead?",
+          "answer": "Neither difference notices the duplicate. The count query returns ID 7 with a count of 2. Swapping two rows would pass all three checks. For the full file, compare the ordered list of IDs, times and titles with the original list, including its length.\n\n**A separate service check.** Two people could save the same bookmarks. A matching file cannot tell you who requested it. Check who owns the export each time someone asks for a page. The database exercise alone does not test that decision.\n\n[Reproduce the failed check](https://pachulski.dev/labs/sql/feed-changes.md) on two real database connections. The test deliberately rebuilds the file from saved IDs, shows the first wrong result and exits with an error. Read the saved rows to repair it."
+        },
+        "source": "https://www.sqlite.org/lang_select.html",
+        "sourceTitle": "SQLite · Comparing results and counting groups"
+      },
+      {
+        "title": "How did the same two bookmarks vanish again?",
+        "explanation": "This time the server saved all five bookmarks in a fixed file. A replacement server opens that same file. The phone still ends up with just 9, 8 and 5. All five are on disk. Where else could the download go wrong?\n\nCall the file 42. Page one ends at position 2, which holds bookmark 8. The phone asks for the next page with `after=2`. A retry means sending that same request again after a failure.",
+        "diagram": "download-retry",
+        "prediction": {
+          "step": 3,
+          "question": "Which IDs arrive on the retry?",
+          "options": [
+            "7 and 6",
+            "Only 5"
+          ],
+          "answer": 1,
+          "hint": "The server has counted through position 4. Which position is left?",
+          "why": "Counting prepared rows puts the server at 4. Only bookmark 5 is left, even though the phone asked to resume after 2.",
+          "bridge": "The saved file must also belong to the person asking to resume it.",
+          "changed": {
+            "answer": 0,
+            "hint": "Find positions 3 and 4 in file 42. Read the larger numbers underneath.",
+            "why": "Using the phone’s request after position 2 gives the same page again. Those IDs are 7 and 6."
+          }
+        },
+        "example": "In the [local recording](https://pachulski.dev/labs/sql/download-restart-output.txt), a Python program plays the phone. It sends `GET /exports/42?after=2`. This is an HTTP request. HTTP defines the rules for exchanging requests and replies. `GET` asks to read something. The path names file 42. The number after `after=` counts the rows the phone has already saved.\n\nThe file contains 9, 8, 7, 6, 5 in order. The server reads positions 3 and 4, prepares 7 and 6, then closes the connection without sending them. The phone still has two rows. The faulty replacement server counts the first two rows and the two it just prepared. Its counter now says 4.\n\nA reply includes a status code. A 200 means the server considers the read successful.",
+        "exercise": "Two implementations receive the same retry. One resumes after the four rows the server has prepared. The other resumes after the two rows the phone says it saved. Predict both replies. Can both return HTTP 200?",
+        "hints": [
+          "Count positions from the left. Position 3 holds bookmark 7.",
+          "A reply can be valid for a different position. Look at the returned IDs before you trust the status."
+        ],
+        "answer": "Both retries return 200. Starting after 4 gives just 5. The phone ends up with 9, 8, 5. Starting after 2 gives 7 and 6 again. After saving them, the phone requests the final row with `after=4` and receives 5.\n\nThe reply is repeatable because the file stays fixed and the server honors the requested position. A GET for a changing list can still give different results.\n\nIn the [experiment](https://pachulski.dev/labs/sql/download-restart.md), the first server stops after page one. The second server deliberately drops its first reply. A separate observer records the prepared rows so you can compare them with what the client actually received. The observer never supplies data to the client.",
+        "transfer": {
+          "prompt": "The phone now receives 7 and 6. Imagine it saves the next position, 4, then crashes before it saves the rows. Which IDs will it miss? What would you save together?",
+          "answer": "The phone asks after 4 and only gets 5. Even with the correct server, the file ends up with 9, 8, 5. Save the new position and the rows together. The next exercise lets you interrupt that save."
+        },
+        "source": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+        "sourceTitle": "HTTP semantics · Repeating a request after a communication failure"
+      },
+      {
+        "title": "Did the phone save the page or just the position?",
+        "explanation": "This time the phone receives 7 and 6. The app closes while saving them. When it opens again, it reads position 4 but finds only 9 and 8. Predict the next request and the final file.",
+        "example": "The database on the phone holds the last saved position `pos` and the downloaded IDs. For this short example we write the IDs together as one string. The separate process test stores one record per bookmark.\n\n`BEGIN` starts a group of changes called a transaction. `COMMIT` keeps them. `ROLLBACK` undoes changes in the open group. Imagine saving your place in a book before you finish the page. A bookmark further ahead can make you skip unread lines.\n\nFollow the first query until `COMMIT`. Which value has the phone kept? The browser uses `ROLLBACK` to undo the unfinished part of the save. Run it to see what remains.",
+        "sql": "CREATE TABLE phone AS\n SELECT 2 AS pos,\n '9,8' AS ids;\nBEGIN;\nUPDATE phone SET pos=4;\nCOMMIT;\nBEGIN;\nUPDATE phone\n SET ids='9,8,7,6';\nROLLBACK;\nSELECT pos,ids FROM phone;",
+        "sqlVariants": {
+          "Save together": [
+            [
+              "COMMIT;\nBEGIN;\n",
+              ""
+            ]
+          ],
+          "Finish the save": [
+            [
+              "COMMIT;\nBEGIN;\n",
+              ""
+            ],
+            [
+              "ROLLBACK;",
+              "COMMIT;"
+            ]
+          ]
+        },
+        "exercise": "Choose **Save together**. Which two lines disappeared between the updates? Predict the saved position after the interruption. Now choose **Finish the save**. The app closes just after the final commit. Which rows does it still need?",
+        "hints": [
+          "A rollback can only undo changes made since the last BEGIN.",
+          "A position of 4 is safe only when the phone also has the first four bookmarks."
+        ],
+        "answer": "With two transactions, the first one keeps position 4. The second loses the new IDs. The phone asks for the rows after 4 and gets 5. The file ends up with 9, 8, 5 even though the server sent 7 and 6.\n\nWith one interrupted transaction the phone still has position 2 and IDs 9 and 8. Retrying after 2 recovers 7 and 6. With one completed transaction it has position 4 and all four IDs, so it only needs 5.",
+        "transfer": {
+          "prompt": "The app can read its own changes before it commits them. The process prints “position 4” immediately before it exits. Is that enough to decide which page to fetch? Check the first two cases in the [client recording](https://pachulski.dev/labs/sql/client-checkpoint-output.txt).",
+          "answer": "Both processes saw 4 before exiting. Only the first had already committed that position. The next process saw 4 in one case and 2 in the other. Read the stored position and the rows together after reopening the database.\n\nThe [crash test](https://pachulski.dev/labs/sql/download-restart.md#stop-the-client-during-a-save) uses SQLite in a Python process. It stops before inserting the new bookmarks. The browser writes them and rolls back instead. Both leave the last committed state on disk or in memory. On Android, the same design question comes up when storing a page and its next key in Room, the library that helps an app work with SQLite."
+        },
+        "source": "https://developer.android.com/topic/libraries/architecture/paging/v3-network-db",
+        "sourceTitle": "Android Developers · Saving pages and their keys together"
+      },
+      {
+        "title": "Who can resume file 42?",
+        "explanation": "The same phone can switch accounts. A saved request still says `GET /exports/42?after=2`. Should the app show the next two bookmarks to the person who just signed in?",
+        "example": "The service knows which account is signed in. File 42 belongs to account 99. The first table pairs the file number `f` with its owner. The second holds the saved positions `pos` and bookmark IDs. `JOIN` connects them by file number. The `WHERE` lines check the requested file, the account and the last position.\n\nRun the query as 99. Then choose **Switch to account 1**. The second query models a different signed-in person. Only the account supplied by the service changes. The address stays the same. Without `DESC`, `ORDER BY pos` puts the smallest position first.",
+        "sql": "WITH files(f,owner) AS (\n VALUES (42,99)\n), saved(f,pos,id) AS (\n VALUES (42,1,9),(42,2,8),\n (42,3,7),(42,4,6),\n (42,5,5)\n)\nSELECT pos,id FROM saved\nJOIN files USING(f)\nWHERE f=42 AND owner=99\n AND pos>2\nORDER BY pos LIMIT 2;",
+        "sqlVariants": {
+          "Switch to account 1": [
+            [
+              "owner=99",
+              "owner=1"
+            ]
+          ],
+          "Ask after position 4": [
+            [
+              "pos>2",
+              "pos>4"
+            ]
+          ],
+          "Ask after position 5": [
+            [
+              "pos>2",
+              "pos>5"
+            ]
+          ]
+        },
+        "exercise": "Each option starts from the original query. Both **Ask after** options use account 99. Predict the last bookmark after position 4 for account 99. Then ask after position 5. Compare this result with the one for account 1. Can an empty table alone tell you whether the download is complete?",
+        "hints": [
+          "Which account owns file 42? A file number tells you which file was requested.",
+          "The file has exactly five positions. Try to find a sixth."
+        ],
+        "answer": "The owner receives positions 3 and 4 with IDs 7 and 6, then position 5 with ID 5. There are no rows after position 5. Account 1 also gets no rows, for a different reason. It owns no such file.\n\nThe local HTTP example checks the file and owner together first. For the other account it returns 404, meaning “file not found” for that account, with no bookmark data. A successful reply includes `next`, the position to use for the following request. On the final page, `next` is `null`. There are no more pages. Check what the phone actually saved before calling the file complete. The program supplies each test account when starting the server. It does not implement sign-in.",
+        "transfer": {
+          "prompt": "Three reports say “the phone has 9, 8 and 5”. In the first, the server never read 7 and 6. In the second, it prepared those rows but the reply vanished. In the third, the phone received them and then closed. Which evidence would you ask for in each case? Which change would repair each failure?",
+          "answer": "First, check the exact version the server read. If page two came from the edited list, serve every page from the same saved copy.\n\nSecond, compare the position the phone requested with the position the server used. After a lost reply the retry must still return the page after 2.\n\nThird, reopen the phone’s local database. If the position is 4 but only the first two bookmarks survived, commit the position together with the rows.\n\nThe number of bookmarks alone cannot tell you where to make the repair. For a final check, compare all five IDs, times and titles in order. Then switch accounts and verify that no bookmark data crosses the boundary."
+        },
+        "source": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request",
+        "sourceTitle": "OWASP · Checking permissions on every request"
       }
     ]
   }

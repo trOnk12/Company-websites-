@@ -71,7 +71,8 @@
     let playing = false;
     const prediction = fig.querySelector('.diagram-prediction');
     const choice = fig.querySelector('select[data-compare-step]');
-    const course = fig.closest('[data-course]')?.dataset.course;
+    const course = fig.closest('[data-course]')?.dataset.course ||
+      fig.closest('[data-practice-course]')?.dataset.practiceCourse;
     const key = prediction && course ? 'course:' + course + ':diagram:' + radios[0].name : null;
     const question = prediction?.querySelector('legend').textContent;
     const saved = key && read(key);

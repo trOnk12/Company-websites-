@@ -1,0 +1,60 @@
+<!-- label: The phone retries page two of an unchanged export -->
+<label class="diagram-choice">Resume from
+<select data-compare-step="3"><option value="original">Server’s count</option><option value="changed">Phone’s request</option></select></label>
+<svg class="design-figure" viewBox="0 0 320 260" role="img" aria-labelledby="retry-title">
+<title id="retry-title">Five saved bookmarks stay in the same order while a reply is lost. The phone retries from position two.</title>
+<text class="d-b" x="160" y="23" text-anchor="middle">Saved file 42</text>
+<g class="d-mi" text-anchor="middle">
+  <text x="34" y="51">1</text><text x="97" y="51">2</text><text x="160" y="51">3</text>
+  <text x="223" y="51">4</text><text x="286" y="51">5</text>
+</g>
+<rect class="d-band" x="8" y="59" width="52" height="42" rx="5"/>
+<rect class="d-band" x="71" y="59" width="52" height="42" rx="5"/>
+<rect class="d-band" x="134" y="59" width="52" height="42" rx="5"/>
+<rect class="d-band" x="197" y="59" width="52" height="42" rx="5"/>
+<rect class="d-band" x="260" y="59" width="52" height="42" rx="5"/>
+<g class="step only-1">
+  <rect class="d-hl" x="8" y="59" width="115" height="42" rx="5"/>
+  <x-arrow tone="acc" d="M66,106 V192"/>
+  <text class="d-a" x="82" y="157">First page</text>
+</g>
+<g class="step only-2">
+  <rect class="d-bad" x="134" y="59" width="115" height="42" rx="5"/>
+  <path class="d-dash" d="M191,105 V139 M191,171 V191"/>
+  <path class="d-red" d="M179,143 L203,167 M203,143 L179,167"/>
+  <text class="d-r" x="166" y="161" text-anchor="end">Reply lost</text>
+</g>
+<g class="step s3">
+  <g class="original-outcome">
+    <path class="d-red" d="M255,53 V107"/>
+    <text class="d-r" x="311" y="128" text-anchor="end">After 4</text>
+    <rect class="step s4 d-hl" x="260" y="59" width="52" height="42" rx="5"/>
+    <x-arrow class="step s4" tone="acc" d="M285,135 V192"/>
+  </g>
+  <g class="changed-outcome">
+    <path class="d-acc" d="M128,53 V107"/>
+    <text class="d-a" x="144" y="128">After 2</text>
+    <rect class="step s4 d-hl" x="134" y="59" width="115" height="42" rx="5"/>
+    <x-arrow class="step s4" tone="acc" d="M191,135 V192"/>
+  </g>
+  <x-arrow tone="path" d="M128,192 V111"/>
+  <text class="d-mi d-code" x="25" y="164">after=2</text>
+</g>
+<g class="d-b" text-anchor="middle">
+  <text x="34" y="87">9</text><text x="97" y="87">8</text><text x="160" y="87">7</text>
+  <text x="223" y="87">6</text><text x="286" y="87">5</text>
+</g>
+<rect class="d-box" x="8" y="198" width="304" height="55" rx="12"/>
+<text class="d-b" x="23" y="233">Phone</text>
+<text class="d-mi d-code" x="112" y="233">9, 8</text>
+<g class="step s4">
+  <text class="d-a original-outcome" x="177" y="233">+ 5</text>
+  <text class="d-a changed-outcome" x="177" y="233">+ 7, 6</text>
+</g>
+</svg>
+<ol class="caps">
+<li><p>Small numbers are positions. Large numbers are bookmark IDs. The phone asks for two rows at a time. It saved the first two.</p></li>
+<li><p>The server prepares 7 and 6. The connection closes before the reply arrives. The phone still has only 9 and 8.</p></li>
+<li><p>The phone retries the very same request. <span class="original-outcome">The server counts the two lost rows as delivered. It starts after position 4.</span><span class="changed-outcome">This time the server uses the position in the request. It starts after position 2.</span> Predict the next IDs.</p></li>
+<li><p><span class="original-outcome">Only 5 arrives. Nothing was deleted from file 42. Switch to “Phone’s request” above and try the same failure.</span><span class="changed-outcome">The retry delivers 7 and 6. Once it saves them, the phone can ask for the last bookmark after position 4.</span></p></li>
+</ol>

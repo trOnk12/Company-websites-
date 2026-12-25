@@ -1,0 +1,39 @@
+$ python3 -u labs/sql/feed_changes.py
+Python 3.12.16, SQLite 3.55.0, WAL
+
+Set 7 to 11:00 and 'New Elm', delete 6
+  Page 1            [(9, '10:00', 'Oak'), (8, '10:00', 'Pine')]
+  Live page 2       [(5, '08:00', 'Fir')]
+  Snapshot page 2   [(7, '10:00', 'Elm'), (6, '09:00', 'Ash')]
+  Snapshot page 3   [(5, '08:00', 'Fir')]
+  Fresh page 1      [(7, '11:00', 'New Elm'), (9, '10:00', 'Oak')]
+  Reopened rows     [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '10:00', 'Elm'), (6, '09:00', 'Ash'), (5, '08:00', 'Fir')]
+  IDs + live rows   [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '11:00', 'New Elm'), (5, '08:00', 'Fir')]
+
+Set 7 to 10:00 and 'New Elm', delete 6
+  Page 1            [(9, '10:00', 'Oak'), (8, '10:00', 'Pine')]
+  Live page 2       [(7, '10:00', 'New Elm'), (5, '08:00', 'Fir')]
+  Snapshot page 2   [(7, '10:00', 'Elm'), (6, '09:00', 'Ash')]
+  Snapshot page 3   [(5, '08:00', 'Fir')]
+  Fresh page 1      [(9, '10:00', 'Oak'), (8, '10:00', 'Pine')]
+  Reopened rows     [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '10:00', 'Elm'), (6, '09:00', 'Ash'), (5, '08:00', 'Fir')]
+  IDs + live rows   [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '10:00', 'New Elm'), (5, '08:00', 'Fir')]
+
+PASS both cases and exact exports
+Exit status 0
+
+$ python3 -u labs/sql/feed_changes.py --mutate ids-only
+Python 3.12.16, SQLite 3.55.0, WAL
+
+Set 7 to 11:00 and 'New Elm', delete 6
+  Page 1            [(9, '10:00', 'Oak'), (8, '10:00', 'Pine')]
+  Live page 2       [(5, '08:00', 'Fir')]
+  Snapshot page 2   [(7, '10:00', 'Elm'), (6, '09:00', 'Ash')]
+  Snapshot page 3   [(5, '08:00', 'Fir')]
+  Fresh page 1      [(7, '11:00', 'New Elm'), (9, '10:00', 'Oak')]
+  Reopened rows     [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '10:00', 'Elm'), (6, '09:00', 'Ash'), (5, '08:00', 'Fir')]
+  IDs + live rows   [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '11:00', 'New Elm'), (5, '08:00', 'Fir')]
+FAIL exact export after reconnect
+  expected [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '10:00', 'Elm'), (6, '09:00', 'Ash'), (5, '08:00', 'Fir')]
+  got      [(9, '10:00', 'Oak'), (8, '10:00', 'Pine'), (7, '11:00', 'New Elm'), (5, '08:00', 'Fir')]
+Exit status 1

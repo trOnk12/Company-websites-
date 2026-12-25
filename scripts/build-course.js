@@ -38,10 +38,14 @@ function loadChapters(dir) {
     if (typeof chapter.title !== 'string' || !chapter.title.trim() || !Array.isArray(chapter.lessons) || !chapter.lessons.length) {
       throw new Error(`${file}: chapter ${i + 1} needs a title and lessons`);
     }
+    if (chapter.intro !== undefined && (typeof chapter.intro !== 'string' || !chapter.intro.trim())) {
+      throw new Error(`${file}: ${chapter.title} needs a nonempty intro`);
+    }
     const slug = 'chapter-' + sectionId(chapter.title);
     if (slugs.has(slug) || slug === 'chapter-') throw new Error(`${file}: invalid or duplicate chapter title ${chapter.title}`);
     slugs.add(slug);
     const lessonIds = new Set();
+    const diagrams = new Set();
     for (const lesson of chapter.lessons) {
       for (const key of ['title', 'explanation', 'example', 'exercise', 'answer', 'source', 'sourceTitle']) {
         if (typeof lesson[key] !== 'string' || !lesson[key].trim()) throw new Error(`${file}: ${chapter.title} needs a nonempty ${key}`);
@@ -52,6 +56,14 @@ function loadChapters(dir) {
       if (lesson.hints !== undefined && (!Array.isArray(lesson.hints) || lesson.hints.length === 0 ||
           lesson.hints.some(hint => typeof hint !== 'string' || !hint.trim()))) {
         throw new Error(`${file}: ${lesson.title} needs nonempty hints`);
+      }
+      if (lesson.diagram !== undefined) {
+        const name = lesson.diagram;
+        if (typeof name !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) ||
+            diagrams.has(name) || !lesson.prediction) {
+          throw new Error(`${file}: invalid or duplicate practice diagram for ${lesson.title}`);
+        }
+        diagrams.add(name);
       }
       lesson.queries = preparedQueries(lesson, file);
       if (lesson.transfer !== undefined && (!lesson.transfer ||
@@ -633,7 +645,7 @@ function renderChapter(c, chapter, index) {
   const nav = chapter.lessons.map((lesson, i) => `<li><a href="#lesson-${i + 1}">${L.esc(lesson.title)}</a> <span class="small" data-practice-nav="${lesson.key}"></span></li>`).join('');
   const lessons = chapter.lessons.map((lesson, i) => `<section aria-labelledby="lesson-${i + 1}"${lesson.hints ? ' data-coached' : ''}>
       <h2 id="lesson-${i + 1}" data-practice-heading="${lesson.key}">${L.esc(lesson.title)}</h2>
-      ${paragraphs(lesson.explanation)}
+      ${paragraphs(lesson.explanation)}${lesson.diagram ? diagram(c, lesson.diagram, ctx.file, lesson.prediction) : ''}
       <h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx, lesson.queries) : ''}
       <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
       <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
@@ -641,13 +653,13 @@ function renderChapter(c, chapter, index) {
       <p class="small">Source · <a href="${L.esc(lesson.source)}">${L.esc(lesson.sourceTitle)}</a></p>
     </section>`).join('\n');
   return L.page({
-    title: `${chapter.title} · ${c.meta.title}`, description: chapter.lessons[0].explanation.split('\n')[0],
+    title: `${chapter.title} · ${c.meta.title}`, description: chapter.intro || chapter.lessons[0].explanation.split('\n')[0],
     canonical: `${L.SITE}/course/${c.id}/${chapter.slug}`, base: '../../', current: 'courses', feed: false,
     script: ['../progress-index.js', '../course.js', ...(chapter.lessons.some(l => l.sql) ? ['../../labs/sql/lesson.js'] : [])],
     footer: '<p class="small"><a href="./">Course outline</a> · <a href="../">All courses</a></p>',
     body: `<article class="puzzle course-top wrap narrow" data-practice-course="${c.id}">
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">${L.esc(c.meta.title)}</a></p>
-      <p class="eyebrow">Practice chapter ${index + 1} of ${c.chapters.length}</p><h1>${L.esc(chapter.title)}</h1>
+      <p class="eyebrow">Practice chapter ${index + 1} of ${c.chapters.length}</p><h1>${L.esc(chapter.title)}</h1>${chapter.intro ? `<p class="lede">${L.esc(chapter.intro)}</p>` : ''}
       <p class="small" role="status" data-practice-status></p>
       <nav aria-label="In this chapter"><ol>${nav}</ol></nav>
       ${lessons}

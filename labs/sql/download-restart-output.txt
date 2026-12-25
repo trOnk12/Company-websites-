@@ -1,0 +1,28 @@
+$ python3 -u labs/sql/download_restart.py
+Python 3.12.16, SQLite 3.55.0, HTTP on 127.0.0.1
+Owner 99, first server. Live title of 9 is 'Live Oak'.
+GET /exports/42?after=0 -> 200 {"rows": [[9, "10:00", "Oak"], [8, "10:00", "Pine"]], "next": 2}
+First server stopped. Change 7 to 11:00 and 'New Elm', delete 6.
+Live rows [[7, "11:00", "New Elm"], [9, "10:00", "Live Oak"], [8, "10:00", "Pine"], [5, "08:00", "Fir"]]
+Owner 99, replacement server.
+GET /exports/42?after=2 -> no reply. Server prepared {"rows": [[7, "10:00", "Elm"], [6, "09:00", "Ash"]], "next": 4}
+GET /exports/42?after=2 -> 200 {"rows": [[7, "10:00", "Elm"], [6, "09:00", "Ash"]], "next": 4}
+GET /exports/42?after=4 -> 200 {"rows": [[5, "08:00", "Fir"]], "next": null}
+Owner 1, same request for page 2.
+GET /exports/42?after=2 -> 404
+PASS five original bookmarks, repeatable page 2 and no data for owner 1
+Exit status 0
+
+$ python3 -u labs/sql/download_restart.py --mutate advance
+Python 3.12.16, SQLite 3.55.0, HTTP on 127.0.0.1
+Owner 99, first server. Live title of 9 is 'Live Oak'.
+GET /exports/42?after=0 -> 200 {"rows": [[9, "10:00", "Oak"], [8, "10:00", "Pine"]], "next": 2}
+First server stopped. Change 7 to 11:00 and 'New Elm', delete 6.
+Live rows [[7, "11:00", "New Elm"], [9, "10:00", "Live Oak"], [8, "10:00", "Pine"], [5, "08:00", "Fir"]]
+Owner 99, replacement server.
+GET /exports/42?after=2 -> no reply. Server prepared {"rows": [[7, "10:00", "Elm"], [6, "09:00", "Ash"]], "next": 4}
+GET /exports/42?after=2 -> 200 {"rows": [[5, "08:00", "Fir"]], "next": null}
+FAIL retry of page 2
+  expected (200, {'rows': [[7, '10:00', 'Elm'], [6, '09:00', 'Ash']], 'next': 4})
+  got      (200, {'rows': [[5, '08:00', 'Fir']], 'next': None})
+Exit status 1
