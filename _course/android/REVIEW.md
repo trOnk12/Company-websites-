@@ -55,3 +55,15 @@ contains the two observed handoffs and limits. Desktop and both mobile
 Chromium profiles exercised a hint and both answer paths and progress across
 reload for the last two activities. Clarity lint passed. No independent
 learner score or deployed system service result is claimed.
+
+## 25 December 2026 · FieldLog from startup to a returned sample
+
+Base `7178eb3`. Reworked the first three AOSP exercises around one fictional scanner. The fourth [report exercise](../../course/android/chapter-inside-aosp-follow-a-platform-service.html#lesson-4) appends a distinct ID. Existing titles and practice IDs remain unchanged.
+
+A fresh reader scored the first pass 9/10, 9/10, 6/10 and 8/10. The third exercise gave the old manifest but omitted the name the process actually registered. Stating that the program registers only backup before and after the edit lets the reader predict a declaration match and a missing runtime instance. Re-review scored it 9/10. Clarified the final transfer prompt, the shortened names and the difference between an absent reply and a failed operation.
+
+The [lab notes](../../labs/aosp-service/README.md) use the declaration-reading approach in Yaghmour's Embedded Android, chapter 6 and appendix D. Modern Android behavior is grounded in the linked init, service manager, VINTF and AIDL sources. The init reference warns that a start request “is not synchronous”. FieldLog's commands, names and results are invented. The separate AOSP vibrator declaration is real source evidence. No boot, hardware or Binder result is inferred from reading it.
+
+Python 3.12.16 passed all four tests in `python3 labs/aosp-service/test_trace.py -v`. The two bad rules exited 1 with two and one false claims respectively. The operation check exited 0. Two fake providers exposed the difference between using a complete lookup name and selecting the first available entry. Repeat with an authorized platform test on one named emulator or device. Save the two names, one failed lookup, its recovery and a supported operation for the same client.
+
+The browser test passed in desktop, phone-sized iOS and Android profiles in Chromium. It ran the three filters, changed C's reply to NULL, verified an empty result, restored the fixture and preserved the third exercise's earlier save before and after reload. The complete export index retains all previous IDs and targets, adding only the fourth exercise. The previous full-portal run found timeouts on two long catalog traversals. Both desktop checks passed with more time. Live Android evidence is still separate.

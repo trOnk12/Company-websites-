@@ -1,6 +1,10 @@
 # Course engineering handoff
 
-## 25 December 2026
+## 25 December 2026 · Follow a platform service
+
+Based on `7178eb3`. The previous release was verified against 12 live files including the HTTP and SQL pages, scripts and both offline archives. See the [AOSP review](android/REVIEW.md) for the next iteration. The scanner lesson uses the practice SQL runner to filter observations, and [trace.py](../labs/aosp-service/trace.py) replays exact-name lookups with functions. The first three practice IDs remain stable. The fourth is a new, optional exercise. Next capture real evidence using the [device checklist](../labs/aosp-service/README.md). A simulated result cannot close that gate.
+
+## 25 December 2026 · One borrowed connection and three reports
 
 Started from `8575d58`. The [six-area skills map](PROFESSIONAL-SKILLS.md) tracks practical acceptance separately from topic coverage. Use [COVERAGE.md](COVERAGE.md) and each course's review to choose the next gap.
 
