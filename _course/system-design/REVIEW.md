@@ -1,5 +1,13 @@
 # Distributed system design review
 
+## 25 December 2026 · A stale price at the end of the stream
+
+Based on `935d746`. The [tenth Kafka lesson](../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-10) follows the in-memory handover with a restart. A separate reader predicted all four outcomes, including the missed deletion, and rated the draft 9/10. The revised explanation states that each condition sees the row left by the preceding change and that each browser run starts fresh.
+
+[Recorded runs](../../labs/kafka-replay/checkpoint-output.txt) and [instructions](../../labs/kafka-replay/checkpoint.md) cover six child exits per price. SQLite reopens at either the old or the new matching pair when both writes share a transaction. Saving the position separately leaves A at 17 or D still for sale. A deliberately split repair fails even with a final position of 9. The Python check compares every row and the list of replayed offsets. The browser test passed all three Chromium profiles, including SQL edits, original restore, changing the price to 21, progress across a reload and viewport width.
+
+The browser models loss of unfinished work with rollback. Python actually exits the writer. Both use the same fixed input. A live consumer restoring the local checkpoint under reassignment, gaps in retained input and simultaneous owners remain separate checks.
+
 ## 25 December 2026 · Who can use the connection after a timeout?
 
 On top of `8575d58`, [puzzle 18](18-waiter-deadlines.md) now separates the two-caller experiment from three [pool scenarios](../../course/system-design/18-waiter-deadlines.html#who-gets-the-only-connection). The second control uses the existing code component. Results have an independent status, table and reset. The original options and saved slug remain intact. The optional fourth case uses a real HTTP client that closes before reading a response.

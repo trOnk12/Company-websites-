@@ -278,6 +278,9 @@ this Java object.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, first edition,
   chapter 11, stream processing.
 
+Now [stop the writer between the position and price saves](checkpoint.md).
+Reopen the SQLite file and predict why two of six runs reach position 9 with the wrong prices.
+
 ## Refuse a stale owner at the networked database
 
 Continue the live-peer example with the [fenced billing experiment](fenced_bill.md).

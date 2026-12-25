@@ -1,5 +1,9 @@
 # Course engineering handoff
 
+## 25 December 2026 · Reopen checkout prices
+
+The AOSP release at `935d746` matched five served files including its archive. [Kafka lesson 10](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-10) adds one practice item to the existing chapter. See the [review](system-design/REVIEW.md) and [failure matrix](../labs/kafka-replay/checkpoint.md). Run `python3 labs/kafka-replay/checkpoint.py` and repeat with `21`. Adding `--split-commit` must reproduce a failing comparison. Run `npx playwright test tests/kafka-checkpoint.test.js` for the phone exercise. For the next broker run, retain the assigned partition, its saved next position and all prices on recovery. Replay on a real reassignment and compare against a trusted rebuild.
+
 ## 25 December 2026 · Follow a platform service
 
 Based on `7178eb3`. The previous release was verified against 12 live files including the HTTP and SQL pages, scripts and both offline archives. See the [AOSP review](android/REVIEW.md) for the next iteration. The scanner lesson uses the practice SQL runner to filter observations, and [trace.py](../labs/aosp-service/trace.py) replays exact-name lookups with functions. The first three practice IDs remain stable. The fourth is a new, optional exercise. Next capture real evidence using the [device checklist](../labs/aosp-service/README.md). A simulated result cannot close that gate.

@@ -1,0 +1,29 @@
+Simulated input at 7 A=19, at 8 D=null. No Kafka broker.
+Real writer process crashes. SQLite starts at next 7 A=17 D=8.
+At    Exit point      Reopened        Replayed Final
+7     offset first    8 A=17 D=8      8        9 A=17
+7     before commit   7 A=17 D=8      7,8      9 A=19
+7     after commit    8 A=19 D=8      8        9 A=19
+8     offset first    9 A=19 D=8      none     9 A=19 D=8
+8     before commit   8 A=19 D=8      8        9 A=19
+8     after commit    9 A=19          none     9 A=19
+All six cases matched. Two reached next 9 with the wrong prices.
+
+Simulated input at 7 A=21, at 8 D=null. No Kafka broker.
+Real writer process crashes. SQLite starts at next 7 A=17 D=8.
+At    Exit point      Reopened        Replayed Final
+7     offset first    8 A=17 D=8      8        9 A=17
+7     before commit   7 A=17 D=8      7,8      9 A=21
+7     after commit    8 A=21 D=8      8        9 A=21
+8     offset first    9 A=21 D=8      none     9 A=21 D=8
+8     before commit   8 A=21 D=8      8        9 A=21
+8     after commit    9 A=21          none     9 A=21
+All six cases matched. Two reached next 9 with the wrong prices.
+
+--split-commit (intentional failure, exit status 1, traceback omitted)
+Simulated input at 7 A=19, at 8 D=null. No Kafka broker.
+Real writer process crashes. SQLite starts at next 7 A=17 D=8.
+At    Exit point      Reopened        Replayed Final
+7     offset first    8 A=17 D=8      8        9 A=17
+7     before commit   8 A=17 D=8      8        9 A=17
+AssertionError: before commit at 7, final view expected (9, {'A': 19}), got (9, {'A': 17})
