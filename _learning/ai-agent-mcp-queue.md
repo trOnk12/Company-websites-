@@ -9,6 +9,8 @@ summary: An agent asked about one trip and got a receipt for another. Both field
 
 ## The gap
 
+[Try all six replies before reading the answer](https://pachulski.dev/labs/trip-receipts/). You can also test what happens when the ID is right but the receipt is old.
+
 A phone has six trips marked **pending**. Each is 7 km. The app tried to save them, waited for confirmation and timed out. A support engineer asks an AI agent which trips made it to the server. Nobody wants to resend a trip that already exists.
 
 The agent asks about `cedar`. The tool reports success. Its answer has the right shape. There is a name and a number.
