@@ -1,5 +1,13 @@
 # Review log — Android from the foundation
 
+## 25 December 2026 · Does less waiting meet the target?
+
+Based on `5728700`. [Linux lesson 10](../../course/android/chapter-read-linux-resource-evidence.html#lesson-10) fixes the amount of arithmetic, building on lesson 6’s fixed CPU cost. [First run](../../labs/linux-scheduling/service-wait-output.txt) and [repeat](../../labs/linux-scheduling/service-wait-repeat.txt) distinguish time spent running from ready wait and elapsed time. The same worker served six requests in each run. Each pair kept the worker eligible for the same CPU and changed the competitor’s CPU. The observed elapsed savings were 4.1, 3.5, 4.2, 31.2, 51.7 and 0.5 ms. Only two met the 30 ms goal. The wrong-thread case exited 1 in both checks.
+
+Independent learner review scored 9/10. Technical review scored 8.5/10 on the draft. Explain the sign reversal between the recording and the report, distinguish two requests from two program launches, show the order effect and separate a successful measurement from meeting a latency goal. The [notes](../../labs/linux-scheduling/service-wait.md) explain the missing quota evidence and why the observations cannot establish the cause of the increased CPU cost.
+
+Clarity and static checks passed. The focused run passed 87 cases covering the Linux and Docker exercises, AOSP model, Kafka checkpoint, SQL editor, chapters and saved progress on three Chromium profiles. The 18-case runtime rerun after final formatting includes all five query choices, edits, restore, progress across reload, linked puzzles and phone fit. The [test](../../tests/diagnose-runtime.test.js) now compares query inputs directly with both recordings. The editor fits 320 px without clipping the first line. The final index differs from `185939f` only by the two additions. No actual device, Docker daemon or fixed CPU quota was available here.
+
 ## 25 December 2026 · Trace the listener across two processes
 
 From `f4ca4d7`. In [Linux lesson 9](../../course/android/chapter-read-linux-resource-evidence.html#lesson-9) the [actual activation output](../../labs/linux-open-file/activation-output.txt) gives the worker and launcher different sockets for descriptor 3. Read the observations in time order. Matching the port alone or the local descriptor returns both PIDs. The listener inode returns 10. The extra browser row for 18 is hypothetical. [Move the inherited descriptor](../../labs/linux-open-file/README.md#one-socket-under-two-descriptor-numbers) to reproduce that mechanism with two live processes.

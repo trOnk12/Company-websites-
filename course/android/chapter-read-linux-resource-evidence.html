@@ -53,7 +53,7 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">Android from the foundation</a></p>
       <p class="eyebrow">Practice chapter 7 of 7</p><h1>Read Linux resource evidence</h1>
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Account for memory shared by two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:account-for-memory-shared-by-two-processes"></span></li><li><a href="#lesson-2">Recognize a CPU budget in a trace</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:recognize-a-cpu-budget-in-a-trace"></span></li><li><a href="#lesson-3">Measure time lost to memory pressure</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:measure-time-lost-to-memory-pressure"></span></li><li><a href="#lesson-4">Why did deleting the log fail to free its space?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-did-deleting-the-log-fail-to-free-its-space"></span></li><li><a href="#lesson-5">Find what still holds a server's port</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-what-still-holds-a-server-s-port"></span></li><li><a href="#lesson-6">Find out why a short job finishes late</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-out-why-a-short-job-finishes-late"></span></li><li><a href="#lesson-7">Trace a listening port across two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:trace-a-listening-port-across-two-processes"></span></li><li><a href="#lesson-8">Why is the port busy after the worker exits?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-is-the-port-busy-after-the-worker-exits"></span></li><li><a href="#lesson-9">Which row explains the failed restart?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:which-row-explains-the-failed-restart"></span></li></ol></nav>
+      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Account for memory shared by two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:account-for-memory-shared-by-two-processes"></span></li><li><a href="#lesson-2">Recognize a CPU budget in a trace</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:recognize-a-cpu-budget-in-a-trace"></span></li><li><a href="#lesson-3">Measure time lost to memory pressure</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:measure-time-lost-to-memory-pressure"></span></li><li><a href="#lesson-4">Why did deleting the log fail to free its space?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-did-deleting-the-log-fail-to-free-its-space"></span></li><li><a href="#lesson-5">Find what still holds a server's port</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-what-still-holds-a-server-s-port"></span></li><li><a href="#lesson-6">Find out why a short job finishes late</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:find-out-why-a-short-job-finishes-late"></span></li><li><a href="#lesson-7">Trace a listening port across two processes</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:trace-a-listening-port-across-two-processes"></span></li><li><a href="#lesson-8">Why is the port busy after the worker exits?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:why-is-the-port-busy-after-the-worker-exits"></span></li><li><a href="#lesson-9">Which row explains the failed restart?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:which-row-explains-the-failed-restart"></span></li><li><a href="#lesson-10">We cut the wait by 119 ms. Did the work finish 119 ms sooner?</a> <span class="small" data-practice-nav="chapter-read-linux-resource-evidence:we-cut-the-wait-by-119-ms-did-the-work-finish-119-ms-sooner"></span></li></ol></nav>
       <section aria-labelledby="lesson-1">
       <h2 id="lesson-1" data-practice-heading="chapter-read-linux-resource-evidence:account-for-memory-shared-by-two-processes">Account for memory shared by two processes</h2>
       <p>Linux exposes a process's memory mappings under /proc. Resident set size (RSS) counts pages belonging to a mapping that are present in physical memory. Adding RSS across processes can count the same physical page several times. Proportional set size (PSS) apportions the cost of shared pages between their mappings. This matters on Android, where several processes may use the same code pages.</p>
@@ -107,7 +107,8 @@
 <p>In one shared-CPU example, the job took 402 ms to use 200 ms of CPU time, leaving about 202 ms unaccounted for. The program reads /proc/self/schedstat, a Linux file that shows running and waiting totals for the process reading it. In this one-thread program the second field measures how long the job was ready and waiting for its turn. Subtract its starting value from its ending value and divide by 1,000,000 to turn nanoseconds into milliseconds. If that difference is 201 ms, ready-to-run wait explains almost all of the 202 ms. The clocks and counters are read separately, so they need not add up exactly.</p>
       <h3>Try it</h3><p>For each case, predict whether the measured job finishes within 300 ms and how much time it spends ready but waiting. A: both programs share a CPU. B: move only the competitor to a different CPU. C: keep the separate CPUs, then start the elapsed clock → sleep for 200 ms → run the same 200 ms CPU loop → stop the elapsed clock. Save the <a href="/labs/linux-scheduling/runqueue.py">Python drill</a> on Linux. In a terminal in the download folder, run <code>python3 runqueue.py</code>. You need Python 3 and two logical CPUs the program is allowed to use. Compare the output columns labeled elapsed, workload CPU and ready wait.</p>
       <details class="recall"><summary>Compare your answer</summary><p>A finishes in about 400 ms and spends about 200 ms ready but waiting for the CPU. B finishes near 200 ms, with little ready-to-run wait. C finishes near 400 ms again. Most of its extra time passes while it sleeps, so the ready-wait figure stays low. A and C miss the deadline for different reasons. Subtracting CPU time from elapsed time shows the gap in both cases. The Linux wait counter helps you explain it.</p>
-<p>If the script prints “Inconclusive on this host”, repeat on quieter Linux where both logical CPUs can run at once. Check any CPU quota, the group-wide time allowance covered earlier in this chapter. Linux can also run with wait measurement switched off. If A is slow but reports exactly zero ready wait, check that setting before interpreting the zero.</p></details>
+<p>If the script prints “Inconclusive on this host”, repeat on quieter Linux where both logical CPUs can run at once. Check any CPU quota, the group-wide time allowance covered earlier in this chapter. Linux can also run with wait measurement switched off. If A is slow but reports exactly zero ready wait, check that setting before interpreting the zero.</p>
+<p>What if the job has to finish a fixed number of additions instead of using a fixed amount of CPU time? Predict whether less waiting guarantees a faster result. <a href="https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-10">Examine six service requests</a>.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-read-linux-resource-evidence:find-out-why-a-short-job-finishes-late"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://docs.kernel.org/scheduler/sched-stats.html#proc-pid-schedstat">Linux kernel · Scheduler statistics for a process</a></p>
     </section>
@@ -176,6 +177,100 @@
 <p>Try this part with real processes. Save <a href="/labs/linux-open-file/socket_owner.py">socket_owner.py</a> on Linux. Run <code>python3 socket_owner.py --move-in-helper</code> and then <code>python3 socket_owner.py --without-passing</code>. In the first run, which two numbers point to the same socket? In the second, does the helper have to exit? <a href="/labs/linux-open-file/moved-output.txt">Compare one run</a>. This small test uses a parent and a helper in place of the launcher and its extra holder.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-read-linux-resource-evidence:which-row-explains-the-failed-restart"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html">Linux manual · Match a descriptor link to its socket inode</a></p>
+    </section>
+<section aria-labelledby="lesson-10" data-coached>
+      <h2 id="lesson-10" data-practice-heading="chapter-read-linux-resource-evidence:we-cut-the-wait-by-119-ms-did-the-work-finish-119-ms-sooner">We cut the wait by 119 ms. Did the work finish 119 ms sooner?</h2>
+      <p>A service needs to finish each calculation at least 30 milliseconds (ms) sooner. Someone moves a competing program to a different logical CPU, one of the places Linux can schedule work. A report says the change saved 119 ms. Would you keep the change?</p>
+<p>In the earlier exercise the job ran until it used about 200 ms of CPU time. Here the task is to add the integers from 1 through 4,000,000. The answer must be 8,000,002,000,000. Doing the same calculation twice can take different amounts of CPU time.</p>
+      <h3>Worked example</h3><p>A thread is one path of execution inside a program. The service uses one thread to answer all six requests. We measured three pairs. First the worker and competitor shared one logical CPU. Then only the competitor moved.</p>
+<p><b>Ready wait</b> is time the worker could run but waited for a CPU. <b>Thread CPU time</b> counts the time the worker ran. <b>Elapsed time</b> is what a stopwatch reads from the start to the end of the calculation. It includes both running and waiting. We left out sending the request and writing the reply.</p>
+<p>Look at the report below. It uses the ready waits. Each row gives the trial number, the time before the change and the time after it. In this small SQL query, <code>WITH</code> names the table, <code>VALUES</code> fills it and <code>SELECT</code> chooses what to show. Subtracting after from before gives milliseconds saved. <code>ROUND</code> keeps one decimal place. A negative saving means the time grew.</p>
+<p>Predict the first saving from 118.9 and 0.0. Tap <b>Run SQL</b>. Look in the “saved” column. Do all three rows clear the 30 ms target? Which clock did you just test?</p><div class="lesson-sql" data-sql-exercise>
+<div class="diagram-choice" data-sql-picker hidden>
+<label>Query to try <select autocomplete="off">
+<option>Original report</option>
+<option data-query="WITH pairs(trial,
+  old_ms, new_ms) AS (
+  VALUES
+    (1, 238.9, 234.8),
+    (2, 221.4, 217.9),
+    (3, 225.6, 221.4)
+)
+SELECT trial,
+ ROUND(old_ms - new_ms, 1)
+   AS saved FROM pairs
+ORDER BY trial;">Use elapsed time</option>
+<option data-query="WITH pairs(trial,
+  old_ms, new_ms) AS (
+  VALUES
+    (1, 120.1, 234.8),
+    (2, 113.4, 217.9),
+    (3, 113.6, 221.4)
+)
+SELECT trial,
+ ROUND(old_ms - new_ms, 1)
+   AS saved FROM pairs
+ORDER BY trial;">Use thread CPU time</option>
+<option data-query="WITH pairs(trial,
+  old_ms, new_ms) AS (
+  VALUES
+    (1, 238.9, 120.1),
+    (2, 221.4, 113.4),
+    (3, 225.6, 113.6)
+)
+SELECT trial,
+ ROUND(old_ms - new_ms, 1)
+   AS saved FROM pairs
+ORDER BY trial;">If CPU cost stayed fixed</option>
+<option data-query="WITH pairs(trial,
+  old_ms, new_ms) AS (
+  VALUES
+    (1, 261.5, 230.3),
+    (2, 269.4, 217.7),
+    (3, 220.6, 220.1)
+)
+SELECT trial,
+ ROUND(old_ms - new_ms, 1)
+   AS saved FROM pairs
+ORDER BY trial;">Repeat the stopwatch test</option>
+</select></label></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> pairs(trial,
+  old_ms, new_ms) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span>
+    (<span class="hljs-number">1</span>, <span class="hljs-number">118.9</span>, <span class="hljs-number">0.0</span>),
+    (<span class="hljs-number">2</span>, <span class="hljs-number">108.0</span>, <span class="hljs-number">0.0</span>),
+    (<span class="hljs-number">3</span>, <span class="hljs-number">112.0</span>, <span class="hljs-number">0.0</span>)
+)
+<span class="hljs-keyword">SELECT</span> trial,
+ ROUND(old_ms <span class="hljs-operator">-</span> new_ms, <span class="hljs-number">1</span>)
+   <span class="hljs-keyword">AS</span> saved <span class="hljs-keyword">FROM</span> pairs
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> trial;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>In <b>Query to try</b>, choose <b>Use elapsed time</b>. The first pair now reads 238.9 and 234.8. Predict the saving and run the query. Which trials meet the actual requirement?</p>
+<p>The first pair lost almost 119 ms of waiting. Where did the time go? Predict the sign of the first row in <b>Use thread CPU time</b>, then run it. Compare trial 1 across all three queries before opening the answer.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>A stopwatch keeps ticking while the worker is ready but cannot run.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>If elapsed time barely changed and waiting fell, compare how long the worker actually ran.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>The first report shows ready wait falling by 118.9, 108.0 and 112.0 ms. The stopwatch shows savings of only 4.1, 3.5 and 4.2 ms. None meets the 30 ms requirement. I would reject the claim that this change meets our target.</p>
+<p>In trial one, CPU time rose from 120.1 to 234.8 ms. The query shows −114.7. That accounts for nearly all the missing saving. The clocks cover slightly different intervals and we rounded the readings. They need not add up exactly. The trace cannot tell us why CPU time increased. Every pair ran in the same order, and two logical CPUs can share hardware.</p>
+<p>Check the <a href="/labs/linux-scheduling/service-wait-output.txt">original measurements</a>. The same worker answered two requests per trial and returned the same sum each time. In the recording, “shared” means before, “separate” means after and <code>wall</code> means elapsed. The recording subtracts in the opposite order, so its −4.1 ms is our 4.1 ms saving. These reports use the displayed figures, so a difference can vary by 0.1 ms from a calculation made before rounding.</p></details>
+      <h3>Change one thing</h3><p>Imagine that in each second run the worker used exactly as much CPU time as before, with no waiting or other delay. The new elapsed time would equal the first CPU reading. Would that change your decision? Test <b>If CPU cost stayed fixed</b>. These are invented comparison values.</p>
+<p>Now choose <b>Repeat the stopwatch test</b>. These are <a href="/labs/linux-scheduling/service-wait-repeat.txt">three more measured pairs</a> from a second run. Would you reach the same conclusion from trial 2 alone as you would from all three?</p>
+<p>Find the separate <code>--wrong-tid</code> run at the bottom of the first recording. Linux gives each live thread a number called a thread ID, or TID. The thread doing the work is 12. The sampled thread is 9. Its wait reads 0.0 ms. Can that number tell you how long thread 12 waited?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The invented savings are 118.8, 108.0 and 112.0 ms. All would clear 30 ms. None of the original three trials did.</p>
+<p>The repeat saved 31.2, 51.7 and 0.5 ms. Picking only the second pair would suggest success. A promise to save at least 30 ms on every calculation still fails. With six pairs we cannot estimate how often a real service would meet that goal.</p>
+<p>Reject the last sample. Thread 9 was waiting for a reply. Linux counted its time separately from the work on thread 12. The <a href="/labs/linux-scheduling/service-wait.md">Linux exercise</a> checks both numbers before accepting a result. Replace the wrong measurement with one from the worker and repeat the same calculation.</p>
+<p>Exit 0 in the first run means that the measurement checks passed. The performance target still failed. The machine did not expose its group CPU limit. We cannot claim the limit stayed fixed or rule out an effect from other work.</p>
+<p>One more boundary matters. Can the client time out while the worker keeps running? <a href="https://pachulski.dev/course/system-design/19-map-deadline.html">Try a gateway and two map requests</a>.</p></details>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-read-linux-resource-evidence:we-cut-the-wait-by-119-ms-did-the-work-finish-119-ms-sooner"> I attempted the exercise and compared my answer</label>
+      <p class="small">Source · <a href="https://docs.kernel.org/scheduler/sched-stats.html#proc-pid-schedstat">Linux kernel · Running time and time ready to run</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="final-project.html">Start the final project →</a></nav>

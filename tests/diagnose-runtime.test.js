@@ -76,3 +76,68 @@ test('Docker writable layer links to the receipt exercise and explains the first
   await page.goto(target.pathname + target.hash);
   await expect(page.locator('#lesson-5')).toHaveText('Why is there a receipt if Docker killed the worker?');
 });
+
+test('Linux compares the service deadline with elapsed time and rejects the wrong clock', async ({page}) => {
+  const lab = await openExercise(page, 'android/chapter-read-linux-resource-evidence', 10);
+  const section = page.locator('section[aria-labelledby="lesson-10"]');
+  const picker = section.getByRole('combobox', {name:'Query to try'});
+  const waits = [[1,118.9], [2,108], [3,112]];
+  const original = await lab.start(waits);
+  expect(original).toContain('old_ms - new_ms');
+  for (const [label, expected] of [
+    ['Use elapsed time', [[1,4.1], [2,3.5], [3,4.2]]],
+    ['Use thread CPU time', [[1,-114.7], [2,-104.5], [3,-107.8]]],
+    ['If CPU cost stayed fixed', [[1,118.8], [2,108], [3,112]]],
+    ['Repeat the stopwatch test', [[1,31.2], [2,51.7], [3,0.5]]]
+  ]) {
+    await picker.selectOption({label});
+    await expect(section.getByRole('table')).toHaveCount(0);
+    await lab.check(expected);
+  }
+  await picker.selectOption({label: 'Original report'});
+  await lab.check([[1,-118.9], [2,-108], [3,-112]], original.replace('old_ms - new_ms', 'new_ms - old_ms'));
+  await lab.finish(waits);
+});
+
+test('fixed CPU exercise leads to the six requests and then the two-service puzzle', async ({page}) => {
+  const chapter = '/course/android/chapter-read-linux-resource-evidence.html';
+  await page.goto(chapter + '#lesson-6');
+  await expect(page.getByRole('link', {name:'Examine six service requests', includeHidden:true})).toHaveAttribute('href', 'https://pachulski.dev' + chapter + '#lesson-10');
+  const link = page.getByRole('link', {name: 'Try a gateway and two map requests', includeHidden:true});
+  await expect(link).toHaveAttribute('href', 'https://pachulski.dev/course/system-design/19-map-deadline.html');
+  await page.goto(new URL(await link.getAttribute('href')).pathname);
+  await expect(page.getByRole('slider', {name:/Dan arrives/})).toBeAttached();
+});
+
+test('the two stopwatch reports use all pairs from the recorded Linux worker, including the slowest improvement', async ({page}) => {
+  const traces = require('node:fs');
+  function captured(name) {
+    const path = require('node:path').join(__dirname, '..', 'labs', 'linux-scheduling', name);
+    const text = traces.readFileSync(path, 'utf8').split('exit=0')[0];
+    const rows = [...text.matchAll(/worker_tid=(\d+) sampled_tid=(\d+) .*?sum=8000002000000\n  wall=([\d.]+) ms thread_cpu=([\d.]+) ms .*?ready_wait=([\d.]+) ms/g)];
+    expect(rows).toHaveLength(6);
+    expect(new Set(rows.flatMap(r => [r[1], r[2]])).size).toBe(1);
+    return rows.map(r => r.slice(3).map(Number));
+  }
+  const main = captured('service-wait-output.txt');
+  const repeat = captured('service-wait-repeat.txt');
+  await page.setViewportSize({width: 320, height: 740});
+  await page.goto('/course/android/chapter-read-linux-resource-evidence.html#lesson-10');
+  const section = page.locator('section[aria-labelledby="lesson-10"]');
+  const picker = section.getByRole('combobox', {name:'Query to try'});
+  for (const [label, rows, before, after] of [
+    ['Use elapsed time', main, 0, 0],
+    ['Use thread CPU time', main, 1, 1],
+    ['If CPU cost stayed fixed', main, 0, null],
+    ['Repeat the stopwatch test', repeat, 0, 0],
+    ['Original report', main, 2, 2]
+  ]) {
+    await picker.selectOption({label});
+    const editor = section.getByRole('textbox');
+    const values = (await editor.inputValue()).matchAll(/\((\d+), ([\d.]+), ([\d.]+)\)/g);
+    const pairs = [0,2,4].map(i => [1 + i/2, rows[i][before], after === null ? rows[i][1] : rows[i+1][after]]);
+    expect(Array.from(values, m => m.slice(1).map(Number)), label).toEqual(pairs);
+    expect(await editor.evaluate(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});

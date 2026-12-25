@@ -1,0 +1,32 @@
+$ python3 -u service_wait.py --rounds 3
+Linux 6.18.64, Python 3.12.16, sum 1..4000000
+client_pid=17 worker_tid=20 competitor_pid=19
+Round 1
+request=1 worker_tid=20 sampled_tid=20 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=261.5 ms thread_cpu=132.5 ms sched_run=132.7 ms ready_wait=128.9 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=2 worker_tid=20 sampled_tid=20 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=230.3 ms thread_cpu=224.2 ms sched_run=224.3 ms ready_wait=6.0 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-31.2 thread_cpu=+91.7 ready_wait=-122.9
+Both ready wait and elapsed time fell by at least 30 ms.
+Round 2
+request=3 worker_tid=20 sampled_tid=20 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=269.4 ms thread_cpu=136.8 ms sched_run=136.9 ms ready_wait=132.6 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=4 worker_tid=20 sampled_tid=20 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=217.7 ms thread_cpu=217.7 ms sched_run=217.7 ms ready_wait=0.0 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-51.7 thread_cpu=+80.9 ready_wait=-132.6
+Both ready wait and elapsed time fell by at least 30 ms.
+Round 3
+request=5 worker_tid=20 sampled_tid=20 worker_cpu=0 competitor_cpu=0 sum=8000002000000
+  wall=220.6 ms thread_cpu=112.9 ms sched_run=112.9 ms ready_wait=107.8 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+request=6 worker_tid=20 sampled_tid=20 worker_cpu=0 competitor_cpu=1 sum=8000002000000
+  wall=220.1 ms thread_cpu=220.1 ms sched_run=220.1 ms ready_wait=0.0 ms
+  cgroup v2 / -> /, cpu.max [unavailable] -> [unavailable], nr_throttled delta=unavailable
+Separate minus shared (ms)  wall=-0.5 thread_cpu=+107.2 ready_wait=-107.7
+Ready wait fell by at least 30 ms. Elapsed time did not.
+No finite worker cpu.max verified. Fixed-quota evidence remains open.
+exit=0

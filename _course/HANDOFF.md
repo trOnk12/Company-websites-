@@ -1,5 +1,11 @@
 # Course engineering handoff
 
+## 25 December 2026 · Is the saved time visible to the caller?
+
+Based on `5728700`. GitHub Pages deployed system design 19 and 14 fetched resources matched that commit byte for byte, including the code, styles, index, lab files, sitemap and archive. [Linux lesson 10](../course/android/chapter-read-linux-resource-evidence.html#lesson-10) now connects the fixed CPU exercise to fixed arithmetic and the map deadline. Preserve the earlier progress keys. The [review](android/REVIEW.md) covers the two captures, deliberate wrong-thread failure and browser checks. The site check saw 350 pages and 156 exported practice lessons.
+
+Run `python3 labs/linux-scheduling/service_wait.py --rounds 3`, then use `--wrong-tid` instead to see the rejected sample. A drop in ready wait passed the lab check in all six pairs. The elapsed target passed only twice. Keep both captures. A preset with constant CPU cost is explicitly hypothetical. Before attributing the result to placement alone, reverse the trial order and verify a known finite group budget and ancestor constraints. The [skill map](PROFESSIONAL-SKILLS.md) retains the other field criteria, including actual platform service and container runs. The daily task is independent of these changes.
+
 ## 25 December 2026 · Two timeouts, one empty slot
 
 Started from `185939f`. [System design 19](system-design/19-map-deadline.md) adds the twentieth main-path puzzle. Keep 18’s two controls intact. Puzzle 19 adds a slider to the existing code runner and preserves prior IDs. [Review and evidence](system-design/REVIEW.md) include 186 focused browser passes and the Python fault check. The site check saw 350 pages and 155 exported practice lessons. The progress index changed only by one appended puzzle. Regenerate the sitemap with `npm run build:learning` after adding pages.
