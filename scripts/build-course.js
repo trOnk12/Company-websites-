@@ -19,7 +19,6 @@ const L = require('./build-learning');
 const DS = require('./design-system');
 
 const SRC = path.join(L.ROOT, '_course');
-const CONTACT = 'm.pachulski94@gmail.com'; // the address already shown on the home page
 const OUT = path.join(L.ROOT, 'course');
 const X = require('./export-course');
 const REQUIRED = ['The problem', 'Check yourself', 'Sources'];
@@ -47,6 +46,9 @@ function loadChapters(dir) {
       for (const key of ['title', 'explanation', 'example', 'exercise', 'answer', 'source', 'sourceTitle']) {
         if (typeof lesson[key] !== 'string' || !lesson[key].trim()) throw new Error(`${file}: ${chapter.title} needs a nonempty ${key}`);
       }
+      if (lesson.sql !== undefined && (typeof lesson.sql !== 'string' || !lesson.sql.trim())) {
+        throw new Error(`${file}: ${lesson.title} needs a nonempty SQL example`);
+      }
       if (lesson.hints !== undefined && (!Array.isArray(lesson.hints) || lesson.hints.length === 0 ||
           lesson.hints.some(hint => typeof hint !== 'string' || !hint.trim()))) {
         throw new Error(`${file}: ${lesson.title} needs nonempty hints`);
@@ -55,7 +57,12 @@ function loadChapters(dir) {
           ['prompt', 'answer'].some(key => typeof lesson.transfer[key] !== 'string' || !lesson.transfer[key].trim()))) {
         throw new Error(`${file}: ${lesson.title} needs a transfer prompt and answer`);
       }
-      lesson.key = slug + ':' + sectionId(lesson.title);
+      // A corrected heading must still resolve to the original browser and backup ID.
+      if (lesson.progressSlug !== undefined && (typeof lesson.progressSlug !== 'string' ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(lesson.progressSlug))) {
+        throw new Error(`${file}: invalid progress slug for ${lesson.title}`);
+      }
+      lesson.key = slug + ':' + (lesson.progressSlug || sectionId(lesson.title));
       if (lessonIds.has(lesson.key) || lesson.key.endsWith(':')) throw new Error(`${file}: invalid or duplicate lesson title ${lesson.title}`);
       lessonIds.add(lesson.key);
       if (new URL(lesson.source).protocol !== 'https:') throw new Error(`${file}: expected an HTTPS source for ${lesson.title}`);
@@ -306,7 +313,6 @@ ${html}
   const progress = all.map(q => `<li><a href="${q.slug}.html"${q === p ? ' aria-current="page"' : ''} title="${L.esc(q.meta.title)}">${q.n}</a></li>`).join('');
   const label = `Puzzle ${p.n} · ${p.n + 1} of ${all.length}`;
   const firstChapter = course.chapters[0];
-  const fix = `mailto:${CONTACT}?subject=${encodeURIComponent(`Course: ${p.meta.title}`)}&body=${encodeURIComponent('Which part, and what was wrong or unclear?\n\n')}`;
   return L.page({
     title: `${p.meta.title} – ${course.meta.title} – Mateusz Pachulski`,
     description: p.meta.summary,
@@ -344,7 +350,7 @@ ${next ? '' : `      <section class="finish" aria-labelledby="finish-heading">
         <p>${firstChapter ? 'Continue with worked examples and practice cases. When you reach the final project, make your own decisions before comparing your evidence with the worked review.' : 'Apply the lessons to an independent case, then compare your evidence with the worked review.'}</p>
         <p class="actions">${firstChapter ? `<a class="button primary" href="${firstChapter.slug}.html">Continue to ${L.esc(firstChapter.title)} →</a> ` : ''}<a class="button" href="final-project.html">Start the final project →</a></p>
       </section>`}
-      <p class="small fix-link">Something wrong or unclear on this page? <a href="${fix}">Tell me</a>: a puzzle that didn't click is a bug in the puzzle.</p>
+      <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>
     </article>`,
   });
 }
@@ -601,7 +607,7 @@ function renderChapter(c, chapter, index) {
   const lessons = chapter.lessons.map((lesson, i) => `<section aria-labelledby="lesson-${i + 1}"${lesson.hints ? ' data-coached' : ''}>
       <h2 id="lesson-${i + 1}" data-practice-heading="${lesson.key}">${L.esc(lesson.title)}</h2>
       ${paragraphs(lesson.explanation)}
-      <h3>Worked example</h3>${paragraphs(lesson.example)}
+      <h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx) : ''}
       <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
       <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>
@@ -609,7 +615,8 @@ function renderChapter(c, chapter, index) {
     </section>`).join('\n');
   return L.page({
     title: `${chapter.title} · ${c.meta.title}`, description: chapter.lessons[0].explanation.split('\n')[0],
-    canonical: `${L.SITE}/course/${c.id}/${chapter.slug}`, base: '../../', current: 'courses', feed: false, script: ['../progress-index.js', '../course.js'],
+    canonical: `${L.SITE}/course/${c.id}/${chapter.slug}`, base: '../../', current: 'courses', feed: false,
+    script: ['../progress-index.js', '../course.js', ...(chapter.lessons.some(l => l.sql) ? ['../../labs/sql/lesson.js'] : [])],
     footer: '<p class="small"><a href="./">Course outline</a> · <a href="../">All courses</a></p>',
     body: `<article class="puzzle course-top wrap narrow" data-practice-course="${c.id}">
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">${L.esc(c.meta.title)}</a></p>

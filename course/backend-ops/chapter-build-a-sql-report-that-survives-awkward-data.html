@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A join pairs rows by a condition. A left join also keeps each unmatched left row and supplies NULL values for its missing right side. NULL represents an unknown or absent value here. An ON condition controls which rows pair up. A WHERE condition subsequently filters the rows that survived the join.">
+  <meta name="description" content="List each paid order beside its customer number. Keep every customer in the report, even if the order number has to stay blank.">
   <meta name="author" content="Mateusz Pachulski">
   <meta property="og:title" content="Build a SQL report that survives awkward data · Backend engineering from first request to production">
-  <meta property="og:description" content="A join pairs rows by a condition. A left join also keeps each unmatched left row and supplies NULL values for its missing right side. NULL represents an unknown or absent value here. An ON condition controls which rows pair up. A WHERE condition subsequently filters the rows that survived the join.">
+  <meta property="og:description" content="List each paid order beside its customer number. Keep every customer in the report, even if the order number has to stay blank.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/backend-ops/chapter-build-a-sql-report-that-survives-awkward-data">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -27,6 +27,8 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="../../labs/sql/lesson.js" defer></script>
+  <script src="../../snippets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -51,34 +53,139 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">Backend engineering from first request to production</a></p>
       <p class="eyebrow">Practice chapter 5 of 5</p><h1>Build a SQL report that survives awkward data</h1>
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Can a customer with zero paid orders appear in the report?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:can-a-customer-with-zero-paid-orders-appear-in-the-report"></span></li><li><a href="#lesson-2">Why does a second tag double the reported revenue?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:why-does-a-second-tag-double-the-reported-revenue"></span></li><li><a href="#lesson-3">Which payment took the balance below zero?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:which-payment-took-the-balance-below-zero"></span></li></ol></nav>
-      <section aria-labelledby="lesson-1">
+      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Can a customer with zero paid orders appear in the report?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:can-a-customer-with-zero-paid-orders-appear-in-the-report"></span></li><li><a href="#lesson-2">Why does order 10 count twice?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:why-does-a-second-tag-double-the-reported-revenue"></span></li><li><a href="#lesson-3">Which payment took the balance below zero?</a> <span class="small" data-practice-nav="chapter-build-a-sql-report-that-survives-awkward-data:which-payment-took-the-balance-below-zero"></span></li></ol></nav>
+      <section aria-labelledby="lesson-1" data-coached>
       <h2 id="lesson-1" data-practice-heading="chapter-build-a-sql-report-that-survives-awkward-data:can-a-customer-with-zero-paid-orders-appear-in-the-report">Can a customer with zero paid orders appear in the report?</h2>
-      <p>A join pairs rows by a condition. A left join also keeps each unmatched left row and supplies NULL values for its missing right side. NULL represents an unknown or absent value here. An ON condition controls which rows pair up. A WHERE condition subsequently filters the rows that survived the join.</p>
-      <h3>Worked example</h3><p>In PostgreSQL, run this read-only query. The VALUES lists act as tiny tables so there is nothing to install in the database.</p>
-<p><code>WITH customers(id) AS (VALUES (1),(2),(3)), orders(id,owner,state) AS (VALUES (10,1,'paid'),(11,1,'open'),(12,2,'open')) SELECT c.id,o.id AS paid_order FROM customers c LEFT JOIN orders o ON o.owner=c.id AND o.state='paid' ORDER BY c.id;</code></p>
-      <h3>Try it</h3><p>Write down the three rows. Now move the paid condition from ON to a WHERE clause immediately before ORDER BY. Which customers disappear? Would adding OR o.id IS NULL to that WHERE clause recover both?</p>
-      <details class="recall"><summary>Compare your answer</summary><p>The original returns (1,10), (2,NULL), (3,NULL). Filtering after joining returns only (1,10). Adding OR o.id IS NULL recovers customer 3. Customer 2 had a matching open order, so the join never produced a NULL-filled row for that customer. Filtering that order afterwards discards the customer's only row.</p></details>
+      <p>List each paid order beside its customer number. Keep every customer in the report, even if the order number has to stay blank.</p>
+<p>Picture two tables, like sheets in a spreadsheet. Each row in <code>customers</code> holds one customer number (<code>id</code>). The numbers are 1, 2 and 3.</p>
+<p>In <code>orders</code>, the columns are order number (<code>id</code>), customer number (<code>owner</code>) and payment status (<code>state</code>). Read <code>(10, 1, 'paid')</code> as “customer 1 paid for order 10.” Every order has a number. Quotes mark text. Orders <code>(11, 1, 'open')</code> and <code>(12, 2, 'open')</code> are unpaid.</p>
+      <h3>Worked example</h3><p>A query is a question you ask the database. SQL is the language you use to ask it. Start with every customer and all their orders, paid or unpaid.</p>
+<p>In the code below, <code>WITH</code> names the two tables and <code>VALUES</code> fills in the rows.</p>
+<p><code>FROM customers AS c</code> starts with the customer list. <code>AS</code> gives it the short name <code>c</code>.</p>
+<p><code>LEFT JOIN orders AS o</code> gives orders the short name <code>o</code> and pairs each customer with every matching order. The first table is the left side. If no order matches, the join keeps that customer and marks the missing order values <code>NULL</code>.</p>
+<p>The name before a dot tells you which table to read. <code>ON o.owner = c.id</code> defines a match. The customer numbers must agree.</p>
+<p><code>ORDER BY c.id, o.id;</code> sorts by customer, then order. The semicolon ends the query.</p>
+<p><code>SELECT</code> chooses the numbers to show. Here <code>c.id</code> gives the customer number and <code>o.id</code> gives the order number. We also use <code>AS</code> to label the two columns in the result. Otherwise both would be called <code>id</code>.</p>
+<p>Customer 1 matches twice, customer 2 once and customer 3 never. Predict the four pairs. Choose Run SQL to see them. Each run uses a fresh SQLite database in this browser.</p><div class="lesson-sql" data-sql-exercise>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> customers(id) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">1</span>), (<span class="hljs-number">2</span>), (<span class="hljs-number">3</span>)
+),
+orders(id, owner, state) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">10</span>, <span class="hljs-number">1</span>, <span class="hljs-string">&#x27;paid&#x27;</span>),
+         (<span class="hljs-number">11</span>, <span class="hljs-number">1</span>, <span class="hljs-string">&#x27;open&#x27;</span>),
+         (<span class="hljs-number">12</span>, <span class="hljs-number">2</span>, <span class="hljs-string">&#x27;open&#x27;</span>)
+)
+<span class="hljs-keyword">SELECT</span> c.id <span class="hljs-keyword">AS</span> customer,
+       o.id <span class="hljs-keyword">AS</span> order_number
+<span class="hljs-keyword">FROM</span> customers <span class="hljs-keyword">AS</span> c
+<span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> orders <span class="hljs-keyword">AS</span> o
+  <span class="hljs-keyword">ON</span> o.owner <span class="hljs-operator">=</span> c.id
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> c.id, o.id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>You should see <code>(1, 10)</code>, <code>(1, 11)</code>, <code>(2, 12)</code> and <code>(3, NULL)</code>. Choose Edit SQL. Add <code>WHERE o.state = 'paid'</code> before <code>ORDER BY</code>. <code>WHERE</code> keeps a joined row only if the test is true. Comparing <code>NULL</code> with <code>'paid'</code> gives an unknown result. Which rows survive? Predict the result, then choose Run SQL.</p>
+<p>Replace that line with <code>WHERE o.state = 'paid' OR o.id IS NULL</code>. <code>OR</code> keeps a row if either test passes. The second asks whether the order number is missing. Who still disappears?</p>
+<p>Remove the <code>WHERE</code> line. <code>AND</code> requires both tests to pass. How would you extend <code>ON</code> to require a matching customer and a paid order?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Look at customer 2 before filtering. Is the order number missing?</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>If order 12 fails the match in <code>ON</code>, what does the left join do for customer 2?</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p><code>WHERE</code> leaves just <code>(1, 10)</code>. The open orders fail the test and the missing status gives an unknown result. Adding <code>OR o.id IS NULL</code> brings back <code>(3, NULL)</code>. Customer 2 matched order 12, so there was never a <code>(2, NULL)</code> row to keep.</p>
+<p>Remove <code>WHERE</code> and use <code>ON o.owner = c.id AND o.state = 'paid'</code>. Now order 12 cannot match. The join supplies the missing row for customer 2 and you get <code>(1, 10)</code>, <code>(2, NULL)</code> and <code>(3, NULL)</code>.</p></details>
+      <h3>Change one thing</h3><p>Customer 1 pays for order 11. Predict every row in the repaired report. Change <code>(11, 1, 'open')</code> to <code>(11, 1, 'paid')</code> and run it again.</p>
+<p>For an optional check with Python 3, save <a href="/labs/sql/paid_orders.py">paid_orders.py</a> and run <code>python3 paid_orders.py</code> from that folder. The script checks both versions of the data in SQLite, before and after the payment. Change <code>AND</code> to <code>WHERE</code> in the query to see the check fail. Restore <code>AND</code> and run again.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>You get <code>(1, 10)</code>, <code>(1, 11)</code>, <code>(2, NULL)</code> and <code>(3, NULL)</code>. The report has four rows for three customers because each paid order gets its own row.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-build-a-sql-report-that-survives-awkward-data:can-a-customer-with-zero-paid-orders-appear-in-the-report"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://www.postgresql.org/docs/17/queries-table-expressions.html">PostgreSQL 17 · Joined tables and filtering</a></p>
     </section>
-<section aria-labelledby="lesson-2">
-      <h2 id="lesson-2" data-practice-heading="chapter-build-a-sql-report-that-survives-awkward-data:why-does-a-second-tag-double-the-reported-revenue">Why does a second tag double the reported revenue?</h2>
-      <p>State what one input row represents before summing money. If one order can have several tags, a join produces one row per matching order and tag. SUM adds a value from each such row. DISTINCT on the amount treats equal amounts as the same value even when they came from different orders.</p>
-      <h3>Worked example</h3><p>Run <code>WITH orders(id,cents) AS (VALUES (10,500),(11,500)), tags(order_id,tag) AS (VALUES (10,'red'),(10,'blue'),(11,'red')) SELECT COUNT(*) AS joined_rows, SUM(o.cents) AS revenue, SUM(DISTINCT o.cents) AS distinct_amounts FROM orders o JOIN tags t ON t.order_id=o.id;</code> The numbers are 3, 1500 and 500. The contract says to count revenue from each tagged order once. The correct total is 1000 cents.</p>
-      <h3>Try it</h3><p>Keep the same two input tables. Replace the SELECT with a query that counts each tagged order once. Predict what happens if order 12 costs 700 cents and has no tags. Then add a second blue tag on a different order. Which changes should affect revenue?</p>
-      <details class="recall"><summary>Compare your answer</summary><p>Use <code>SELECT SUM(o.cents) FROM orders o WHERE EXISTS (SELECT 1 FROM tags t WHERE t.order_id=o.id);</code> The test asks a yes-or-no question once per order and preserves its single amount. An untagged order contributes nothing. An additional tag on an already tagged order leaves revenue unchanged. Adding the first tag to order 12 raises revenue to 1700. For an empty matching set SUM returns NULL. Use COALESCE around the sum if the contract requires zero.</p></details>
+<section aria-labelledby="lesson-2" data-coached>
+      <h2 id="lesson-2" data-practice-heading="chapter-build-a-sql-report-that-survives-awkward-data:why-does-a-second-tag-double-the-reported-revenue">Why does order 10 count twice?</h2>
+      <p>An order already has a red label. Someone adds a blue one. Should the shop’s sales total change?</p>
+<p>Count each order with at least one label, or <b>tag</b>, once. Orders 10 and 11 cost 500 cents each. Order 10 has red and blue tags. Order 11 has only red. Order 12 costs 700 cents and has no tags. The report should show 1000 cents.</p>
+      <h3>Worked example</h3><p>Read the last two lines first. Here <code>o</code> stands for orders and <code>t</code> for tags. <code>JOIN</code> keeps only matching pairs. <code>ON t.order_id = o.id</code> pairs a tag with its order. Order 10 appears twice, once beside each color. Which other order appears?</p>
+<p><code>COUNT(*)</code> counts the pairs. <code>SUM(o.cents)</code> adds the amounts from all the pairs. <code>SUM(DISTINCT o.cents)</code> adds each different amount once. <code>AS</code> names each result column.</p>
+<p>Predict the three numbers before you choose Run SQL. Does either sum count both sales exactly once?</p><div class="lesson-sql" data-sql-exercise>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> orders(id, cents) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">10</span>, <span class="hljs-number">500</span>), (<span class="hljs-number">11</span>, <span class="hljs-number">500</span>), (<span class="hljs-number">12</span>, <span class="hljs-number">700</span>)
+),
+tags(order_id, tag) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">10</span>, <span class="hljs-string">&#x27;red&#x27;</span>), (<span class="hljs-number">10</span>, <span class="hljs-string">&#x27;blue&#x27;</span>),
+         (<span class="hljs-number">11</span>, <span class="hljs-string">&#x27;red&#x27;</span>)
+)
+<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> joined_rows,
+       <span class="hljs-built_in">SUM</span>(o.cents) <span class="hljs-keyword">AS</span> revenue,
+       <span class="hljs-built_in">SUM</span>(<span class="hljs-keyword">DISTINCT</span> o.cents) <span class="hljs-keyword">AS</span> by_amount
+<span class="hljs-keyword">FROM</span> orders <span class="hljs-keyword">AS</span> o
+<span class="hljs-keyword">JOIN</span> tags <span class="hljs-keyword">AS</span> t <span class="hljs-keyword">ON</span> t.order_id <span class="hljs-operator">=</span> o.id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>Choose Edit SQL. Replace the three lines starting at <code>SELECT</code> with <code>SELECT o.id, t.tag, o.cents</code>. Keep <code>FROM</code> and <code>JOIN</code>. Run it to see which order contributed twice. Why did <code>DISTINCT</code> go too far?</p>
+<p><code>EXISTS</code> asks whether the query in parentheses finds a tag for this order. The <code>1</code> in <code>SELECT 1</code> is just a placeholder. One match and ten matches both mean yes.</p>
+<p>This time, start with one row per order. Keep the two tables above <code>SELECT</code>. Replace everything from <code>SELECT</code> to the end with <code>SELECT SUM(o.cents) FROM orders AS o WHERE EXISTS (SELECT 1 FROM tags AS t WHERE t.order_id = o.id);</code></p>
+<p>Predict which orders reach <code>SUM</code>, then run it.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Cover the order numbers and look only at the amounts. How many different prices can <code>DISTINCT</code> see?</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>For each order, ask “Does it have a tag?” Write down its price once for each yes.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>The join produces three pairs. Order 10’s contribution doubles from 500 to 1000 cents. Order 11 still contributes 500. The report shows 1500 cents. All three prices are the same, so <code>DISTINCT</code> keeps just one 500.</p>
+<p><code>EXISTS</code> gives one yes for order 10, one yes for 11 and a no for 12. The two 500-cent orders contribute 1000 cents in total.</p>
+<p>If no order has a tag, <code>SUM</code> returns <code>NULL</code>. To show zero in that case, use <code>COALESCE(SUM(o.cents), 0)</code>. <code>COALESCE</code> takes the first value that isn’t <code>NULL</code>.</p></details>
+      <h3>Change one thing</h3><p>Keep the repaired query. Add <code>, (11, 'blue')</code> after <code>(11, 'red')</code> and predict the total. Run it. Now change just that new tag to <code>(12, 'blue')</code>. How much does the report show this time?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The extra tag on 11 leaves the total at 1000 cents. Moving it to 12 gives that order its first tag. Order 11 still has red, so all three orders now count. The total rises to 1700 cents.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-build-a-sql-report-that-survives-awkward-data:why-does-a-second-tag-double-the-reported-revenue"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://www.postgresql.org/docs/17/functions-aggregate.html">PostgreSQL 17 · Aggregate functions</a></p>
+      <p class="small">Source · <a href="https://www.postgresql.org/docs/17/functions-subquery.html">PostgreSQL 17 · Testing for a match with EXISTS</a></p>
     </section>
-<section aria-labelledby="lesson-3">
+<section aria-labelledby="lesson-3" data-coached>
       <h2 id="lesson-3" data-practice-heading="chapter-build-a-sql-report-that-survives-awkward-data:which-payment-took-the-balance-below-zero">Which payment took the balance below zero?</h2>
-      <p>A grouped sum collapses a customer's ledger into one total. A window function can attach a running sum to each original entry. PARTITION BY starts a separate calculation per account. ORDER BY defines the posting sequence inside it. A window frame says which entries in that sequence contribute to the current sum. Use whole cents to represent the fixture's money.</p>
-      <h3>Worked example</h3><p>Here day is an integer day number. For entries on the same day the business contract says the smaller posting ID happened first. Run <code>WITH ledger(acct,day,id,cents) AS (VALUES ('a',1,10,500),('a',2,20,-700),('a',2,21,300),('b',2,30,50)) SELECT acct,id,SUM(cents) OVER (PARTITION BY acct ORDER BY day,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS balance FROM ledger ORDER BY acct,day,id;</code></p>
-      <h3>Try it</h3><p>Identify the overdrawn posting. Replace the window's ORDER BY day,id and its ROWS frame with just ORDER BY day, keeping the outer display order. Predict the two balances on day 2 for account a. Explain how a report could miss a real overdraft even with all ledger rows present.</p>
-      <details class="recall"><summary>Compare your answer</summary><p>The explicit posting sequence gives account a balances of 500, -200 and 100 cents. Posting 20 caused the overdraft. Account b starts independently at 50. With just ORDER BY day the default frame includes all peers through the current day. Both day-2 entries for a show 100. The outer sort arranges the display after the balances have been calculated and cannot reconstruct the missing intermediate balance. A unique ID is a useful tie-breaker only if the business agrees that its order represents posting order.</p></details>
+      <p>Account a ended day 2 with 100 cents. Did it ever go below zero?</p>
+<p>A <b>ledger</b> lists changes to an account. Each row gives the account (<code>acct</code>), day, entry number (<code>id</code>) and change in cents. Positive amounts add money and negative amounts take it out. Both accounts start at zero. Here the smaller entry number comes first on the same day.</p>
+      <h3>Worked example</h3><p>Trace account a on paper. Start with a deposit of 500 cents. On day 2, take out 700 and put back 300. Write the balance after each step.</p>
+<p><code>SUM(cents) OVER (...)</code> keeps each entry visible and adds a total beside it. This is a <b>window function</b>. <code>PARTITION BY acct</code> gives each account its own calculation.</p>
+<p>The rows included in each total form its <b>frame</b>. By default, the sum includes earlier entries and all entries tied with this one on every <code>ORDER BY</code> column inside <code>OVER</code>. Here, <code>ORDER BY day</code> makes both entries on day 2 a tie. Each sum includes the whole day.</p>
+<p>The last <code>ORDER BY</code> sorts the finished report. Predict the two balances it will display for day 2 on account a, then choose Run SQL.</p><div class="lesson-sql" data-sql-exercise>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span> ledger(acct, <span class="hljs-keyword">day</span>, id, cents) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;a&#x27;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">10</span>, <span class="hljs-number">500</span>),
+         (<span class="hljs-string">&#x27;a&#x27;</span>, <span class="hljs-number">2</span>, <span class="hljs-number">20</span>, <span class="hljs-number">-700</span>),
+         (<span class="hljs-string">&#x27;a&#x27;</span>, <span class="hljs-number">2</span>, <span class="hljs-number">21</span>, <span class="hljs-number">300</span>),
+         (<span class="hljs-string">&#x27;b&#x27;</span>, <span class="hljs-number">2</span>, <span class="hljs-number">30</span>, <span class="hljs-number">50</span>)
+)
+<span class="hljs-keyword">SELECT</span> acct, id, cents,
+       <span class="hljs-built_in">SUM</span>(cents) <span class="hljs-keyword">OVER</span> (
+         <span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> acct
+         <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> <span class="hljs-keyword">day</span>
+       ) <span class="hljs-keyword">AS</span> balance
+<span class="hljs-keyword">FROM</span> ledger
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> acct, <span class="hljs-keyword">day</span>, id;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>Which entry took account a below zero? Why does the report miss it even though the entries appear in the right order?</p>
+<p>Choose Edit SQL. Inside <code>OVER</code>, replace <code>ORDER BY day</code> with <code>ORDER BY day, id</code>. Leave the last line alone. Predict which balance will change and check it with Run SQL.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>When the calculation for entry 20 looks at the whole day, does it include the 300 cents from entry 21?</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>Compare the entries up to day 2 with the entries up to day 2, entry 20. Which entry drops out of the sum?</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>The original query shows 100 twice. It includes both changes in each day 2 total. Sorting the result afterwards cannot undo that addition.</p>
+<p>With <code>day, id</code>, the calculation for entry 20 stops before entry 21. Account a goes from 500 to −200 to 100 cents. Entry 20 took it below zero. Account b still shows 50.</p>
+<p>To spell out the frame, add <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> after <code>ORDER BY day, id</code> inside <code>OVER</code>. This sums from the first row of the account through the current row. The balances stay the same here because the entry numbers already break every tie.</p></details>
+      <h3>Change one thing</h3><p>What if the 300 cents came in before the 700 went out? Keep the repaired query and change <code>('a', 2, 21, 300)</code> to <code>('a', 2, 19, 300)</code>. Leave the row where it is. Predict the balances and check whether the account still goes below zero.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Entry 19 raises the balance to 800 cents before entry 20 lowers it to 100. The account stays above zero after both entries. The earlier deposit prevents the overdraft without changing the closing balance. In another ledger, check how the bank records the sequence before relying on entry numbers.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-build-a-sql-report-that-survives-awkward-data:which-payment-took-the-balance-below-zero"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://www.postgresql.org/docs/17/tutorial-window.html">PostgreSQL 17 · Window functions and frames</a></p>
+      <p class="small">Source · <a href="https://www.sqlite.org/windowfunctions.html">SQLite · Window frames and the default treatment of ties</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="final-project.html">Start the final project →</a></nav>

@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Give two callers different deadlines and trace what survives the first timeout.">
+  <meta name="description" content="Follow two requests for the west map and find out why a third person cannot get the east map.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="If one driver gives up, whose read should stop? – System design from first principles to design review – Mateusz Pachulski">
-  <meta property="og:description" content="Give two callers different deadlines and trace what survives the first timeout.">
+  <meta property="og:title" content="Ada stops waiting. Can Ben still get the map? – System design from first principles to design review – Mateusz Pachulski">
+  <meta property="og:description" content="Follow two requests for the west map and find out why a third person cannot get the east map.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/system-design/18-waiter-deadlines">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -19,7 +19,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>If one driver gives up, whose read should stop? – System design from first principles to design review – Mateusz Pachulski</title>
+  <title>Ada stops waiting. Can Ben still get the map? – System design from first principles to design review – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/course/system-design/18-waiter-deadlines">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
@@ -54,12 +54,12 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">System design from first principles to design review</a></p>
       <div class="lesson-header">
         <p class="eyebrow">Puzzle 18 · 19 of 19</p>
-        <h1>If one driver gives up, whose read should stop?</h1>
-        <p class="lede">Give two callers different deadlines and trace what survives the first timeout.</p>
+        <h1>Ada stops waiting. Can Ben still get the map?</h1>
+        <p class="lede">Follow two requests for the west map and find out why a third person cannot get the east map.</p>
       </div>
       <details class="lesson-outline">
         <summary>All puzzles in this course</summary>
-        <nav aria-label="Puzzles"><ol class="progress"><li><a href="00-promise.html" title="Two drivers tap Reserve. Who gets the last space?">0</a></li><li><a href="01-demand.html" title="How much traffic arrives after a concert?">1</a></li><li><a href="02-write-boundary.html" title="Where is Ada’s booking when her reply is lost?">2</a></li><li><a href="03-conditional-write.html" title="How does the database choose a winner?">3</a></li><li><a href="04-retry-identity.html" title="The booking succeeded, but the reply was lost">4</a></li><li><a href="05-history.html" title="Where does the next page of history begin?">5</a></li><li><a href="06-freshness.html" title="Why does a confirmed booking still look missing?">6</a></li><li><a href="07-outbox.html" title="How do you send an event after a crash?">7</a></li><li><a href="08-overload.html" title="Why can retries prolong an outage?">8</a></li><li><a href="09-partitioning.html" title="Why can sixteen owners still leave one owner overloaded?">9</a></li><li><a href="10-consensus.html" title="Who can confirm a write when regions cannot talk?">10</a></li><li><a href="11-payment.html" title="What happens when payment succeeds after the hold expires?">11</a></li><li><a href="12-diagnosis.html" title="Is the database slow, or is the request waiting to reach it?">12</a></li><li><a href="13-recovery.html" title="Can you recover the right history after a bad release?">13</a></li><li><a href="14-design-review.html" title="Can two tickets claim the same chair?">14</a></li><li><a href="15-routing.html" title="Why does an idle worker watch a request wait?">15</a></li><li><a href="16-coalescing.html" title="Can two cache misses share one read?">16</a></li><li><a href="17-circuit-breaker.html" title="When is it worth calling a failing dependency again?">17</a></li><li><a href="18-waiter-deadlines.html" aria-current="page" title="If one driver gives up, whose read should stop?">18</a></li></ol></nav>
+        <nav aria-label="Puzzles"><ol class="progress"><li><a href="00-promise.html" title="Two drivers tap Reserve. Who gets the last space?">0</a></li><li><a href="01-demand.html" title="How much traffic arrives after a concert?">1</a></li><li><a href="02-write-boundary.html" title="Where is Ada’s booking when her reply is lost?">2</a></li><li><a href="03-conditional-write.html" title="How does the database choose a winner?">3</a></li><li><a href="04-retry-identity.html" title="The booking succeeded, but the reply was lost">4</a></li><li><a href="05-history.html" title="Where does the next page of history begin?">5</a></li><li><a href="06-freshness.html" title="Why does a confirmed booking still look missing?">6</a></li><li><a href="07-outbox.html" title="How do you send an event after a crash?">7</a></li><li><a href="08-overload.html" title="Why can retries prolong an outage?">8</a></li><li><a href="09-partitioning.html" title="Why can sixteen owners still leave one owner overloaded?">9</a></li><li><a href="10-consensus.html" title="Who can confirm a write when regions cannot talk?">10</a></li><li><a href="11-payment.html" title="What happens when payment succeeds after the hold expires?">11</a></li><li><a href="12-diagnosis.html" title="Is the database slow, or is the request waiting to reach it?">12</a></li><li><a href="13-recovery.html" title="Can you recover the right history after a bad release?">13</a></li><li><a href="14-design-review.html" title="Can two tickets claim the same chair?">14</a></li><li><a href="15-routing.html" title="Why does an idle worker watch a request wait?">15</a></li><li><a href="16-coalescing.html" title="Can two cache misses share one read?">16</a></li><li><a href="17-circuit-breaker.html" title="When is it worth calling a failing dependency again?">17</a></li><li><a href="18-waiter-deadlines.html" aria-current="page" title="Ada stops waiting. Can Ben still get the map?">18</a></li></ol></nav>
       </details>
       <nav class="lesson-jumps" aria-label="In this puzzle">
         <a href="#see-it">Diagram</a>
@@ -71,13 +71,15 @@
       </nav>
       <aside class="builds-on" aria-labelledby="builds-on-18">
         <p id="builds-on-18"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="16"><details><summary>Puzzle 16: Can two cache misses share one read?</summary><p>Sharing a pending result by key removes duplicate work while that result is being fetched.</p><p><a href="16-coalescing.html">Review puzzle 16</a></p></details></li><li data-block="17"><details><summary>Puzzle 17: When is it worth calling a failing dependency again?</summary><p>A circuit breaker refuses work while open and limits the probes that test recovery.</p><p><a href="17-circuit-breaker.html">Review puzzle 17</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 7 puzzles: <a href="00-promise.html">0</a> → <a href="01-demand.html">1</a> → <a href="03-conditional-write.html">3</a> → <a href="06-freshness.html">6</a> → <a href="08-overload.html">8</a> → <a href="16-coalescing.html">16</a> → <a href="17-circuit-breaker.html">17</a>. Know them already? Start here.</p>
+        <ul><li data-block="14"><details><summary>Puzzle 14: Can two tickets claim the same chair?</summary><p>Check the exact event and seat on each active ticket. Let the database enforce one active claim per pair and check what the second buyer receives.</p><p><a href="14-design-review.html">Review puzzle 14</a></p></details></li><li data-block="16"><details><summary>Puzzle 16: Can two cache misses share one read?</summary><p>Sharing a pending result by key removes duplicate work while that result is being fetched.</p><p><a href="16-coalescing.html">Review puzzle 16</a></p></details></li></ul>
+        <p class="small">Starting from zero? The blocks under this puzzle are 7 puzzles: <a href="00-promise.html">0</a> → <a href="03-conditional-write.html">3</a> → <a href="05-history.html">5</a> → <a href="06-freshness.html">6</a> → <a href="11-payment.html">11</a> → <a href="14-design-review.html">14</a> → <a href="16-coalescing.html">16</a>. Know them already? Start here.</p>
       </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../android/00-a-running-app-is-a-process.html"><b>process</b></a> <span class="small">Android from the foundation, puzzle 0: A running app is a process</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
-<p>The circuit breaker currently allows calls. Ada and Ben ask the same worker for the west map. Request coalescing gives them one pending storage read. Ada can wait 400 milliseconds. Ben can wait six seconds. Storage has not replied when Ada's time runs out. When Ada gets a timeout, is Ben still waiting? What must happen before his six-second deadline for him to receive the map?</p>
-<p>An instance is one running copy of the service. In HTTP, the protocol used here to request the map, a map reply carries status 200. Here, a caller gets status 504 when their time runs out before the storage reply arrives.</p>
+<p>Ada and Ben are looking for parking. Each phone asks a program called the map service for the west lot. The service asks storage, the part of the system that holds the maps, for one copy. Fetching that copy is a read, also called a lookup. Sharing one unfinished read across requests is called request coalescing.</p>
+<p>A phone asking for a map is a caller. While its request waits for the answer, we count one waiter. The read stays <b>pending</b>, or unfinished, until storage replies or the read stops.</p>
+<p>For each request the service sets a <b>deadline</b>, the latest time it will wait. Ada gets 400 milliseconds. Ben gets six seconds. Storage has yet to reply at 400 milliseconds. The service stops waiting for Ada. That's a timeout. Can Ben still get the map?</p>
+<p>The phones and the service exchange requests and replies using rules called HTTP. Each reply has a number, its status. Here 200 means the map arrived and 504 means the service ran out of time waiting for storage. An instance is one running copy of the service.</p>
       </section>
       <section aria-labelledby="see-it">
         <h2 id="see-it">See it</h2>
@@ -107,14 +109,18 @@
       </section>
       <section aria-labelledby="the-building-block">
         <h2 id="the-building-block">The building block</h2>
-<p>Suppose both callers start at time zero. Ada can wait until 400 ms. Ben can wait six seconds, or 6,000 ms. Storage completes at its own time. Each caller receives whichever arrives first for that caller, their deadline or the shared answer.</p>
+<p>Suppose both callers start at time zero. We write milliseconds as ms. Ada can wait until 400 ms. Ben can wait six seconds, or 6,000 ms. Storage completes at its own time. Each caller receives whichever arrives first for that caller, their deadline or the shared answer.</p>
 <p>If storage replies after 400 ms and before six seconds, Ada has already received a timeout and Ben can still receive the map. A caller's deadline ends that caller's wait. The service can continue to use the same pending result for the other caller.</p>
 <p>Think of two people waiting for the same printed train timetable. Ada leaves to catch a bus. Ben is still at the counter, so the clerk keeps printing. If expensive work should stop when everyone leaves, the clerk needs to know how many people remain. That is a separate policy.</p>
       </section>
       <section aria-labelledby="run-the-two-callers">
         <h2 id="run-the-two-callers">Run the two callers</h2>
-<p>The browser starts both waits and releases the deadline and storage events in a fixed order. The model advances on events instead of waiting for a real clock. Choose “Both callers reach one instance.” Predict both replies and the number of storage reads before clicking “Run scenario.”</p>
+<p>The browser plays out the deadlines and replies in a fixed order. You can see six seconds of waiting in one click. Choose “Both callers reach one instance.” In the first two scenarios storage replies after Ada's deadline and before Ben's. Predict both replies and the number of storage reads before clicking “Run scenario.”</p>
 <p>Next choose “One caller on each instance.” Each copy has its own table of unfinished reads, which maps a lot name such as west to its current read. Can the two callers still get the same replies? Predict which count changes. The final row includes a fresh read started after the first two callers and their storage work have finished.</p>
+<p>The short wait belongs to Ada and the long one to Ben. Once the service removes a finished read, a later call starts a fresh one.</p>
+<p>For a third prediction, consider “Both deadlines expire on one instance.” Just after Ben's deadline, how many callers are still waiting? Does the model remove the pending lookup at that instant or when storage finishes? Check the pending column, which counts the unfinished lookups still in the service's table.</p>
+<p>A promise stands for a future result. In the browser code, “const” gives a value a name that will keep referring to it. An arrow written as an equals sign followed by a greater-than sign introduces a small function. Its right side says what to do when the result arrives.</p>
+<p>The table named “pending” stores one such promise per lot. If the lot is missing, add one read. The word “then” says what to return when storage replies. The word “finally” removes the entry when the read ends. The line with “push” adds that read to a list so the experiment can wait for it to finish. The last line races each caller's deadline against the shared result. The first to finish decides that caller's reply.</p>
 <div class="read-path-example" data-read-path="waiters">
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
@@ -182,17 +188,108 @@
   <span class="hljs-keyword">return</span> rows;
 }</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
-<p>The code first looks up the pending work for the lot. The last line creates a separate wait for each caller using both that result and the caller's own deadline. A later call after cleanup starts a new read because the model only keeps unfinished lookups.</p>
-<p>Select “Both deadlines expire on one instance” for a third prediction. Just after Ben's deadline, how many callers are still waiting? Does the model remove the pending lookup at that instant or when storage finishes? Check the pending column, which counts the unfinished lookups still in the service's table.</p>
+<p>So far, nobody else needed the line to storage. What if there is just one line, called a connection, and somebody else needs it?</p>
+      </section>
+      <section aria-labelledby="who-gets-the-only-connection">
+        <h2 id="who-gets-the-only-connection">Who gets the only connection?</h2>
+<p>Now Cara asks for the east map. She needs a different read. The maps live in a database, a program that stores data and answers questions. The service asks for a map by sending a question, or query, in a language called SQL.</p>
+<p>Imagine one phone line to the database. While west uses it, east has to wait. The service keeps this connection open and lends it to one read at a time. This is a <b>pool</b> of size one. For this exercise, a session is one open connection. In the next three scenarios, “Session 1” shows who holds it. The table lists events in order. We call this record a trace. “Callers” counts only requests waiting for west.</p>
+<p>A 503 reply means the service was too busy to start the query. If the service asks PostgreSQL, the database here, to stop a running query, watch for the result. In this example the database reports 57014 when the query stops.</p>
+<p>PostgreSQL groups SQL commands into a unit called a <b>transaction</b>. Even one read can have its own transaction. Here the error leaves that unit open and failed. The service ends it and discards any changes with a <b>rollback</b>. Returning the connection to the pool is a separate step.</p>
+<ol><li>Choose “Pool, Ben stays.” At 400 ms, Ada runs out of time. Who would lose the map if the service stopped the read now? In this run the database replies before Ben's six seconds are up.</li><li>Choose “Pool, keep west running.” Ben now runs out of time at 800 ms. West keeps the connection for longer than Cara can wait. Predict whether you will see “East SQL starts.”</li><li>Choose “Pool, cancel west.” This time the service asks the database to stop when the last west caller leaves. Find the first row where Cara can borrow the connection.</li></ol>
+<p>The code below runs when a caller's time runs out. It removes that name from the set of waiters and records the deadline. Three equals signs test for an exact match. The two ampersands mean both tests must pass. Only the cancellation policy with zero waiters asks west to stop.</p>
+<div class="read-path-example" data-read-path="pool">
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript">callers.<span class="hljs-title function_">delete</span>(name);
+<span class="hljs-title function_">show</span>(ms + <span class="hljs-string">&#x27; ms, &#x27;</span> + name + <span class="hljs-string">&#x27; deadline (504)&#x27;</span>);
+<span class="hljs-keyword">if</span> (callers.<span class="hljs-property">size</span> === <span class="hljs-number">0</span> &amp;&amp; poolPolicy === <span class="hljs-string">&#x27;cancel&#x27;</span>) {
+  west = <span class="hljs-string">&#x27;cancelling&#x27;</span>;
+  <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;Cancel requested&#x27;</span>);
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<div data-controls hidden><div class="actions"><label>Scenario <select><option value="0">Pool, Ben stays</option><option value="1">Pool, keep west running</option><option value="2">Pool, cancel west</option></select></label>
+<button type="button" class="button">Run scenario</button></div>
+<pre><code data-call></code></pre></div>
+<p role="status" class="small"></p><div class="table-wrap" data-output></div>
+<details class="course-extras"><summary>Read the complete runnable code</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">borrowForEast</span>(<span class="hljs-params">bothExpire, poolPolicy</span>) {
+  <span class="hljs-comment">// Both waits share one query on the pool&#x27;s only session.</span>
+  <span class="hljs-keyword">const</span> trace = [];
+  <span class="hljs-keyword">const</span> callers = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>([<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-string">&#x27;Ben&#x27;</span>]);
+  <span class="hljs-keyword">let</span> session = <span class="hljs-string">&#x27;west&#x27;</span>;
+  <span class="hljs-keyword">let</span> west = <span class="hljs-string">&#x27;running&#x27;</span>;
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">show</span>(<span class="hljs-params">event</span>) {
+    trace.<span class="hljs-title function_">push</span>({ <span class="hljs-title class_">Event</span>: event, <span class="hljs-title class_">Callers</span>: callers.<span class="hljs-property">size</span>, <span class="hljs-string">&#x27;Session 1&#x27;</span>: session });
+  }
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">expire</span>(<span class="hljs-params">name, ms</span>) {
+    callers.<span class="hljs-title function_">delete</span>(name);
+    <span class="hljs-title function_">show</span>(ms + <span class="hljs-string">&#x27; ms, &#x27;</span> + name + <span class="hljs-string">&#x27; deadline (504)&#x27;</span>);
+    <span class="hljs-keyword">if</span> (callers.<span class="hljs-property">size</span> === <span class="hljs-number">0</span> &amp;&amp; poolPolicy === <span class="hljs-string">&#x27;cancel&#x27;</span>) {
+      west = <span class="hljs-string">&#x27;cancelling&#x27;</span>;
+      <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;Cancel requested&#x27;</span>);
+    }
+  }
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">westReply</span>(<span class="hljs-params">sqlstate</span>) {
+    <span class="hljs-keyword">if</span> (sqlstate === <span class="hljs-string">&#x27;57014&#x27;</span>) {
+      west = <span class="hljs-string">&#x27;failed&#x27;</span>;
+      <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;West stopped (&#x27;</span> + sqlstate + <span class="hljs-string">&#x27;)&#x27;</span>);
+      <span class="hljs-keyword">return</span>;
+    }
+    west = <span class="hljs-string">&#x27;finished&#x27;</span>;
+    <span class="hljs-keyword">if</span> (callers.<span class="hljs-property">size</span> === <span class="hljs-number">0</span>) <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;West finishes late&#x27;</span>);
+  }
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">returnSession</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">if</span> (west !== <span class="hljs-string">&#x27;finished&#x27;</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;West still needs the session&#x27;</span>);
+    session = <span class="hljs-string">&#x27;free&#x27;</span>;
+    <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;West returns session&#x27;</span>);
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> name <span class="hljs-keyword">of</span> callers) {
+      callers.<span class="hljs-title function_">delete</span>(name);
+      <span class="hljs-title function_">show</span>(name + <span class="hljs-string">&#x27; gets 200&#x27;</span>);
+    }
+  }
+
+  <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;West SQL starts&#x27;</span>);
+  <span class="hljs-title function_">expire</span>(<span class="hljs-string">&#x27;Ada&#x27;</span>, <span class="hljs-number">400</span>);
+  <span class="hljs-keyword">if</span> (bothExpire) <span class="hljs-title function_">expire</span>(<span class="hljs-string">&#x27;Ben&#x27;</span>, <span class="hljs-number">800</span>);
+  <span class="hljs-keyword">if</span> (callers.<span class="hljs-property">size</span>) {
+    <span class="hljs-title function_">westReply</span>();
+    <span class="hljs-title function_">returnSession</span>();
+  }
+  <span class="hljs-comment">// The failed transaction still holds the session when east arrives.</span>
+  <span class="hljs-keyword">if</span> (west === <span class="hljs-string">&#x27;cancelling&#x27;</span>) <span class="hljs-title function_">westReply</span>(<span class="hljs-string">&#x27;57014&#x27;</span>);
+  <span class="hljs-keyword">if</span> (session !== <span class="hljs-string">&#x27;free&#x27;</span>) <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;East waits for pool&#x27;</span>);
+  <span class="hljs-keyword">if</span> (west === <span class="hljs-string">&#x27;failed&#x27;</span>) {
+    west = <span class="hljs-string">&#x27;finished&#x27;</span>;
+    <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;Rollback done&#x27;</span>);
+    <span class="hljs-title function_">returnSession</span>();
+  }
+
+  <span class="hljs-keyword">if</span> (session === <span class="hljs-string">&#x27;free&#x27;</span>) {
+    session = <span class="hljs-string">&#x27;east&#x27;</span>;
+    <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;East SQL starts&#x27;</span>);
+    session = <span class="hljs-string">&#x27;free&#x27;</span>;
+    <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;East gets 200&#x27;</span>);
+  } <span class="hljs-keyword">else</span> {
+    <span class="hljs-comment">// East&#x27;s borrowing deadline passes while west is still blocked.</span>
+    <span class="hljs-title function_">show</span>(<span class="hljs-string">&#x27;East gets 503, no SQL&#x27;</span>);
+    <span class="hljs-title function_">westReply</span>();
+    <span class="hljs-title function_">returnSession</span>();
+  }
+  <span class="hljs-keyword">return</span> trace;
+}</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+<p>In “keep west running,” Cara gets 503 before her query even starts. In “cancel west,” find 57014 and then “Rollback done.” Both rows still show west. Only “West returns session” leaves the connection free for Cara.</p>
       </section>
       <section aria-labelledby="try-it">
         <h2 id="try-it">Try it</h2>
-<p>Does this outcome also occur across real HTTP connections? Save <a href="/labs/read-path/waiters.py">the local experiment</a> as waiters.py. Open a terminal in the folder where you saved it and run this command with Python 3. The script starts temporary servers on your computer. Each service copy keeps its own pending table.</p>
+<p>Try the first three scenarios on a computer with Python 3 installed. A terminal is a window where you can type commands. A script is a file of instructions that Python runs. Save <a href="/labs/read-path/waiters.py">the local experiment</a> as waiters.py. Open a terminal in the folder where you saved it and run this command to start temporary servers, programs that answer requests on your computer. Each service copy keeps its own pending table.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 waiters.py</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>The script holds the storage response until both requests have joined their lookup. The next line waits for that existing read's result using the current caller's time limit. A successful map has HTTP status 200. If this caller runs out of time, the map service answers with 504 because it still lacks the storage reply needed to answer the request.</p>
+<p>The script holds the storage response until both requests have joined their lookup. The Python below handles a timeout much like a Kotlin try and catch block. The first return waits for the answer up to this caller's limit. If the time runs out, <code>except</code> catches the timeout and returns a pair with a status and a message. A successful map has HTTP status 200. If this caller runs out of time, the map service answers with 504 because it still lacks the storage reply needed to answer the request.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">try</span>:
@@ -206,14 +303,14 @@
       <details class="depth-puzzle" id="go-deeper-how-do-you-prove-storage-stopped">
         <summary><span class="depth-label">Go deeper</span>How do you prove storage stopped?</summary>
         <div class="depth-content">
-<p>Try a different rule. As long as at least one caller needs a read, keep it running. When the last caller leaves, ask the database to stop. Start with Ada gone and Ben still waiting. The running database query, which produces the result for west, is paused so we can choose what happens next. Now Cara asks for west just as Ben leaves. Before running the drill, predict how many queries start in each order. Who still needs the first query when Ben leaves?</p>
+<p>Try a different rule. As long as at least one caller needs a read, keep it running. When the last caller leaves, immediately remove that read from the table and ask the database to stop. A new caller must start a fresh read even if the old one is still stopping. Start with Ada gone and Ben still waiting. The running database query, which produces the result for west, is paused so we can choose what happens next. Now Cara asks for west just as Ben leaves. Before running the drill, predict how many queries start in each order. Who still needs the first query when Ben leaves?</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Order</th><th scope="col">Your prediction</th></tr></thead><tbody><tr><th scope="row">Cara joins, then Ben leaves</th><td>Can Cara use the first query?</td></tr><tr><th scope="row">Ben leaves, then Cara joins before the first query has stopped</th><td>Which query should Cara use?</td></tr></tbody></table></div>
-<p>Save <a href="/labs/read-path/cancel_last_waiter.py">cancel_last_waiter.py</a>. Open a terminal in the folder where you saved it and run this command with Python 3.11 or newer. The drill simulates callers joining and leaving one copy of the service. Each query uses its own SQLite database in memory, adds 1 through 500 and normally returns 125250. That small query gives both runs the same answer to check.</p>
+<p>Save <a href="/labs/read-path/cancel_last_waiter.py">cancel_last_waiter.py</a>. Open a terminal in the folder where you saved it and run this command with Python 3.11 or newer. The drill simulates callers joining and leaving one copy of the service. SQLite is a database that runs inside the Python program. Each query uses its own temporary database in memory, with no database file on disk, adds 1 through 500 and normally returns 125250. That small query gives both runs the same answer to check.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 cancel_last_waiter.py</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>The service counts callers for each pending read. A lock in the service lets only one caller change the table and count at a time. When the count falls to zero, the service removes that read from the table and marks it as ready to stop. A new caller can then create a fresh read for west while the old query is still on its way out.</p>
+<p>The service uses the lot name as a key to find a pending read in its table. In Python, the word “is” checks that two names refer to the very same object. The service counts callers for each pending read. A lock in the service lets only one caller change the table and count at a time. When the count falls to zero, the service removes that read from the table and marks it as ready to stop. A new caller can then create a fresh read for west while the old query is still on its way out.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> read.callers == <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> <span class="hljs-variable language_">self</span>.pending.get(key) <span class="hljs-keyword">is</span> read:
@@ -223,7 +320,7 @@
 <p>SQLite calls a small Python function called a progress handler while it executes the query. The drill pauses each query on the first such call so it can choose the order exactly. After the pause, the function returns the number one if the service has asked for a stop. That tells SQLite to <b>interrupt the query</b>, which means ending it early with an error. Watch for both the stop request in the service and <code>SQLITE_INTERRUPT</code> from the database. Those are two separate events.</p>
 <p>When Cara joins first, the caller count goes from one to two, then back to one when Ben leaves. The west entry stays the same. One query starts and Cara gets 125250 from it.</p>
 <p>When Ben leaves first, the count reaches zero and the service removes the west entry. Cara's arrival creates a new entry with one caller. The drill waits for Cara's query to start and pauses it too. Then it lets the old query receive the stop request and end with <code>SQLITE_INTERRUPT</code>. It checks that west still points to Cara's paused query before letting that query return 125250.</p>
-<p><b>Break one line.</b> Find this line under “finally” at the end of the function that runs the query. That block cleans up after a query even if it ended with an error. The line checks that the table still contains the exact read that is finishing.</p>
+<p>Break one line. Find this line under “finally” at the end of the function that runs the query. That block cleans up after a query even if it ended with an error. The line checks that the table still contains the exact read that is finishing.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.pending.get(key) <span class="hljs-keyword">is</span> read:</code></pre>
@@ -233,13 +330,13 @@
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> key <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.pending:</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>The first order still passes. The second stops at this failed check because the old query found the west key and removed Cara's entry.</p>
+<p>The first order still passes. In the second, Python reports a failed check because the old query found the west key and removed Cara's entry.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">AssertionError: The old query's cleanup removed Cara's pending read</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>Restore the original line and run again. Both orders now end with Cara getting 125250.</p>
-<p>The next drill checks the same stop boundary when the database runs in a separate process and the service connects over the network.</p>
+<p>The next drill checks the same stop boundary when the database runs as a separate running program, or process. The service sends requests through a network connection. Both programs can still run on the same computer.</p>
 <details class="recall"><summary>Why does starting a second query before the first one exits help test the repair?</summary><p>Both reads use the same west key. The first read must leave the second read's entry alone when it exits.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
@@ -247,23 +344,47 @@
       <details class="depth-puzzle" id="go-deeper-when-is-the-postgresql-connection-reusable">
         <summary><span class="depth-label">Go deeper</span>When is the PostgreSQL connection reusable?</summary>
         <div class="depth-content">
-<p>Ben has stopped waiting. One connection to a separate PostgreSQL server still has a query for west in flight. To hold the query in place, the drill uses an <b>advisory lock</b>, a named lock requested explicitly by SQL. A second connection holds the lock in an open transaction. A third connection observes the waiting query and reads east independently.</p>
-<p>The Python driver, the library that sends SQL and reads replies, asks the server to stop the query. It can return from sending the request before the running query reports how it ended. Ben's cancelled statement leaves his transaction open and failed. In this drill, the service must end the failed transaction before the connection can run Cara's query. A rollback ends the transaction and discards its uncommitted changes.</p>
+<p>Ben has stopped waiting. One connection to a separate PostgreSQL server still has a query for west waiting for an answer. To hold the query in place, the drill uses an advisory lock, a named lock requested explicitly by SQL. A second connection holds the lock in an open transaction. A third connection observes the waiting query and reads east independently.</p>
+<p>The Python program uses a driver, a collection of functions that send SQL and read replies. It asks the server to stop the query. It can return from sending the request before the running query reports how it ended. The request can even arrive after the query finished normally. Here the stop succeeds and leaves Ben's transaction open and failed. In this drill, the service must end the failed transaction before the connection can run Cara's query. Rolling back discards any changes that the transaction has yet to make permanent.</p>
 <p>Assume the database has just reported that Ben's query ended with an error. The second connection releases its lock. Cara borrows Ben's connection to read west. Predict the result if she sends her query immediately. What if the service rolls back Ben's transaction first?</p>
-<p>Save <a href="/labs/read-path/postgres_cancel.py">the PostgreSQL drill</a>. Use a disposable PostgreSQL 17 database and Python 3.11 or newer. Install the pinned driver into a Python virtual environment, a local environment for the drill's dependencies. In the directory with the script, run the commands below. Replace the sample database name with yours and use the address and port of your local PostgreSQL server directly.</p>
+<p>You can check both predictions here. When PostgreSQL tells you that the transaction is aborted, it means the transaction failed and needs to end. Each database process has a number, its process ID. Here the same process serves a direct connection until it closes. Compare that number within one run to see whether Cara used the original connection.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">What happened</th><th scope="col">Send Cara's query immediately</th><th scope="col">Roll back first</th></tr></thead><tbody><tr><th scope="row">Ben's query ends</th><td>57014 on process 38</td><td>57014 on process 74</td></tr><tr><th scope="row">Cara's first attempt</th><td>Rejected with 25P02 because the transaction failed</td><td>Returns west on 74</td></tr><tr><th scope="row">After a rollback and retry</th><td>Returns west on 38</td><td>No retry needed</td></tr></tbody></table></div>
+<p>These numbers came from two runs. Process IDs can change on your computer. The important part is that the successful read uses the same process that reported 57014 in that run.</p>
+<p>Optional computer setup. On Linux or macOS, install <a href="https://www.python.org/downloads/">Python</a> 3.11 or newer and the <a href="https://www.postgresql.org/download/">PostgreSQL 17 tools</a>. Save <a href="/labs/read-path/postgres_cancel.py">the PostgreSQL drill</a> and <a href="/labs/read-path/local_postgres.sh">the local server script</a> in your Downloads folder. Use the account you normally work in. The database refuses to start under the special account that has full control of the computer.</p>
+<p>Open Terminal and type the commands below one at a time. The first opens Bash, a program that runs commands. The second moves to Downloads. Check that the next two commands both print a version beginning with 17. If either version check fails, use the results above for now. The next three commands put the extra code that Python needs in a separate folder for this exercise. Each of the last two starts a temporary database and removes it after the run.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 -m pip install <span class="hljs-string">&#x27;psycopg[binary]==3.2.13&#x27;</span>
-python3 postgres_cancel.py <span class="hljs-string">&#x27;host=127.0.0.1 dbname=course_lab&#x27;</span> --skip-rollback
-python3 postgres_cancel.py <span class="hljs-string">&#x27;host=127.0.0.1 dbname=course_lab&#x27;</span></code></pre>
-<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>PostgreSQL first reports that Ben's query was cancelled. The observer sees the original query has stopped but its transaction is still open and failed. In the first run, Cara's first query is rejected because the old transaction has failed. The script rolls it back and retries. In the second run Cara's query works on the first attempt because the script rolls back before sending it. The original server process ID stays the same through recovery in both runs.</p>
-<div class="code-snippet" data-code-snippet>
-<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">57014  Query cancelled
-25P02  Current transaction is aborted</code></pre>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">bash
+<span class="hljs-built_in">cd</span> ~/Downloads
+initdb --version
+pg_ctl --version
+python3 -m venv .venv
+<span class="hljs-built_in">source</span> .venv/bin/activate
+python3 -m pip install <span class="hljs-string">&#x27;psycopg[binary]==3.2.13&#x27;</span> <span class="hljs-string">&#x27;psycopg_pool==3.2.6&#x27;</span>
+bash local_postgres.sh postgres_cancel.py --skip-rollback
+bash local_postgres.sh postgres_cancel.py</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <details class="recall"><summary>If the driver has sent the stop request, why still wait for the original query's result?</summary><p>The request can reach the server after the query has already ended. A return from sending it does not identify how that query ended.</p></details>
+          <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
+        </div>
+      </details>
+      <details class="depth-puzzle" id="go-deeper-what-if-ben-closes-the-app">
+        <summary><span class="depth-label">Go deeper</span>What if Ben closes the app?</summary>
+        <div class="depth-content">
+<p>Ben's phone, the HTTP client, sends a request and closes its network connection without reading a reply. This time the service allows Ben 800 ms. This server checks the connection only when it writes a response. While it waits for the map it watches the clock. At 400 ms Ada's time runs out. How many requests does the server still count for west? Will Ben see a timeout on his phone?</p>
+<p>Save <a href="/labs/read-path/http_cancel.py">http_cancel.py</a> with the files from the previous drill. In the same terminal run the experiment.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">bash local_postgres.sh http_cancel.py</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The <a href="/labs/read-path/http-cancel-trace.txt">recorded run</a> also works if you are reading on a phone. It repeats the three pool cases with real requests and adds the closed connection. Look for the line where Ben's handler, the code serving his request, decides which reply to send. Compare that with what the client receives.</p>
+<p>Try a change. Leave the 800 ms limit in place but remove the request to stop the query. Which map will fail? Predict whether the database will see a request for east before you run this command.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">bash local_postgres.sh http_cancel.py --skip-cancel</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>The check should fail with “east needed 200.” Find the 503 in the output and look for the missing “east SQL starts” line. Run the first command again to restore cancellation. The final line should say that all four scenarios passed. See <a href="/labs/read-path/http-cancel.md">the experiment notes</a> for what the timing can tell us.</p>
+<details class="recall"><summary>Why can the service still count one request after Ada leaves, even when both phones have stopped waiting?</summary><p>Ben's handler has no signal that the phone left while the query was running. It waits until its own 800 ms limit and chooses 504. The closed client reads no reply. A server that actively detects a disconnect could release that wait earlier.</p></details>
           <p class="small"><a href="#the-building-block">Back to the main puzzle</a></p>
         </div>
       </details>
@@ -272,12 +393,12 @@ python3 postgres_cancel.py <span class="hljs-string">&#x27;host=127.0.0.1 dbname
 <fieldset class="quiz">
 <legend>What expires when Ada's time runs out?</legend>
 <input type="radio" name="q-18-waiter-deadlines-1" id="q-18-waiter-deadlines-1-1" data-ok><label for="q-18-waiter-deadlines-1-1"><span>Ada's wait for this result</span></label>
-<input type="radio" name="q-18-waiter-deadlines-1" id="q-18-waiter-deadlines-1-2"><label for="q-18-waiter-deadlines-1-2"><span>The lifetime of Ben's lookup</span></label>
+<input type="radio" name="q-18-waiter-deadlines-1" id="q-18-waiter-deadlines-1-2"><label for="q-18-waiter-deadlines-1-2"><span>Ben's wait for the map</span></label>
 <p class="fb ok opt-1"><b>Right.</b> A caller can stop waiting while shared work is pending.</p>
 <p class="fb no opt-2"><b>Not quite.</b> Ben has his own deadline and still needs the read. <label class="show-me" for="st-waiter-deadline-2" data-goto="st-waiter-deadline">Show me step 2 again ↑</label></p>
 </fieldset>
 <fieldset class="quiz">
-<legend>What changes after routing the callers to separate instances?</legend>
+<legend>What changes when each caller reaches a different instance?</legend>
 <input type="radio" name="q-18-waiter-deadlines-2" id="q-18-waiter-deadlines-2-1"><label for="q-18-waiter-deadlines-2-1"><span>Ben must also time out</span></label>
 <input type="radio" name="q-18-waiter-deadlines-2" id="q-18-waiter-deadlines-2-2" data-ok><label for="q-18-waiter-deadlines-2-2"><span>The storage read count</span></label>
 <p class="fb no opt-1"><b>Not quite.</b> The second instance can still return the released storage result. <a class="show-me" href="#run-the-two-callers">Re-read that part ↑</a></p>
@@ -285,13 +406,13 @@ python3 postgres_cancel.py <span class="hljs-string">&#x27;host=127.0.0.1 dbname
 </fieldset>
 <fieldset class="quiz">
 <legend>Why does the later lookup start fresh work?</legend>
-<input type="radio" name="q-18-waiter-deadlines-3" id="q-18-waiter-deadlines-3-1"><label for="q-18-waiter-deadlines-3-1"><span>A 200 response invalidates all map data</span></label>
+<input type="radio" name="q-18-waiter-deadlines-3" id="q-18-waiter-deadlines-3-1"><label for="q-18-waiter-deadlines-3-1"><span>A 200 response makes all stored maps unusable</span></label>
 <input type="radio" name="q-18-waiter-deadlines-3" id="q-18-waiter-deadlines-3-2" data-ok><label for="q-18-waiter-deadlines-3-2"><span>The pending entry was removed</span></label>
 <p class="fb no opt-1"><b>Not quite.</b> This experiment keeps only unfinished reads. <a class="show-me" href="#the-building-block">Re-read that part ↑</a></p>
-<p class="fb ok opt-2"><b>Right.</b> It deliberately has no completed-answer cache.</p>
+<p class="fb ok opt-2"><b>Right.</b> The service saves no finished answers.</p>
 </fieldset>
       </section>
-      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result">Python · Future.result</a> — “this method will wait up to timeout seconds”</li><li><a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler">Python · SQLite progress handler</a> — “Returning a non-zero value from the handler function will terminate the currently executing query”</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race">MDN · Promise.race</a></li><li><a href="https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-CANCELING-REQUESTS">PostgreSQL 17 · Canceling requests</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/api/connections.html#psycopg.Connection.cancel_safe">Psycopg 3.2 · Connection.cancel_safe</a></li></ul></details>
+      <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result">Python · Future.result</a> — “this method will wait up to timeout seconds”</li><li><a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_progress_handler">Python · SQLite progress handler</a> — “Returning a non-zero value from the handler function will terminate the currently executing query”</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race">MDN · Promise.race</a></li><li><a href="https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-CANCELING-REQUESTS">PostgreSQL 17 · Canceling requests</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/api/connections.html#psycopg.Connection.cancel_safe">Psycopg 3.2 · Connection.cancel_safe</a></li><li><a href="https://www.psycopg.org/psycopg3/docs/api/pool.html">Psycopg · Pool connections</a> — “Upon context exit, return the connection to the pool.”</li><li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google, Site Reliability Engineering · Addressing Cascading Failures</a> — See the section on propagating deadlines.</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>One caller can stop waiting while a shared operation still serves another caller.</p></div></section>
       <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
       <p class="puzzle-bridge">In the final project, decide which caller may stop waiting, which operation continues and what evidence the next attempt must consult.</p>
@@ -304,7 +425,7 @@ python3 postgres_cancel.py <span class="hljs-string">&#x27;host=127.0.0.1 dbname
         <p>Continue with worked examples and practice cases. When you reach the final project, make your own decisions before comparing your evidence with the worked review.</p>
         <p class="actions"><a class="button primary" href="chapter-guarantees-under-load-and-partial-failure.html">Continue to Guarantees under load and partial failure →</a> <a class="button" href="final-project.html">Start the final project →</a></p>
       </section>
-      <p class="small fix-link">Something wrong or unclear on this page? <a href="mailto:m.pachulski94@gmail.com?subject=Course%3A%20If%20one%20driver%20gives%20up%2C%20whose%20read%20should%20stop%3F&body=Which%20part%2C%20and%20what%20was%20wrong%20or%20unclear%3F%0A%0A">Tell me</a>: a puzzle that didn't click is a bug in the puzzle.</p>
+      <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>
     </article>
   </main>
   <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fcourse%2Fsystem-design%2F18-waiter-deadlines" alt="" width="1" height="1"></noscript>

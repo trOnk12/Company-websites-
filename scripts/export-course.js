@@ -73,6 +73,7 @@ function vault(c, blocks) {
   chapters.forEach((ch, i) => {
     const lessons = ch.lessons.flatMap(lesson => [
       `## ${lesson.title}`, lesson.explanation, '### Worked example', lesson.example,
+      ...(lesson.sql ? ['```sql\n' + lesson.sql + '\n```'] : []),
       '### Try it', lesson.exercise,
       ...(lesson.hints || []).map((hint, n) => `> [!hint]- Hint ${n + 1}\n> ${hint.replace(/\n/g, '\n> ')}`),
       '### Compare your answer', lesson.answer,

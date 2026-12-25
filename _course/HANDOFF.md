@@ -1,0 +1,24 @@
+# Course engineering handoff
+
+## 25 December 2026
+
+Started from `8575d58`. The [six-area skills map](PROFESSIONAL-SKILLS.md) tracks practical acceptance separately from topic coverage. Use [COVERAGE.md](COVERAGE.md) and each course's review to choose the next gap.
+
+- The [SQL reporting chapter](../course/backend-ops/chapter-build-a-sql-report-that-survives-awkward-data.html) has three in-browser SQLite exercises. The existing runner now supports an optional SQL field in practice chapters. Editing and executing a query never mark the lesson complete. Preserve lesson 2's explicit progress slug. The title changed because one order's contribution doubles while the total grows by half.
+- [System design 18](system-design/18-waiter-deadlines.md) has two independent controls. Keep the two-caller cases and the one-connection cases separate. The [trace](../labs/read-path/http-cancel-trace.txt) shows a service handler selecting a status for a client that has already closed. Never count that as delivery.
+- The feedback link in every generated puzzle points to the home contact section. No direct email address belongs in the course generator. Preserve this across rebuilds.
+
+The [SQL review](backend-ops/REVIEW.md) records 16 matching checks on two engines. The [system design review](system-design/REVIEW.md) records 12 HTTP schedules, four longer-wait schedules and a rejected removal of cancellation. The focused Playwright run covered 129 tests on desktop and two mobile profiles in Chromium. The all-portal run is separate. Its first pass hit timeouts in catalog traversal and final project navigation. Do not treat the focused pass as a complete site pass.
+
+For regression checks, run the following from the repository root.
+
+```sh
+npm run build:course
+npm run lint:course
+npm run check:course
+python3 scripts/check-site.py
+python3 scripts/check-report-sql.py
+npx playwright test tests/report-sql.test.js tests/read-path-cancellation.test.js tests/read-path.test.js
+```
+
+Next, make east arrive independently of the test clock and carry an absolute deadline through a second service. Test the order where west finishes normally during cancellation. For SQL, try a customer report with partial refunds and two equal payment amounts. Keep the AOSP target build and Docker Engine runs open until actual traces exist.

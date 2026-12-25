@@ -50,10 +50,16 @@ def run():
                     slug = Path(lesson).stem
                     if not (target / (slug + ".html")).is_file():
                         errors.append(f"{folder.name}: missing puzzle {slug}")
+                    else:
+                        html = (target / (slug + ".html")).read_text()
+                        if "mailto:" in html or 'href="../../#contact">Contact me</a>' not in html:
+                            errors.append(f"{folder.name}: use the shared contact page in {slug}")
             topics_file = folder / "topics.json"  # optional, as in build-course.js
             for chapter in (json.loads(topics_file.read_text()) if topics_file.is_file() else []):
                 for lesson in chapter["lessons"]:
                     topics += 1
+                    if lesson.get("sql") and "```sql\n" + lesson["sql"] + "\n```" not in text:
+                        errors.append(f"{folder.name}: missing SQL in offline copy of {lesson['title']}")
                     if lesson["source"] not in text or lesson["answer"] not in text:
                         errors.append(f"{folder.name}: incomplete export of {lesson['title']}")
 

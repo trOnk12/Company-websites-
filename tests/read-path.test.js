@@ -79,7 +79,7 @@ for (const sample of [
   test(sample.slug + ' shows the outcome for ' + sample.option, async ({ page }) => {
     await page.goto('/course/system-design/' + sample.slug + '.html');
     await page.getByRole('link', { name: 'Run code' }).click();
-    const box = page.locator('[data-read-path]');
+    const box = page.locator(sample.slug === '18-waiter-deadlines' ? '[data-read-path="waiters"]' : '[data-read-path]');
     await box.getByRole('combobox').selectOption({ label: sample.option });
     await box.getByRole('button', { name: 'Run scenario' }).click();
     await expect(box.locator(':scope > [role="status"]')).toContainText(sample.option);

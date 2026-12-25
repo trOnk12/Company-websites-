@@ -91,6 +91,72 @@ function testBreaker(probeReply) {
   return rows;
 }
 
+function borrowForEast(bothExpire, poolPolicy) {
+  // Both waits share one query on the pool's only session.
+  const trace = [];
+  const callers = new Set(['Ada', 'Ben']);
+  let session = 'west';
+  let west = 'running';
+  function show(event) {
+    trace.push({ Event: event, Callers: callers.size, 'Session 1': session });
+  }
+  function expire(name, ms) {
+    callers.delete(name);
+    show(ms + ' ms, ' + name + ' deadline (504)');
+    if (callers.size === 0 && poolPolicy === 'cancel') {
+      west = 'cancelling';
+      show('Cancel requested');
+    }
+  }
+  function westReply(sqlstate) {
+    if (sqlstate === '57014') {
+      west = 'failed';
+      show('West stopped (' + sqlstate + ')');
+      return;
+    }
+    west = 'finished';
+    if (callers.size === 0) show('West finishes late');
+  }
+  function returnSession() {
+    if (west !== 'finished') throw new Error('West still needs the session');
+    session = 'free';
+    show('West returns session');
+    for (const name of callers) {
+      callers.delete(name);
+      show(name + ' gets 200');
+    }
+  }
+
+  show('West SQL starts');
+  expire('Ada', 400);
+  if (bothExpire) expire('Ben', 800);
+  if (callers.size) {
+    westReply();
+    returnSession();
+  }
+  // The failed transaction still holds the session when east arrives.
+  if (west === 'cancelling') westReply('57014');
+  if (session !== 'free') show('East waits for pool');
+  if (west === 'failed') {
+    west = 'finished';
+    show('Rollback done');
+    returnSession();
+  }
+
+  if (session === 'free') {
+    session = 'east';
+    show('East SQL starts');
+    session = 'free';
+    show('East gets 200');
+  } else {
+    // East's borrowing deadline passes while west is still blocked.
+    show('East gets 503, no SQL');
+    westReply();
+    returnSession();
+  }
+  return trace;
+}
+
 async function compareWaiters(split, bothExpire = false) {
   let releaseStorage, expireAda, expireBen;
   let reads = 0;
@@ -164,6 +230,11 @@ const readPathExamples = {
     ['Both callers reach one instance', [false]],
     ['One caller on each instance', [true]],
     ['Both deadlines expire on one instance', [false, true]]
+  ] },
+  pool: { run: borrowForEast, focus: ['callers.delete(name)', '}'], variants: [
+    ['Pool, Ben stays', [false, 'cancel']],
+    ['Pool, keep west running', [true, 'keep']],
+    ['Pool, cancel west', [true, 'cancel']]
   ] }
 };
 

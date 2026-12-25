@@ -1,5 +1,24 @@
 # Backend operations review
 
+## 25 December 2026 · Check a report one row at a time
+
+The new SQL controls reuse the puzzle SQLite worker and run against a fresh database. Try a change, inspect every output row and restore the starter. The three chapter anchors and saved IDs match the earlier version. A separate progress slug preserves the second ID after correcting its title. Only order 10's contribution doubles. The total rises by half.
+
+Fresh beginner review scored the first lesson 8/10. A later combined read scored the second 7/10 for a misleading title and early use of EXISTS. The next reader scored the three 8/10, 9/10 and 10/10 and correctly predicted all the main outcomes. The final edit moved dot notation and AND before the questions and named the two result columns after inspecting a phone rendering.
+
+Run `python3 scripts/check-report-sql.py` from the repository root. Add `--postgres "$LAB_DSN"` with psycopg 3 installed and a disposable database for a second implementation. SQLite 3.55.0 and PostgreSQL 17.6 both passed these 16 checks on the chapter text.
+
+| Query change | Result |
+| --- | --- |
+| Join all, filter late, allow missing order numbers, filter in the join, pay 11 | 4, 1, 2, 3 and 4 rows. The third result lacks customer 2. |
+| Count tag pairs and compare sums, then list each pair | 3, 1500 and 500. Two matches for order 10 and one for 11. |
+| Test for a tag, add another to 11, move it to 12, exclude all orders, supply a fallback | 1000, 1000, 1700, NULL and 0 cents. |
+| Tie on day, order by entry, make the frame explicit, move the deposit first | The two day-2 balances go from 100/100 to −200/100, stay −200/100 and become 800/100. Account b stays at 50. |
+
+The examples build on [OpenStax, Introduction to Computer Science §8.3](https://openstax.org/books/introduction-computer-science/pages/8-3-relational-database-management-systems), [PostgreSQL 17 joined tables](https://www.postgresql.org/docs/17/queries-table-expressions.html), [EXISTS](https://www.postgresql.org/docs/17/functions-subquery.html) and [SQLite window frames](https://www.sqlite.org/windowfunctions.html). The SQLite default is “RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE NO OTHERS”. See [the standalone introductory drill](../../labs/sql/paid_orders.py).
+
+Still open. Have an independent learner produce the report for a new schema with partial refunds and prove the row meaning. Do not infer performance from these tiny tables. The mixed-feed workload qualifications below remain open.
+
 ## 14 December 2026 · Check a slow 20-row feed
 
 The newcomer scored the first lesson 8/10 and predicted both row counts and the unchanged result. The revised lesson keeps the count out of the title, gives the time-first index columns and explains the difference between an index condition and a filter. The technical review prompted exact row-count assertions, an option to print the full plans and a clearer account of what the elapsed-time budget measures. The global feed is a separate transfer question with a fourth verified plan.

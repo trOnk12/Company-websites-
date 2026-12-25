@@ -1,5 +1,15 @@
 # Distributed system design review
 
+## 25 December 2026 · Who can use the connection after a timeout?
+
+On top of `8575d58`, [puzzle 18](18-waiter-deadlines.md) now separates the two-caller experiment from three [pool scenarios](../../course/system-design/18-waiter-deadlines.html#who-gets-the-only-connection). The second control uses the existing code component. Results have an independent status, table and reset. The original options and saved slug remain intact. The optional fourth case uses a real HTTP client that closes before reading a response.
+
+The first independent reading scored 6/10. After definitions and a setup guide, the next reader scored 7/10. The next pass with the interactive rows identified an ordering problem. Splitting the browser exercises brought the browser part to 9/10. The side-by-side PostgreSQL runs and version checks lifted the whole puzzle from 7/10 to 9/10 on re-review. All three quiz answers were supported. The technical review caught a reset clock and a response drawn before pool return. Both are fixed. The trace now distinguishes a handler's decision from delivery.
+
+[Commands and reference material](../../labs/read-path/http-cancel.md) and [measured output](../../labs/read-path/http-cancel-trace.txt) record three rounds of four schedules, an expected failing check when cancellation is removed, and four runs after changing Ben's short budget from 800 to 1600 ms. The two older PostgreSQL drills with and without rollback were also executed through the disposable server helper. The first run rejected Cara with 25P02 then returned west on process 38. The other returned west immediately on process 74.
+
+Open. Carry a request's remaining time through another service, make the third arrival independent of the test gates, observe disconnects during the wait and handle network failure during cancellation. The current two clients have independent server-side waits and a shared test clock. The evidence says nothing about a native mobile lifecycle, production latency or automatic cancellation by a proxy.
+
 ## 22 December 2026 · Resale across two checkout processes
 
 Base `988f652`. Puzzle 14 now links to the [concurrent resale lab](../../labs/parking-design/index.html#concurrent-resale)
