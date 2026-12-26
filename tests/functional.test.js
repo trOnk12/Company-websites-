@@ -150,6 +150,8 @@ test.describe('Hero', () => {
     await page.goto('/');
     const review = page.locator('main #app-review');
     await expect(review).toContainText('You make any code changes');
+    await expect(review).toContainText('249 PLN');
+    await expect(review).toContainText('within 14 days of the report');
     await expect(review.locator('a[hreflang="pl"]')).toHaveAttribute('href', 'automatyzacja/');
     await expect(review.locator('a[hreflang="nl"]')).toHaveAttribute('href', 'automatyzacja/nl/');
   });
@@ -171,10 +173,11 @@ test.describe('Contact and privacy', () => {
     const html = await page.content();
     expect(html).not.toContain('mateusz@pachulski.dev');
     expect(html).not.toMatch(/tel:|789\s?174/);
-    expect(await page.locator('body').innerText()).not.toMatch(/€|PLN|per day/i);
+    const text = await page.locator('body').innerText();
+    expect(text.replace('For 249 PLN, I check one scenario', '')).not.toMatch(/€|PLN|per day/i);
   });
 
-  test('the home page loads only the local visit gate and makes no external requests in previews', async ({ page }) => {
+  test('the home page loads only the local menu and visit gate and makes no external requests in previews', async ({ page }) => {
     const external = [];
     page.on('request', req => {
       const u = new URL(req.url());
@@ -184,7 +187,7 @@ test.describe('Contact and privacy', () => {
     expect(external).toEqual([]);
     const scripts = await page.locator('script').evaluateAll(nodes =>
       nodes.map(node => ({ src: node.getAttribute('src'), defer: node.defer, text: node.textContent })));
-    expect(scripts).toEqual([{ src: '/count-views.js', defer: true, text: '' }]);
+    expect(scripts).toEqual([{ src: '/menu.js', defer: true, text: '' }, { src: '/count-views.js', defer: true, text: '' }]);
     await expect(page.locator('img.gc')).toHaveCount(0);
     expect(await page.locator('noscript').textContent()).toContain('https://tronk12.goatcounter.com/count?p=%2F"');
     await expect(page.locator('footer')).toContainText('counted anonymously with GoatCounter');

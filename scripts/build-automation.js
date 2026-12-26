@@ -60,7 +60,7 @@ function automationPage(lang = 'pl') {
     description: copy.description,
     canonical: nl ? review + 'nl/' : review, base, lang,
     alternates: { pl: review, nl: review + 'nl/' }, feed: false, styleVersion: 'portal-8',
-    styles: [assets + 'przeglad.css?v=1'], script: [assets + 'przeglad.js?v=1', assets + 'events.js?v=3'], analyticsImage: false,
+    styles: [assets + 'przeglad.css?v=1'], script: ['/menu.js', assets + 'przeglad.js?v=1', assets + 'events.js?v=3'], analyticsImage: false,
     image: review + (nl ? 'nl/appcheck.png' : 'przeglad.png'),
     imageAlt: copy.imageAlt,
     portalHeader: render('site-header', 'menu', { base, lang, services: true, brandLink: BRAND_PAGE_PUBLIC }),
