@@ -33,7 +33,7 @@ function html({ title, summary, tags }) {
   .foot b { font-family: Lit, Georgia, serif; font-weight: 600; }
   .foot span { font-family: Mono, monospace; color: #565B63; }
 </style></head><body>
-  <div class="eyebrow">Learning log · ${esc(tags.join(', '))}</div>
+  <div class="eyebrow">Articles · ${esc(tags.join(', '))}</div>
   <h1>${esc(title)}</h1>
   <p>${esc(summary)}</p>
   <div class="foot"><b>Mateusz Pachulski</b><span>pachulski.dev/learning</span></div>

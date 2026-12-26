@@ -6,7 +6,7 @@
     document.querySelectorAll('article.card a[href]').forEach(a => {
       const url = new URL(a.href);
       if (url.origin !== location.origin ||
-          !/^\/(?:labs\/(?:trip-receipts|missing-trip)\/|learning\/(?:ai-agent-mcp-queue|one-tap-two-trips)(?:\.html)?)$/.test(url.pathname)) return;
+          !/^\/(?:labs\/(?:trip-receipts|missing-trip)\/|learning\/(?:ai-agent-mcp-queue|mcp-wrong-trip|one-tap-two-trips)(?:\.html)?)$/.test(url.pathname)) return;
       url.searchParams.set('analytics','off');
       a.href = url.href;
     });

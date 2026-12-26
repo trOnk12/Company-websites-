@@ -4,7 +4,7 @@ date: 2026-12-21
 status: budding
 review: F76
 example: orders
-tags: [AI tools, Python, caching, MCP]
+tags: [AI tools, Python, caching]
 summary: You ask about your jacket, then your shoes. The shop’s chatbot says both have shipped. The shoes are still in the warehouse.
 ---
 

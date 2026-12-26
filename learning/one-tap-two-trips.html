@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="One tap, two trips and three passing tests – Learning – Mateusz Pachulski">
+  <meta property="og:title" content="One tap, two trips and three passing tests – Articles – Mateusz Pachulski">
   <meta property="og:description" content="An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/learning/one-tap-two-trips">
@@ -19,28 +19,36 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>One tap, two trips and three passing tests – Learning – Mateusz Pachulski</title>
+  <title>One tap, two trips and three passing tests – Articles – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/one-tap-two-trips">
-  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Articles" href="../learning/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=navigation-1">
   <script src="../snippets.js" defer></script>
 </head>
-<body>
+<body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
     <div class="wrap header-inner">
       <a class="brand" href="../">Mateusz Pachulski</a>
-      <nav aria-label="Sections">
-        <ul class="nav-links">
-          <li><a href="../#work">Work</a></li>
-          <li><a href="../#ai">AI</a></li>
-          <li><a href="../course/">Courses</a></li>
-          <li><a href="../learning/" aria-current="page">Learning</a></li>
-          <li><a href="../#contact">Contact</a></li>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <a href="../course/">Courses</a>
+        <a href="../learning/" aria-current="location">Articles</a>
+        <div class="nav-wide"><a href="../measured/">AI experiments</a> <a href="../#work">Portfolio</a> <a href="../#contact">Contact</a></div>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span><span class="nav-wide">Services</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li class="nav-compact"><a href="../measured/">AI experiments</a></li>
+          <li class="nav-compact"><a href="../#work">Portfolio</a></li>
+          <li class="nav-compact"><a href="../#contact">Contact</a></li>
+          <li class="nav-compact service-label">Services</li>
+          <li><a href="../#android-accessibility">Android accessibility</a></li>
+          <li><a href="../automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="../automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
         </ul>
       </nav>
     </div>
@@ -48,7 +56,10 @@
 
   <main id="main">
     <article class="card wrap narrow">
-      <p class="eyebrow"><time datetime="2026-12-21">2026-12-21</time> · <span class="status status-budding">budding</span> · mobile, AI tools, Playwright</p>
+      <nav class="article-trail" aria-label="Breadcrumb">
+        <a href="./">Articles</a> <span aria-hidden="true">/</span> <a href="./#ai-mcp">AI &amp; MCP</a>
+      </nav>
+      <p class="eyebrow"><time datetime="2026-12-21">2026-12-21</time> · mobile, AI tools, Playwright</p>
       <h1>One tap, two trips and three passing tests</h1>
       <p class="lede">An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.</p>
       <aside class="builds-on-card" aria-label="Builds on"><p><b>Builds on.</b> New to this? These puzzles teach the blocks this card stands on.</p><ul><li><a href="../course/sysdesign/10-retry-without-charging-twice.html">Retry without charging twice</a> <span class="small">· Mobile system design, from a packet to an app</span></li></ul></aside>
@@ -75,7 +86,7 @@ Second attempt   POST /trips   200   trip-7</code></pre>
       <section aria-labelledby="how-i-checked-it">
         <h2 id="how-i-checked-it">How I checked it</h2>
 <p>I used Playwright Test 1.62.1 to send real HTTP requests to a local Node server. Each run started with an empty SQLite database. A third case changed the key on the second attempt. The original test checked the timeout, the successful retry, its response text and the number of requests. <b>All three tests passed.</b></p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Keys sent</th><th scope="col">Server rule</th><th scope="col">Trips saved</th></tr></thead><tbody><tr><th scope="row">Lake</th><td>7 then 7</td><td>Accept both</td><td>2</td></tr><tr><th scope="row">Hill</th><td>7 then 8</td><td>One row per key</td><td>2</td></tr><tr><th scope="row">Port</th><td>7 then 7</td><td>One row per key</td><td>1</td></tr></tbody></table></div>
+<div class="table-wrap" role="region" aria-label="Run, Keys sent, Server rule, Trips saved" tabindex="0"><table><thead><tr><th scope="col">Run</th><th scope="col">Keys sent</th><th scope="col">Server rule</th><th scope="col">Trips saved</th></tr></thead><tbody><tr><th scope="row">Lake</th><td>7 then 7</td><td>Accept both</td><td>2</td></tr><tr><th scope="row">Hill</th><td>7 then 8</td><td>One row per key</td><td>2</td></tr><tr><th scope="row">Port</th><td>7 then 7</td><td>One row per key</td><td>1</td></tr></tbody></table></div>
 <p>The table shortens <code>trip-7</code> to <code>7</code>. Compare Lake with Port. The client sends exactly the same keys. Only Port has this extra database rule.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
@@ -146,11 +157,11 @@ node replay.cjs</code></pre>
       </section>
       <section aria-labelledby="linked">
         <h2 id="linked">Linked from</h2>
-        <ul><li><a href="ai-agent-mcp-queue.html">Why did the bot say my shoes had shipped?</a></li></ul>
+        <ul><li><a href="ai-agent-mcp-queue.html">Why did the bot say my shoes had shipped?</a></li><li><a href="mcp-wrong-trip.html">A valid MCP result for the wrong trip</a></li></ul>
       </section>
       <section aria-labelledby="more-notes">
         <h2 id="more-notes">Follow the experiments</h2>
-        <p>Get new <a href="./">engineering notes</a> in your reader with the <a href="feed.xml" type="application/atom+xml">Atom feed</a>, or <a href="https://github.com/trOnk12">follow Mateusz on GitHub</a>.</p>
+        <p>Get new <a href="./">articles</a> in your reader with the <a href="feed.xml" type="application/atom+xml">Atom feed</a>, or <a href="https://github.com/trOnk12">follow Mateusz on GitHub</a>.</p>
         <p>Need a second pair of eyes on one flow in your app? <a href="../#contact">Describe the failing step in English</a> or see the review in <a hreflang="pl" href="../automatyzacja/?utm_content=F75">Polish</a> or <a hreflang="nl" href="../automatyzacja/nl/?utm_content=F75">Dutch</a>.</p>
       </section>
     </article>
@@ -159,8 +170,8 @@ node replay.cjs</code></pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p class="small">Drafted with AI from my own learning sessions. Each card says what I checked myself.</p>
-      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
+      <p class="small">Drafted with AI from my own learning sessions. Each article says what I checked myself.</p>
+      <p class="small"><a href="./">All articles</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
     </div>
   </footer>
 </body>

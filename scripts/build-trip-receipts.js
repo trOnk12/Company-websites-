@@ -20,7 +20,7 @@ module.exports = function tripPage() {
     title:meta.title+' A mileage app in six examples · Mateusz Pachulski',
     description:'You drove 7 km once. Your expense report shows 14 km. The AI says it found one entry. Trace the mistake, then try the same check on six trips.',
     image:SITE+'/labs/trip-receipts/og.png?v=4',imageAlt:'The mileage report lists Monday’s 7 km drive twice. The AI assistant says it found one entry for Monday.',
-    portalHeader:render('site-header','menu',{base:'../../'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=5'],script:'receipts.js?v=5',
+    portalHeader:render('site-header','menu',{base:'../../',current:'articles'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=5'],script:'receipts.js?v=5',
     body:`    <article class="wrap trip-lab">
   ${opening(meta)}
   <div class="lab-steps">
@@ -81,7 +81,7 @@ module.exports = function tripPage() {
     </section>
     <section class="sources" aria-labelledby="sources"><h2 id="sources">Try the original test</h2>
       <p>The six searches replay an earlier Python test. I deliberately made the lookup for Monday (cedar) return Tuesday (ash) in that test. The separate replay above shows how a shared cache key can cause that same mismatch. The earlier test used the Model Context Protocol (MCP) to connect the AI’s client to a local trip lookup. You can run the test without an AI account. Your choices stay in the browser.</p>
-      <p><a href="${article}">Trace two orders through Python</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
+      <p><a href="../../learning/mcp-wrong-trip.html">Read the MCP article about these six trips</a> · <a href="${article}">Trace two orders through Python</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
       <p class="small">Built with AI assistance. This lab counts visits, starts, completed rounds of six, the extra test and outbound clicks in aggregate. <a id="quiet" href="?analytics=off">Open without analytics</a>.</p>
     </section>
     <div class="visits"><span id="pref-status"></span><a id="privacy" href="../../visits/#en">Exclude my visits</a></div>

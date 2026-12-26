@@ -41,7 +41,7 @@ module.exports = function missingTrip() {
     title:'14 km. One trip is missing. An interactive SQLite retry puzzle · Mateusz Pachulski',
     description:'The phone logged two trips and the right distance. Inspect the saved rows, fix a retry key and compare four SQLite runs.',
     image:SITE+'/labs/missing-trip/og.png',imageAlt:'Two drives, 7 km at 08:00 and 7 km at 18:00. The database total is 14 km. One trip is missing.',
-    styles:['rides.css'],script:'rides.js?v=4',portalHeader:render('site-header','menu',{base:'../../'}),
+    styles:['rides.css'],script:'rides.js?v=4',portalHeader:render('site-header','menu',{base:'../../',current:'articles'}),
     body:`    <article class="wrap rides">
   <div class="opening">
     <header>
@@ -109,6 +109,6 @@ ON CONFLICT(op) DO NOTHING</code></pre>
     <p class="small">Built with AI assistance. This page counts visits, inspections, replays and link actions in aggregate. Your key choices stay on this device. <a id="quiet" href="?analytics=off">Open without analytics</a>. <a href="../../visits/#en">Exclude my visits</a>.</p>
   </div>
 </article>`,
-    footer:'      <p class="small"><a href="../../">Mateusz Pachulski</a> · <a href="../../learning/">Learning log</a> · <a href="../../#contact">Contact</a></p>'
+    footer:'      <p class="small"><a href="../../">Mateusz Pachulski</a> · <a href="../../learning/">Articles</a> · <a href="../../#contact">Contact</a></p>'
   });
 };

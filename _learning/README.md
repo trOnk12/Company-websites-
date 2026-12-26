@@ -1,8 +1,10 @@
-# Learning log — the playbook
+# Articles — the playbook
 
 Source for <https://pachulski.dev/learning/>. One Markdown file here is one card, built to
 `learning/<file-name>.html` by `npm run build:learning`. Folders starting with `_` are not
 served by GitHub Pages, so this folder is the source, not the site.
+
+The public menu calls this section **Articles**. Keep the existing URLs. The index groups each article once using the tags in `scripts/build-learning.js`. The current topics are AI & MCP, Android & KMP, and Gradle & testing. Each article links back to its topic. Preview new cards there and check the title against the destination. The Atom feed stays chronological.
 
 ## The loop
 

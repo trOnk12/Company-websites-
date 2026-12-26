@@ -10,16 +10,61 @@ const CARDS = fs.readdirSync(path.join(ROOT, '_learning'))
   .filter(f => f.endsWith('.md') && f !== 'README.md')
   .map(f => f.replace(/\.md$/, ''));
 
-test.describe('Learning log', () => {
+test.describe('Articles', () => {
   test('generated pages match the Markdown cards', () => {
     // Throws, and fails the test, when someone edited _learning/ without rebuilding.
     execFileSync('node', ['scripts/build-learning.js', '--check'], { cwd: ROOT, stdio: 'pipe' });
   });
 
-  test('home page links to the learning log from the footer (the top menu waits for the blog launch)', async ({ page }) => {
+  test('Articles is a visible destination from the header and footer', async ({ page }) => {
     await page.goto('/');
-    for (const nav of ['nav[aria-label="Footer"]']) {
-      await expect(page.locator(`${nav} a[href="learning/"]`)).toBeAttached();
+    for (const name of ['Sections', 'Footer']) {
+      const link = page.getByRole('navigation', { name, exact: true })
+        .getByRole('link', { name: 'Articles', exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', 'learning/');
+    }
+  });
+
+  test('readers can reach the MCP article in two steps and return to its topic', async ({ page }) => {
+    await page.goto('/');
+    const header = page.getByRole('navigation', { name: 'Sections', exact: true });
+    await header.getByRole('link', { name: 'Articles', exact: true }).press('Enter');
+    await expect(page).toHaveURL(/\/learning\/$/);
+    const topics = page.getByRole('navigation', { name: 'Article topics' }).getByRole('link');
+    const jumps = await topics.evaluateAll(as => as.map(a => a.hash));
+    expect(jumps[0]).toBe('#ai-mcp');
+    expect(new Set(jumps).size).toBe(jumps.length);
+    expect(jumps.length).toBeGreaterThanOrEqual(3);
+    for (const jump of jumps) await expect(page.locator(jump)).toBeVisible();
+
+    const title = 'A valid MCP result for the wrong trip';
+    const topic = page.getByRole('region', { name: 'AI & MCP', exact: true });
+    const entry = topic.getByRole('link', { name: title, exact: true });
+    await expect(entry).toBeVisible();
+    await entry.press('Enter');
+    await expect(page).toHaveURL(/\/learning\/mcp-wrong-trip\.html$/);
+    await expect(page.locator('h1')).toHaveText(title);
+    const results = page.getByRole('region', { name: /Trip ID, Saved/ });
+    await results.focus();
+    await expect(results).toBeFocused();
+    expect(await results.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'AI & MCP' }).press('Enter');
+    await expect(page).toHaveURL(/\/learning\/#ai-mcp$/);
+    await expect(topic.getByRole('heading', { level: 2 })).toBeInViewport();
+  });
+
+  test('the shop, the experiments and the regression instructions all point to the right trip', async ({ page }) => {
+    for (const path of ['/learning/ai-agent-mcp-queue.html', '/measured/', '/measured/findings/']) {
+      await page.goto(path);
+      if (path.startsWith('/learning/')) await expect(page.locator('h1')).toContainText('shoes');
+      const jump = path === '/measured/findings/' ? '#try-it-without-an-ai-account' : '';
+      const link = page.locator(`main a[href$="mcp-wrong-trip.html${jump}"]`).first();
+      await expect(link, path).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL('/learning/mcp-wrong-trip.html' + jump);
+      await expect(page.locator('h1')).toHaveText('A valid MCP result for the wrong trip');
+      if (jump) await expect(page.locator(jump)).toBeInViewport();
     }
   });
 

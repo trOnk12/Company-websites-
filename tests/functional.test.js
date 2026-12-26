@@ -37,13 +37,17 @@ test.describe('Structure', () => {
     expect(missing).toEqual([]);
   });
 
-  test('header and footer navigation link to the sections', async ({ page }) => {
+  test('the portfolio and contact stay in both menus, with AI practice under work', async ({ page }) => {
     await page.goto('/');
-    for (const nav of ['nav[aria-label="Sections"]', 'nav[aria-label="Footer"]']) {
-      for (const href of ['#work', '#ai', '#contact']) {
-        await expect(page.locator(`${nav} a[href="${href}"]`)).toBeAttached();
-      }
+    const header = page.getByRole('navigation', { name: 'Sections', exact: true });
+    const menu = header.getByRole('button', { name: 'Menu', exact: true });
+    if (await menu.isVisible()) await menu.press('Enter');
+    for (const [label, href] of [['Portfolio', '#work'], ['Contact', '#contact']]) {
+      await expect(header.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
+      await expect(page.locator(`nav[aria-label="Footer"] a[href="${href}"]`)).toBeVisible();
     }
+    await expect(page.locator('#work a[href="#ai"]')).toBeVisible();
+    await expect(page.locator('nav[aria-label="Footer"] a[href="#ai"]')).toBeVisible();
   });
 
   test('skip link targets main content', async ({ page }) => {

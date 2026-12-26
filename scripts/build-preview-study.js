@@ -116,17 +116,17 @@ const html=`<!doctype html>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'none'; object-src 'none'">
 <link rel="canonical" href="${url}">
-<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../style.css?v=navigation-1">
 <link rel="stylesheet" href="lab.css">
 <script defer src="../../snippets.js"></script><script defer src="lab.js"></script>
 </head>
 <body class="portal-ui">
 <a class="skip-link" href="#main">Skip to content</a>
-${render('site-header','menu',{base:'../../'})}
+${render('site-header','menu',{base:'../../',current:'measured'})}
 <main id="main">
 <article class="experiment">
 <header class="wrap opening">
-<div class="intro"><p class="eyebrow"><a href="../">Measured</a> / 005 &nbsp;·&nbsp; Android CLI</p>
+<div class="intro"><p class="eyebrow"><a href="../">AI experiments</a> / 005 &nbsp;·&nbsp; Android CLI</p>
 <h1>Two identical buttons.<br>One accessibility bug.</h1>
 <p class="question">Can an AI agent find it without an emulator?</p>
 <p>We removed one label from a search button. The magnifying glass stayed put. The click still worked.</p>

@@ -6,7 +6,14 @@ const path = require('node:path');
 const { components, render } = require('./design-system');
 
 const root = path.join(__dirname, '..');
-const files = ['labs/missing-trip/index.html', 'labs/trip-receipts/index.html', 'index.html', 'course/index.html', 'design-system/index.html', 'automatyzacja/index.html', 'automatyzacja/nl/index.html', 'automatyzacja/case-study/warsztat/index.html', ...(require('./build-automation').BRAND_PAGE_PUBLIC ? ['automatyzacja/marka/index.html'] : []), 'measured/index.html', 'measured/findings/index.html', 'measured/001-caveman/index.html', 'measured/004-ai-written-tests/index.html', 'measured/005-compose-accessibility/index.html', 'measured/006-mcp-preview/index.html', 'measured/007-rollback/index.html'];
+const sections = { course: 'courses', learning: 'articles', measured: 'measured', labs: 'courses' };
+const files = [
+  'index.html', 'design-system/index.html', 'automatyzacja/index.html', 'automatyzacja/nl/index.html',
+  'automatyzacja/case-study/index.html', 'automatyzacja/case-study/warsztat/index.html',
+  ...(require('./build-automation').BRAND_PAGE_PUBLIC ? ['automatyzacja/marka/index.html'] : []),
+  ...Object.keys(sections).flatMap(dir => fs.readdirSync(path.join(root, dir), {recursive: true})
+    .filter(file => file.endsWith('.html')).map(file => dir + '/' + file.split(path.sep).join('/'))),
+];
 const guide = fs.readFileSync(path.join(root, 'design-system/index.html'), 'utf8');
 
 for (const [component, { variants }] of Object.entries(components)) {
@@ -21,6 +28,14 @@ assert.throws(() => render('section-nav', 'links', { label: 'Sections', links: [
 for (const file of files) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   assert.equal((html.match(/data-ui="site-header"/g) || []).length, 1, `${file} must use one design-system header`);
+  const [dir] = file.split('/');
+  if (sections[dir]) {
+    const current = /^labs\/(missing-trip|trip-receipts)\//.test(file) ? 'articles' : sections[dir];
+    const base = '../'.repeat(file.split('/').length - 1);
+    const landing = file === dir + '/index.html';
+    const expected = render('site-header', 'menu', { base, current, landing });
+    assert.ok(html.includes(expected), `Check the section links and current location in ${file}`);
+  }
   for (const tag of html.matchAll(/<[^<>]+\bdata-ui="([^"\s]+)"[^<>]*>/g)) {
     const component = tag[1];
     const variant = tag[0].match(/\bdata-variant="([^"\s]+)"/)?.[1];

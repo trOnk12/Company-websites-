@@ -17,7 +17,7 @@ function workshopPage() {
     title: 'Warsztat Podnośnik · projekt strony i obsługi zgłoszeń',
     description: 'Case study dla fikcyjnego warsztatu. Wypróbuj ścieżkę od strony kierowcy do firmowej skrzynki i zobacz, kiedy mechanik musi dopytać.',
     canonical: `${L.SITE}/${WORKSHOP_PATH}`, base: '../../../', lang: 'pl', feed: false,
-    styleVersion: 'portal-8', styles: ['../../uslugi.css?v=1'], archive: true, script: ['../../events.js?v=3', 'preview.js?v=2'], analyticsImage: false,
+    styles: ['../../uslugi.css?v=1'], archive: true, script: ['../../events.js?v=3', 'preview.js?v=2'], analyticsImage: false,
     image: `${L.SITE}/automatyzacja/og.png`, imageWidth: 1800, imageHeight: 800,
     imageAlt: 'Strony WWW dla małych firm. Lgiń i Wschowa.',
     portalHeader: render('site-header', 'menu', { base: '../../../', lang: 'pl', services: true, servicePage: 'workshop' }),

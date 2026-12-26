@@ -2,6 +2,12 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 26 December 2026 · Article navigation and the original MCP test
+
+The engineering portal uses the shared site-header/menu. Articles lives at /learning/, AI experiments at /measured/ and Course progress at /course/me.html. Keep the two December 21 examples distinct. [The MCP client](learning/mcp-wrong-trip.html) restores the original trip article from 75a2a980. [The shop](learning/ai-agent-mcp-queue.html) keeps its published address. The trip fixture deliberately substitutes the ID before SQL. The separate shop replay actually exercises a cache.
+
+Based on 159857e after integrating the structures course. Rebuild both generators after navigation changes and run check:design, which also guards the manually maintained headers. Internal links were checked on 375 pages. The Python MCP regression matched observed.json byte for byte. Tested keyboard navigation with and without JavaScript, 320px layouts, and the relevant browser suites in Chromium. Axe found no remaining WCAG A/AA violations in 16 sampled views and their open headers. Real TalkBack and Safari are still manual checks.
+
 ## 26 December 2026 · Data structures
 
 The new course uses the stable ID structures. Start at [its review](_course/structures/REVIEW.md). The optional Kotlin answer field renders inside the existing reveal and in the vault. The vault also packages labs/structures-kotlin and the two traces per diagram. Rebuild the course after lab edits. The assignment requires Android and Room. Keep the distinction between an offline favourite and a confirmed parking right.

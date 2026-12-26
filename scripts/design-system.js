@@ -2,38 +2,60 @@
 
 const { esc } = require('./build-learning');
 
-const components = {
-  'site-header': {
-    title: 'Site header',
-    use: 'Use once per page. Keep the main route action visible and put the other destinations under Menu.',
-    variants: ['menu'],
-    html: (_, { base, home = false, current = false, services = false, servicePage = 'automatyzacja', brandLink = false, lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
-    <div class="wrap header-inner">
-      <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
-      <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : lang === 'nl' ? 'Navigatie' : 'Sections'}">
-        ${services ? `<a class="button primary" href="#kontakt">${lang === 'nl' ? 'Contact' : 'Kontakt'}</a>` : `<a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>`}
-        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
-          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
-        </button>
-        <ul class="home-menu" id="home-menu" popover>${services ? `
+// Keep each destination in one definition. CSS shows the extra links either
+// inline or inside the native popover, including when JavaScript is disabled.
+function siteHeader({ base, home = false, current, landing = false, services = false,
+  servicePage = 'automatyzacja', brandLink = false, lang = 'en' }, attrs) {
+  const root = esc(base);
+  const link = (id, label, href) => {
+    const active = current === id ? ` aria-current="${landing ? 'page' : 'location'}"` : '';
+    return `<a href="${root}${href}"${active}>${label}</a>`;
+  };
+  const secondary = [
+    link('measured', 'AI experiments', 'measured/'),
+    link('work', 'Portfolio', '#work'),
+    link('contact', 'Contact', '#contact'),
+  ];
+  const mainLinks = services
+    ? `<a class="button primary" href="#kontakt">${lang === 'nl' ? 'Contact' : 'Kontakt'}</a>`
+    : `${link('courses', 'Courses', 'course/')}
+        ${link('articles', 'Articles', 'learning/')}
+        <div class="nav-wide">${secondary.join(' ')}</div>`;
+  const destinations = services ? `
           <li><a href="${servicePage === 'automatyzacja' ? '#main' : esc(base) + 'automatyzacja/'}"${servicePage === 'automatyzacja' ? ' aria-current="page"' : ''}>${lang === 'nl' ? 'App-check' : 'Przegląd aplikacji'}</a></li>
           <li><a href="${servicePage === 'automatyzacja' ? '' : esc(base) + 'automatyzacja/'}#przyklad">${lang === 'nl' ? 'Voorbeeld van een boeking' : 'Przykład z rezerwacją'}</a></li>
           <li><a href="${servicePage === 'automatyzacja' ? '' : esc(base) + 'automatyzacja/'}#zakres">${lang === 'nl' ? 'Werkwijze en prijs' : 'Zakres i cena'}</a></li>
 ${brandLink ? `
           <li><a href="${esc(base)}automatyzacja/marka/"${servicePage === 'marka' ? ' aria-current="page"' : ''}>Marka i strona www</a></li>` : ''}
           <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
-          <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>` : `
-          <li><a href="${esc(base)}#work">Portfolio</a></li>
-          <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
-          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">App review (PL)</a></li>
-          <li><a href="${esc(base)}automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
-          <li><a href="${esc(base)}measured/">Measured: AI tools tested</a></li>
-          <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
-          <li><a href="${esc(base)}#contact">Contact</a></li>`}
+          <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>
+          <li><a href="${root}learning/" hreflang="en">${lang === 'nl' ? 'Artikelen (EN)' : 'Artykuły (EN)'}</a></li>` : `
+          ${secondary.map(a => `<li class="nav-compact">${a}</li>`).join('\n          ')}
+          <li class="nav-compact service-label">Services</li>
+          <li><a href="${root}#android-accessibility">Android accessibility</a></li>
+          <li><a href="${root}automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="${root}automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>`;
+  return `<header class="site-header home-header" ${attrs}>
+    <div class="wrap header-inner">
+      <a class="brand" href="${home ? '#top' : root}">Mateusz Pachulski</a>
+      <nav class="home-nav${services ? '' : ' portal-nav'}" aria-label="${lang === 'pl' ? 'Sekcje' : lang === 'nl' ? 'Navigatie' : 'Sections'}">
+        ${mainLinks}
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>${services ? '' : '<span class="nav-wide">Services</span>'}
+        </button>
+        <ul class="home-menu" id="home-menu" popover>${destinations}
         </ul>
       </nav>
     </div>
-  </header>`,
+  </header>`;
+}
+
+const components = {
+  'site-header': {
+    title: 'Site header',
+    use: 'Keep Courses and Articles visible. Show the remaining sections inline on wide screens and in Menu on smaller screens.',
+    variants: ['menu'],
+    html: (_, fields, attrs) => siteHeader(fields, attrs),
   },
   action: {
     title: 'Action',
@@ -107,8 +129,8 @@ function render(name, variant, fields) {
 
 function guide(catalogSample) {
   const examples = {
-    'site-header': 'Use the header at the top of this page. Open Menu and press Escape.',
-    action: `<div class="actions">${render('action', 'primary', { text: 'Browse courses', href: '../course/' })} ${render('action', 'secondary', { text: 'Your learning', href: '../course/me.html' })} ${render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}</div>`,
+    'site-header': 'Use the header at the top of this page. Open Services (Menu on small screens) and press Escape.',
+    action: `<div class="actions">${render('action', 'primary', { text: 'Browse courses', href: '../course/' })} ${render('action', 'secondary', { text: 'Course progress', href: '../course/me.html' })} ${render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}</div>`,
     'section-nav': render('section-nav', 'links', { label: 'Example sections', links: [{ text: 'Course card', href: '#course-card' }, { text: 'Status', href: '#status' }] }),
     'course-card': `<ul class="courses">${render('course-card', 'new', catalogSample)}${render('course-card', 'started', { ...catalogSample, completed: 1, nextSlug: catalogSample.slugs[1] })}</ul>`,
     disclosure: `${render('disclosure', 'plain', { labelHtml: 'How the exercise works', bodyHtml: '<p>Each run starts with a fresh practice database.</p>' })}${render('disclosure', 'module', { labelHtml: '<span class="module-title">Bookings and lost replies</span>', bodyHtml: '<div class="module-body"><a href="../course/system-design/00-promise.html">Who gets the last space?</a></div>' })}`,

@@ -6,7 +6,7 @@ module.exports = function opening(meta) {
   const replay = require('./lookup-replay');
   return `<header class="trip-story">
     <div class="trip-intro">
-      <p class="trip-kind">Debugging an AI assistant</p>
+      <p class="shop-related">Related · <a href="mcp-wrong-trip.html">MCP and the wrong trip ID</a></p>
       <h1>${esc(meta.title)}</h1>
       <p>${esc(meta.summary)}</p>
     </div>

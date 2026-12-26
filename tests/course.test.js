@@ -32,14 +32,20 @@ test.describe('Course', () => {
     await page.goto('/');
     const header = page.getByRole('navigation', { name: 'Sections', exact: true });
     const courses = header.getByRole('link', { name: 'Courses', exact: true });
-    const trigger = header.getByRole('button', { name: 'Menu' });
+    const wide = page.viewportSize().width >= 896;
+    const trigger = header.getByRole('button', { name: wide ? 'Services' : 'Menu', exact: true });
     const menu = header.locator('#home-menu');
     await expect(courses).toBeInViewport();
     await expect(menu).toBeHidden();
     await trigger.press('Enter');
-    await expect(menu.getByRole('link', { name: 'Portfolio' })).toBeVisible();
-    await trigger.press('Escape');
+    const services = ['Android accessibility', 'App review (PL)', 'App review (NL)'];
+    const links = menu.getByRole('link');
+    await expect(links).toHaveText(wide ? services : ['AI experiments', 'Portfolio', 'Contact', ...services]);
+    await page.keyboard.press('Tab');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
 
     const paths = page.getByRole('navigation', { name: 'Course paths' });
     await expect(paths.getByRole('link')).toHaveCount(4);
@@ -52,6 +58,11 @@ test.describe('Course', () => {
     await page.goto('/course/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.course-card a[href="android/"]').first()).toBeVisible();
+    const progress = page.getByRole('main').getByRole('link', { name: 'Course progress', exact: true });
+    await expect(progress).toBeInViewport();
+    await progress.press('Enter');
+    await expect(page).toHaveURL(/\/course\/me\.html$/);
+    await expect(page.locator('[data-export]')).toBeVisible();
   });
 
   test('the catalog demo reads the saved reservation after either arrival order', async ({ page }) => {

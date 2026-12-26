@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="A reproducible run compared TF-IDF and MiniLM on the same synthetic help articles. The difference showed up when questions used different words from their answers.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Twelve help questions, two ways to find the right article – Learning – Mateusz Pachulski">
+  <meta property="og:title" content="Twelve help questions, two ways to find the right article – Articles – Mateusz Pachulski">
   <meta property="og:description" content="A reproducible run compared TF-IDF and MiniLM on the same synthetic help articles. The difference showed up when questions used different words from their answers.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/learning/word-matching-vs-embeddings">
@@ -19,27 +19,35 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Twelve help questions, two ways to find the right article – Learning – Mateusz Pachulski</title>
+  <title>Twelve help questions, two ways to find the right article – Articles – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/word-matching-vs-embeddings">
-  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Articles" href="../learning/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=navigation-1">
 </head>
-<body>
+<body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
     <div class="wrap header-inner">
       <a class="brand" href="../">Mateusz Pachulski</a>
-      <nav aria-label="Sections">
-        <ul class="nav-links">
-          <li><a href="../#work">Work</a></li>
-          <li><a href="../#ai">AI</a></li>
-          <li><a href="../course/">Courses</a></li>
-          <li><a href="../learning/" aria-current="page">Learning</a></li>
-          <li><a href="../#contact">Contact</a></li>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <a href="../course/">Courses</a>
+        <a href="../learning/" aria-current="location">Articles</a>
+        <div class="nav-wide"><a href="../measured/">AI experiments</a> <a href="../#work">Portfolio</a> <a href="../#contact">Contact</a></div>
+        <button class="button home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span><span class="nav-wide">Services</span>
+        </button>
+        <ul class="home-menu" id="home-menu" popover>
+          <li class="nav-compact"><a href="../measured/">AI experiments</a></li>
+          <li class="nav-compact"><a href="../#work">Portfolio</a></li>
+          <li class="nav-compact"><a href="../#contact">Contact</a></li>
+          <li class="nav-compact service-label">Services</li>
+          <li><a href="../#android-accessibility">Android accessibility</a></li>
+          <li><a href="../automatyzacja/" hreflang="pl">App review (PL)</a></li>
+          <li><a href="../automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
         </ul>
       </nav>
     </div>
@@ -47,7 +55,10 @@
 
   <main id="main">
     <article class="card wrap narrow">
-      <p class="eyebrow"><time datetime="2026-11-19">2026-11-19</time> · <span class="status status-budding">budding</span> · ai, retrieval, experiments</p>
+      <nav class="article-trail" aria-label="Breadcrumb">
+        <a href="./">Articles</a> <span aria-hidden="true">/</span> <a href="./#ai-mcp">AI &amp; MCP</a>
+      </nav>
+      <p class="eyebrow"><time datetime="2026-11-19">2026-11-19</time> · ai, retrieval, experiments</p>
       <h1>Twelve help questions, two ways to find the right article</h1>
       <p class="lede">A reproducible run compared TF-IDF and MiniLM on the same synthetic help articles. The difference showed up when questions used different words from their answers.</p>
       <aside class="builds-on-card" aria-label="Builds on"><p><b>Builds on.</b> New to this? These puzzles teach the blocks this card stands on.</p><ul><li><a href="../course/llm/01-one-token-at-a-time.html">One token at a time</a> <span class="small">· LLMs for mobile engineers, from tokens to your app</span></li><li><a href="../course/llm/08-find-evidence-before-writing.html">Find evidence before asking the model</a> <span class="small">· LLMs for mobile engineers, from tokens to your app</span></li><li><a href="../course/llm/09-measure-retrieval-and-answer-separately.html">Which step failed the answer?</a> <span class="small">· LLMs for mobile engineers, from tokens to your app</span></li></ul></aside>
@@ -62,7 +73,7 @@
       <section aria-labelledby="how-i-checked-it">
         <h2 id="how-i-checked-it">How I checked it</h2>
 <p>I used an agent to run both methods on CPU with eight short, synthetic English help articles. I assigned each of twelve questions one expected article before running the code. Six questions use similar wording to the article and six use paraphrases.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">Similar wording first</th><th scope="col">Paraphrase first</th><th scope="col">Overall first</th><th scope="col">Overall in top three</th></tr></thead><tbody><tr><th scope="row">TF-IDF</th><td>6/6</td><td>1/6</td><td>7/12</td><td>9/12</td></tr><tr><th scope="row">MiniLM</th><td>6/6</td><td>6/6</td><td>12/12</td><td>12/12</td></tr></tbody></table></div>
+<div class="table-wrap" role="region" aria-label="Method, Similar wording first, Paraphrase first, Overall first, Overall in top three" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Similar wording first</th><th scope="col">Paraphrase first</th><th scope="col">Overall first</th><th scope="col">Overall in top three</th></tr></thead><tbody><tr><th scope="row">TF-IDF</th><td>6/6</td><td>1/6</td><td>7/12</td><td>9/12</td></tr><tr><th scope="row">MiniLM</th><td>6/6</td><td>6/6</td><td>12/12</td><td>12/12</td></tr></tbody></table></div>
 <p>For the extra-proof question, TF-IDF ranked an article about ending a subscription first. MiniLM ranked the two-factor article first. The <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/text-retrieval">dataset, rankings and script</a> show the other cases and fix the model revision.</p>
 <p>These numbers describe the chosen examples and methods. The set is small and synthetic, with one expected document per query. A chat model did not generate responses in this run. Larger collections, exact identifiers and questions with no answer in the collection need their own cases.</p>
       </section>
@@ -81,8 +92,8 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p class="small">Drafted with AI from my own learning sessions. Each card says what I checked myself.</p>
-      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
+      <p class="small">Drafted with AI from my own learning sessions. Each article says what I checked myself.</p>
+      <p class="small"><a href="./">All articles</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
     </div>
   </footer>
 </body>

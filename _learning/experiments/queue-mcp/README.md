@@ -71,4 +71,4 @@ oak | 2 | Server confirmed two trips
 yew | ? | Lookup failed
 ```
 
-These answers illustrate how the shell bridge shaped the evidence. The software test can be repeated independently of the model. See [the field note](https://pachulski.dev/learning/ai-agent-mcp-queue.html) for the reasoning and prior work.
+These answers illustrate how the shell bridge shaped the evidence. The software test can be repeated independently of the model. See [the field note](https://pachulski.dev/learning/mcp-wrong-trip.html) for the reasoning and prior work.

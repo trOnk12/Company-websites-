@@ -362,7 +362,7 @@ ${html}
     base: '../../', current: 'courses', feed: false, script: ['../progress-index.js', '../course.js', ...(sqlSection ? ['../../labs/sql/lesson.js'] : []),
       ...(modelSection ? ['../../labs/read-path/experiments.js', '../../labs/read-path/lesson.js'] : [])],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page.</p>
-      <p class="small"><a href="./">Course overview</a> · <a href="../">All courses</a> · <a href="../../learning/">Learning log</a> · <a href="../../">pachulski.dev</a></p>`,
+      <p class="small"><a href="./">Course overview</a> · <a href="../">All courses</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>`,
     body: `    <article class="puzzle course-top wrap narrow" data-support="${L.esc((course.meta.support || {}).url || '')}" data-course="${course.id}" data-n="${p.n}">
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">${L.esc(course.meta.title)}</a></p>
       <div class="lesson-header">
@@ -482,7 +482,7 @@ ${soon ? `        <details class="course-extras"><summary>Planned modules</summa
         <details class="course-extras"><summary>How the course works</summary>
           <p>${L.esc(c.meta.how)}</p>
           <p>Every puzzle is open from this outline. The check at the end of a puzzle unlocks its next button and saves your progress in this browser.</p>
-          <p><a href="../how-its-made.html">How lessons are written and checked</a> · <a href="../me.html">Your learning</a></p>
+          <p><a href="../how-its-made.html">How lessons are written and checked</a> · <a href="../me.html">Course progress</a></p>
 ${support(c, 'overview')}        </details>
       </div>
     </section>
@@ -512,7 +512,7 @@ ${support(c, 'overview')}        </details>
     canonical: `${L.SITE}/course/${c.id}/`,
     base: '../../', current: 'courses', feed: false, script: ['../progress-index.js', '../course.js'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page. Your progress is saved only in this browser.</p>
-      <p class="small"><a href="../">All courses</a> · <a href="../../learning/">Learning log</a> · <a href="../../">pachulski.dev</a></p>`,
+      <p class="small"><a href="../">All courses</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>`,
     body,
   });
 }
@@ -526,13 +526,13 @@ function renderMethod(file) {
   return L.page({
     title: `${meta.title} – Mateusz Pachulski`, description: meta.summary, canonical: `${L.SITE}/course/how-its-made`,
     base: '../', current: 'courses', feed: false,
-    footer: `      <p class="small"><a href="./">All courses</a> · <a href="../learning/">Learning log</a> · <a href="../">pachulski.dev</a></p>`,
+    footer: `      <p class="small"><a href="./">All courses</a> · <a href="../learning/">Articles</a> · <a href="../">pachulski.dev</a></p>`,
     body: `    <article class="course-top wrap narrow">\n      <p class="eyebrow"><a href="./">Free courses</a></p>\n      <h1>${L.esc(meta.title)}</h1>\n      <p class="lede">${L.esc(meta.summary)}</p>\n${html}\n    </article>`,
   });
 }
 
 // The catalog: course/index.html. Live courses as cards, then the ones on the way.
-// "Your learning": progress across every course, what to learn next (from the building-block graph), weak spots,
+// "Course progress": progress across every course, what to learn next (from the building-block graph), weak spots,
 // and export/import of progress. Everything comes from this browser's storage; nothing is sent anywhere.
 function renderMe(cs) {
   const data = cs.map(c => ({
@@ -540,14 +540,14 @@ function renderMe(cs) {
     puzzles: c.puzzles.map(p => ({ n: p.n, slug: p.slug, title: p.meta.title, short: p.meta.short || '', blocks: blocks(c.id)[p.n] || [] })),
   }));
   return L.page({
-    title: 'Your learning – Mateusz Pachulski',
+    title: 'Course progress – Mateusz Pachulski',
     description: 'Your progress across every course, what to learn next, and the questions you slipped on. Saved only in your browser.',
     canonical: `${L.SITE}/course/me`,
     base: '../', current: 'courses', feed: false, script: ['progress-index.js', 'course.js'],
     footer: `      <p class="small"><a href="./">All courses</a> · <a href="../">pachulski.dev</a></p>`,
     body: `    <article class="me course-top wrap narrow">
-      <p class="eyebrow"><a href="./">Free courses</a> · your learning</p>
-      <h1>Your learning</h1>
+      <p class="eyebrow"><a href="./">Free courses</a> · course progress</p>
+      <h1>Course progress</h1>
       <p class="lede">Where you are in every course, what to learn next, and what to go back to. It's built from your progress in this browser: no account, nothing sent anywhere.</p>
       <section aria-labelledby="next-heading"><h2 id="next-heading">Learn next</h2><ol class="me-next"><li class="small">Loading…</li></ol></section>
       <section aria-labelledby="where-heading"><h2 id="where-heading">Where you are</h2><ul class="me-courses"></ul></section>
@@ -608,7 +608,10 @@ function renderIndex(cs) {
       ${DS.render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}`,
   });
   const body = `    <div class="wrap catalog-opening" aria-labelledby="courses-heading">
-      <h1 id="courses-heading">Engineering courses</h1>
+      <div class="catalog-title">
+        <h1 id="courses-heading">Engineering courses</h1>
+        ${DS.render('action', 'text', {text: 'Course progress', href: 'me.html'})}
+      </div>
       <section hidden aria-label="Find a lesson" class="catalog-search">
         ${DS.render('search-field', 'search', { id: 'puzzle-search', label: 'Find a lesson', placeholder: 'Try TLS, Flow or state' })}
         ${DS.render('status', 'idle', {})}
@@ -625,10 +628,10 @@ ${soon ? `      ${DS.render('disclosure', 'plain', { labelHtml: L.esc(cat.title)
     title: 'Free courses – Mateusz Pachulski',
     description: 'Learn backend engineering, system design, Android, networking and device integrations through short lessons and practical experiments.',
     canonical: `${L.SITE}/course/`,
-    base: '../', feed: false, styleVersion: 'portal-4', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
+    base: '../', feed: false, portalHeader: DS.render('site-header', 'menu', { base: '../', current: 'courses', landing: true }),
     script: ['progress-index.js', 'course.js?v=portal-2', '../labs/parking-design/reservations.js', 'reservation-preview.js?v=portal-2'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against primary sources. Your progress is saved only in this browser.</p>
-      <p class="small"><a href="../learning/">Learning log</a> · <a href="../design-system/">Design system</a> · <a href="../">pachulski.dev</a></p>`,
+      <p class="small"><a href="../learning/">Articles</a> · <a href="../design-system/">Design system</a> · <a href="../">pachulski.dev</a></p>`,
     body,
   });
 }
@@ -637,7 +640,7 @@ function designSystemPage(course) {
   return L.page({
     title: 'Design system – Mateusz Pachulski',
     description: 'The available pachulski.dev components, variants and live examples.',
-    canonical: `${L.SITE}/design-system/`, base: '../', feed: false, styleVersion: 'portal-4',
+    canonical: `${L.SITE}/design-system/`, base: '../', feed: false,
     portalHeader: DS.render('site-header', 'menu', { base: '../' }),
     body: DS.guide(catalogCard(course, course.meta.intro, '../course/')),
     footer: '<p class="small"><a href="../course/">Engineering courses</a></p>',

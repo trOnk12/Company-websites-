@@ -13,6 +13,12 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 26 December 2026 · Find the MCP article
+
+- [x] Put Articles beside Courses, separate experiments from related reading, and group services without mixing them into the article list.
+- [x] Restore the original MCP trip test separately from the shop cache walkthrough. Check direct arrivals, section links, the steps to reproduce the experiment, and the route back to its topic.
+- [x] Add keyboard, narrow-screen and shared-header checks. See HANDOFF.md for test scope.
+
 ## 26 December 2026 · Parking decisions in Kotlin
 
 Built the planned [data structures course](course/structures/) with nine two-case diagrams, seven Kotlin problems and a restart assignment. The next investigations are in the [roadmap](_course/structures/ROADMAP.md).
