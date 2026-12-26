@@ -6,6 +6,8 @@
 // zip(files)     → those files as a .zip (stored, not compressed, with a fixed date so builds are stable).
 // tutor(course)  → what the "Continue with Claude" button needs to write a tutor prompt in the browser.
 
+const fs = require('node:fs');
+const path = require('node:path');
 const L = require('./build-learning');
 const { parseQuestion } = require('./lint-course');
 
@@ -46,7 +48,22 @@ function puzzleNote(c, p, blocks) {
     if (s.title === 'See it') {
       if (p.prediction) lines.push('## Predict the next step', '', p.prediction.question, '',
         ...p.prediction.options.map(option => '- ' + option), '');
-      if (diagram) lines.push('## See it', '', `![${p.meta.title}](${L.SITE}/course/${c.id}/gifs/${diagram}.gif)`, '', `Step through it: ${url(c, p)}`, '');
+      if (diagram && c.meta.lab) {
+        const html = fs.readFileSync(path.join(c.dir, 'diagrams', diagram + '.html'), 'utf8');
+        const choices = [...html.matchAll(/<option value="(original|changed)">([^<]+)<\/option>/g)];
+        const steps = [...html.matchAll(/<li><p>(.*?)<\/p><\/li>/g)];
+        if (choices.length !== 2 || !steps.length) throw new Error('Missing diagram options or captions for ' + diagram);
+        for (const [, state, label] of choices) {
+          lines.push('### ' + label, '');
+          steps.forEach(([, caption], i) => {
+            const text = caption.replace(/<span class="(original|changed)-outcome">(.*?)<\/span>/g,
+              (_, variant, value) => variant === state ? value : '').replace(/<[^>]+>/g, '');
+            lines.push((i + 1) + '. ' + text);
+          });
+          lines.push('');
+        }
+        lines.push('Step through it online: ' + url(c, p), '');
+      } else if (diagram) lines.push('## See it', '', `![${p.meta.title}](${L.SITE}/course/${c.id}/gifs/${diagram}.gif)`, '', `Step through it: ${url(c, p)}`, '');
     } else if (s.title === 'Check yourself') {
       lines.push('## Check yourself', '', `#flashcards/${c.id}`, '');
       for (const item of s.text.split('\n').filter(l => l.startsWith('- ')).map(l => l.slice(2))) {
@@ -85,6 +102,7 @@ function vault(c, blocks) {
       ] : []),
       ...(lesson.hints || []).map((hint, n) => `> [!hint]- Hint ${n + 1}\n> ${hint.replace(/\n/g, '\n> ')}`),
       '### Compare your answer', lesson.answer,
+      ...(lesson.kotlin ? ['```kotlin\n' + lesson.kotlin + '\n```'] : []),
       ...(lesson.transfer ? ['### Change one thing', lesson.transfer.prompt,
         `> [!success]- Check your reasoning\n> ${lesson.transfer.answer.replace(/\n/g, '\n> ')}`] : []),
       `[Source · ${lesson.sourceTitle}](${lesson.source})`
@@ -113,6 +131,12 @@ function vault(c, blocks) {
     `# Glossary: ${c.meta.title}`, '', `Every word the course teaches, in the order it does. #flashcards/${c.id}/words`, '',
     ...terms.map(([t, v]) => { const p = c.puzzles[Number(v.in)]; return `${t}::${v.def}${p ? ` (taught in [[${noteName(p)}]])` : ''}`; }).flatMap(l => [l, '']),
   ].join('\n'));
+  if (c.meta.lab) {
+    for (const file of ['Starter.kt', 'Checks.kt', 'Reference.kt', 'README.md']) {
+      const source = path.join(L.ROOT, 'labs', c.id + '-kotlin', file);
+      files.set(dir + '/Kotlin/' + file, fs.readFileSync(source, 'utf8'));
+    }
+  }
   return files;
 }
 

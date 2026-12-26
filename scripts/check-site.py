@@ -58,6 +58,8 @@ def run():
             for chapter in (json.loads(topics_file.read_text()) if topics_file.is_file() else []):
                 for lesson in chapter["lessons"]:
                     topics += 1
+                    if lesson.get("kotlin") and "```kotlin\n" + lesson["kotlin"] + "\n```" not in text:
+                        errors.append(f"{folder.name}: missing Kotlin in offline copy of {lesson['title']}")
                     if lesson.get("sql") and "```sql\n" + lesson["sql"] + "\n```" not in text:
                         errors.append(f"{folder.name}: missing SQL in offline copy of {lesson['title']}")
                     if lesson["source"] not in text or lesson["answer"] not in text:

@@ -379,6 +379,7 @@
       const done = quizzes.length > 0 && quizzes.every(solved);
       if (done && !mastered()) { store.add(course, n); count(`mastered ${course} ${n}`, true, `Mastered puzzle ${n}`); nudge(); }
       const open = done || mastered();
+      if (open) puzzle.querySelector('.progress a[aria-current="page"]')?.classList.add('done');
       if (next) {
         next.classList.toggle('locked', !open);
         next.setAttribute('aria-disabled', String(!open));

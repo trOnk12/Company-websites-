@@ -50,6 +50,9 @@ function loadChapters(dir) {
       for (const key of ['title', 'explanation', 'example', 'exercise', 'answer', 'source', 'sourceTitle']) {
         if (typeof lesson[key] !== 'string' || !lesson[key].trim()) throw new Error(`${file}: ${chapter.title} needs a nonempty ${key}`);
       }
+      if (lesson.kotlin !== undefined && (typeof lesson.kotlin !== 'string' || !lesson.kotlin.trim())) {
+        throw new Error(`${file}: ${lesson.title} needs a nonempty Kotlin solution`);
+      }
       if (lesson.sql !== undefined && (typeof lesson.sql !== 'string' || !lesson.sql.trim())) {
         throw new Error(`${file}: ${lesson.title} needs a nonempty SQL example`);
       }
@@ -444,7 +447,7 @@ function renderOverview(c) {
     const items = m.puzzles.map(() => c.puzzles[i++]).map(p =>
       `<li data-course="${c.id}" data-n="${p.n}"><a href="${p.slug}.html">${L.esc(p.meta.title)}</a> <span class="puzzle-state"></span><span class="small puzzle-summary">${L.esc(p.meta.summary)}</span></li>`).join('');
     return `<li><details class="course-module"${k === 0 ? ' open' : ''}>
-      <summary><span class="module-title">${L.esc(m.title)}</span><span class="module-count small">${m.puzzles.length} puzzles</span></summary>
+      <summary><span class="module-title">${L.esc(m.title)}</span><span class="module-count small">${m.puzzles.length} ${m.puzzles.length === 1 ? 'puzzle' : 'puzzles'}</span></summary>
       <div class="module-body"><p>${L.esc(m.blurb || '')}</p><ol start="${first}">${items}</ol>
       <a class="module-check-link" href="check-${k + 1}.html">Check what you already know</a></div>
     </details></li>`;
@@ -471,7 +474,9 @@ ${modules}
         </ul>
         ${c.chapters.length ? `<h3 id="practice-chapters">Practice chapters</h3>
         <ol>${c.chapters.map(ch => `<li><a href="${ch.slug}.html">${L.esc(ch.title)}</a> <span class="small" data-chapter-status="${ch.slug}"></span></li>`).join('')}</ol>` : ''}
-        <h3>Final project</h3>
+        ${c.meta.lab ? `<h3>Run the Kotlin exercises</h3>
+        <p>Try the problems above on your phone. On a computer, use the <a href="${L.esc(c.meta.lab)}">starter code and tests on GitHub</a> to check your own implementation before opening the reference code. The <a href="#take-heading">offline download</a> includes the Kotlin files.</p>
+        ` : ''}<h3>Final project</h3>
         <p><a href="final-project.html">${L.esc(c.project.title)}</a> · ${L.esc(c.project.brief)} <span class="small" data-project-status></span></p>
 ${soon ? `        <details class="course-extras"><summary>Planned modules</summary><ul class="modules">${soon}</ul></details>\n` : ''}${related ? `        <nav aria-label="Related courses"><h3>Continue with</h3><ul>\n${related}\n        </ul></nav>\n` : ''}
         <details class="course-extras"><summary>How the course works</summary>
@@ -650,7 +655,7 @@ function renderChapter(c, chapter, index) {
       ${paragraphs(lesson.explanation)}${lesson.diagram ? diagram(c, lesson.diagram, ctx.file, lesson.prediction) : ''}
       <h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx, lesson.queries) : ''}
       <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
-      <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
+      <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}${lesson.kotlin ? require('./code-snippet').renderSnippet(lesson.kotlin, 'kotlin') : ''}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="${L.esc(lesson.source)}">${L.esc(lesson.sourceTitle)}</a></p>
     </section>`).join('\n');
