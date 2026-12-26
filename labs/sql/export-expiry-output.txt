@@ -1,0 +1,33 @@
+$ python3 -u labs/sql/export_expiry.py
+SQLite 3.55.0. Loopback HTTP with a test clock.
+42 after 0 -> 200, [9, 8], next 2
+42 after 2 -> 200 headers, short body. Still [9, 8], next 2.
+42 after 2 at t=99 -> 200, [7, 6]. Hold complete reply before applying it.
+42 after 2 at t=100 -> 410, no rows. Unknown file 66 -> 404.
+43 after 0 -> 200, [10, 9], next 2
+Queued page for 42 applied to 43: False
+43 completed with 5 entries, 5 unique: [10, 9, 7, 5, 4]
+PASS complete file 43. The old partial state is unchanged.
+Exit status 0
+
+$ python3 -u labs/sql/export_expiry.py --mutate reuse-position
+SQLite 3.55.0. Loopback HTTP with a test clock.
+42 after 0 -> 200, [9, 8], next 2
+42 after 2 -> 200 headers, short body. Still [9, 8], next 2.
+42 after 2 at t=99 -> 200, [7, 6]. Hold complete reply before applying it.
+42 after 2 at t=100 -> 410, no rows. Unknown file 66 -> 404.
+43 completed with 5 entries, 5 unique: [9, 8, 7, 5, 4]
+FAIL exact file 43 order and contents: expected [10, 9, 7, 5, 4], got [9, 8, 7, 5, 4]
+Exit status 1
+
+$ python3 -u labs/sql/export_expiry.py --mutate accept-late
+SQLite 3.55.0. Loopback HTTP with a test clock.
+42 after 0 -> 200, [9, 8], next 2
+42 after 2 -> 200 headers, short body. Still [9, 8], next 2.
+42 after 2 at t=99 -> 200, [7, 6]. Hold complete reply before applying it.
+42 after 2 at t=100 -> 410, no rows. Unknown file 66 -> 404.
+43 after 0 -> 200, [10, 9], next 2
+Queued page for 42 applied to 43: True
+43 completed with 5 entries, 5 unique: [10, 9, 7, 6, 4]
+FAIL exact file 43 order and contents: expected [10, 9, 7, 5, 4], got [10, 9, 7, 6, 4]
+Exit status 1

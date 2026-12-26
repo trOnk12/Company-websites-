@@ -1,5 +1,13 @@
 # Course engineering handoff
 
+## 26 December 2026 · Restart a download when its file expires
+
+Starting at `4024d2f`, [two appended practice lessons](../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html#lesson-8) extend the bookmark download. The [recorded run](../labs/sql/export-expiry-output.txt) contains a truncated response, an expiry at test time 100, a replacement and a complete old page held until after the replacement starts. Run `python3 -u labs/sql/export_expiry.py`. The two deliberate faults, `--mutate reuse-position` and `--mutate accept-late`, return status 1 and show different wrong sequences.
+
+Nine loopback runs matched the captured trace. A wire probe received 19 of the promised 38 bytes after HTTP/1.1 status 200. All 39 targeted browser checks passed on desktop and both mobile profiles. Link and archive checks covered 353 pages and 167 practice topics.
+
+The first seven lesson anchors and all prior progress IDs are preserved. In the next device test, store staged rows and position in one Room transaction. Kill the app just before promoting the new file and after promotion. After startup, check which complete file is visible, the saved position and whether a late old reply can still alter the result.
+
 ## 26 December 2026 · When a short query seems to hang
 
 [Pages deployed](https://github.com/trOnk12/Company-websites-/actions/runs/51866107682) the bookmark chapter at `4708b96`. All 24 changed public resources matched that revision byte for byte. The canonical chapter URL returned 200. A mobile Chromium replay of the public resources checked both choices after a lost reply and restored progress after reload. The first cold run produced no table. With the verified worker and engine files already downloaded, the three local save queries rendered in 166–204 ms in that run. Those times describe this test environment only.

@@ -13,6 +13,12 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 26 December 2026 · A short body, an expired file and a late reply
+
+- [x] Record a real short HTTP response and a successful retry before expiry. Test 410 at the expiry boundary and compare the exact replacement against two deliberately broken downloads.
+- [x] Append the new drills and their SQL variants without moving any of the earlier practice IDs.
+- [ ] Repeat with Room on a device and restart between staging the new copy and making it visible.
+
 ## 26 December 2026 · Keep slow loading separate from slow SQL
 
 - [x] Reproduce the false timeout in the new download lesson, then [test startup, cancellation and retry](tests/sql-startup.test.js) in the shared runner used by 34 exercises on 18 pages. The [handoff](_course/HANDOFF.md) records the before and after results.

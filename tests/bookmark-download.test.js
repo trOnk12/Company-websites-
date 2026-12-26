@@ -143,3 +143,36 @@ test.describe('written route', () => {
     await expect(part(page,4).locator('pre')).toContainText('EXCEPT');
   });
 });
+
+test('repeat the page in its original file or restart in the new file', async ({page}) => {
+  await page.setViewportSize({width:320,height:780});
+  await page.goto(chapter + '#lesson-8');
+  const expired = part(page, 8);
+  const old = part(page, 7).getByRole('checkbox');
+  await old.check();
+  await expect(expired.getByRole('heading', {name:'Can you use an old position in a new file?'})).toBeVisible();
+  await expect(expired.getByRole('link',{name:'recorded HTTP run'})).toHaveAttribute('href', '/labs/sql/export-expiry-output.txt');
+  await expect(expired.getByText('9, 8, 7, 5, 4',{exact:true})).toBeHidden();
+  await expired.getByText('Compare your answer',{exact:true}).click();
+  await expect(expired.getByText('9, 8, 7, 5, 4',{exact:true})).toBeVisible();
+  await expired.getByRole('checkbox').check();
+  await page.goto(chapter + '#lesson-9');
+  const late = part(page,9);
+  const sql = late.locator('[data-sql-exercise]');
+  for (const [label, rows] of [
+    ['Original report', ['42','3','7','42','4','6']],
+    ['Match the file number', []],
+    ['Match a reply for file 43', ['43','3','7','43','4','5']]
+  ]) {
+    await sql.getByRole('combobox').selectOption({label});
+    await sql.getByRole('button',{name:'Run SQL'}).click();
+    await expect(sql.getByRole('status')).toContainText('Finished. Query results follow.',{timeout:16000});
+    await expect(sql.getByRole('cell')).toHaveText(rows);
+    if (!rows.length) await expect(sql.getByText('No rows matched.')).toBeVisible();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.reload();
+  await expect(old).toBeChecked();
+  await expect(expired.getByRole('checkbox')).toBeChecked();
+  await expect(late.getByRole('checkbox')).not.toBeChecked();
+});

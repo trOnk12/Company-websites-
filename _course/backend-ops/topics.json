@@ -371,7 +371,7 @@
   },
   {
     "title": "Why did my phone download only three of five bookmarks?",
-    "intro": "You expected 9, 8, 7, 6, 5. You got 9, 8, 5. Reproduce three failures that leave the same file. Then use the evidence to decide which part of the app to fix.",
+    "intro": "You expected 9, 8, 7, 6, 5. You got 9, 8, 5. Reproduce three failures that leave the same file. Then use the evidence to decide which part of the app to fix. Finally, test what happens when the original file expires before the download finishes.",
     "lessons": [
       {
         "title": "Which bookmarks reach the phone?",
@@ -672,6 +672,59 @@
         },
         "source": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request",
         "sourceTitle": "OWASP · Checking permissions on every request"
+      },
+      {
+        "title": "Can you use an old position in a new file?",
+        "explanation": "The phone saved two of the five bookmarks in file 42. It wants the next two. The server sends a 200 status and starts sending the body, but the connection closes halfway through. The phone needs a complete page before it can save any new rows or move its position.",
+        "example": "File 42 holds **9, 8, 7, 6, 5**. The phone has saved 9 and 8 and asks `GET /exports/42?after=2`. The number 2 means the last saved position within file 42. A position of 0 means start with the first row. The server's `Content-Length` header says how many bytes to expect. The client receives fewer bytes and keeps the saved position at 2. \n\nAt time 99, the phone gets a complete reply to a separate request. The reply waits to be saved. At time 100, a later retry reaches the server just as the file expires. For the owner of the file, the service returns **410 Gone**. File 42 will no longer be served.\n\nA replacement is already available in this exercise. File 43 holds **10, 9, 7, 5, 4**. Its positions start from 1 too.",
+        "exercise": "The phone keeps 9 and 8, requests file 43 after position 2 and follows its remaining pages. Predict all five IDs it saves. Then write the first request that starts a clean download of file 43. Compare your two results with the [recorded HTTP run](https://pachulski.dev/labs/sql/export-expiry-output.txt).",
+        "hints": [
+          "What does file 43 actually hold at positions 1 and 2?",
+          "Write the two saved rows first. Take the remaining three rows from file 43."
+        ],
+        "answer": "Reusing the position yields **9, 8, 7, 5, 4**. There are five distinct IDs, but 10 is missing and 8 belongs to the old copy. Use `GET /exports/43?after=0` and save the new rows in a separate unfinished download, starting from the first row. When the new download completes, make its whole file available. The lab tests what the new staging area contains.",
+        "transfer": {
+          "prompt": "The connection closes during page two, but the retry reaches the server before file 42 expires. Which request should the phone repeat, and which two IDs should it get?",
+          "answer": "Repeat `GET /exports/42?after=2`. The complete page gives 7 and 6. Only after saving both rows should the phone advance its local position to 4. File 43 is unnecessary in this case."
+        },
+        "source": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.11",
+        "sourceTitle": "RFC 9110 · 410 Gone"
+      },
+      {
+        "title": "What if a page from the old file arrives late?",
+        "explanation": "File 43 contains 10, 9, 7, 5, 4 in that order. The phone started at position 0 and saved 10 and 9. Before file 42 expired, the phone fully received its second page and left it waiting to be saved. A later retry got 410. The phone started file 43 before the waiting page for file 42, 7 and 6, reached the code that saves the download.",
+        "example": "The query below models the check the phone makes before writing positions 3 and 4. `current_file` holds the file the phone is saving. `queued` holds the reply still waiting to be saved. `CROSS JOIN` puts the current file number beside each queued row. If the query selects a row, assume the phone applies it. If it selects nothing, the phone still has position 2 in its current file.",
+        "sql": "WITH\n current_file(file) AS (VALUES (43)),\n queued(file,pos,id) AS (\n  VALUES (42,3,7),(42,4,6)\n )\nSELECT queued.file,pos,id\nFROM queued CROSS JOIN current_file\nWHERE 1=1\nORDER BY pos;",
+        "sqlVariants": {
+          "Match the file number": [
+            [
+              "WHERE 1=1",
+              "WHERE queued.file=current_file.file"
+            ]
+          ],
+          "Match a reply for file 43": [
+            [
+              "WHERE 1=1",
+              "WHERE queued.file=current_file.file"
+            ],
+            [
+              "(42,3,7),(42,4,6)",
+              "(43,3,7),(43,4,5)"
+            ]
+          ]
+        },
+        "exercise": "Predict the two rows selected by the original query. If the phone saves them and then asks file 43 after position 4, list all five IDs. Choose **Match the file number** and run it. Which request should the phone send next? Finally run **Match a reply for file 43** to check that the new rule still lets the right page through.",
+        "hints": [
+          "The original WHERE line accepts every row.",
+          "A rejected reply changes neither the saved rows nor the saved position."
+        ],
+        "answer": "Without the check, the phone assembles **10, 9, 7, 6, 4**. With the check, the queued reply from 42 changes nothing. The next request is `GET /exports/43?after=2`, which returns 7 and 5. The final file is **10, 9, 7, 5, 4**. In a real database, read the current file number, compare it with the reply, and save the rows and next position in one transaction. If a separate action switches the current file, it must update the same database. The [local lab](https://pachulski.dev/labs/sql/export-expiry.md) tests both broken versions against all five expected IDs.",
+        "transfer": {
+          "prompt": "Suppose the two versions have identical IDs at positions 3 and 4, but the title of bookmark 7 changed. Which exact check catches the old page even when every ID matches?",
+          "answer": "Check the reply's file number against the file currently being saved before applying it. Compare each saved position, ID and title when validating the completed file. The same number of rows and the same IDs can still contain stale titles."
+        },
+        "source": "https://www.sqlite.org/lang_transaction.html",
+        "sourceTitle": "SQLite · Keeping related state changes in one transaction"
       }
     ]
   }

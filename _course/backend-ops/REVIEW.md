@@ -1,5 +1,13 @@
 # Backend operations review
 
+## 26 December 2026 · Five different IDs can still be wrong
+
+Based on `4024d2f`. [Lessons 8–9](../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html#lesson-8) use the same positions and files in the explanation, SQL and local run. Read the timeline before revealing the answer. The first test changes the file at the expiry boundary. The second keeps the position but changes which file is allowed to supply a queued page.
+
+The independent learner scored the drafts 8/10 and 8.5/10. The technical review scored the draft 8/10. The wording now identifies both retries and explains why following the rest of the pages matters. The short response now passes through the same receive path as a full one and the server explicitly uses HTTP/1.1. The clarity pass defines `Content-Length` and explains what the single-row `CROSS JOIN` contributes. It checks every answer from the two fixed lists with optional panels closed. The changed-assumption drills cover a successful retry before expiry and identical IDs with a changed title. The browser variants accept the old page, reject it and confirm the positive case for file 43.
+
+The [HTTP run](../../labs/sql/export-expiry-output.txt) sends a real short body and receives 410 at the expiry boundary. Reuse of the old rows yields 9, 8, 7, 5, 4. Accepting a late old page yields 10, 9, 7, 6, 4. Both have five distinct IDs. The repaired result is 10, 9, 7, 5, 4. Application of the late reply is delayed by the harness. A real device restart, database-backed client staging and concurrent reaping of expired files are still open.
+
 ## 26 December 2026 · Five bookmarks, three different failures
 
 Based on `4b1bd77`, brought forward onto `6c25361` before publication. In [one chapter](../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html) the same final IDs 9, 8, 5 can follow a changed list, a lost reply or a split client transaction. The original task is to preserve one ordered download. A live list with different product requirements can legitimately show newer data.
