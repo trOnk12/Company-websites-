@@ -1,0 +1,140 @@
+[
+  {
+    "title": "Keep a live parking screen correct",
+    "intro": "Copy each solution into its own Kotlin/JVM file after your attempt. Run main. Each check stops at the first incorrect result. Use integer minutes from the same clock throughout.",
+    "lessons": [
+      {
+        "title": "Update a ticket without losing its neighbour",
+        "explanation": "A ticket number identifies one parking stay. A hash chooses a small group of entries to search. Two numbers can land in the same group, so compare the original numbers before replacing a deadline.",
+        "example": "Use four buckets numbered 0 through 3. The remainder after division by four puts both 5 and 9 in bucket 1. After writing (5, 30) and (9, 40), that bucket holds two pairs.",
+        "exercise": "Write put and get for nonnegative ticket numbers. Renew 5 until minute 55. Draw the bucket, check ticket 9 and query missing ticket 13. Detect implementations that append a second copy of 5.",
+        "hints": [
+          "Find the first pair whose first value matches the number.",
+          "Assert the bucket length as well as both deadlines."
+        ],
+        "answer": "The bucket now holds (5, 55) and (9, 40). A search for 13 examines both and returns null. Appending would leave the old value first. Each operation scans at most the bucket length. With n entries and four fixed buckets, even an even spread costs about n/4 per full bucket scan. Resizing and good distribution keep average bucket size bounded in a general hash table. The worst case for this list implementation is O(n) per operation and storage is O(n).",
+        "kotlin": "fun main() {\n    val buckets = Array(4) { mutableListOf<Pair<Int, Int>>() }\n    fun put(id: Int, end: Int) {\n        val b = buckets[id % 4]\n        val i = b.indexOfFirst { it.first == id }\n        if (i < 0) b.add(id to end)\n        else b[i] = id to end\n    }\n    fun get(id: Int) = buckets[id % 4]\n        .firstOrNull { it.first == id }?.second\n\n    put(5, 30)\n    put(9, 40)\n    put(5, 55)\n    check(buckets[1].size == 2)\n    check(get(5) == 55 && get(9) == 40)\n    check(get(13) == null)\n}",
+        "transfer": {
+          "prompt": "Now double the bucket count to eight. Can you just copy the old buckets into the first four positions?",
+          "answer": "No. Ticket 5 moves to bucket 5 while 9 stays in bucket 1. Recompute the position of each entry or a lookup can miss a stored ticket."
+        },
+        "source": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html",
+        "sourceTitle": "Oracle · HashMap performance and key replacement"
+      },
+      {
+        "title": "Ignore an alarm after a renewal",
+        "explanation": "The phone keeps a priority queue with the earliest deadline at its head. Searching that queue for an old alarm takes linear time. Instead, leave old alarms in place. Give each edit a fresh number and compare it with the latest edit for that ticket when the alarm fires.",
+        "example": "Ticket 5 ends at 30, then renews until 55. The queue still wakes at 30. The current record for 5 carries edit 2, so the alarm from edit 1 can do nothing.",
+        "exercise": "Add ticket 9 ending at 40. Process the queue at 30, 45 and 55. Return the IDs that expired at each call. Check a repeated call at 55. Assume a single writer and unique increasing edit numbers for this process.",
+        "hints": [
+          "Always remove a due alarm, even when it is stale.",
+          "Only the current edit may remove the ticket from the map."
+        ],
+        "answer": "The three calls emit [], [9] and [5]. At 45 the loop handles the overdue alarm from 40. Removing the current entry also prevents a repeat. With q queued alarms, inserting costs O(log(q + 1)) and draining k alarms costs O(1 + k log(q + 1)) with expected constant map access. Old alarms can grow memory to O(q) even for one active ticket. Rebuild from current entries if renewals pile up.",
+        "kotlin": "import java.util.PriorityQueue\n\ndata class Alarm(val id: Int, val end: Int, val edit: Long)\n\nfun main() {\n    val queue = PriorityQueue(compareBy<Alarm> { it.end })\n    val current = mutableMapOf<Int, Alarm>()\n    var version = 0L\n    fun save(id: Int, end: Int) {\n        val a = Alarm(id, end, ++version)\n        current[id] = a\n        queue.add(a)\n    }\n    fun expire(now: Int): List<Int> {\n        val ids = mutableListOf<Int>()\n        while (queue.isNotEmpty() && queue.peek().end <= now) {\n            val a = queue.remove()\n            if (current[a.id]?.edit != a.edit) continue\n            current.remove(a.id)\n            ids.add(a.id)\n        }\n        return ids\n    }\n    save(5, 30)\n    save(5, 55)\n    save(9, 40)\n    check(expire(30).isEmpty())\n    check(expire(45) == listOf(9))\n    check(expire(55) == listOf(5))\n    check(expire(55).isEmpty())\n}",
+        "transfer": {
+          "prompt": "What if Android kills the process at 35 and the app reopens at 45?",
+          "answer": "The in-memory queue is gone. Reload the latest persisted ticket records and process due entries before presenting the screen. Ticket 9 is overdue and 5 still has ten minutes left. A queue alone cannot wake a stopped process."
+        },
+        "source": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html",
+        "sourceTitle": "Oracle · PriorityQueue ordering and operation costs"
+      },
+      {
+        "title": "Find the quickest exit",
+        "explanation": "In a directed graph each arrow is a possible walk. Breadth-first search (BFS) explores by number of arrows. Dijkstra’s algorithm prioritises total minutes and requires nonnegative costs. A newly discovered exit might still have a cheaper route.",
+        "example": "From S walk directly to E in 9 minutes, or walk to A in 2 minutes and then E in 3. BFS finds the direct exit in one hop. For travel time the second route wins in five minutes.",
+        "exercise": "Implement both modes with a shared priority queue. For hop count give every arrow cost 1. Return null if E is unreachable. Record the two tentative costs for E and the exact moment you can finish. Assume all sums fit in Long.",
+        "hints": [
+          "Queue a new entry every time you improve a distance.",
+          "A cheaper entry can overtake an earlier one. Check the recorded distance after taking an entry out."
+        ],
+        "answer": "E first gets 9. Removing A at 2 improves E to 5. Finish when E comes out with the current minimum. Any cheaper path would already have an even cheaper or equal prefix in the queue. With V vertices and E edges the duplicate-entry version takes O(V + E log(E + 2)) time and O(V + E) extra space assuming ordinary hash performance. For unit costs replace the priority queue with a first-in, first-out queue and mark on discovery for O(V + E) BFS.",
+        "kotlin": "import java.util.PriorityQueue\n\nfun main() {\n    val roads = mapOf(\n        \"S\" to listOf(\"E\" to 9L, \"A\" to 2L),\n        \"A\" to listOf(\"E\" to 3L)\n    )\n    fun cost(goal: String, minutes: Boolean): Long? {\n        val best = mutableMapOf(\"S\" to 0L)\n        val q = PriorityQueue(compareBy<Pair<String, Long>> { it.second })\n        q.add(\"S\" to 0L)\n        while (q.isNotEmpty()) {\n            val (u, d) = q.remove()\n            if (best[u] != d) continue\n            if (u == goal) return d\n            for ((v, time) in roads[u].orEmpty()) {\n                val next = d + (if (minutes) time else 1L)\n                val old = best[v]\n                if (old != null && old <= next) continue\n                best[v] = next\n                q.add(v to next)\n            }\n        }\n        return null\n    }\n    check(cost(\"E\", false) == 1L)\n    check(cost(\"E\", true) == 5L)\n    check(cost(\"X\", true) == null)\n}",
+        "transfer": {
+          "prompt": "The direct walk drops to 5 minutes. Will this implementation report both routes?",
+          "answer": "It returns cost 5. The equal alternative is skipped. To explain every tie, store all equal-cost predecessors and handle zero-cost cycles when reconstructing paths. For strictly positive times every predecessor has a smaller distance."
+        },
+        "source": "https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html",
+        "sourceTitle": "NetworkX · Shortest paths and algorithm selection"
+      }
+    ]
+  },
+  {
+    "title": "Rebuild offline history and favourites",
+    "intro": "Trace the read on paper, then test it in an independent Kotlin/JVM file. The examples model what storage engines do internally. Keep those models separate from the Android database in your project.",
+    "lessons": [
+      {
+        "title": "Read a range across leaf pages",
+        "explanation": "The history screen requests receipts from minute 12 up to, but excluding, 20. A B+ tree uses separator keys to direct a lookup to a leaf page. Adjacent leaves are linked in key order. After the first lookup you can walk forward.",
+        "example": "Three leaves contain [4, 9], [12, 16] and [19, 20, 25]. The root holds 12 and 19, the smallest keys of its second and third children. Equality goes right. Receipt minutes are unique here.",
+        "exercise": "Implement a half-open range scan using the root and a next-page link. Record every leaf visited. Test [12, 20), [17, 19) and [20, 20).",
+        "hints": [
+          "Count separators less than or equal to the lower bound.",
+          "Stop at the first key greater than or equal to the upper bound."
+        ],
+        "answer": "The first scan starts at leaf 1 and follows the link to leaf 2. It returns 12, 16 and 19. The second visits both leaves but yields nothing. The third can stop before reading a page. For tree height h and p leaves visited, page reads are O(h + p). With fixed page capacity B the leaf loop inspects at most pB keys. Output storage is proportional to the returned rows.",
+        "kotlin": "data class Leaf(val keys: List<Int>, val next: Int?)\n\nfun main() {\n    val pages = listOf(\n        Leaf(listOf(4, 9), 1),\n        Leaf(listOf(12, 16), 2),\n        Leaf(listOf(19, 20, 25), null)\n    )\n    val root = listOf(12, 19)\n    fun scan(lo: Int, hi: Int): List<Int> {\n        val result = mutableListOf<Int>()\n        if (lo >= hi) return result\n        var i = root.count { it <= lo }\n        while (true) {\n            println(i)\n            val page = pages[i]\n            for (key in page.keys) {\n                if (key >= hi) return result\n                if (key >= lo) result.add(key)\n            }\n            i = page.next ?: return result\n        }\n    }\n    check(scan(12, 20) == listOf(12, 16, 19))\n    check(scan(17, 19).isEmpty())\n    check(scan(20, 20).isEmpty())\n}",
+        "transfer": {
+          "prompt": "Two receipts at minute 12 now straddle a page boundary. How can you avoid skipping one?",
+          "answer": "Order keys by (minute, receipt ID). With nonnegative IDs, seek (12, 0) and stop before (20, 0). A separator for (12, 7) now keeps the search left of that receipt."
+        },
+        "source": "https://www.postgresql.org/docs/current/btree.html",
+        "sourceTitle": "PostgreSQL · B-tree index structure"
+      },
+      {
+        "title": "Keep a deleted receipt out of history",
+        "explanation": "A log-structured merge tree (LSM tree) can hold several sorted files. A newer file can record a deletion with a special entry called a tombstone. A read that encounters it must stop searching older files for that key.",
+        "example": "New file [(5, deleted), (8, paid)] overlaps older file [(5, open), (7, paid)]. A third untouched file still holds (5, pending). All entries in the new file are newer than those in the older file. Each file has distinct sorted IDs.",
+        "exercise": "Merge the first two files in one pass. Keep one entry per ID and preserve deletion evidence. Show which incorrect value would reappear if you dropped the deletion during this partial merge.",
+        "hints": [
+          "Compare only the next unconsumed entry in each file.",
+          "On a tie emit the newer entry and advance both positions."
+        ],
+        "answer": "The output is [(5, deleted), (7, paid), (8, paid)]. Dropping the tombstone would expose pending from the untouched file. Looking up the row before inspecting its nullable value distinguishes absence from deletion. Each position advances once, taking O(n + m) time, constant working space and O(n + m) output space.",
+        "kotlin": "data class Row(val id: Int, val value: String?)\n\nfun merge(a: List<Row>, b: List<Row>): List<Row> {\n    val out = mutableListOf<Row>()\n    var i = 0\n    var j = 0\n    while (i < a.size || j < b.size) {\n        when {\n            j == b.size -> out.add(a[i++])\n            i == a.size -> out.add(b[j++])\n            a[i].id < b[j].id -> out.add(a[i++])\n            a[i].id > b[j].id -> out.add(b[j++])\n            else -> {\n                out.add(a[i++])\n                j++\n            }\n        }\n    }\n    return out\n}\n\nfun main() {\n    val a = listOf(Row(5, null), Row(8, \"paid\"))\n    val b = listOf(Row(5, \"open\"), Row(7, \"paid\"))\n    val rows = merge(a, b)\n    check(rows == listOf(Row(5, null), b[1], a[1]))\n    val all = rows + Row(5, \"pending\")\n    check(all.first { it.id == 5 }.value == null)\n}",
+        "transfer": {
+          "prompt": "Now all older versions of 5 participate in the merge. Can the deletion disappear?",
+          "answer": "In this local model, yes, if you also discard every older value for 5 and no retained snapshot needs them. A snapshot is an earlier view a reader can still request. A replica that can replay old writes needs a separate safety argument."
+        },
+        "source": "https://github.com/google/leveldb/blob/main/doc/impl.md",
+        "sourceTitle": "LevelDB · Sorted tables and compaction"
+      },
+      {
+        "title": "Avoid an unnecessary disk read",
+        "explanation": "A Bloom filter records several bit positions per key. A zero at any required position rules out a key in the covered file. All ones leave a possibility that other keys set those same bits. Check the exact file before displaying a receipt.",
+        "example": "Use eight bits numbered 0 to 7. Keys 5 and 9 set positions (1, 4) and (2, 6). Key 13 checks (1, 6). Both bits are set although 13 is absent. These fixed positions stand in for two hash functions.",
+        "exercise": "Check keys 13, 17 and 5 in order. Key 17 checks (3, 4). Count exact reads and list the visible IDs. Include an assertion that catches code treating a positive filter result as a receipt.",
+        "hints": [
+          "Treat the exact set as the file. Count calls just before checking membership.",
+          "For 13 trace which inserted key set each bit."
+        ],
+        "answer": "13 triggers an exact miss. 17 skips the file. 5 triggers an exact hit. With k positions a query needs O(k) bit checks and at most one exact lookup in this file. The bit array uses m bits in a packed representation. Kotlin BooleanArray here illustrates positions without promising bit packing.",
+        "kotlin": "fun main() {\n    val positions = mapOf(\n        5 to listOf(1, 4), 9 to listOf(2, 6),\n        13 to listOf(1, 6), 17 to listOf(3, 4)\n    )\n    val file = setOf(5, 9)\n    val bits = BooleanArray(8)\n    for (id in file) {\n        for (i in positions.getValue(id)) bits[i] = true\n    }\n    var reads = 0\n    fun exists(id: Int): Boolean {\n        if (positions.getValue(id).any { !bits[it] }) return false\n        reads++\n        return id in file\n    }\n    check(listOf(13, 17, 5).filter(::exists) == listOf(5))\n    check(reads == 2)\n}",
+        "transfer": {
+          "prompt": "The file now contains a deletion for 17. Can you reuse the old filter to skip this file when looking up 17?",
+          "answer": "No. Missing the deletion could expose an older receipt. Build the new filter over every key including deletions, publish it with the matching file, and bypass filtering whenever coverage is uncertain."
+        },
+        "source": "https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter",
+        "sourceTitle": "RocksDB · Bloom filters"
+      },
+      {
+        "title": "Merge favourites after two offline edits",
+        "explanation": "An observed-remove set is a conflict-free replicated data type (CRDT). Each addition gets a unique tag. A removal records the tags it saw. Copies merge by taking the union of additions and the union of removed tags. A place stays visible while any tag survives.",
+        "example": "Both phones know garage G with tag A1. Offline, phone A removes G. Phone B removes G too, then stars it again with tag B1. A could only remove A1.",
+        "exercise": "Implement the state for a single garage. Merge both ways, replay the original state, then remove G after synchronising. Prove an old message cannot restore it.",
+        "hints": [
+          "Keep the removed tags even when the visible set is empty.",
+          "Visibility asks whether at least one added tag is missing from the removed set."
+        ],
+        "answer": "The first merge has additions {A1, B1} and removals {A1}. B1 survives. After a second removal both tags are covered. Union ignores repeats, grouping and arrival order. With t total tags in both inputs, copying and merging hash sets takes expected O(t) time and O(t) space. Even one favourite can accumulate many tags.",
+        "kotlin": "data class Star(\n    val adds: Set<String> = emptySet(),\n    val removed: Set<String> = emptySet()\n) {\n    fun add(tag: String) = copy(adds = adds + tag)\n    fun clear() = copy(removed = removed + adds)\n    fun merge(other: Star) =\n        Star(adds + other.adds, removed + other.removed)\n    fun visible() = adds.any { it !in removed }\n}\n\nfun main() {\n    val initial = Star().add(\"A1\")\n    val a = initial.clear()\n    val b = initial.clear().add(\"B1\")\n    val both = a.merge(b)\n    check(both == b.merge(a))\n    check(both.visible())\n    check(both.merge(initial) == both)\n    check(both.merge(both) == both)\n    check(!both.clear().merge(b).visible())\n}",
+        "transfer": {
+          "prompt": "After reinstalling, phone B reuses tag B1 for a fresh star. What happens after the last removal?",
+          "answer": "The old removal still covers B1. Allocate a fresh replica identity after losing the counter, or use a fresh unique operation ID. Persist the tag with the edit and reuse it for retries of that same edit only."
+        },
+        "source": "https://arxiv.org/abs/1210.3368",
+        "sourceTitle": "Bieniusa et al. · An optimized conflict-free replicated set"
+      }
+    ]
+  }
+]

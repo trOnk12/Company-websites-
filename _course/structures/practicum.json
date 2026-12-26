@@ -1,0 +1,31 @@
+{
+  "title": "Recover a parking session after a process restart",
+  "brief": "A driver renews a ticket, walks underground and loses the network. The Android process dies. Reopen offline and show the right countdown, route, receipts and starred garages. Then reconnect two devices in either order.",
+  "prerequisites": "Complete both practice chapters. You should already know how to save and read a row with Room, the Android database library. Use Kotlin/JVM tests for the algorithms and a small Android screen backed by Room for the restart check. Keep time and network delivery under test control.",
+  "setup": "Use synthetic data and one shared clock in minutes. Save confirmed tickets 5 and 9 ending at 30 and 40. Confirm a renewal of 5 until 55 before disconnecting. Use the directed walks S to E (9 minutes), S to A (2) and A to E (3). Use a separate set of receipt IDs for file merging. In the time range exercise, seed receipt minutes 4, 9, 12, 16, 19, 20 and 25. Both devices start with garage G starred under tag A1.",
+  "steps": [
+    "Write a failing test for a late alarm from the original ticket 5. Persist each confirmed edit with its version before updating memory. Compare the ticket map and heap at minute 30. Kill the app at 35 and reopen it at 45 without a network response.",
+    "Rebuild the screen from persisted state. Advance to 55 twice. Record the expired IDs and the remaining minutes after each step. Label the time as based on the last confirmed state. Keep an unconfirmed renewal separate.",
+    "Offer fewest crossings and shortest walk as two options. Show a route as well as a cost by recording the predecessor whenever a distance improves. Remove both incoming arrows to E and check the empty route state.",
+    "Query receipts in [12, 20) ordered by minute and ID. Create a composite index on those columns. Save the query plan and compare it with your leaf trace. A query plan can show index use without exposing the physical page links.",
+    "In a separate Kotlin test use the two sorted files and the untouched file from the merge exercise. Give each file its own filter and log the exact lookups. Include key 5 in the newest filter even though its value is a deletion. For a repeatable false positive, give absent key 13 the same two positions as 5. Assign another missing key two unused positions to force a skip. Compare filtered reads with an exhaustive newest-first scan for every fixture key and a missing key.",
+    "While offline, remove G on A. Remove and add it again on B with tag B1. Commit each edit locally with a pending sync record in one transaction. Reopen B before delivery. Replay both states in both orders and deliver each twice. Remove G after the merge and replay B’s old state.",
+    "Break one rule deliberately. For example, let every due alarm remove the ticket by ID alone. Keep the failing assertion, restore the check and explain the smallest input that distinguishes the two implementations."
+  ],
+  "evidence": [
+    "A test log with expected and actual states at 30, 45 and 55, plus one screenshot immediately after an offline restart at 45.",
+    "Two route traces, an unreachable case, the receipt IDs and times, and the actual database query plan.",
+    "A per-file read trace with a false positive, a skipped file and a deletion. Include the exhaustive comparison.",
+    "The two tag sets after each delivery, a replay test and the failing test from the deliberate defect.",
+    "A short cost analysis for renewals, route search and merge. Identify what grows when a single ticket is renewed a thousand times."
+  ],
+  "worked": [
+    "At 30 the stale alarm changes nothing. At 45 ticket 9 is overdue and ticket 5 has ten minutes left. The first call at 55 expires 5. Repeating it emits nothing. A map keyed by ID alone without version validation loses 5 at 30.",
+    "One crossing takes nine minutes. Two via A take five. With E disconnected, report no route. The history query returns minutes 12, 16 and 19. Excluding 20 prevents a duplicate at the next page boundary.",
+    "A possible match requires an exact lookup. A confirmed tombstone ends the search for 5. Continuing to an older file would restore a deleted receipt. Keep the file experiment separate from Room’s own storage implementation.",
+    "The first merge leaves B1 live. Removing after synchronisation covers A1 and B1. A duplicate upload carries no fresh tag. Persistent pending work lets B retry after the restart.",
+    "A thousand renewals can leave a thousand stale alarms. A heap insertion grows logarithmically in queued alarms. Rebuilding from the latest persisted entries bounds the new queue by the active ticket count."
+  ],
+  "variation": "At 45 the phone has a pending renewal to 70. Its last confirmed deadline is still 55. The server previously accepted the request but its reply was lost. What can the screen safely show at 56?",
+  "solution": "Show that the last confirmed period ended at 55 and that the renewal is awaiting confirmation. The phone cannot infer the server decision. Reconcile using the original request ID with a server that supports deduplication, or fetch the authoritative ticket. Only promote the deadline to 70 after confirmation. A favourite can merge locally under the agreed tag rule. Payment and parking entitlement require the server’s decision."
+}

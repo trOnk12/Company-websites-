@@ -1,0 +1,155 @@
+{
+  "00-halving-the-search": {
+    "step": 3,
+    "question": "What happens immediately after reading 61?",
+    "options": [
+      "Open the gate",
+      "Check 75"
+    ],
+    "answer": 0,
+    "hint": "Does the scanned number match 61 exactly?",
+    "why": "The scanned number is 61. An exact match is enough to open the gate.",
+    "bridge": "What if inserting a new ticket means moving thousands of numbers?",
+    "changed": {
+      "answer": 1,
+      "hint": "62 is larger than 61. Which number is still possible?",
+      "why": "Only 75 remains on the right. It must be checked before the gate can refuse entry."
+    }
+  },
+  "01-same-bucket": {
+    "step": 3,
+    "question": "Can the driver use the valid ticket in tray 3?",
+    "options": [
+      "No, the scanned ticket is missing",
+      "Yes, the full number matches"
+    ],
+    "answer": 1,
+    "hint": "Read the scanned number and the last entry side by side.",
+    "why": "Both numbers are 23. The valid status belongs to this driver.",
+    "bridge": "How can the app find the next ticket to expire without checking every tray?",
+    "changed": {
+      "answer": 0,
+      "hint": "Compare the first digit of 33 with the first digit of 23.",
+      "why": "The final digit only selects a tray. Neither entry is 33."
+    }
+  },
+  "02-next-expiry": {
+    "step": 3,
+    "question": "At minute 5, what happens to ticket 13?",
+    "options": [
+      "It stays valid",
+      "It expires"
+    ],
+    "answer": 0,
+    "hint": "Which version did the alarm name before the driver renewed?",
+    "why": "Only version 1 was due. The renewal created version 2, so the app keeps the ticket.",
+    "bridge": "How can the driver reach exit E with the fewest ramps?",
+    "changed": {
+      "answer": 1,
+      "hint": "Has the version changed since the alarm was set?",
+      "why": "The alarm and ticket both say version 1. Its expiry time has arrived."
+    }
+  },
+  "03-fewest-turns": {
+    "step": 3,
+    "question": "How few ramps can you take to reach E?",
+    "options": [
+      "Two",
+      "Three"
+    ],
+    "answer": 0,
+    "hint": "Follow A to B. Can you reach E from there in one more move?",
+    "why": "A to B to E takes two ramps. Neither first move reaches E.",
+    "bridge": "What if you care about minutes instead of ramps?",
+    "changed": {
+      "answer": 1,
+      "hint": "After reaching D in two moves, where do you still need to go?",
+      "why": "B is a dead end. The only remaining route goes through C and D before E."
+    }
+  },
+  "04-fastest-route": {
+    "step": 3,
+    "question": "Which first ramp starts the quickest trip to E?",
+    "options": [
+      "A → B",
+      "A → C"
+    ],
+    "answer": 1,
+    "hint": "Add the last two ramps to the two minutes already spent reaching C.",
+    "why": "Via C the total is 2 + 1 + 1 = 4 minutes. Via B it is 1 + 8 = 9.",
+    "bridge": "How can the app read several receipts in order without searching from the beginning each time?",
+    "changed": {
+      "answer": 0,
+      "hint": "At minute two, one route has reached E. Where is the other?",
+      "why": "Via B the total is 1 + 1 = 2 minutes. At that time the other route has only reached C."
+    }
+  },
+  "05-linked-pages": {
+    "step": 3,
+    "question": "Do you need the group on the right?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "answer": 0,
+    "hint": "Does the next group start at or before the last minute requested?",
+    "why": "Both 70 and 80 are in range. Following the link reaches them directly.",
+    "bridge": "What if an older list still contains a receipt you deleted?",
+    "changed": {
+      "answer": 1,
+      "hint": "Compare the 60 you just took with the last number requested.",
+      "why": "The answer already includes 60. Every number to the right is larger."
+    }
+  },
+  "06-deleted-tickets": {
+    "step": 3,
+    "question": "Will receipt 23 appear?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "answer": 1,
+    "hint": "What is the first record for 23?",
+    "why": "The deletion in the combined file ends the lookup.",
+    "bridge": "Can the reader avoid opening files where the key is definitely absent?",
+    "changed": {
+      "answer": 0,
+      "hint": "After the merge, which file still mentions 23?",
+      "why": "Only the old paid entry remains. Nothing tells the app to ignore it."
+    }
+  },
+  "07-cheap-misses": {
+    "step": 3,
+    "question": "Can we skip this file without checking a full key?",
+    "options": [
+      "Skip it",
+      "Check the file"
+    ],
+    "answer": 1,
+    "hint": "Check positions 1 and 5 independently.",
+    "why": "Both marks are present. They can come from different tickets.",
+    "bridge": "What if devices can remove things and exchange old copies?",
+    "changed": {
+      "answer": 0,
+      "hint": "What would inserting 43 have done to position 6?",
+      "why": "Position 6 is zero, so 43 cannot have been inserted."
+    }
+  },
+  "08-offline-stars": {
+    "step": 3,
+    "question": "Will Pine be starred after both phones share all records?",
+    "options": [
+      "Starred",
+      "Unstarred"
+    ],
+    "answer": 0,
+    "hint": "Which addition was invisible to A?",
+    "why": "Only a1 was removed. The new b1 is still active.",
+    "bridge": "Can your parking app preserve these decisions through a restart?",
+    "changed": {
+      "answer": 1,
+      "hint": "List the additions A saw when it removed Pine.",
+      "why": "A removed b1 as well as a1. Neither addition survives."
+    }
+  }
+}

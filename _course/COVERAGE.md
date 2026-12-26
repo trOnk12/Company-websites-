@@ -1,5 +1,7 @@
 # What can a learner independently demonstrate?
 
+**26 December 2026.** [Data structures](structures/REVIEW.md) adds nine puzzles and seven practice lessons for 16 courses and 174 practice lessons in total. The [Kotlin pack](../labs/structures-kotlin/) includes 57 checks. Use the Android restart project to assess the boundaries between a local data structure and durable state.
+
 Editorial review, 21 November 2026. The scope is the 13 catalog courses, their practice chapters and final projects, and the executable fixtures under `labs/`. Each row selects one professional task small enough for a second engineer to reproduce. The final column names the evidence still needed to assess that task. A worked solution establishes what the author can explain. An independent run establishes what a learner can reproduce, diagnose and defend.
 
 The cross-course [verifiable engineering skills map](PROFESSIONAL-SKILLS.md) now tracks AOSP, Linux, Docker, Kafka, SQL and distributed system design from foundations through runnable failures and professional acceptance evidence.

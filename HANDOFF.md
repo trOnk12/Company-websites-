@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 26 December 2026 · Data structures
+
+The new course uses the stable ID structures. Start at [its review](_course/structures/REVIEW.md). The optional Kotlin answer field renders inside the existing reveal and in the vault. The vault also packages labs/structures-kotlin and the two traces per diagram. Rebuild the course after lab edits. The assignment requires Android and Room. Keep the distinction between an offline favourite and a confirmed parking right.
+
 ## 26 December 2026 · Portfolio, experiments and narrow phones
 
 Two readers independently asked for Wire KMP evidence and the mileage discrepancy up front. Both preferred the revision. The English offer now matches PL/NL scope. Keep the agreed software experience figure. The testing group retains #group-4. The menu closes on local links using menu.js, independent of analytics. No progress keys changed.

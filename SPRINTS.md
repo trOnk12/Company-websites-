@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 26 December 2026 · Parking decisions in Kotlin
+
+Built the planned [data structures course](course/structures/) with nine two-case diagrams, seven Kotlin problems and a restart assignment. The next investigations are in the [roadmap](_course/structures/ROADMAP.md).
+
 ## 26 December 2026 · Direct arrivals and mobile navigation
 
 - Reviewed the CV, course entry paths, Measured, service and tutoring routes. Moved experiment links above methods, named the testing path and fixed local menu dismissal and nine narrow layouts.
