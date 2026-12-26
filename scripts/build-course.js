@@ -568,9 +568,11 @@ function renderIndex(cs) {
   const grouped = new Set(groups.flatMap(g => g.courses));
   const others = cs.filter(c => !grouped.has(c.id)).map(c => c.id);
   const card = c => DS.render('course-card', 'new', { ...catalogCard(c, cat?.descriptions?.[c.id] || c.meta.intro), id: c.id });
-  const sections = [...groups, ...(others.length ? [{ title: 'More courses', courses: others }] : [])]
-    .map((g, i) => {
-      const anchor = g.id || `group-${i}`;
+  const visibleGroups = [...groups, ...(others.length ? [{ title: 'More courses', courses: others }] : [])]
+    .map((g, i) => ({ ...g, id: g.id || `group-${i}` }))
+    .filter(g => g.courses.some(id => live.has(id)));
+  const sections = visibleGroups.map(g => {
+      const anchor = g.id;
       const cards = g.courses.filter(id => byId[id]).map(id => card(byId[id])).join('\n');
       return cards ? `<section class="catalog-group" id="${anchor}" aria-labelledby="${anchor}-heading">
         <h2 id="${anchor}-heading">${L.esc(g.title)}</h2>
@@ -588,7 +590,7 @@ function renderIndex(cs) {
     }
     return entries.map(e => `<li data-summary="${L.esc(e.summary)}"><a href="${c.id}/${e.href}">${L.esc(e.title)}</a> · ${L.esc(c.meta.title)}</li>`);
   }).join('');
-  const coursePaths = groups.map(g => ({ href: `#${g.id}`, text: g.title }));
+  const coursePaths = visibleGroups.map(g => ({ href: `#${g.id}`, text: g.title }));
   const reservation = DS.render('feature-panel', 'dark', {
     title: 'Two requests. One space.', titleId: 'reservation-preview-title',
     bodyHtml: `<p>Ada and Ben ask for the last parking space. Choose whose request reaches the database first.</p>
