@@ -2,9 +2,10 @@
 
 module.exports = function tripPage() {
   const {render} = require('./design-system');
-  const {page, esc, SITE, parseFrontmatter, SRC} = require('./build-learning');
+  const {page, esc, SITE} = require('./build-learning');
   const {opening,trips} = require('./trip-example');
-  const {meta}=parseFrontmatter(require('fs').readFileSync(require('path').join(SRC,'ai-agent-mcp-queue.md'),'utf8'),'ai-agent-mcp-queue.md');
+  const meta = {title:'Why did the AI miss a duplicate?',
+    summary:'You drove 7 km on Monday. Your phone never confirmed the save. Later, the mileage report shows 14 km. You ask the app’s assistant to check.'};
   // Tuesday is the positive control for the same response rejected on Monday.
   const data = [...trips.slice(1,3),trips[0],...trips.slice(3)];
   const matrix = trips.map(d => {
@@ -14,18 +15,19 @@ module.exports = function tripPage() {
   }).join('\n');
   const action = (text,kind='secondary') => render('action',kind,{text});
   const more = (labelHtml,bodyHtml) => render('disclosure','plain',{labelHtml,bodyHtml});
-  const article='../../learning/ai-agent-mcp-queue.html#the-gap';
+  const article='../../learning/ai-agent-mcp-queue.html';
   return page({base:'../../',canonical:SITE+'/labs/trip-receipts/',feed:false,analyticsImage:false,
     title:meta.title+' A mileage app in six examples · Mateusz Pachulski',
     description:'You drove 7 km once. Your expense report shows 14 km. The AI says it found one entry. Trace the mistake, then try the same check on six trips.',
     image:SITE+'/labs/trip-receipts/og.png?v=4',imageAlt:'The mileage report lists Monday’s 7 km drive twice. The AI assistant says it found one entry for Monday.',
-    portalHeader:render('site-header','menu',{base:'../../'}),styles:['story.css?v=4','tickets.css?v=4'],script:'receipts.js?v=4',
+    portalHeader:render('site-header','menu',{base:'../../'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=5'],script:'receipts.js?v=5',
     body:`    <article class="wrap trip-lab">
-  ${opening(meta,true)}
+  ${opening(meta)}
   <div class="lab-steps">
     <section id="practice" aria-labelledby="turn">
       <h2 id="turn">Your turn</h2>
-      <p>Check six results before the AI sees them. Each day stands for one trip. <b>Use the count</b> when the day matches and the search returns a whole number, zero or more. Otherwise <b>check again</b>.</p>
+      <p>You’re checking the app’s work <b>before it labels the answer</b>. Compare the trip the assistant asked about with the one the search returned. Each day stands for one trip.</p>
+      <p>Choose <b>Use the count</b> when the days match and you have a whole number, including zero. Otherwise choose <b>Check again</b>.</p>
       <div id="play" hidden data-cases="${esc(JSON.stringify(data))}">
         <div class="board">
           <div class="topline"><span id="round">Trip 1 of 6</span><div class="track" aria-hidden="true">${'<i></i>'.repeat(6)}</div></div>
@@ -39,6 +41,7 @@ module.exports = function tripPage() {
           </div>
           ${render('status','idle',{id:'answer'})}
           <div id="step" hidden>
+            <p id="received"></p>
             <p id="actual"></p>
             <div id="advance">${action('Next trip →','primary')}</div>
           </div>
@@ -58,7 +61,7 @@ module.exports = function tripPage() {
       </div>
       <noscript><p>Open the comparison below to check each of the six replies against the mileage log.</p></noscript>
     </section>
-    <p class="article-link"><a href="${article}">See the bug in Python →</a></p>
+    <p class="article-link"><a href="${article}">See the same bug in a shop’s chatbot →</a></p>
     <div id="replay">
       ${more('Compare all six trips with the log',`<p>Each day represents a trip ID. The log shows what the database held. “Old” and “Fixed” show the counts passed to the AI before and after the code change. A question mark means the client withheld the count.</p>
       <table><caption>Six recorded searches</caption><thead><tr><th>Trip</th><th>Search result</th><th>Log</th><th>Old</th><th>Fixed</th></tr></thead><tbody>${matrix}</tbody></table>
@@ -77,8 +80,8 @@ module.exports = function tripPage() {
       <p>Download <a href="replay.py" download>replay.py</a> and run <code>python3 replay.py</code> with Python 3.10 or later. This example uses SQLite in memory. It requires no API key or external packages.</p>`)}
     </section>
     <section class="sources" aria-labelledby="sources"><h2 id="sources">Try the original test</h2>
-      <p>The six searches replay a recorded Python test. It used the Model Context Protocol (MCP) to connect the AI’s client to a local trip lookup. You can run the test without an AI account. Your choices stay in the browser.</p>
-      <p><a href="${article}">Follow the code step by step</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
+      <p>The six searches replay an earlier Python test. I deliberately made the lookup for Monday (cedar) return Tuesday (ash) in that test. The separate replay above shows how a shared cache key can cause that same mismatch. The earlier test used the Model Context Protocol (MCP) to connect the AI’s client to a local trip lookup. You can run the test without an AI account. Your choices stay in the browser.</p>
+      <p><a href="${article}">Trace two orders through Python</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
       <p class="small">Built with AI assistance. This lab counts visits, starts, completed rounds of six, the extra test and outbound clicks in aggregate. <a id="quiet" href="?analytics=off">Open without analytics</a>.</p>
     </section>
     <div class="visits"><span id="pref-status"></span><a id="privacy" href="../../visits/#en">Exclude my visits</a></div>

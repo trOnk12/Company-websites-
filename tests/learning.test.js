@@ -35,7 +35,10 @@ test.describe('Learning log', () => {
     test(`card "${slug}" keeps the playbook's promises`, async ({ page }) => {
       await page.goto(`/learning/${slug}.html`);
       await expect(page.locator('h1')).toHaveCount(1);
-      for (const h of ['The gap', 'The click', 'How I checked it', 'Check yourself', 'Sources']) {
+      const opening = slug === 'ai-agent-mcp-queue'
+        ? ['The line that never ran for the shoes', 'How the jacket’s status ended up on the shoes']
+        : ['The gap', 'The click'];
+      for (const h of [...opening, 'How I checked it', 'Check yourself', 'Sources']) {
         await expect(page.locator('h2', { hasText: h })).toHaveCount(1);
       }
       // Recall questions are hidden answers without JavaScript.
@@ -56,7 +59,11 @@ test.describe('Learning log', () => {
         nodes.map(node => ({ src: node.getAttribute('src'), defer: node.defer, text: node.textContent })));
       const gate = '/count-views.js';
       expect(scripts.filter(s => s.src === gate)).toEqual([{ src: gate, defer: true, text: '' }]);
-      expect(scripts.filter(s => s.src !== gate)).toEqual(hasCode ? [{ src: '../snippets.js', defer: true, text: '' }] : []);
+      const expectedScripts = hasCode ? [{src: '../snippets.js', defer: true, text: ''}] : [];
+      if (slug === 'ai-agent-mcp-queue') {
+        expectedScripts.push({src: '../labs/trip-receipts/cache.js?v=5', defer: true, text: ''});
+      }
+      expect(scripts.filter(s => s.src !== gate)).toEqual(expectedScripts);
       await expect(page.locator('img.gc')).toHaveCount(0);
       expect(await page.locator('noscript').textContent()).toContain('https://tronk12.goatcounter.com/count?p=' + encodeURIComponent('/learning/' + slug) + '"');
       const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', el => el.content);

@@ -180,6 +180,7 @@ const FAVICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' view
 function page({ alternates = {}, archive = false, title, description, canonical, body, imageWidth = 1200, imageHeight = 630, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
   const snippets = body.includes('data-code-snippet');
   const scripts = [...(script ? [].concat(script) : []), ...(snippets ? [base + 'snippets.js'] : [])];
+  if (body.includes('data-cache-replay=')) scripts.push(base + 'labs/trip-receipts/cache.js?v=5');
   const nav = [['Work', `${base}#work`], ['AI', `${base}#ai`], ['Courses', `${base}course/`], ['Learning', `${base}learning/`], ['Contact', `${base}#contact`]]
     .map(([n, h]) => `<li><a href="${h}"${n.toLowerCase() === current ? ' aria-current="page"' : ''}>${n}</a></li>`).join('\n          ');
   const header = portalHeader || `<header class="site-header">
@@ -247,10 +248,11 @@ ${footer || `      <p class="small">Drafted with AI from my own learning session
 
 function cardPage(card, ctx, backlinks) {
   const { meta, sections } = card;
-  const mileage = meta.example === 'mileage';
+  const orders = meta.example === 'orders';
   const body = sections.map(s => {
     const id = s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const headline = mileage && s.title === 'The gap' ? 'The gap in the AI’s evidence' : s.title;
+    const headline = orders && s.title === 'The gap' ? 'The line that never ran for the shoes' :
+      orders && s.title === 'The click' ? 'How the jacket’s status ended up on the shoes' : s.title;
     return `      <section aria-labelledby="${id}">
         <h2 id="${id}">${inline(headline, ctx)}</h2>
 ${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
@@ -267,11 +269,11 @@ ${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
     canonical: `${SITE}/learning/${card.slug}`,
     image: `${SITE}/learning/og/${card.slug}.png`,
     imageAlt: esc(meta.title),
-    styles: mileage ? ['../labs/trip-receipts/story.css?v=4'] : [],
-    portalHeader: mileage ? require('./design-system').render('site-header','menu',{base:'../'}) : undefined,
-    body: `    <article class="card wrap ${mileage ? 'example-note' : 'narrow'}">${mileage ? '\n      ' + require('./trip-example').opening(meta) : ''}
+    styles: orders ? ['../labs/trip-receipts/story.css?v=4','../labs/trip-receipts/lookup.css?v=5'] : [],
+    portalHeader: orders ? require('./design-system').render('site-header','menu',{base:'../'}) : undefined,
+    body: `    <article class="card wrap ${orders ? 'example-note' : 'narrow'}">${orders ? '\n      ' + require('./shop-example')(meta) : ''}
       <p class="eyebrow"><time datetime="${meta.date}">${meta.date}</time> · <span class="status status-${meta.status}">${meta.status}</span> · ${meta.tags.map(esc).join(', ')}</p>
-${mileage ? '' : `      <h1>${esc(meta.title)}</h1>
+${orders ? '' : `      <h1>${esc(meta.title)}</h1>
       <p class="lede">${inline(meta.summary, ctx)}</p>` }
       ${buildsOn(meta.blocks, card.file)}
 ${body}
@@ -416,6 +418,8 @@ function build() {
   out.set(path.join(OUT, 'index.html'), indexPage(sorted));
   out.set(path.join(OUT, 'feed.xml'), feed(sorted));
   out.set(path.join(ROOT, 'sitemap.xml'), sitemap(sorted));
+  out.set(path.join(ROOT, 'labs/trip-receipts/lookup.py'),
+    fs.readFileSync(path.join(SRC,'experiments/order-cache/lookup.py'), 'utf8'));
   const trips = require('./build-trip-receipts')().replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-trip-receipts.js. Edit the generator.');
   out.set(path.join(ROOT, 'labs/trip-receipts/index.html'), trips);
   const missing = require('./build-missing-trip')().replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-missing-trip.js. Edit the generator.');
@@ -440,7 +444,7 @@ function main() {
       [...changed, ...stale].forEach(f => console.error(`  ${path.relative(ROOT, f)}`));
       process.exit(1);
     }
-    console.log(`learning/ is up to date (${out.size - 5} cards).`);
+    console.log(`learning/ is up to date (${out.size - 6} cards).`);
     return;
   }
   fs.mkdirSync(OUT, { recursive: true });
@@ -449,7 +453,7 @@ function main() {
     fs.writeFileSync(f, html);
   }
   for (const f of stale) fs.unlinkSync(f);
-  console.log(`Built ${out.size - 5} cards into learning/.`);
+  console.log(`Built ${out.size - 6} cards into learning/.`);
 }
 
 module.exports = { build, SRC, ROOT, SITE, GOATCOUNTER, parseFrontmatter, parseBody, renderBlocks, inline, esc, page, privateTerms, TICKET_KEY, NOT_TICKETS };

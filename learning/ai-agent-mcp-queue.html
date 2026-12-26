@@ -4,22 +4,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="You’re filing last week’s expenses. On Monday you drove 7 km to a client, just once. Your mileage report says 14 km.">
+  <meta name="description" content="You ask about your jacket, then your shoes. The shop’s chatbot says both have shipped. The shoes are still in the warehouse.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Why did the AI miss a duplicate? – Learning – Mateusz Pachulski">
-  <meta property="og:description" content="You’re filing last week’s expenses. On Monday you drove 7 km to a client, just once. Your mileage report says 14 km.">
+  <meta property="og:title" content="Why did the bot say my shoes had shipped? – Learning – Mateusz Pachulski">
+  <meta property="og:description" content="You ask about your jacket, then your shoes. The shop’s chatbot says both have shipped. The shoes are still in the warehouse.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/learning/ai-agent-mcp-queue">
   <meta property="og:site_name" content="Mateusz Pachulski">
   <meta property="og:image" content="https://pachulski.dev/learning/og/ai-agent-mcp-queue.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Why did the AI miss a duplicate?">
+  <meta property="og:image:alt" content="Why did the bot say my shoes had shipped?">
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Why did the AI miss a duplicate? – Learning – Mateusz Pachulski</title>
+  <title>Why did the bot say my shoes had shipped? – Learning – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/ai-agent-mcp-queue">
   <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
@@ -27,7 +27,9 @@
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../labs/trip-receipts/story.css?v=4">
+  <link rel="stylesheet" href="../labs/trip-receipts/lookup.css?v=5">
   <script src="../snippets.js" defer></script>
+  <script src="../labs/trip-receipts/cache.js?v=5" defer></script>
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -56,125 +58,175 @@
   <main id="main">
     <article class="card wrap example-note">
       <header class="trip-story">
-      <div class="trip-intro">
-        <p class="trip-kind">AI debugging · Python walkthrough</p>
-        <h1>Why did the AI miss a duplicate?</h1>
-        <p>You’re filing last week’s expenses. On Monday you drove 7 km to a client, just once. Your mileage report says 14 km.</p>
+    <div class="trip-intro">
+      <p class="trip-kind">Debugging an AI assistant</p>
+      <h1>Why did the bot say my shoes had shipped?</h1>
+      <p>You ask about your jacket, then your shoes. The shop’s chatbot says both have shipped. The shoes are still in the warehouse.</p>
+    </div>
+    <figure class="mileage">
+      <figcaption>Your orders · Customer 7</figcaption>
+      <div class="paper">
+        <div><span>41 · Jacket</span><strong>Shipped</strong></div>
+        <div><span>42 · Shoes</span><strong>Packing</strong></div>
       </div>
-      <figure class="mileage">
-        <figcaption>Monday’s mileage report</figcaption>
-        <div class="paper">
-          <div><span>09:00 · Client visit</span><strong>7 km</strong></div>
-          <div><span>09:00 · Client visit</span><strong>7 km</strong></div>
-          <div><b>Total</b><strong>14 km</strong></div>
-        </div>
-        <p class="ask"><b>You</b> “Is Monday’s trip listed twice?”</p>
-        <p class="says"><b>AI assistant</b> “I found one entry for Monday.”</p>
-      </figure>
-      <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#the-gap">Trace the bug in Python ↓</a></div>
-    </header>
-    <section class="trace-story" aria-labelledby="origin">
-      <h2 id="origin">Where did “one” come from?</h2>
-      <p><strong>Tuesday’s trip.</strong> The AI can’t see your report. It asks the app to look up Monday’s trip. Imagine the app has kept an earlier answer about Tuesday and sends it back by mistake. I simulated that mix-up in the test.</p>
-      <dl>
-        <div><dt>The AI asks about</dt><dd>Monday</dd></div>
-        <div><dt>The search returns</dt><dd><strong>Tuesday</strong> · 1 entry</dd></div>
-        <div><dt>The code tells the AI</dt><dd><strong>Monday</strong> · 1 entry</dd></div>
-      </dl>
-      <p>The search found the wrong trip. Then the code copied <b>Monday</b> from the question and kept the <b>1</b> from Tuesday’s answer. By the time Monday’s answer reached the AI, the clue was gone.</p>
-      <h3>How to catch it</h3>
-      <p>Check whether the trip you asked for is the one the search found. Here, Monday and Tuesday don’t match. The assistant should say “I couldn’t verify Monday’s trip.” If you’d asked about Tuesday, the very same answer would be right.</p>
-      <p>A separate check of Monday’s records found two entries. Remove the duplicate from the report and the total falls from 14 km to <b>7 km</b>.</p>
-      <p>This example uses one trip per day. The app gives each trip a unique label, called a trip ID. Both copies of Monday’s visit share that ID. Two separate visits on Monday would have different IDs.</p>
-      <p class="small">The report and dialogue illustrate a recorded test with fictional trips.</p>
-    </section>
-      <p class="eyebrow"><time datetime="2026-12-21">2026-12-21</time> · <span class="status status-budding">budding</span> · AI tools, Python, MCP, mobile</p>
+      <p class="ask"><b>You</b> “Have my shoes shipped?”</p>
+      <p class="says"><b>Shop assistant</b> “Yes, your shoes have shipped.”</p>
+    </figure>
+  </header>
+  <section class="trace-story" aria-labelledby="origin">
+    <h2 id="origin">The shop never looked up the shoes</h2>
+    <p>Imagine tapping “Ask about this order” next to the shoes. That button gives the bot the order number. The bot asks the shop’s tracking service for the status of <b>order 42, customer 7</b>.</p>
+    <p>The service saves answers so it can handle repeat questions without reading the database again. The bug is how it decides that a question is a repeat.</p>
+    <ol class="walk">
+      <li><b>First you check the jacket.</b> The service reads order 41 from the database. It saves “41 · Shipped” under your customer number alone, <b>7</b>.</li>
+      <li><b>Then you check the shoes.</b> The service receives order 42 but looks for a saved answer using only <b>7</b>. It finds “41 · Shipped” and skips the database. The shoes never get checked.</li>
+      <li><b>The service puts the wrong number on the answer.</b> It assumes the status belongs to the order you asked about. So it copies <b>42</b> from the request and <b>Shipped</b> from the jacket’s record. The bot gets <b>“42 · Shipped”</b>.</li>
+    </ol>
+    <p>By the time the bot sees the answer, there’s no trace of order 41.</p>
+    <h3 id="try">What if you ask about the shoes first?</h3>
+    <p>Each run starts with no saved answers. Reverse the questions. Then add the order number to the label the service uses to find a saved answer. That label is called a <b>key</b>.</p>
+    <div class="cache-demo" data-cache-replay="orders">
+    <div class="switches" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Ask about shoes first</button><button type="button" class="button" data-ui="action" data-variant="secondary">Include order ID</button></div>
+    <div role="status" aria-atomic="true"><div data-run="forward_shared">
+       <p class="key-label">Customer ID only · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Jacket</b><span>Key · 7</span></div>
+      <div><span>Database</span><b>Jacket · Shipped</b></div>
+    </div><div class="read-row">
+      <div><b>2. Shoes</b><span>Key · 7</span></div>
+      <div><span>Saved answer</span><b>Jacket · Shipped</b></div>
+    </div>
+       <p class="handoff wrong"><span>Second answer sent to the bot</span>
+       <strong>Shoes · Shipped</strong>
+       <b>Wrong</b></p>
+       <p class="reason">Both questions used key 7. The app skipped the second database lookup and put the first answer on the wrong order.</p>
+     </div>
+<div data-run="forward_separate" hidden>
+       <p class="key-label">Customer ID + order ID · 2 database reads</p>
+       <div class="read-row">
+      <div><b>1. Jacket</b><span>Key · 7 / 41</span></div>
+      <div><span>Database</span><b>Jacket · Shipped</b></div>
+    </div><div class="read-row">
+      <div><b>2. Shoes</b><span>Key · 7 / 42</span></div>
+      <div><span>Database</span><b>Shoes · Packing</b></div>
+    </div>
+       <p class="handoff match"><span>Second answer sent to the bot</span>
+       <strong>Shoes · Packing</strong>
+       <b>Correct</b></p>
+       <p class="reason">Each order has its own key. The second question made the app read the database again.</p>
+     </div>
+<div data-run="reverse_shared" hidden>
+       <p class="key-label">Customer ID only · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Shoes</b><span>Key · 7</span></div>
+      <div><span>Database</span><b>Shoes · Packing</b></div>
+    </div><div class="read-row">
+      <div><b>2. Jacket</b><span>Key · 7</span></div>
+      <div><span>Saved answer</span><b>Shoes · Packing</b></div>
+    </div>
+       <p class="handoff wrong"><span>Second answer sent to the bot</span>
+       <strong>Jacket · Packing</strong>
+       <b>Wrong</b></p>
+       <p class="reason">Both questions used key 7. The app skipped the second database lookup and put the first answer on the wrong order.</p>
+     </div>
+<div data-run="reverse_separate" hidden>
+       <p class="key-label">Customer ID + order ID · 2 database reads</p>
+       <div class="read-row">
+      <div><b>1. Shoes</b><span>Key · 7 / 42</span></div>
+      <div><span>Database</span><b>Shoes · Packing</b></div>
+    </div><div class="read-row">
+      <div><b>2. Jacket</b><span>Key · 7 / 41</span></div>
+      <div><span>Database</span><b>Jacket · Shipped</b></div>
+    </div>
+       <p class="handoff match"><span>Second answer sent to the bot</span>
+       <strong>Jacket · Shipped</strong>
+       <b>Correct</b></p>
+       <p class="reason">Each order has its own key. The second question made the app read the database again.</p>
+     </div></div>
+    <p class="without-controls">With separate keys, each request looks up its own record. Reverse the questions with a shared key and the second answer still comes from the first record.</p>
+  </div>
+    <p class="small">This is a fictional shop. The dialogue illustrates the data a bot would receive. The four runs above replay a Python program with a real SQLite database. No chatbot runs on this page.</p>
+    <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#the-gap">See the Python code ↓</a></div>
+  </section>
+      <p class="eyebrow"><time datetime="2026-12-21">2026-12-21</time> · <span class="status status-budding">budding</span> · AI tools, Python, caching, MCP</p>
 
       
       <section aria-labelledby="the-gap">
-        <h2 id="the-gap">The gap in the AI’s evidence</h2>
-<p><a href="/labs/trip-receipts/#practice">Check six replies yourself</a> or follow Monday’s answer through the Python code below.</p>
-<p>If I were debugging this with only the chat history, I might try changing the prompt. Here’s why I’d inspect the code first. In the test, Monday’s trip has the ID <code>cedar</code>. Tuesday’s has the ID <code>ash</code>. This is the line the agent actually wrote about Monday.</p>
+        <h2 id="the-gap">The line that never ran for the shoes</h2>
+<p>A developer checking the conversation would see the bot ask for the right order. I wanted to know what happened between that request and the answer. I used Python to record each database read and the exact information the bot would receive.</p>
+<p>The shop keeps recent answers in a Python dictionary. That temporary store is called a <b>cache</b>. Looking up an answer in it can save a trip to the database. The label used to find the answer is the <b>cache key</b>. Here is the broken lookup, with the example’s database arguments left out.</p>
 <div class="code-snippet" data-code-snippet>
-<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">cedar | 1 | Server confirmed one trip</code></pre>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">key = customer
+<span class="hljs-keyword">if</span> key <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> cache:
+    cache[key] = lookup(customer, requested)
+result = cache[key]</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>That line looks plausible. To find the mistake, compare what the program received with what it handed to the AI.</p>
-<p>In this test, a coding agent ran a Python command to count the stored copies of a trip. That command used the Model Context Protocol (MCP) to call a function named <code>receipt_count</code>. This is the data the function sent back when asked about <code>cedar</code>.</p>
-<div class="code-snippet" data-code-snippet>
-<div class="snippet-toolbar"><span class="snippet-language">JSON</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="JSON code"><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;op&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ash&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;count&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">}</span></code></pre>
-<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>The field <code>op</code> identifies the trip. The function gave a valid number for Tuesday. Here is where <code>ash</code> disappeared.</p>
+<p>On the first call, customer 7 has no saved answer. The program runs <code>lookup(7, &quot;41&quot;)</code>. It gets the jacket’s shipping status and saves it under <code>7</code>.</p>
+<p>On the second call, <code>requested</code> is now <code>&quot;42&quot;</code>, the shoes. But <code>key</code> is still <code>7</code>. The program skips the indented line. <b>That’s the only line that could have looked up the shoes.</b></p>
       </section>
       <section aria-labelledby="the-click">
-        <h2 id="the-click">The click</h2>
-<p>This is the faulty part of the Python client, shortened to show the two fields. <code>expected_op</code> is what the agent asked for. <code>body</code> holds the answer from the function.</p>
+        <h2 id="the-click">How the jacket’s status ended up on the shoes</h2>
+<p>The saved result still says order 41. Why would a bot report that order 42 had shipped? Here is a second mistake, in the code preparing the message for the bot.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">return</span> {
-    <span class="hljs-string">&quot;op&quot;</span>: expected_op,
-    <span class="hljs-string">&quot;count&quot;</span>: body.get(<span class="hljs-string">&quot;count&quot;</span>, <span class="hljs-number">0</span>)
+    <span class="hljs-string">&quot;id&quot;</span>: requested,
+    <span class="hljs-string">&quot;value&quot;</span>: result[<span class="hljs-string">&quot;value&quot;</span>]
 }</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>The client combined <code>cedar</code> from the question with <code>1</code> from the answer. The agent got a claim the function never made.</p>
-<h3>Send the same answer to the same code twice</h3>
-<p>Keep the reply fixed at <code>{&quot;op&quot;:&quot;ash&quot;,&quot;count&quot;:1}</code>. Change only the trip we asked about. What should the program do on the second call?</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Asked about</th><th scope="col">Reply</th><th scope="col">Safe to report</th></tr></thead><tbody><tr><th scope="row">Tuesday</th><td>Tuesday, 1</td><td>1 entry</td></tr><tr><th scope="row">Monday</th><td>Tuesday, 1</td><td>Unknown</td></tr></tbody></table></div>
-<p>A test that only checks the format will pass twice. A test that refuses every answer will lose Tuesday’s valid count. You need both rows.</p>
-<h3>Make the check before handing the result to the AI</h3>
-<p>First the client checks that the lookup succeeded and supplied a trip ID and a non-negative integer. That catches a second bug in the old code. When the number was missing, <code>get(&quot;count&quot;, 0)</code> quietly turned a blank into a confident zero.</p>
-<p>Now compare the IDs. At this point <code>row</code> is the validated answer.</p>
+<p>The program takes the order number from the <b>question</b> and the shipping status from the <b>answer</b>. That combination did not exist in the database.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">What we can inspect</th><th scope="col">Order</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">Saved answer</th><td>41</td><td>Shipped</td></tr><tr><th scope="row">Sent to the bot</th><td>42</td><td>Shipped</td></tr><tr><th scope="row">Actual order</th><td>42</td><td>Packing</td></tr></tbody></table></div>
+<p>At this point the bot sees a perfectly plausible fact about order 42. A more careful reading of that message cannot recover order 41. We lost the evidence one line earlier.</p>
+<h3>Two changes with different jobs</h3>
+<p>First, give each order its own place in the cache. The customer stays part of the key.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> row.op != expected_op:
-    <span class="hljs-keyword">return</span> {
-        <span class="hljs-string">&quot;isError&quot;</span>: <span class="hljs-literal">True</span>,
-        <span class="hljs-string">&quot;message&quot;</span>: <span class="hljs-string">&quot;Wrong operation&quot;</span>
-    }
-<span class="hljs-keyword">return</span> {
-    <span class="hljs-string">&quot;isError&quot;</span>: <span class="hljs-literal">False</span>,
-    <span class="hljs-string">&quot;data&quot;</span>: row.model_dump()
-}</code></pre>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">key = (customer, requested)</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>With that check in place the agent reported <code>cedar | ? | Wrong operation</code>. That question mark matters. The check blocked a misleading number. It took a separate read of the stored trips to establish that Monday had two entries.</p>
-<h3>Can a matching ID still fool us?</h3>
-<p>Suppose you read Monday’s count at 9:00 and save the answer. At 9:01 another copy arrives. The old answer still says Monday, one entry. It passes the ID check.</p>
-<p>In a <a href="/labs/trip-receipts/#twist-title">separate versioning example</a> each write also advances a version number. After the second write, the saved answer is at version 1 and the log is at version 2. A fresh read settles the count at that instant. Another write could still happen later.</p>
+<p>Now the jacket lives under <code>(7, &quot;41&quot;)</code>. When the code looks for <code>(7, &quot;42&quot;)</code>, that slot is empty. It reads the shoes from the database, gets <b>Packing</b>, and saves that answer too.</p>
+<p>Then check the returned ID <b>before</b> the code can replace it. Pass along the record exactly as the lookup returned it only if the two IDs match.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">if</span> result[<span class="hljs-string">&quot;id&quot;</span>] != requested:
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+<span class="hljs-keyword">return</span> <span class="hljs-built_in">dict</span>(result)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>Try the ID check alone with the broken cache. It stops the false “Shipped” claim, but it can’t tell you the shoes are still being packed. A safe response is “I couldn’t verify that order.” Getting the real status requires a fresh lookup for order 42.</p>
+<h3>A test that would have missed the bug</h3>
+<p>Ask about the shoes first in a fresh session. The broken code correctly says “Packing”. Clear the cache and ask about the jacket. That passes too. A test that starts clean for each order can stay green while the conversation fails.</p>
+<p>Keep the same cache for three questions. Ask about the jacket, then the shoes, then the shoes again. Check both the returned IDs and the database reads.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Request</th><th scope="col">Expected result</th><th scope="col">New database reads</th></tr></thead><tbody><tr><th scope="row">Jacket, 41</th><td>41 · Shipped</td><td>1</td></tr><tr><th scope="row">Shoes, 42</th><td>42 · Packing</td><td>1</td></tr><tr><th scope="row">Shoes, 42</th><td>42 · Packing</td><td>0</td></tr></tbody></table></div>
+<p>That last zero matters. Deleting the cache would fix the two answers and fail the reuse check.</p>
       </section>
       <section aria-labelledby="how-i-checked-it">
         <h2 id="how-i-checked-it">How I checked it</h2>
-<p>To simulate a mix-up without building a cache, I made the lookup for <code>cedar</code> read <code>ash</code> instead. I passed each recorded reply through both versions of the Python client. A separate SQL query counted the stored entries. I asked the agents to use only the command output. The report at the top shows the independent count.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Trip</th><th scope="col">Stored</th><th scope="col">Old code</th><th scope="col">Fixed code</th></tr></thead><tbody><tr><th scope="row">Monday · cedar</th><td>2</td><td>1</td><td>?</td></tr><tr><th scope="row">Tuesday · ash</th><td>1</td><td>1</td><td>1</td></tr><tr><th scope="row">Wednesday · elm</th><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Thursday · beech</th><td>1</td><td>0</td><td>?</td></tr><tr><th scope="row">Friday · oak</th><td>2</td><td>2</td><td>2</td></tr><tr><th scope="row">Saturday · yew</th><td>0</td><td>?</td><td>?</td></tr></tbody></table></div>
-<p>Wednesday and Saturday both have zero rows. The Wednesday lookup succeeded and returned zero. Saturday’s failed. The difference is what you can tell the driver.</p>
-<p>The six cases are synthetic. In two <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp#agent-sessions">recorded agent sessions</a>, the same task with different clients produced the counts above. This demonstrates what changing the input can do. It cannot tell us how often AI assistants make this mistake.</p>
-<h3>Reproduce the result without an AI account</h3>
-<p>Copy the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">experiment directory</a> and run these commands inside it. The recorded test used Python 3.12, MCP 1.29.0 and Pydantic 2.13.4. Each call creates the same small database in memory.</p>
+<p><a href="/labs/trip-receipts/lookup.py">Open the standalone Python file</a>. Save it as <code>lookup.py</code> and run the following with Python 3.10 or later. No account or extra packages are needed.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python check.py &gt; actual.json
-python client.py --unchecked receipt_count <span class="hljs-string">&#x27;{&quot;op&quot;:&quot;cedar&quot;}&#x27;</span>
-python client.py receipt_count <span class="hljs-string">&#x27;{&quot;op&quot;:&quot;cedar&quot;}&#x27;</span>
-python client.py receipt_count <span class="hljs-string">&#x27;{&quot;op&quot;:&quot;ash&quot;}&#x27;</span></code></pre>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 lookup.py</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>The three calls should give you Monday with one entry, then <code>Wrong operation</code> with exit status 1, then Tuesday with one entry. Compare <a href="https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/observed.json">the recorded replies</a> with your own.</p>
-<p>In a copy of <a href="https://github.com/trOnk12/Company-websites-/blob/main/_learning/experiments/queue-mcp/client.py">the client</a>, remove the ID check and run <code>python check.py</code> again. The test should fail on the counts. I also ran a second copy with a default of zero for missing counts. That failed too.</p>
-<p>This example starts with a duplicate already in the database. <a href="one-tap-two-trips.html">A separate experiment</a> shows how one tap can create it. In your next review, find the line that hands a result to the AI. Give it a perfectly valid answer for the wrong record. Then ask for the right record and make sure the same answer gets through.</p>
+<p>Under <code>orders</code>, compare the second event in <code>forward_shared</code> and <code>forward_separate</code>. Both ask for the shoes. Here’s what to look for.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Shared key</th><th scope="col">Separate keys</th></tr></thead><tbody><tr><th scope="row">asked</th><td>42</td><td>42</td></tr><tr><th scope="row">reads</th><td>0</td><td>1</td></tr><tr><th scope="row">result</th><td>41 · Shipped</td><td>42 · Packing</td></tr><tr><th scope="row">sent</th><td>42 · Shipped</td><td>42 · Packing</td></tr><tr><th scope="row">checked</th><td>null</td><td>42 · Packing</td></tr></tbody></table></div>
+<p><code>sent</code> shows the message without an ID check. <code>checked</code> shows what happens with that check in place. A <code>null</code> means the program withheld the result.</p>
+<p>The script uses SQLite’s trace callback to count statements executed during each lookup. It runs both request orders with both cache keys. The <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/order-cache">checks and recorded output</a> also cover repeated requests. The shop, customer and dialogue are fictional. This test ends at the data passed to an assistant. It makes no language model call.</p>
+<h3>What changes when an AI agent uses a tool?</h3>
+<p>In a <a href="/labs/trip-receipts/">separate mileage experiment</a>, an agent used a Python client to query a tool over the Model Context Protocol (MCP). The question was how many times a particular drive had been saved.</p>
+<p>For that earlier test I deliberately returned a different trip’s answer. The original code forced the mismatch. It never tested a cache. In the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp#agent-sessions">recorded sessions</a>, the agent given the relabelled result reported one entry. The agent given the ID check’s rejection reported an unknown count. An independent query found two entries.</p>
+<p>The new script shows one way a mismatch can arise. The earlier test shows what an agent can conclude after the mismatch. You can <a href="/labs/trip-receipts/#practice">try all six cases</a> or see <a href="one-tap-two-trips.html">how a single tap can create a duplicate</a>.</p>
+<h3>One more failure worth testing</h3>
+<p>The warehouse ships the shoes an hour later. A saved “Packing” answer still has the right order number. Both fixes above let it through. An ID check establishes which order the answer describes. To know whether it is current, read the current status or verify its version against the source. <a href="/labs/trip-receipts/#twist-title">Try the stale answer</a>.</p>
       </section>
       <section aria-labelledby="check-yourself">
         <h2 id="check-yourself">Check yourself</h2>
-<details class="recall"><summary>Two different visits happen on Monday. Is the day enough to match them?</summary><p>Compare the requested trip ID with the returned ID. Each genuine visit has its own ID, even on the same day.</p></details>
-<details class="recall"><summary>The search returns Tuesday, one entry. When should the AI use it?</summary><p>When it asked about Tuesday and the other checks pass. The same result says nothing about Monday.</p></details>
-<details class="recall"><summary>If the ID check fails, how many entries does Monday have?</summary><p>The reply cannot tell you. The independent database check found two.</p></details>
-<details class="recall"><summary>Can a blank count be treated as zero?</summary><p>No. Thursday’s result had a blank count even though the trip was stored once.</p></details>
-<details class="recall"><summary>A saved reply names the right trip. What could still make it wrong?</summary><p>Another entry could have arrived since the reply was created. Read the current count or compare against a trusted current version.</p></details>
+<details class="recall"><summary>If you ask about the shoes first, what will the broken program say about the jacket?</summary><p>Packing. The first lookup saves the shoes under customer 7. The jacket reuses that answer.</p></details>
+<details class="recall"><summary>Which line never runs for order 42 in the broken example?</summary><p>The database lookup inside the if block. The cache already contains an entry for customer 7.</p></details>
+<details class="recall"><summary>Does rejecting the wrong ID tell you the shoes are still being packed?</summary><p>No. It tells you the result cannot answer the question. You need a reliable lookup for order 42.</p></details>
+<details class="recall"><summary>Why ask about the same order twice after the fix?</summary><p>The second request should reuse the correct record. This catches a fix that simply disables caching.</p></details>
       </section>
       <section aria-labelledby="sources">
         <h2 id="sources">Sources</h2>
-<ul><li><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP tools and structured content</a></li><li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">How the stdio transport works</a></li><li><a href="https://py.sdk.modelcontextprotocol.io/v1/server/#structured-output">MCP Python SDK v1 and its output types</a></li><li><a href="https://docs.pydantic.dev/latest/concepts/strict_mode/">Pydantic strict validation</a></li><li><a href="https://realpython.com/courses/testing-mcp-servers-with-a-python-mcp-client/">Prior work on testing MCP servers with a Python client</a></li><li><a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Code, test fixture, commands and agent replies</a></li></ul>
+<ul><li><a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/order-cache">Runnable example, recorded output and tests</a></li><li><a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_trace_callback">SQLite trace callback in Python</a></li><li><a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Original Python client and MCP experiment</a></li><li><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP tools and structured content</a></li></ul>
       </section>
       <section aria-labelledby="more-notes">
         <h2 id="more-notes">Follow the experiments</h2>

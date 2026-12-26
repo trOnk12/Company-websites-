@@ -38,7 +38,7 @@
   document.querySelector('a[download]').addEventListener('click', () => count('python'));
   const follow = get('follow').querySelectorAll('a');
   if (params.get('analytics') === 'off') {
-    document.querySelectorAll('.article-link a, .sources a[href^="../../learning"], #follow a[href^="../../learning"]').forEach(link=>{
+    document.querySelectorAll('.trace-story a[href^="../../learning"], .article-link a, .sources a[href^="../../learning"], #follow a[href^="../../learning"]').forEach(link=>{
       const target = new URL(link.href);
       target.searchParams.set('analytics','off');
       link.href=target.href;
@@ -107,6 +107,9 @@
     const msg = get('answer');
     msg.dataset.variant=ok ? 'success':'error';
     msg.textContent=(ok?'Correct. ':'The correct choice was “'+expected+'”. ')+reasons[d.id];
+    const entries = v => v + (v === 1 ? ' entry' : ' entries');
+    get('received').textContent = 'Original assistant received · ' +
+      (d.before===null ? 'Lookup failed' : d.name+' · '+entries(d.before));
     get('actual').textContent='Independent check · '+d.name+' · '+d.rows+(d.rows===1?' entry':' entries');
     get('score').textContent=right+' of '+(n+1)+' correct';
     next.textContent = n===trips.length-1 ? 'See results →':'Next trip →';

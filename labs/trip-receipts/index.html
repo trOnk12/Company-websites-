@@ -27,7 +27,9 @@
   <link rel="stylesheet" href="../../style.css">
   <link rel="stylesheet" href="story.css?v=4">
   <link rel="stylesheet" href="tickets.css?v=4">
-  <script src="receipts.js?v=4" defer></script>
+  <link rel="stylesheet" href="lookup.css?v=5">
+  <script src="receipts.js?v=5" defer></script>
+  <script src="../../labs/trip-receipts/cache.js?v=5" defer></script>
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -59,7 +61,7 @@
       <div class="trip-intro">
         <p class="trip-kind">AI debugging · Practice</p>
         <h1>Why did the AI miss a duplicate?</h1>
-        <p>You’re filing last week’s expenses. On Monday you drove 7 km to a client, just once. Your mileage report says 14 km.</p>
+        <p>You drove 7 km on Monday. Your phone never confirmed the save. Later, the mileage report shows 14 km. You ask the app’s assistant to check.</p>
       </div>
       <figure class="mileage">
         <figcaption>Monday’s mileage report</figcaption>
@@ -74,24 +76,86 @@
       <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#practice">Try six examples ↓</a></div>
     </header>
     <section class="trace-story" aria-labelledby="origin">
-      <h2 id="origin">Where did “one” come from?</h2>
-      <p><strong>Tuesday’s trip.</strong> The AI can’t see your report. It asks the app to look up Monday’s trip. Imagine the app has kept an earlier answer about Tuesday and sends it back by mistake. I simulated that mix-up in the test.</p>
-      <dl>
-        <div><dt>The AI asks about</dt><dd>Monday</dd></div>
-        <div><dt>The search returns</dt><dd><strong>Tuesday</strong> · 1 entry</dd></div>
-        <div><dt>The code tells the AI</dt><dd><strong>Monday</strong> · 1 entry</dd></div>
-      </dl>
-      <p>The search found the wrong trip. Then the code copied <b>Monday</b> from the question and kept the <b>1</b> from Tuesday’s answer. By the time Monday’s answer reached the AI, the clue was gone.</p>
-      <h3>How to catch it</h3>
-      <p>Check whether the trip you asked for is the one the search found. Here, Monday and Tuesday don’t match. The assistant should say “I couldn’t verify Monday’s trip.” If you’d asked about Tuesday, the very same answer would be right.</p>
-      <p>A separate check of Monday’s records found two entries. Remove the duplicate from the report and the total falls from 14 km to <b>7 km</b>.</p>
-      <p>This example uses one trip per day. The app gives each trip a unique label, called a trip ID. Both copies of Monday’s visit share that ID. Two separate visits on Monday would have different IDs.</p>
-      <p class="small">The report and dialogue illustrate a recorded test with fictional trips.</p>
+      <h2 id="origin">It reused the answer for Tuesday</h2>
+      <p>The assistant can’t see the report. When you select Monday’s trip, it sends your driver number and the trip ID to a program that counts matching entries. Here’s one way that program can get it wrong.</p>
+      <ol class="walk">
+        <li><b>First you check Tuesday.</b> The app finds one entry. To answer repeated questions faster, it saves that result under your driver number, <b>7</b>.</li>
+        <li><b>Then you check Monday.</b> Same driver, different trip. The app looks under driver 7, finds Tuesday’s answer and skips the database lookup for Monday.</li>
+        <li><b>The code assumes it found the right trip.</b> It copies the trip ID from your question and the count from Tuesday’s answer. The assistant receives <b>“Monday · 1 entry”</b>.</li>
+      </ol>
+      <h3 id="try">What if you check Monday first?</h3>
+      <p>Each run starts with no saved answers. Reverse the searches. Then add the trip ID to the driver number. Together they form a unique label, or <b>key</b>, for each saved answer. Monday’s ID is <code>cedar</code>. Tuesday’s is <code>ash</code>.</p>
+      <div class="cache-demo" data-cache-replay="trips">
+    <div class="switches" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Ask about Monday first</button><button type="button" class="button" data-ui="action" data-variant="secondary">Include trip ID</button></div>
+    <div role="status" aria-atomic="true"><div data-run="forward_shared">
+       <p class="key-label">Driver ID only · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Tuesday</b><span>Key · 7</span></div>
+      <div><span>Database</span><b>Tuesday · 1 entry</b></div>
+    </div><div class="read-row">
+      <div><b>2. Monday</b><span>Key · 7</span></div>
+      <div><span>Saved answer</span><b>Tuesday · 1 entry</b></div>
+    </div>
+       <p class="handoff wrong"><span>Second answer sent to the bot</span>
+       <strong>Monday · 1 entry</strong>
+       <b>Wrong</b></p>
+       <p class="reason">Both questions used key 7. The app skipped the second database lookup and put the first answer on the wrong trip.</p>
+     </div>
+<div data-run="forward_separate" hidden>
+       <p class="key-label">Driver ID + trip ID · 2 database reads</p>
+       <div class="read-row">
+      <div><b>1. Tuesday</b><span>Key · 7 / ash</span></div>
+      <div><span>Database</span><b>Tuesday · 1 entry</b></div>
+    </div><div class="read-row">
+      <div><b>2. Monday</b><span>Key · 7 / cedar</span></div>
+      <div><span>Database</span><b>Monday · 2 entries</b></div>
+    </div>
+       <p class="handoff match"><span>Second answer sent to the bot</span>
+       <strong>Monday · 2 entries</strong>
+       <b>Correct</b></p>
+       <p class="reason">Each trip has its own key. The second question made the app read the database again.</p>
+     </div>
+<div data-run="reverse_shared" hidden>
+       <p class="key-label">Driver ID only · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Monday</b><span>Key · 7</span></div>
+      <div><span>Database</span><b>Monday · 2 entries</b></div>
+    </div><div class="read-row">
+      <div><b>2. Tuesday</b><span>Key · 7</span></div>
+      <div><span>Saved answer</span><b>Monday · 2 entries</b></div>
+    </div>
+       <p class="handoff wrong"><span>Second answer sent to the bot</span>
+       <strong>Tuesday · 2 entries</strong>
+       <b>Wrong</b></p>
+       <p class="reason">Both questions used key 7. The app skipped the second database lookup and put the first answer on the wrong trip.</p>
+     </div>
+<div data-run="reverse_separate" hidden>
+       <p class="key-label">Driver ID + trip ID · 2 database reads</p>
+       <div class="read-row">
+      <div><b>1. Monday</b><span>Key · 7 / cedar</span></div>
+      <div><span>Database</span><b>Monday · 2 entries</b></div>
+    </div><div class="read-row">
+      <div><b>2. Tuesday</b><span>Key · 7 / ash</span></div>
+      <div><span>Database</span><b>Tuesday · 1 entry</b></div>
+    </div>
+       <p class="handoff match"><span>Second answer sent to the bot</span>
+       <strong>Tuesday · 1 entry</strong>
+       <b>Correct</b></p>
+       <p class="reason">Each trip has its own key. The second question made the app read the database again.</p>
+     </div></div>
+    <p class="without-controls">With separate keys, each request looks up its own record. Reverse the questions with a shared key and the second answer still comes from the first record.</p>
+  </div>
+      <h3>Who can still catch the mistake?</h3>
+      <p>The app can, just before it prepares the answer for the assistant. It still has both IDs. It asked for Monday (<code>cedar</code>) and got Tuesday (<code>ash</code>). It can stop there and tell the assistant “I couldn’t verify Monday’s count.” Once the app replaces Tuesday’s ID with Monday’s, the assistant can no longer see the mismatch.</p>
+      <p>A fresh count of Monday’s records found <b>two entries</b>. One drive was listed twice.</p>
+      <p>Both copies share the same trip ID. Two genuine drives on Monday would have different IDs. This example starts with the duplicate already stored. <a href="../../learning/one-tap-two-trips.html#the-gap">See how a retry can create one</a>.</p>
+      <p class="small">The trips and conversation are fictional. The replay above uses saved answers. In the separate test below I deliberately made the Monday lookup return Tuesday’s record so I could test the ID check.</p>
     </section>
   <div class="lab-steps">
     <section id="practice" aria-labelledby="turn">
       <h2 id="turn">Your turn</h2>
-      <p>Check six results before the AI sees them. Each day stands for one trip. <b>Use the count</b> when the day matches and the search returns a whole number, zero or more. Otherwise <b>check again</b>.</p>
+      <p>You’re checking the app’s work <b>before it labels the answer</b>. Compare the trip the assistant asked about with the one the search returned. Each day stands for one trip.</p>
+      <p>Choose <b>Use the count</b> when the days match and you have a whole number, including zero. Otherwise choose <b>Check again</b>.</p>
       <div id="play" hidden data-cases="[{&quot;id&quot;:&quot;ash&quot;,&quot;name&quot;:&quot;Tuesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:1,&quot;after&quot;:1},{&quot;id&quot;:&quot;elm&quot;,&quot;name&quot;:&quot;Wednesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:0,&quot;op&quot;:&quot;elm&quot;},&quot;error&quot;:false,&quot;rows&quot;:0,&quot;before&quot;:0,&quot;after&quot;:0},{&quot;id&quot;:&quot;cedar&quot;,&quot;name&quot;:&quot;Monday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:1,&quot;after&quot;:null},{&quot;id&quot;:&quot;beech&quot;,&quot;name&quot;:&quot;Thursday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;op&quot;:&quot;beech&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:0,&quot;after&quot;:null},{&quot;id&quot;:&quot;oak&quot;,&quot;name&quot;:&quot;Friday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:2,&quot;op&quot;:&quot;oak&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:2,&quot;after&quot;:2},{&quot;id&quot;:&quot;yew&quot;,&quot;name&quot;:&quot;Saturday&quot;,&quot;km&quot;:7,&quot;reply&quot;:null,&quot;error&quot;:true,&quot;rows&quot;:0,&quot;before&quot;:null,&quot;after&quot;:null}]">
         <div class="board">
           <div class="topline"><span id="round">Trip 1 of 6</span><div class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -105,6 +169,7 @@
           </div>
           <p class="operation-status" data-ui="status" data-variant="idle" id="answer" role="status" aria-atomic="true"></p>
           <div id="step" hidden>
+            <p id="received"></p>
             <p id="actual"></p>
             <div id="advance"><button type="button" class="button primary" data-ui="action" data-variant="primary">Next trip →</button></div>
           </div>
@@ -124,7 +189,7 @@
       </div>
       <noscript><p>Open the comparison below to check each of the six replies against the mileage log.</p></noscript>
     </section>
-    <p class="article-link"><a href="../../learning/ai-agent-mcp-queue.html#the-gap">See the bug in Python →</a></p>
+    <p class="article-link"><a href="../../learning/ai-agent-mcp-queue.html">See the same bug in a shop’s chatbot →</a></p>
     <div id="replay">
       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare all six trips with the log</summary><p>Each day represents a trip ID. The log shows what the database held. “Old” and “Fixed” show the counts passed to the AI before and after the code change. A question mark means the client withheld the count.</p>
       <table><caption>Six recorded searches</caption><thead><tr><th>Trip</th><th>Search result</th><th>Log</th><th>Old</th><th>Fixed</th></tr></thead><tbody><tr><th scope="row">Monday<br><code>cedar</code></th><td>Tuesday · 1</td><td>2</td><td>1</td><td>?</td></tr>
@@ -148,8 +213,8 @@
       <p>Download <a href="replay.py" download>replay.py</a> and run <code>python3 replay.py</code> with Python 3.10 or later. This example uses SQLite in memory. It requires no API key or external packages.</p></details>
     </section>
     <section class="sources" aria-labelledby="sources"><h2 id="sources">Try the original test</h2>
-      <p>The six searches replay a recorded Python test. It used the Model Context Protocol (MCP) to connect the AI’s client to a local trip lookup. You can run the test without an AI account. Your choices stay in the browser.</p>
-      <p><a href="../../learning/ai-agent-mcp-queue.html#the-gap">Follow the code step by step</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
+      <p>The six searches replay an earlier Python test. I deliberately made the lookup for Monday (cedar) return Tuesday (ash) in that test. The separate replay above shows how a shared cache key can cause that same mismatch. The earlier test used the Model Context Protocol (MCP) to connect the AI’s client to a local trip lookup. You can run the test without an AI account. Your choices stay in the browser.</p>
+      <p><a href="../../learning/ai-agent-mcp-queue.html">Trace two orders through Python</a> · <a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Run the Python client</a></p>
       <p class="small">Built with AI assistance. This lab counts visits, starts, completed rounds of six, the extra test and outbound clicks in aggregate. <a id="quiet" href="?analytics=off">Open without analytics</a>.</p>
     </section>
     <div class="visits"><span id="pref-status"></span><a id="privacy" href="../../visits/#en">Exclude my visits</a></div>
