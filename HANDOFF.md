@@ -2,6 +2,12 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 26 December 2026 · Portfolio, experiments and narrow phones
+
+Two readers independently asked for Wire KMP evidence and the mileage discrepancy up front. Both preferred the revision. The English offer now matches PL/NL scope. Keep the agreed software experience figure. The testing group retains #group-4. The menu closes on local links using menu.js, independent of analytics. No progress keys changed.
+
+Chromium baseline at 320 and 1366 CSS pixels covered 357 published HTML pages. Rechecked the nine narrow failures after fixes (four Docker, three KMP, one system design and tutoring share). Only individual wide diagrams and code should scroll. Link checks now cover tutoring and visit preferences too. Static checks passed. Axe WCAG A/AA through 2.1 reported no violations on 12 representative views at 360 px. This is not a screen reader audit. A Compose step timed out under concurrent load and passed on a focused rerun on all three Chromium profiles. Next check TalkBack and real Safari, then compare actual inquiries separately from email clicks.
+
 ## 21 December 2026 · Preserve the replacement ticket and locate the surviving listener
 
 Based on main `834323e`. [Puzzle 14](https://pachulski.dev/course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket) now lets the learner change the buyer and repair the actual SQL. Run `python3 labs/parking-design/late_cancel.py`. Three identical six-case runs and the failing mutation are recorded in [the review](_course/system-design/REVIEW.md). The child exits immediately before or after commit. Interruption inside commit, concurrent resale and real payment effects remain untested.

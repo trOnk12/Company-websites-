@@ -13,6 +13,11 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 26 December 2026 · Direct arrivals and mobile navigation
+
+- Reviewed the CV, course entry paths, Measured, service and tutoring routes. Moved experiment links above methods, named the testing path and fixed local menu dismissal and nine narrow layouts.
+- Added browser checks for menu dismissal, navigation coverage and narrow lessons. See HANDOFF.md for validation scope. Next compare actual inquiries and lesson starts after the changes.
+
 ## 26 December 2026 · A short body, an expired file and a late reply
 
 - [x] Record a real short HTTP response and a successful retry before expiry. Test 410 at the expiry boundary and compare the exact replacement against two deliberately broken downloads.
