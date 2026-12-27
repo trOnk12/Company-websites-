@@ -1,17 +1,32 @@
-<!-- label: When does a reader see yesterday’s list? -->
-<svg viewBox="0 0 640 380" role="img" aria-labelledby="d-title"><title id="d-title">When does a reader see yesterday’s list?</title>
-<g class="step s1"><rect class="d-paper" x="36" y="141" width="114" height="76" rx="9"/><text class="d-tiny" x="93" y="184" text-anchor="middle">Read at 0</text></g>
-<g class="step s2"><rect class="d-paper" x="187" y="141" width="114" height="76" rx="9"/><text class="d-tiny" x="244" y="184" text-anchor="middle">Write hill</text></g>
-<x-arrow class="step s2" tone="acc" d="M154,179 H180"/>
-<g class="step s3"><rect class="d-paper" x="338" y="141" width="114" height="76" rx="9"/><text class="d-tiny" x="395" y="184" text-anchor="middle">Read at 9</text></g>
-<x-arrow class="step s3" tone="acc" d="M305,179 H331"/>
-<g class="step s4"><rect class="d-hl" x="489" y="141" width="114" height="76" rx="9"/><text class="d-tiny" x="546" y="184" text-anchor="middle">Read at 10</text></g>
-<x-arrow class="step s4" tone="acc" d="M456,179 H482"/>
-<g data-move="1:93,241 2:244,241 3:395,241 4:546,241"><circle class="d-acc" r="7"/></g>
+<!-- label: Why does hill appear at ten seconds? -->
+<svg class="design-figure" viewBox="0 0 328 215" role="img" aria-labelledby="d-title"><title id="d-title">Why does hill appear at ten seconds?</title>
+<rect class="d-paper" x="3" y="46" width="322" height="48" rx="8"/>
+<rect class="d-paper" x="3" y="101" width="322" height="48" rx="8"/>
+<rect class="d-hl" x="3" y="156" width="322" height="48" rx="8"/>
+<g class="d-t" text-anchor="start">
+  <text x="34" y="77">Database</text>
+  <text x="34" y="132">First copy</text>
+  <text x="34" y="187">Last read</text>
+</g>
+<g class="d-a" text-anchor="middle">
+  <text class="step only-1" x="164" y="29">0 s · Read from database</text>
+  <text class="step only-2" x="164" y="29">1 s · Save hill to database</text>
+  <text class="step only-3" x="164" y="29">9 s · Read from copy</text>
+  <text class="step only-4" x="164" y="29">10 s · Read from database</text>
+</g>
+<g class="d-t" text-anchor="end">
+  <text class="step only-1" x="308" y="77">river</text>
+  <text class="step s2" x="308" y="77">hill, river</text>
+  <text x="308" y="132">river</text>
+  <text class="step only-4 d-r" x="247" y="132">expired</text>
+  <text class="step only-1 only-2 only-3" x="308" y="187">river</text>
+  <text class="step only-4" x="308" y="187">hill, river</text>
+</g>
+<g data-move="1:17,70 2:17,70 3:17,125 4:17,70"><path class="d-dot" d="M-5,-8 L6,0 L-5,8Z"/></g>
 </svg>
 <ol class="caps">
-<li><p>Cache the original list.</p></li>
-<li><p>Commit the new row.</p></li>
-<li><p>The entry is still valid by time.</p></li>
-<li><p>Reload after expiry.</p></li>
+<li><p>Ada opens her list. There’s no copy yet, so the app reads “river” from the database. It saves a copy that expires at 10 seconds.</p></li>
+<li><p>Ada saves “hill”. The app writes to the database and leaves the copy alone. Which list will Ada get if she refreshes at 9 seconds?</p></li>
+<li><p>Nine is less than ten. The app can reuse the copy, so it skips the database. Ada gets just “river”. Reading the copy leaves its deadline unchanged.</p></li>
+<li><p>At 10 seconds the copy expires. The app has to read the database. Ada gets both bookmarks even though she hasn’t saved anything else.</p></li>
 </ol>
