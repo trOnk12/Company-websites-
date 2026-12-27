@@ -133,12 +133,16 @@ def run():
             if count > 1:
                 errors.append(f"{path}: duplicate id {name}")
         for href in page.links:
-            url = urlsplit(urljoin(ORIGIN + path, href))
+            url = urlsplit(urljoin(public_url(path), href))
             if url.hostname != "pachulski.dev":
                 continue
             dest = unquote(url.path).lstrip("/")
             if not dest or dest.endswith("/"):
                 dest += "index.html"
+            if dest.startswith(("course/", "learning/")) and dest + ".html" in pages:
+                dest += ".html"
+            elif dest.startswith(("course/", "learning/")) and url.path.endswith(".html"):
+                errors.append(f"{path}: noncanonical link {href}")
             if not (ROOT / dest).is_file():
                 errors.append(f"{path}: missing file {href}")
             elif url.fragment and dest in pages and unquote(url.fragment) not in pages[dest].ids:

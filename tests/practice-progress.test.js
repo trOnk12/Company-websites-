@@ -28,7 +28,7 @@ test('exercise and project self-checks resume, survive reload and transfer indep
   const project = page.locator('[data-practice-item="final-project"]');
   await expect(project).not.toBeChecked();
   await page.goto(course);
-  await expect(resume).toHaveAttribute('href', 'final-project.html');
+  await expect(resume).toHaveAttribute('href', 'final-project');
   await resume.click();
   await project.check();
   await page.reload();
@@ -63,14 +63,14 @@ test('passing every foundation puzzle resumes at practice until all activities h
   await page.evaluate(() => localStorage.setItem('course:jvm:done', JSON.stringify(window.COURSE_INDEX.cur.jvm)));
   await page.reload();
   const resume = page.locator('[data-resume]');
-  await expect(resume).toHaveAttribute('href', /chapter-.+\.html#lesson-1$/);
+  await expect(resume).toHaveAttribute('href', /chapter-.+#lesson-1$/);
   const chapters = await page.locator('#practice-chapters + ol a').evaluateAll(links => links.map(a => a.getAttribute('href')));
   for (const chapter of chapters) {
     await page.goto('/course/jvm/' + chapter);
     for (const item of await page.locator('input[data-practice-item]').all()) await item.check();
   }
   await page.goto('/course/jvm/');
-  await expect(resume).toHaveAttribute('href', 'final-project.html');
+  await expect(resume).toHaveAttribute('href', 'final-project');
   await resume.click();
   await page.locator('[data-practice-item="final-project"]').check();
   await page.goto('/course/jvm/');

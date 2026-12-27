@@ -1,7 +1,7 @@
 'use strict';
 
 const { test, expect } = require('./fixtures');
-const chapter = '/course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-4';
+const chapter = '/course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-4';
 const lab = '/labs/kafka-replay/rebuild.html';
 
 test('price replay explains every cutoff and preserves the original chapter checkpoint', async ({ page }) => {

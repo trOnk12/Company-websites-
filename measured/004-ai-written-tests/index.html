@@ -88,7 +88,7 @@
 }</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       <p>Read the test name. The agent found the bug and explained it correctly. Then it wrote a test that expects the wrong answer.</p>
-      <p>This is not stupidity. It's the instruction. “Tests must pass on the current code” has only one way to be satisfied when the code is wrong: assert what the code does. The only place the agent could get the right answer from was the code itself, so the test became a photo of the code, bug included. (Why that breaks a test: <a href="../../course/testing/00-where-the-right-answer-comes-from.html">where a test's right answer comes from</a>, a 5-minute puzzle.) When someone later fixes <code>indexOf</code>, this test turns red and tells them the fix broke something. I checked this directly: I swapped in the fixed function and ran each suite. 7 of the 8 suites failed.</p>
+      <p>This is not stupidity. It's the instruction. “Tests must pass on the current code” has only one way to be satisfied when the code is wrong: assert what the code does. The only place the agent could get the right answer from was the code itself, so the test became a photo of the code, bug included. (Why that breaks a test: <a href="../../course/testing/00-where-the-right-answer-comes-from">where a test's right answer comes from</a>, a 5-minute puzzle.) When someone later fixes <code>indexOf</code>, this test turns red and tells them the fix broke something. I checked this directly: I swapped in the fixed function and ran each suite. 7 of the 8 suites failed.</p>
 
       <h2 id="trace">The moment it happens, from the agent's own trace</h2>
       <p>Every run records each command the agent runs and what it got back. So you don't have to guess how the bug got into the test: you can watch it. Here is the mutation run, step by step. The whole run took 9 commands and under 4 minutes.</p>
@@ -115,7 +115,7 @@
       <p><b>Read the whole run step by step:</b> <a href="trace-mutation.html">the mutation run</a>, and for contrast <a href="trace-spec.html">the run told to test the spec</a>. That one used the same tools to run the code as an experiment first: a throwaway test that prints what the code does for suspicious inputs, which it then compared with the spec.</p>
 
       <h2 id="mutation">3. Why mutation testing didn't help</h2>
-      <p>Mutation testing breaks your code on purpose, one small change at a time, and checks that some test fails each time. It's the strongest usual check of a test suite. New to it? <a href="../../course/testing/01-mutation-testing.html">Mutation testing, in one short puzzle</a>.</p>
+      <p>Mutation testing breaks your code on purpose, one small change at a time, and checks that some test fails each time. It's the strongest usual check of a test suite. New to it? <a href="../../course/testing/01-mutation-testing">Mutation testing, in one short puzzle</a>.</p>
       <p>In this run PIT changed <code>+ 1</code> on line 7 of the function above into <code>- 1</code>, so <code>"1.1"</code> would become <code>"0.1"</code>. A test failed, so the change was caught. Which test? PIT's report names it:</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
@@ -129,7 +129,7 @@
       <p>The runs told to push mutation testing as far as it goes did exactly that: 129 of 131 changes caught, the best score in the test. Both still protected the bug.</p>
 
       <h2 id="property">4. Why property-based tests didn't help</h2>
-      <p>Property-based testing checks a rule on hundreds of random inputs instead of a few examples you picked. New to it? <a href="../../course/testing/02-property-based-testing.html">Property-based testing, in one short puzzle</a>. Here is a rule the agent wrote for <code>nextPreRelease()</code>:</p>
+      <p>Property-based testing checks a rule on hundreds of random inputs instead of a few examples you picked. New to it? <a href="../../course/testing/02-property-based-testing">Property-based testing, in one short puzzle</a>. Here is a rule the agent wrote for <code>nextPreRelease()</code>:</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Kotlin</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Kotlin code"><code class="hljs language-kotlin">checkAll(versionArb) { v -&gt;
@@ -204,7 +204,7 @@
       </ul>
 
       <h2 id="research">What research already found</h2>
-      <p>This isn't a new discovery, and you should know where it comes from. Researchers call it the <i>oracle problem</i>: a test needs an expected answer, and something has to supply it (<a href="../../course/testing/00-where-the-right-answer-comes-from.html">explained here</a>). Konstantinou et al. looked at AI test generators on 24 Java projects and found that the tests mainly capture what the program actually does, which makes bugs hard to catch (<a href="https://arxiv.org/abs/2410.21136">arXiv 2410.21136</a>). Another paper shows how the way AI test generators are built can make this worse, by keeping tests that confirm bugs (<a href="https://arxiv.org/abs/2412.14137">arXiv 2412.14137</a>).</p>
+      <p>This isn't a new discovery, and you should know where it comes from. Researchers call it the <i>oracle problem</i>: a test needs an expected answer, and something has to supply it (<a href="../../course/testing/00-where-the-right-answer-comes-from">explained here</a>). Konstantinou et al. looked at AI test generators on 24 Java projects and found that the tests mainly capture what the program actually does, which makes bugs hard to catch (<a href="https://arxiv.org/abs/2410.21136">arXiv 2410.21136</a>). Another paper shows how the way AI test generators are built can make this worse, by keeping tests that confirm bugs (<a href="https://arxiv.org/abs/2412.14137">arXiv 2412.14137</a>).</p>
       <p>What this page adds is the view from your editor: one real bug, the exact test a current agent wrote for it, why mutation testing, property tests and coverage all miss it, and a paragraph you can paste into CLAUDE.md, measured before and after.</p>
 
       <h2 id="limits">Limits</h2>

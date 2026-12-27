@@ -7,7 +7,7 @@ for (const sample of [
   { course: 'jvm', slug: '00-class-file', first: 'Printed: 8', changed: 'Printed: 9' }
 ]) {
   test(sample.course + ' lesson opens a working browser exercise and returns', async ({ page }) => {
-    const path = '/course/' + sample.course + '/' + sample.slug + '.html';
+    const path = '/course/' + sample.course + '/' + sample.slug;
     await page.goto(path);
     await page.getByRole('link', { name: 'Run the browser experiment' }).click();
     await expect(page.locator('#experiment')).toHaveValue(sample.slug);

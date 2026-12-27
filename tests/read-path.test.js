@@ -91,7 +91,7 @@ for (const sample of [
 test('finishing the first puzzle resumes at demand after leaving the course', async ({ page }) => {
   await page.goto('/course/system-design/');
   await page.getByRole('link', { name: 'Start learning' }).click();
-  await expect(page).toHaveURL(/00-promise\.html$/);
+  await expect(page).toHaveURL(/00-promise$/);
   for (const q of await page.locator('fieldset.quiz').all()) {
     const id = await q.locator('input[data-ok]').getAttribute('id');
     await q.locator('label[for="' + id + '"]').click();
@@ -99,10 +99,10 @@ test('finishing the first puzzle resumes at demand after leaving the course', as
   const next = page.locator('.pager a.primary');
   await expect(next).not.toHaveClass(/locked/);
   await next.click();
-  await expect(page).toHaveURL(/01-demand\.html$/);
+  await expect(page).toHaveURL(/01-demand$/);
   const freshTab = await page.context().newPage();
   await freshTab.goto('/course/system-design/');
   await freshTab.locator('[data-resume="system-design"]').click();
-  await expect(freshTab).toHaveURL(/01-demand\.html$/);
+  await expect(freshTab).toHaveURL(/01-demand$/);
   await freshTab.close();
 });

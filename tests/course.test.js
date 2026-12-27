@@ -77,8 +77,8 @@ test.describe('Course', () => {
   test('overview starts at the first puzzle and lists every puzzle', async ({ page }) => {
     await page.goto('/course/android/');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('[data-resume="android"]')).toHaveAttribute('href', `${PUZZLES[0]}.html`);
-    for (const p of PUZZLES) await expect(page.locator(`.modules a[href="${p}.html"]`)).toHaveCount(1);
+    await expect(page.locator('[data-resume="android"]')).toHaveAttribute('href', `${PUZZLES[0]}`);
+    for (const p of PUZZLES) await expect(page.locator(`.modules a[href="${p}"]`)).toHaveCount(1);
   });
 
   // Check all three kinds of links on one visit. A module remains small as the catalog grows.
@@ -90,9 +90,9 @@ test.describe('Course', () => {
         const i = P.indexOf(slug);
         await page.goto(`/course/${c.id}/${P[i]}.html`);
         await expect(page.locator('.progress a[aria-current="page"]')).toHaveText(String(i));
-        if (i < P.length - 1) await expect(page.locator('.pager a.primary')).toHaveAttribute('href', `${P[i + 1]}.html`);
+        if (i < P.length - 1) await expect(page.locator('.pager a.primary')).toHaveAttribute('href', `${P[i + 1]}`);
         if (i > 0) {
-          await expect(page.locator('.pager a').first()).toHaveAttribute('href', `${P[i - 1]}.html`);
+          await expect(page.locator('.pager a').first()).toHaveAttribute('href', `${P[i - 1]}`);
           await expect(page.locator('.builds-on:not(.from-other)')).toHaveCount(1);
         }
         const links = await page.locator('.builds-on li a').evaluateAll(as => as.map(a => ({
@@ -102,10 +102,10 @@ test.describe('Course', () => {
           if (external) {
             const other = COURSES.find(o => href.startsWith('../' + o.id + '/'));
             expect(other, href).toBeDefined();
-            expect(other.puzzles.map(slug => `../${other.id}/${slug}.html`)).toContain(href);
+            expect(other.puzzles.map(slug => `../${other.id}/${slug}`)).toContain(href);
           } else {
             // A missing destination has index -1, which also passes a bare less-than check.
-            expect(P.slice(0, i).map(slug => slug + '.html'), P[i]).toContain(href);
+            expect(P.slice(0, i), P[i]).toContain(href);
           }
         }
       }
@@ -213,7 +213,7 @@ test.describe('Course', () => {
   test('opening a puzzle early points back to the one it builds on', async ({ page }) => {
     await page.goto(`/course/android/${PUZZLES[3]}.html`);
     await expect(page.locator('.gate')).toContainText('Building blocks to review');
-    await expect(page.locator('.gate a')).toHaveAttribute('href', new RegExp(`${PUZZLES[2]}\\.html$`));
+    await expect(page.locator('.gate a')).toHaveAttribute('href', new RegExp(`${PUZZLES[2]}$`));
   });
 
   test('every course offers an Obsidian vault that is a real zip with a note per puzzle', async ({ page, request }) => {
@@ -265,7 +265,7 @@ test.describe('Course', () => {
     await page.goto('/course/');
     const card = page.locator('.course-card[data-progress="kmp"]');
     await expect(card.locator('progress')).toHaveAttribute('value', '1');
-    await expect(card.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', `kmp/${next}.html`);
+    await expect(card.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', `kmp/${next}`);
   });
 
   test('a wrong answer is remembered as a weak spot', async ({ page }) => {
@@ -334,6 +334,6 @@ test('an unfinished visit appears in Your learning before the first pass', async
   await page.goto('/course/compose/10-pixels-and-voiceover.html');
   await expect(page.locator('.gate-msg')).toContainText('mark this puzzle as passed');
   await page.goto('/course/me.html');
-  await expect(page.locator('.me-next a[href="compose/10-pixels-and-voiceover.html"]')).toBeVisible();
+  await expect(page.locator('.me-next a[href="compose/10-pixels-and-voiceover"]')).toBeVisible();
   await expect(page.locator('.me-course').filter({ has: page.locator('a[href="compose/"]') })).toContainText('0 passed');
 });

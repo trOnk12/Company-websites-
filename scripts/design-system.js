@@ -24,7 +24,7 @@ ${brandLink ? `
           <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
           <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>` : `
           <li><a href="${esc(base)}#work">Portfolio</a></li>
-          <li><a href="${esc(base)}course/me.html" lang="en">Your learning</a></li>
+          <li><a href="${esc(base)}course/me" lang="en">Your learning</a></li>
           <li><a href="${esc(base)}automatyzacja/" hreflang="pl">App review (PL)</a></li>
           <li><a href="${esc(base)}automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
           <li><a href="${esc(base)}measured/">Measured: AI tools tested</a></li>
@@ -108,7 +108,7 @@ function render(name, variant, fields) {
 function guide(catalogSample) {
   const examples = {
     'site-header': 'Use the header at the top of this page. Open Menu and press Escape.',
-    action: `<div class="actions">${render('action', 'primary', { text: 'Browse courses', href: '../course/' })} ${render('action', 'secondary', { text: 'Your learning', href: '../course/me.html' })} ${render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}</div>`,
+    action: `<div class="actions">${render('action', 'primary', { text: 'Browse courses', href: '../course/' })} ${render('action', 'secondary', { text: 'Your learning', href: '../course/me' })} ${render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}</div>`,
     'section-nav': render('section-nav', 'links', { label: 'Example sections', links: [{ text: 'Course card', href: '#course-card' }, { text: 'Status', href: '#status' }] }),
     'course-card': `<ul class="courses">${render('course-card', 'new', catalogSample)}${render('course-card', 'started', { ...catalogSample, completed: 1, nextSlug: catalogSample.slugs[1] })}</ul>`,
     disclosure: `${render('disclosure', 'plain', { labelHtml: 'How the exercise works', bodyHtml: '<p>Each run starts with a fresh practice database.</p>' })}${render('disclosure', 'module', { labelHtml: '<span class="module-title">Bookings and lost replies</span>', bodyHtml: '<div class="module-body"><a href="../course/system-design/00-promise.html">Who gets the last space?</a></div>' })}`,

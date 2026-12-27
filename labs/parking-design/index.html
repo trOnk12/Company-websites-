@@ -56,7 +56,7 @@
 <section class="lab-card" id="race"><h2>Who gets the last space?</h2><p>A claim is a stored record saying who owns the reservation. A transaction groups the claim and the counter change so that both take effect together. Predict both the free count and the number of claims after two calls.</p>
 <form id="parking"><label>Available spaces <select name="spaces"><option>1</option><option>2</option></select></label><label>First request <select name="first"><option>Ada</option><option>Ben</option></select></label><button class="button primary">Run both requests</button></form>
 <output id="race-output" aria-live="polite">Ready to race.</output><details><summary>What ran on my device?</summary><p>Two connections to a temporary IndexedDB database each open a read-write transaction over the inventory and claims stores. Their overlapping writes are serialized by the browser. Inspect the final state below after each run. PostgreSQL uses a different locking mechanism, explored in the isolation exercise.</p></details>
-<p class="lab-return"><a href="../../course/system-design/03-conditional-write.html#try-it">Return to lesson · Conditional writes</a></p></section>
+<p class="lab-return"><a href="../../course/system-design/03-conditional-write#try-it">Return to lesson · Conditional writes</a></p></section>
 <section id="confirmations" class="lab-card">
   <h2>One owner. Can both phones still say “Confirmed”?</h2>
   <p>Ada and Ben both see space 1 as free. Ada books it. Ben taps Reserve on his old screen. The database refuses to replace Ada, but the app shows success whenever the database command finishes without an error.</p>
@@ -131,7 +131,7 @@ return "Full"</code></pre>
 <section class="lab-card" id="late-cancel">
   <h2>Did the cancellation reach the database?</h2>
   <p>Ada taps “Cancel” on Friday ticket 41. Her phone gets no reply. She changes her mind and tries to buy the same seat at the box office. Later her phone repeats the old cancellation. Can she still use her new ticket?</p>
-  <p>Start with the <a href="../../course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket">editable SQL exercise</a> to see which row changes. Then move the crash one line in the server. A commit is the step that makes a change final. Both runs lose the reply.</p>
+  <p>Start with the <a href="../../course/system-design/14-design-review#go-deeper-why-did-ada-lose-her-new-ticket">editable SQL exercise</a> to see which row changes. Then move the crash one line in the server. A commit is the step that makes a change final. Both runs lose the reply.</p>
   <ol>
     <li><strong>Before commit.</strong> The server changes 41 in an unfinished transaction and stops. Predict whether the clerk can sell ticket 42.</li>
     <li><strong>After commit.</strong> The cancellation is final. Ada buys 42. Predict how many rows the retry changes if it looks for Ada in Friday B12. Now make it look for Ada’s ticket 41.</li>
@@ -205,32 +205,32 @@ python3 concurrent_resale.py --mutate cancel-by-seat</code></pre>
       <li>Ignoring the inserted-row count gives both callers 201, although only one new Friday ticket exists.</li>
       <li>Matching buyer, event and seat instead of ticket 41 cancels Ada’s new 42. A test where only Ben wins would miss that defect: Ada’s name no longer matches an active Friday ticket, so the broken cancellation changes zero rows and this run passes.</li>
     </ul>
-    <p>Repair all three: enforce uniqueness over active rows for the same event and seat; confirm only a committed insert; cancel the original immutable ticket number after checking the buyer. See the <a href="../../course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket">SQL exercise</a> for the actual cancellation predicate.</p>
+    <p>Repair all three: enforce uniqueness over active rows for the same event and seat; confirm only a committed insert; cancel the original immutable ticket number after checking the buyer. See the <a href="../../course/system-design/14-design-review#go-deeper-why-did-ada-lose-her-new-ticket">SQL exercise</a> for the actual cancellation predicate.</p>
   </details>
   <p>Each run fixes the order of writes with explicit test signals, not guessed delays. The second server deliberately retries <code>BEGIN IMMEDIATE</code> once the first server commits. A real service needs a limit on how many times and how long it retries. Ticket IDs are distinct in the test, so the seat is the only expected uniqueness conflict. In a real service distinguish an ID collision from a taken chair. No payment, power loss, real account or handover to another database server is tested.</p>
   <p>Read <a href="https://www.sqlite.org/lang_transaction.html">SQLite transaction modes</a>, <a href="https://www.sqlite.org/partialindex.html#unique_partial_indexes">unique partial indexes</a> and <a href="https://www.sqlite.org/lang_upsert.html">conflict handling</a>.</p>
-  <p class="lab-return"><a href="../../course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket">Return to the ticket identity exercise</a></p>
+  <p class="lab-return"><a href="../../course/system-design/14-design-review#go-deeper-why-did-ada-lose-her-new-ticket">Return to the ticket identity exercise</a></p>
 </section>
 <section class="lab-card" id="retry"><h2>What if the reply disappears?</h2><p>Ada sends a request, loses the response and tries again. There are two spaces here so a second charge against inventory is visible. Choose where the interruption happens and which identity the second call uses.</p>
 <form id="replay"><label>Lose the reply <select name="cut"><option value="after">After commit</option><option value="before">Before commit (abort)</option></select></label><label>Retry with <select name="identity"><option value="same">The same request ID</option><option value="new">A new request ID</option></select></label><button class="button primary">Run retry</button></form><output id="retry-output" aria-live="polite">Ready to send.</output>
-<p class="lab-return"><a href="../../course/system-design/04-retry-identity.html#try-it">Return to lesson · Retry identity</a></p></section>
+<p class="lab-return"><a href="../../course/system-design/04-retry-identity#try-it">Return to lesson · Retry identity</a></p></section>
 <section class="lab-card" id="isolation"><h2>Follow two PostgreSQL connections</h2><p>Step through a model of four schedules verified on PostgreSQL 17.6. Before each step, predict what an independent reader can see. Each run begins with a fresh fixture.</p>
 <label>Experiment <select id="schedule"><option value="commit">Last space · Ada commits</option><option value="rollback">Last space · Ada rolls back</option><option value="repeatable">On-call duty · Repeatable Read</option><option value="serial">On-call duty · Serializable</option></select></label>
 <div class="topics"><button class="button primary" id="next">Next event</button><button class="button" id="restart">Start over</button></div><output id="trace" aria-live="polite"></output>
 <details><summary>Run the same schedules on a database server</summary><p>The Python fixture opens three PostgreSQL connections, checks the blocking connection and verifies the final records. The <a href="../postgres-isolation/README.md">setup and adjacent-seat challenge</a> and <a href="../postgres-isolation/races.py" download>Python runner</a> are available here.</p></details>
 <details id="failover"><summary>Advanced lab · Promote a real PostgreSQL standby</summary><p>Which confirmations survive the loss of a primary? In this local lab, grant 41 waits for replay on a named standby. Grant 42 receives a local acknowledgement while that standby is offline. Predict the row IDs a new writer will contain. The runner starts two disposable PostgreSQL servers, stops the original writer, promotes the copy and queries it.</p><p>Use PostgreSQL 17 server tools on PATH and a Python environment with psycopg installed. Run <code>python failover.py</code> as an ordinary user. Compare the successful client replies with the surviving IDs. Explain why routing a later read to the new primary cannot recreate a missing grant.</p><p><a href="../postgres-isolation/failover.py" download>Download the two-server experiment</a> · <a href="../postgres-isolation/README.md">Setup and worked review</a></p></details>
-<p class="lab-return"><a href="../../course/system-design/03-conditional-write.html#try-it">Return to lesson · Conditional writes</a></p></section>
+<p class="lab-return"><a href="../../course/system-design/03-conditional-write#try-it">Return to lesson · Conditional writes</a></p></section>
 <section class="lab-card" id="queue"><h2>When does the queue drain?</h2><p>A queue holds requests waiting for service. Choose whole requests per second. Run one minute of peak traffic followed by one minute of recovery. A queue limit of zero drops all work beyond the current second's capacity.</p>
 <form id="traffic"><label>Peak arrivals/s <input name="peak" type="number" value="120" required min="0" max="1000000"></label><label>Recovery arrivals/s <input name="after" type="number" value="80" required min="0" max="1000000"></label><label>Capacity/s <input name="capacity" type="number" value="100" required min="0" max="1000000"></label><label>Queue limit (blank = unlimited) <input name="limit" type="number" min="0" max="1000000"></label><button class="button primary">Simulate two minutes</button></form><output id="queue-output" aria-live="polite">Ready to simulate.</output>
 <details><summary>Check your reasoning</summary><p>At 120 arrivals and 100 completions per second, the backlog grows by 20 each second. In 60 seconds that makes 1,200. Recovery at 80 arrivals frees 20 slots per second. Raise recovery arrivals to 100 and see why returning traffic to capacity leaves the backlog in place.</p></details>
-<p class="lab-return"><a href="../../course/system-design/08-overload.html#try-it">Return to lesson · Overload</a></p></section>
+<p class="lab-return"><a href="../../course/system-design/08-overload#try-it">Return to lesson · Overload</a></p></section>
 <section class="lab-card" id="delivery"><h2>Can a receipt survive a worker crash?</h2>
 <p>Ada's grant and pending event 41 commit together. A worker consumes that event and increments the local receipt count. Choose how it records consumption, then interrupt the first delivery. Predict the final count before running the repair.</p>
 <form id="dispatch"><label>Consumer writes <select name="protocol"><option value="atomic">Receipt and processed ID in one transaction</option><option value="first">Commit the processed ID first</option><option value="none">Receipt only, without checking the ID</option></select></label>
 <label>First interruption <select name="cut"><option value="mid">Between recording the ID and recording the receipt</option><option value="ack">After the receipt commits, before acknowledgement</option></select></label>
 <button class="button primary">Interrupt and redeliver</button></form><output id="delivery-output" aria-live="polite">Ready to deliver event 41.</output>
 <details><summary>What evidence distinguishes loss from duplication?</summary><p>The worker reconnects, reads the pending event and retries it. Exactly one grant should have exactly one receipt. A separately committed processed ID can suppress the missing receipt. A missing identity check lets a committed receipt repeat. All writes here use IndexedDB. Stopping between transactions and aborting an in-flight transaction model different crash boundaries. An external email provider would need its own delivery contract.</p></details>
-<p class="lab-return"><a href="../../course/system-design/07-outbox.html#try-it">Return to lesson · Transactional outbox</a></p></section>
+<p class="lab-return"><a href="../../course/system-design/07-outbox#try-it">Return to lesson · Transactional outbox</a></p></section>
 
     </article>
   </main>
@@ -238,7 +238,7 @@ python3 concurrent_resale.py --mutate cancel-by-seat</code></pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p class="small"><a href="../../course/system-design/">System design course</a> · <a href="../../course/me.html">Your learning</a> · <a href="../../course/">All courses</a></p>
+      <p class="small"><a href="../../course/system-design/">System design course</a> · <a href="../../course/me">Your learning</a> · <a href="../../course/">All courses</a></p>
     </div>
   </footer>
 </body>

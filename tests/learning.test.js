@@ -27,7 +27,7 @@ test.describe('Learning log', () => {
     await page.goto('/learning/');
     await expect(page.locator('h1')).toHaveCount(1);
     const hrefs = await page.locator('.log-entry h3 a').evaluateAll(as => as.map(a => a.getAttribute('href')));
-    expect(hrefs.sort()).toEqual(CARDS.map(c => `${c}.html`).sort());
+    expect(hrefs.sort()).toEqual([...CARDS].sort());
     for (const h of hrefs) expect((await request.get(`/learning/${h}`)).ok()).toBeTruthy();
   });
 

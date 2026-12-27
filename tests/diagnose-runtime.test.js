@@ -71,7 +71,7 @@ test('Docker writable layer links to the receipt exercise and explains the first
   await page.goto('/course/docker/11-the-containers-own-layer.html');
   await expect(page.getByText(/Later writes use that copy/)).toBeAttached();
   const link = page.getByRole('link', {name:'receipt exercise'});
-  await expect(link).toHaveAttribute('href', /\/course\/backend-ops\/chapter-diagnose-a-running-docker-container\.html#lesson-5$/);
+  await expect(link).toHaveAttribute('href', /\/course\/backend-ops\/chapter-diagnose-a-running-docker-container#lesson-5$/);
   const target = new URL(await link.getAttribute('href'), page.url());
   await page.goto(target.pathname + target.hash);
   await expect(page.locator('#lesson-5')).toHaveText('Why is there a receipt if Docker killed the worker?');
@@ -100,11 +100,11 @@ test('Linux compares the service deadline with elapsed time and rejects the wron
 });
 
 test('fixed CPU exercise leads to the six requests and then the two-service puzzle', async ({page}) => {
-  const chapter = '/course/android/chapter-read-linux-resource-evidence.html';
+  const chapter = '/course/android/chapter-read-linux-resource-evidence';
   await page.goto(chapter + '#lesson-6');
   await expect(page.getByRole('link', {name:'Examine six service requests', includeHidden:true})).toHaveAttribute('href', 'https://pachulski.dev' + chapter + '#lesson-10');
   const link = page.getByRole('link', {name: 'Try a gateway and two map requests', includeHidden:true});
-  await expect(link).toHaveAttribute('href', 'https://pachulski.dev/course/system-design/19-map-deadline.html');
+  await expect(link).toHaveAttribute('href', 'https://pachulski.dev/course/system-design/19-map-deadline');
   await page.goto(new URL(await link.getAttribute('href')).pathname);
   await expect(page.getByRole('slider', {name:/Dan arrives/})).toBeAttached();
 });

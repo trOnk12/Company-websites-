@@ -74,7 +74,7 @@ test('accept the Tuesday result for Tuesday, reject it for Monday and distinguis
   await page.getByRole('button',{name:'Check again',exact:true}).press('Enter');
   await expect(page.locator('#answer')).toHaveAttribute('data-variant','error');
   await page.locator('.article-link a').click();
-  await expect(page).toHaveURL(/ai-agent-mcp-queue\.html$/);
+  await expect(page).toHaveURL(/ai-agent-mcp-queue$/);
 });
 
 test('a later write changes only the log until the answer is refreshed', async ({page})=>{
@@ -93,7 +93,7 @@ test('the preview stays uncounted between the walkthrough and practice', async (
   await page.locator('a[href$="#practice"]').click();
   await expect(page).toHaveURL(/trip-receipts\/\?analytics=off#practice$/);
   await page.locator('.article-link a').click();
-  await expect(page).toHaveURL(/ai-agent-mcp-queue\.html\?analytics=off$/);
+  await expect(page).toHaveURL(/ai-agent-mcp-queue\?analytics=off$/);
   for(const block of await page.locator('.code-snippet pre.code').all()){
     expect(await block.evaluate(el=>el.scrollWidth <= el.clientWidth+1)).toBe(true);
   }

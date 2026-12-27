@@ -14,7 +14,7 @@
 <body>
 <main id="main">
   <article class="lab wrap narrow">
-    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-4">Kafka chapter</a></nav>
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-4">Kafka chapter</a></nav>
     <header class="lab-intro">
       <h1>Which price did we show at noon?</h1>
       <p class="lede">A customer remembers seeing C for 9. Your report says 11. Find the first record the report should have left out.</p>
@@ -108,7 +108,7 @@ java -cp 'libs/*:.' Compaction 7</code></pre>
       <p>Each run requests deletion of its own temporary topic. Stop the broker with Ctrl+C when done.</p>
       <h3>Sources</h3>
       <p>The <a href="https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#endOffsets(java.util.Collection)">Kafka 4.1 reader documentation</a> says about an unwritten partition, “the end offset is 0.” The <a href="https://kafka.apache.org/41/design/design/">design guide</a> explains why a null value can mark a deletion and why offsets survive cleaning. See the <a href="https://kafka.apache.org/41/configuration/topic-configs/">topic settings</a> for the segment and cleaner controls. See also Shapira and coauthors, <a href="https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/ch04.html">Kafka: The Definitive Guide, 2nd edition, chapter 4</a>, on starting from a chosen offset.</p>
-      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-4">Return to the price exercise</a>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-4">Return to the price exercise</a>
     </section>
     <section class="lab-card" aria-labelledby="expired-delete">
       <h2 id="expired-delete">5. The checkout still sells a deleted item</h2>
@@ -151,7 +151,7 @@ PASS: resuming stale state silently resurrects B</code></pre>
       </details>
       <p>In a running service, do not erase a serving cache in place. Rebuild separately from a trusted source, validate the exact keys and values at the same boundary, apply later changes and switch the state and next offsets together. This experiment stops its writer and uses one partition; it does not prove safe cutover during live writes.</p>
       <p>Read the official Kafka <a href="https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide">compaction guarantees</a> and <a href="https://kafka.apache.org/41/configuration/topic-configs/">delete retention setting</a>: a sufficiently slow reader can miss deletion markers. The setting is not an exact deletion deadline. The program deletes its topic on exit. Stop the disposable broker when done.</p>
-      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-7">Return to the deleted-product exercise</a>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-7">Return to the deleted-product exercise</a>
     </section>
     <section class="lab-card" aria-labelledby="live-rebuild">
       <h2 id="live-rebuild">6. Do not swap in yesterday's prices</h2>
@@ -221,7 +221,7 @@ PASS: snapshot and next offset moved together</code></pre>
       </details>
       <p>This experiment deliberately retains the whole short history, so a missing offset is an error. Real compacted logs can have gaps. It verifies an in-memory single-partition handover, not durable recovery after process death or uninterrupted network traffic. Under continuous updates, the replacement might never catch up: keep serving the existing copy and bound the retries, or coordinate a short handover between publishers. A shared multi-process store needs its own atomicity and writer-ownership rules.</p>
       <p>Sources: the <a href="https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide">Kafka log compaction guarantees</a> and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html">Java 21 AtomicReference documentation</a>. Stop the disposable broker when done.</p>
-      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-8">Return to the live rebuild exercise</a>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-8">Return to the live rebuild exercise</a>
     </section>
   </article>
 </main>

@@ -430,7 +430,7 @@ function build() {
   out.set(path.join(ROOT, 'labs/trip-receipts/index.html'), trips);
   const missing = require('./build-missing-trip')().replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-missing-trip.js. Edit the generator.');
   out.set(path.join(ROOT, 'labs/missing-trip/index.html'), missing);
-  return out;
+  return require('./canonical-links').normalizePages(out, SITE);
 }
 
 function main() {

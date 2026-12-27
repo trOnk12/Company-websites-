@@ -45,7 +45,7 @@ test('both 504s survive the hint, the saved diagram and re-opening a completed c
   });
   const done = () => page.evaluate(() => JSON.parse(localStorage.getItem('course:system-design:done')));
   await page.goto('/course/system-design/18-waiter-deadlines.html');
-  await page.locator('.pager a[href="19-map-deadline.html"]').click();
+  await page.locator('.pager a[href="19-map-deadline"]').click();
   const caps = page.locator('.stepper .caps > li');
   await caps.nth(0).locator('label.next').click();
   const question = caps.nth(1);

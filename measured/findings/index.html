@@ -53,31 +53,31 @@
         <p class="eyebrow">System design · HTTP and SQLite</p>
         <h3>Three different failures left the same two bookmarks out of a download.</h3>
         <p>Five bookmarks became three when the list changed, when the server counted an undelivered page and when the client saved its position before saving the rows. Only the last case needed a change to the client’s transaction.</p>
-        <p><a href="../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html">Find the missing bookmarks</a> · <a href="../../labs/sql/download-restart-output.txt">Read the HTTP recording</a></p>
+        <p><a href="../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks">Find the missing bookmarks</a> · <a href="../../labs/sql/download-restart-output.txt">Read the HTTP recording</a></p>
       </article>
       <article class="report-entry" id="receipt-evidence">
         <p class="eyebrow">AI workflows · Python MCP client</p>
         <h3>A well-formed result can belong to a different request.</h3>
         <p>Across six synthetic trips, one adapter gave three correct counts, two incorrect counts and one unknown. Checking the fields and the operation ID kept the three correct counts and rejected the two mistakes.</p>
-        <p><a href="../../learning/ai-agent-mcp-queue.html">Run the regression test without an AI account</a></p>
+        <p><a href="../../learning/ai-agent-mcp-queue">Run the regression test without an AI account</a></p>
       </article>
       <article class="report-entry" id="retry-evidence">
         <p class="eyebrow">Mobile systems · Playwright Trace CLI</p>
         <h3>The same retry key left one trip in one database and two in another.</h3>
         <p>All three local HTTP tests passed. Checking the saved trips caught two bugs. One server allowed a duplicate key. One client changed the key on its retry.</p>
-        <p><a href="../../learning/one-tap-two-trips.html">Inspect the evidence and rerun the tests</a></p>
+        <p><a href="../../learning/one-tap-two-trips">Inspect the evidence and rerun the tests</a></p>
       </article>
       <article class="report-entry" id="socket-activation">
         <p class="eyebrow">Linux · Socket activation</p>
         <h3>The worker exited. A second request still got an answer.</h3>
         <p>With <code>--accept</code>, the launcher kept the listener and started a new worker. The replacement could bind only after the launcher stopped. In the default run the worker held the listener itself. We checked both paths five times with systemd 257 on Linux.</p>
-        <p><a href="../../course/android/chapter-read-linux-resource-evidence.html#lesson-8">Trace descriptor 3 in each process</a></p>
+        <p><a href="../../course/android/chapter-read-linux-resource-evidence#lesson-8">Trace descriptor 3 in each process</a></p>
       </article>
       <article class="report-entry" id="late-cancellation">
         <p class="eyebrow">System design · HTTP and SQLite</p>
         <h3>Ada cancelled ticket 41. Her phone’s retry cancelled 42.</h3>
         <p>After a restart, matching the buyer and seat spared Ben’s new ticket but cancelled Ada’s when she bought the same seat again. Matching the original ticket number protected both buyers. We ran each rule under three controlled schedules.</p>
-        <p><a href="../../course/system-design/14-design-review.html#go-deeper-why-did-ada-lose-her-new-ticket">Repair the SQL</a> · <a href="../../labs/parking-design/#late-cancel">Reproduce both crashes</a></p>
+        <p><a href="../../course/system-design/14-design-review#go-deeper-why-did-ada-lose-her-new-ticket">Repair the SQL</a> · <a href="../../labs/parking-design/#late-cancel">Reproduce both crashes</a></p>
       </article>
       <article class="report-entry" id="two-confirmations">
         <p class="eyebrow">System design · SQLite lab</p>
@@ -126,14 +126,14 @@
         <h3>One closed descriptor can leave the port occupied.</h3>
         <p>Two descriptors in one process pointed to the same loopback listener. Closing either one still gave <code>EADDRINUSE</code>. After the last close, the old listener disappeared and a replacement received one byte at the same address.</p>
         <p><b>Do this:</b> Match the listener's socket inode to the process's descriptor links before deciding which handle needs to close.</p>
-        <p class="small"><a href="../../course/android/chapter-read-linux-resource-evidence.html#lesson-5">Linux resource evidence</a> · <a href="../../labs/linux-open-file/socket_owner.py">Python drill</a></p>
+        <p class="small"><a href="../../course/android/chapter-read-linux-resource-evidence#lesson-5">Linux resource evidence</a> · <a href="../../labs/linux-open-file/socket_owner.py">Python drill</a></p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">Linux · run here</p>
         <h3>A 400 ms job can be ready or asleep for half that time.</h3>
         <p>With a 200 ms CPU workload, sharing a logical CPU produced about 200 ms of ready-to-run wait. Moving the competing process to a separate CPU removed most of that wait. Adding a 200 ms sleep brought elapsed time back to roughly 400 ms with little ready-to-run wait.</p>
         <p><b>Do this:</b> Compare elapsed and CPU time, then sample the affected thread's scheduler wait to see how much of the gap it spent ready for a CPU.</p>
-        <p class="small"><a href="../../course/android/chapter-read-linux-resource-evidence.html#lesson-6">Linux resource evidence</a> · <a href="../../labs/linux-scheduling/runqueue.py">Python drill</a></p>
+        <p class="small"><a href="../../course/android/chapter-read-linux-resource-evidence#lesson-6">Linux resource evidence</a> · <a href="../../labs/linux-scheduling/runqueue.py">Python drill</a></p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">PostgreSQL · run here</p>
@@ -165,19 +165,19 @@
         <p class="eyebrow">PostgreSQL · run here</p>
         <h3>The same 20 bookmarks took 12,047 block accesses or four.</h3>
         <p>A time-first index scanned past 990,000 newer rows for other owners. An owner-first index went directly to the right owner and returned the same IDs in order. The global feed still used the time-first index.</p>
-        <p class="small"><a href="../../course/backend-ops/chapter-reading-production-evidence.html#lesson-4">Bookmark feed exercise</a></p>
+        <p class="small"><a href="../../course/backend-ops/chapter-reading-production-evidence#lesson-4">Bookmark feed exercise</a></p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">PostgreSQL · run here</p>
         <h3>A stopped query can leave its connection in a failed transaction.</h3>
         <p>PostgreSQL returned <code>57014</code> for the cancelled query. The next command got <code>25P02</code>. After rollback, the same database process answered a new request.</p>
-        <p class="small"><a href="../../course/system-design/18-waiter-deadlines.html#go-deeper-when-is-the-postgresql-connection-reusable">PostgreSQL cancellation exercise</a></p>
+        <p class="small"><a href="../../course/system-design/18-waiter-deadlines#go-deeper-when-is-the-postgresql-connection-reusable">PostgreSQL cancellation exercise</a></p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">Linux · run here</p>
         <h3>A helper process can keep its parent’s port occupied.</h3>
         <p>The helper’s descriptor still pointed to the old listener after the parent closed its copy. Starting the helper without that descriptor let a replacement bind and receive data while the helper stayed alive.</p>
-        <p class="small"><a href="../../course/android/chapter-read-linux-resource-evidence.html#lesson-7">Cross-process socket exercise</a></p>
+        <p class="small"><a href="../../course/android/chapter-read-linux-resource-evidence#lesson-7">Cross-process socket exercise</a></p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">Tokens · measured here</p>
@@ -198,21 +198,21 @@
         <h3>Adding a target can break code nobody touched.</h3>
         <p>A Linux-only call in nativeMain compiled while Linux was the only native target. After adding a Windows target, the same file failed in <code>compileNativeMainKotlinMetadata</code>, the shared source set's own compilation.</p>
         <p><b>Do this:</b> Read the task name: it names the source set that broke the rule. Move the call down to a source set whose targets all have the API.</p>
-        <p class="small">Source: <a href="../../course/kmp/18-who-can-see-what.html">KMP course, puzzle 18</a>, with the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_course/kmp/experiments/targets-and-deps">experiment</a></p>
+        <p class="small">Source: <a href="../../course/kmp/18-who-can-see-what">KMP course, puzzle 18</a>, with the <a href="https://github.com/trOnk12/Company-websites-/tree/main/_course/kmp/experiments/targets-and-deps">experiment</a></p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">Kotlin Multiplatform · run here</p>
         <h3>Ktor without an engine compiles everywhere and fails when the app runs.</h3>
         <p>With ktor-client-core in commonMain and no engine, every target compiled. Creating the client threw “Failed to find HTTP client engine implementation”.</p>
         <p><b>Do this:</b> Add one commonTest that creates a client: it runs on every target and fails on the one without an engine.</p>
-        <p class="small">Source: <a href="../../course/kmp/19-dependencies-per-source-set.html">KMP course, puzzle 19</a></p>
+        <p class="small">Source: <a href="../../course/kmp/19-dependencies-per-source-set">KMP course, puzzle 19</a></p>
       </article>
       <article class="report-entry">
         <p class="eyebrow">Kotlin Multiplatform · run here</p>
         <h3>A JVM-only library in commonMain fails only for the non-JVM targets.</h3>
         <p>With OkHttp in commonMain, the Kotlin plugin listed only linuxX64 as unresolved: the JVM target found OkHttp's jvm variant, and Gradle printed “No matching variant” for Linux.</p>
         <p><b>Do this:</b> Read the plugin's “Unresolved platforms” line first. Move the library to the source set of the platforms it supports.</p>
-        <p class="small">Source: <a href="../../course/kmp/21-one-line-every-target.html">KMP course, puzzle 21</a></p>
+        <p class="small">Source: <a href="../../course/kmp/21-one-line-every-target">KMP course, puzzle 21</a></p>
       </article>
     </div></section>
   </main>

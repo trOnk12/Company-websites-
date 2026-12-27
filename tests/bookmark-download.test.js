@@ -1,7 +1,7 @@
 'use strict';
 
 const {test, expect} = require('./fixtures');
-const chapter = '/course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html';
+const chapter = '/course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks';
 const part = (page, n) => page.locator(`section[aria-labelledby="lesson-${n}"]`);
 
 test('a changing list and a lost reply have separate, resumable predictions', async ({page}) => {

@@ -1,7 +1,7 @@
 'use strict';
 
 const { test, expect } = require('./fixtures');
-const lessonURL = '/course/security/chapter-keys-and-protected-data-on-a-phone.html#lesson-3';
+const lessonURL = '/course/security/chapter-keys-and-protected-data-on-a-phone#lesson-3';
 const lab = '/labs/tls-pinning/';
 
 test('TLS prediction distinguishes all eight cases and preserves existing checkpoint', async ({ page }) => {

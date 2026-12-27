@@ -29,7 +29,9 @@ const server = http.createServer((req, res) => {
   // Resolve to an absolute path and verify it stays inside ROOT
   // Directory URLs serve their index.html, as GitHub Pages does.
   const rel = safePath.replace(/^\//, '');
-  const filePath = path.resolve(ROOT, rel === '' || rel.endsWith('/') ? rel + 'index.html' : rel);
+  const page = rel === '' || rel.endsWith('/') ? rel + 'index.html' : rel;
+  const clean = /^(course|learning)\//.test(page) && !path.extname(page);
+  const filePath = path.resolve(ROOT, clean ? page + '.html' : page);
 
   // Prevent directory traversal
   if (!filePath.startsWith(ROOT + path.sep)) {

@@ -13,7 +13,7 @@ function loadExperiment() {
   document.querySelector('#question').textContent = item.question;
   variant.replaceChildren(...item.options.map((label, index) => new Option(label, index)));
   result.replaceChildren();
-  lesson.href = '../../course/' + document.querySelector('[data-lab-course]').dataset.labCourse + '/' + item.slug + '.html';
+  lesson.href = '../../course/' + document.querySelector('[data-lab-course]').dataset.labCourse + '/' + item.slug;
   lesson.textContent = 'Return to lesson · ' + item.title;
 }
 

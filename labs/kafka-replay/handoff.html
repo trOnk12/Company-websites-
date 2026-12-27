@@ -13,7 +13,7 @@
 <body>
   <main id="main">
     <article class="lab wrap narrow">
-      <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a><span aria-hidden="true">/</span><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-5">Kafka chapter</a></nav>
+      <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a><span aria-hidden="true">/</span><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-5">Kafka chapter</a></nav>
       <header class="lab-intro">
         <h1>What does a replacement Kafka consumer read?</h1>
         <p class="lede">A shipment receipt exists. The consumer process has stopped. Follow the offset stored at the broker and compare it with the receipts stored by the application.</p>
@@ -59,8 +59,8 @@ java -cp 'libs/*:.' Reassignment</code></pre>
 B received [E7@0, E8@1], stored effects [E7, E7, E8], final checkpoint 2</code></pre>
           <p>In this output, <code>E7@0</code> is event E7 at offset 0. A checkpoint is the offset saved for the group.</p>
         </details>
-        <p>The process exits while the broker and the local filesystem stay up. The file is the entire simulated receipt. The <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-3">SQL exercise</a> shows how to store the event ID and update a database total in the same transaction.</p>
-        <p class="small"><a href="https://kafka.apache.org/41/design/design/#message-delivery-semantics">Kafka delivery semantics</a> · <a href="https://kafka.apache.org/41/getting-started/quickstart/">Kafka quickstart</a> · <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-5">Back to the chapter</a></p>
+        <p>The process exits while the broker and the local filesystem stay up. The file is the entire simulated receipt. The <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-3">SQL exercise</a> shows how to store the event ID and update a database total in the same transaction.</p>
+        <p class="small"><a href="https://kafka.apache.org/41/design/design/#message-delivery-semantics">Kafka delivery semantics</a> · <a href="https://kafka.apache.org/41/getting-started/quickstart/">Kafka quickstart</a> · <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-5">Back to the chapter</a></p>
       </section>
       <section class="lab-card" id="active-peer" aria-labelledby="active-peer-heading">
         <h2 id="active-peer-heading">What if B is already working?</h2>
@@ -105,7 +105,7 @@ java -cp 'libs/*:.' ActivePeer</code></pre>
         <p><strong>Break the repair.</strong> In a copy of <code>shared_bill.py</code>, replace the line beginning <code>added =</code> with <code>added = 1</code>. Predict which assertion stops the next run. Restore the original and repeat.</p>
         <p>In the guarded run, B sees E7 again. Its receipt insert changes zero rows, but the mutant adds 3. The program fails at that record, before saving the next position.</p>
         <p>This controls the order of application writes to expose a process failure. It does not measure concurrent database write contention, broker failure or production network latency. See <a href="https://kafka.apache.org/41/design/design/#message-delivery-semantics">Kafka delivery semantics</a>, <a href="https://www.sqlite.org/lang_transaction.html">SQLite transactions</a> and <a href="https://www.sqlite.org/lang_upsert.html">SQLite conflict handling</a>.</p>
-        <p><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-6">Return to the shared bill exercise</a></p>
+        <p><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-6">Return to the shared bill exercise</a></p>
       </section>
     </article>
   </main>

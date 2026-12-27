@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 27 December 2026 · Canonical URLs and sitemap
+
+Course and Learning links use the extensionless URLs declared in the sitemap. Keep the .html files for existing bookmarks and leave Labs and Measured URL conventions intact. Run `npm run build:course` before `npm run build:learning` when adding course routes. Learning writes the sitemap. Run `python3 scripts/check-site.py` to catch stale links, unexpected noindex and canonical drift. The two Measured article source copies use Jekyll defaults in _config.yml. Check those on Pages because the Node test server does not render Markdown. Progress keys are unchanged.
+
 ## 26 December 2026 · Data structures
 
 The new course uses the stable ID structures. Start at [its review](_course/structures/REVIEW.md). The optional Kotlin answer field renders inside the existing reveal and in the vault. The vault also packages labs/structures-kotlin and the two traces per diagram. Rebuild the course after lab edits. The assignment requires Android and Room. Keep the distinction between an offline favourite and a confirmed parking right.

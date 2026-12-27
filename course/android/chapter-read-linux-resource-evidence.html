@@ -108,7 +108,7 @@
       <h3>Try it</h3><p>For each case, predict whether the measured job finishes within 300 ms and how much time it spends ready but waiting. A: both programs share a CPU. B: move only the competitor to a different CPU. C: keep the separate CPUs, then start the elapsed clock → sleep for 200 ms → run the same 200 ms CPU loop → stop the elapsed clock. Save the <a href="/labs/linux-scheduling/runqueue.py">Python drill</a> on Linux. In a terminal in the download folder, run <code>python3 runqueue.py</code>. You need Python 3 and two logical CPUs the program is allowed to use. Compare the output columns labeled elapsed, workload CPU and ready wait.</p>
       <details class="recall"><summary>Compare your answer</summary><p>A finishes in about 400 ms and spends about 200 ms ready but waiting for the CPU. B finishes near 200 ms, with little ready-to-run wait. C finishes near 400 ms again. Most of its extra time passes while it sleeps, so the ready-wait figure stays low. A and C miss the deadline for different reasons. Subtracting CPU time from elapsed time shows the gap in both cases. The Linux wait counter helps you explain it.</p>
 <p>If the script prints “Inconclusive on this host”, repeat on quieter Linux where both logical CPUs can run at once. Check any CPU quota, the group-wide time allowance covered earlier in this chapter. Linux can also run with wait measurement switched off. If A is slow but reports exactly zero ready wait, check that setting before interpreting the zero.</p>
-<p>What if the job has to finish a fixed number of additions instead of using a fixed amount of CPU time? Predict whether less waiting guarantees a faster result. <a href="https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-10">Examine six service requests</a>.</p></details>
+<p>What if the job has to finish a fixed number of additions instead of using a fixed amount of CPU time? Predict whether less waiting guarantees a faster result. <a href="https://pachulski.dev/course/android/chapter-read-linux-resource-evidence#lesson-10">Examine six service requests</a>.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-read-linux-resource-evidence:find-out-why-a-short-job-finishes-late"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://docs.kernel.org/scheduler/sched-stats.html#proc-pid-schedstat">Linux kernel · Scheduler statistics for a process</a></p>
     </section>
@@ -268,8 +268,8 @@ ORDER BY trial;">Repeat the stopwatch test</option>
 <p>The repeat saved 31.2, 51.7 and 0.5 ms. Picking only the second pair would suggest success. A promise to save at least 30 ms on every calculation still fails. With six pairs we cannot estimate how often a real service would meet that goal.</p>
 <p>Reject the last sample. Thread 9 was waiting for a reply. Linux counted its time separately from the work on thread 12. The <a href="/labs/linux-scheduling/service-wait.md">Linux exercise</a> checks both numbers before accepting a result. Replace the wrong measurement with one from the worker and repeat the same calculation.</p>
 <p>Exit 0 in the first run means that the measurement checks passed. The performance target still failed. The machine did not expose its group CPU limit. We cannot claim the limit stayed fixed or rule out an effect from other work.</p>
-<p>One more boundary matters. Can the client time out while the worker keeps running? <a href="https://pachulski.dev/course/system-design/19-map-deadline.html">Try a gateway and two map requests</a>.</p>
-<p>What if the programs started on different CPUs? <a href="https://pachulski.dev/course/android/chapter-read-linux-resource-evidence.html#lesson-11">Check the order of the measurements</a>.</p></details>
+<p>One more boundary matters. Can the client time out while the worker keeps running? <a href="https://pachulski.dev/course/system-design/19-map-deadline">Try a gateway and two map requests</a>.</p>
+<p>What if the programs started on different CPUs? <a href="https://pachulski.dev/course/android/chapter-read-linux-resource-evidence#lesson-11">Check the order of the measurements</a>.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-read-linux-resource-evidence:we-cut-the-wait-by-119-ms-did-the-work-finish-119-ms-sooner"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://docs.kernel.org/scheduler/sched-stats.html#proc-pid-schedstat">Linux kernel · Running time and time ready to run</a></p>
     </section>
@@ -376,7 +376,7 @@ FROM t ORDER BY id;">Lose the last label</option>
       <p class="small">Source · <a href="https://sqlite.org/lang_expr.html#the_case_expression">SQLite · How CASE chooses a result</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
-        <a class="button primary" href="final-project.html">Start the final project →</a></nav>
+        <a class="button primary" href="final-project">Start the final project →</a></nav>
     </article>
   </main>
   <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fcourse%2Fandroid%2Fchapter-read-linux-resource-evidence" alt="" width="1" height="1"></noscript>

@@ -12,7 +12,7 @@ test('catalog opens the live course and links to the starter pack', async ({ pag
   await expect(page).toHaveURL(new RegExp(root + '$'));
   await expect(page.getByRole('link', { name: /starter code and tests/ })).toHaveAttribute('href', meta.lab);
   await page.locator('[data-resume="structures"]').click();
-  await expect(page).toHaveURL(new RegExp(Object.keys(predictions)[0] + '.html$'));
+  await expect(page).toHaveURL(new RegExp(Object.keys(predictions)[0] + '$'));
 });
 
 for (const [slug, prediction] of Object.entries(predictions)) {

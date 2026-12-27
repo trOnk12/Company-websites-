@@ -525,7 +525,7 @@
     go.setAttribute('aria-label', `${go.textContent}: ${card.querySelector('h3').textContent}`);
     go.hidden = false;
     if (practice.resume) go.href = `${course}/${practice.resume.href}`;
-    else if (next !== -1) go.href = `${course}/${puzzles[next]}.html`;
+    else if (next !== -1) go.href = `${course}/${puzzles[next]}`;
   }
 
   // ── Overview: show progress and expand the module that contains the next puzzle ──
@@ -683,7 +683,7 @@
     const ol = document.querySelector('.me-next'); ol.textContent = '';
     for (const { c, p, why } of next.slice(0, 4)) {
       const li = el('li', 'me-suggestion');
-      li.append(link(`${c.id}/${p.href || p.slug + '.html'}`, p.title), el('span', 'small me-course-name', ` · ${c.title}`), el('p', 'small', why));
+      li.append(link(`${c.id}/${p.href || p.slug}`, p.title), el('span', 'small me-course-name', ` · ${c.title}`), el('p', 'small', why));
       ol.append(li);
     }
 
@@ -691,7 +691,7 @@
     const weak = document.querySelector('.me-weak'); let any = false;
     for (const c of courses) for (const m of store.missed(c.id)) {
       const p = c.puzzles[m.n]; if (!p) continue; any = true;
-      const li = el('li'); li.append(link(`${c.id}/${p.slug}.html`, m.q), el('span', 'small', ` · ${p.title}`)); weak.append(li);
+      const li = el('li'); li.append(link(`${c.id}/${p.slug}`, m.q), el('span', 'small', ` · ${p.title}`)); weak.append(li);
     }
     if (!any) weak.append(el('li', 'small', 'Nothing yet: wrong answers you give in a quiz show up here.'));
 
