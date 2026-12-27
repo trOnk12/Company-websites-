@@ -76,7 +76,7 @@ public final class LiveRebuild {
         }
     }
 
-    static void run(TopicPartition p, String latePrice, boolean unsafeSwitch) throws Exception {
+    static void run(TopicPartition p, String latePrice, boolean unsafeSwitch, boolean unsafeWriter) throws Exception {
         var worker = Executors.newSingleThreadExecutor();
         try (var out = new KafkaProducer<>(CONFIG,new StringSerializer(),new StringSerializer());
              var rebuild = consumer(p)) {
@@ -149,6 +149,39 @@ public final class LiveRebuild {
             expect(serving.get(),9,Map.of("A",latePrice));
             expect(candidate,8,Map.of("A",latePrice,"D","8"));
             System.out.println("After cutover " + serving.get());
+
+            // Reverse the race: an active writer prepares offset 9 against the
+            // old reference, then waits while a replacement reaches offset 11.
+            put(out,p,9,"B","4");
+            View prior = serving.get();
+            var prepared = new CountDownLatch(1);
+            var publish = new CountDownLatch(1);
+            var lateWriter = worker.submit(() -> {
+                try (var active = consumer(p)) {
+                    View update = read(active,p,prior,10);
+                    expect(update,10,Map.of("A",latePrice,"B","4"));
+                    prepared.countDown();
+                    require(publish.await(20,TimeUnit.SECONDS),"Writer did not get release");
+                    boolean accepted;
+                    if (unsafeWriter) { serving.set(update); accepted = true; }
+                    else accepted = serving.compareAndSet(prior,update);
+                    require(!accepted,"Stale active writer accepted: " + serving.get());
+                    // The new view already includes offset 9. Do not rewind it.
+                    advance(active,p,serving,10);
+                    return null;
+                }
+            });
+            try {
+                require(prepared.await(20,TimeUnit.SECONDS),"Writer did not prepare offset 9");
+                put(out,p,10,"A","23");
+                View newer = read(rebuild,p,prior,11);
+                expect(newer,11,Map.of("A","23","B","4"));
+                require(serving.compareAndSet(prior,newer),"Newer replacement not installed");
+                System.out.println("Reverse race: active writer prepared next 10; replacement installed " + serving.get());
+            } finally { publish.countDown(); }
+            lateWriter.get(30,TimeUnit.SECONDS);
+            expect(serving.get(),11,Map.of("A","23","B","4"));
+            System.out.println("Stale active publication rejected; current view " + serving.get());
             System.out.println("PASS: snapshot and next offset moved together");
         } finally {
             worker.shutdownNow();
@@ -158,8 +191,8 @@ public final class LiveRebuild {
 
     public static void main(String[] args) throws Exception {
         if (args.length > 3 || (args.length >= 1 && !args[0].matches("[0-9]+"))
-            || (args.length == 3 && !args[2].equals("--unsafe-switch")))
-            throw new IllegalArgumentException("Usage: LiveRebuild [late-price] [local-port] [--unsafe-switch]");
+            || (args.length == 3 && !Set.of("--unsafe-switch","--unsafe-writer").contains(args[2])))
+            throw new IllegalArgumentException("Usage: LiveRebuild [late-price] [local-port] [--unsafe-switch|--unsafe-writer]");
         String price = args.length == 0 ? "19" : args[0];
         if (args.length >= 2) CONFIG.put("bootstrap.servers","127.0.0.1:"+Integer.parseInt(args[1]));
         String topic = "course-live-rebuild-" + UUID.randomUUID();
@@ -168,7 +201,7 @@ public final class LiveRebuild {
             var spec = new NewTopic(topic,1,(short)1).configs(Map.of(
                 "cleanup.policy","compact","min.compaction.lag.ms","600000","delete.retention.ms","600000"));
             admin.createTopics(List.of(spec)).all().get(30,TimeUnit.SECONDS);
-            try { run(new TopicPartition(topic,0),price,args.length == 3); }
+            try { run(new TopicPartition(topic,0),price,args.length == 3 && args[2].equals("--unsafe-switch"),args.length == 3 && args[2].equals("--unsafe-writer")); }
             finally { admin.deleteTopics(List.of(topic)).all().get(30,TimeUnit.SECONDS); }
         }
     }

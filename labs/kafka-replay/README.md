@@ -235,6 +235,7 @@ javac -proc:none -cp 'libs/*' LiveRebuild.java
 java -cp 'libs/*:.' LiveRebuild
 java -cp 'libs/*:.' LiveRebuild 21
 java -cp 'libs/*:.' LiveRebuild 19 9092 --unsafe-switch
+java -cp 'libs/*:.' LiveRebuild 19 9092 --unsafe-writer
 ```
 
 The program creates and removes its unique temporary topic. It pauses a
@@ -277,6 +278,34 @@ this Java object.
 - [Java 21 AtomicReference](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html).
 - Martin Kleppmann, *Designing Data-Intensive Applications*, first edition,
   chapter 11, stream processing.
+
+### Reverse race
+
+At next 9 the installed view has A=19. The active reader fetches B=4 at
+offset 9 and prepares a view with next 10, A=19 and B=4, but a latch holds
+that publication. The replacement reads the same record plus A=23 at
+offset 10 and installs next 11, A=23 and B=4. Release the active writer.
+Predict what it will publish if it uses an unconditional set and if it
+compares against the exact reference from next 9.
+
+The unguarded writer overwrites the newer view with next 10 and A=19.
+The guarded writer cannot replace it, because the reference no longer
+matches. The current view already includes its offset 9, so the active
+reader discards that pending publication. If it had a higher end to reach,
+it would read from the newly installed view and try again. A request
+holding a previous immutable view may finish against that view; it must
+not publish that view as new state.
+
+Repeat with 21 as the late price. The guarded next 11 remains A=23, B=4;
+a stale next 10 would have A=21, B=4. The latches force the two schedules
+without relying on sleep timing. This is still one JVM with a fixed
+history and a disposable broker; disk persistence and concurrent broker
+failure are separate tests.
+
+[Captured run on 27 December](live-rebuild-reverse-output.txt): both late
+prices (19, 21) passed, the unsafe writer failed with next 10 and A=19,
+and the earlier unsafe switch still failed with next 7. All temporary
+topics were removed.
 
 Now [stop the writer between the position and price saves](checkpoint.md). Then [restart against a live two-partition broker](durable-restart.md) and check which offsets the new process actually applies.
 Reopen the SQLite file and predict why two of six runs reach position 9 with the wrong prices.

@@ -117,7 +117,7 @@ test('a delayed claim cannot steal ownership after a replacement crashes', async
     await expect(sql.getByRole('cell')).toHaveText(rows,{timeout:16000});
   }
   await section.getByText('Compare your answer',{exact:true}).click();
-  await expect(section.getByRole('link',{name:'real group recovery lab'})).toHaveAttribute('href','/labs/kafka-replay/claim-recovery.md');
+  await expect(section.getByRole('link',{name:'real group recovery lab'})).toHaveAttribute('href','/labs/kafka-replay/handoff.html#claim-recovery');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await section.getByRole('checkbox').check();
   await page.reload();

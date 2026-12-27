@@ -237,6 +237,43 @@ PASS: snapshot and next offset moved together</code></pre>
       <p>Sources: the <a href="https://kafka.apache.org/41/design/design/#what-guarantees-does-log-compaction-provide">Kafka log compaction guarantees</a> and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html">Java 21 AtomicReference documentation</a>. Stop the disposable broker when done.</p>
       <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-8">Return to the live rebuild exercise</a>
     </section>
+    <section class="lab-card" aria-labelledby="partition-scope">
+      <h2 id="partition-scope">Which partition keeps the latest price?</h2>
+      <p>The shop changes C from 9 to 11. Replay into an empty map. A key replaces its previous value. W and Q are control items: their old values must disappear before we conclude that the cleaner has worked in both partitions.</p>
+      <pre><code>Correct routing
+P0: C=9, C=11, W=1, W=2
+P1: Q=1, Q=2
+
+Split routing
+P0: C=9, W=1, W=2
+P1: C=11, Q=1, Q=2</code></pre>
+      <p>After compaction, predict C when reading P0 then P1, and when reading P1 then P0. Keep the order within each partition. Change 11 to 12 and predict again.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Inspect the partition-local result</summary>
+        <p>Correct routing leaves one C=11, so both orders produce 11. Split routing keeps C=9 in P0 and C=11 in P1. The cleaner only compares keys within one partition; the final assignments produce 11 and 9 respectively. In both runs W=1 and Q=1 disappeared on the actual broker. With 12 the corresponding outcomes are 12/12 and 12/9.</p>
+      </details>
+      <p>Use the disposable broker from step 3. Save <a href="partition_scope.py" download>partition_scope.py</a>, <a href="durable_restart.py" download>durable_restart.py</a>, and <a href="group_resume.py" download>group_resume.py</a> together. See the <a href="partition-scope.md">complete setup and explanation</a> and <a href="partition-scope-output.txt">actual captured records</a>. Run with Python 3.11+ and confluent-kafka 2.12.2:</p>
+      <pre><code>python3 partition_scope.py
+python3 partition_scope.py --split-key
+python3 partition_scope.py --new-price 12
+python3 partition_scope.py --split-key --new-price 12</code></pre>
+      <p>The two split-key runs fail intentionally. The program waits for the real cleaner and checks exact offsets and values. The test pauses writes; it does not demonstrate global ordering or a live partition migration.</p>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-4">Return to compaction predictions</a>
+    </section>
+    <section class="lab-card" aria-labelledby="reverse-race">
+      <h2 id="reverse-race">When the old active writer arrives last</h2>
+      <p>After the earlier safe switch, the view has next 9 and A=19. The active reader fetches B=4 at offset 9, prepares next 10, and waits. The replacement reads offsets 9 and 10 (A=23), then installs next 11. Both views contain B=4.</p>
+      <pre><code>Active holds: 10 {A=19, B=4}
+Serving now:  11 {A=23, B=4}</code></pre>
+      <p>Predict the final view when the active reader uses an unconditional set and when it compares against the exact object at next 9. Would the repaired result change if the original A price had been 21?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Inspect the reverse race result</summary>
+        <p>An unconditional set restores 10 {A=19, B=4}. The guarded comparison fails because the current object is at 11 rather than the old object at 9. The requested end 10 is already covered, so the active reader discards the prepared update. If it needs a later end, it must recompute from the new view. Both guarded runs end at 11 {A=23, B=4}.</p>
+      </details>
+      <p>Use the Java setup above. Run <code>LiveRebuild 19 9092 --unsafe-writer</code> with the same classpath. The deliberate failure is <code>Stale active writer accepted: 10 {A=19, B=4}</code>. Run again without the switch.</p>
+      <p><a href="live-rebuild-reverse-output.txt">Recorded trace</a> · <a href="LiveRebuild.java" download>Java code</a> · <a href="README.md#reverse-race">Setup and limitation</a></p>
+      <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-8">Return to live rebuild predictions</a>
+    </section>
   </article>
   <p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p>
 </main>

@@ -120,7 +120,11 @@ const labs = [
   lab('kafka-replay/handoff.html', 'What does a replacement Kafka consumer read?', 'Stop a consumer before or after it saves its offset, then inspect the next delivery.',
     ['Kafka', 'replay', 'handoff', 'offset'], [kafka + '#lesson-5']),
   lab('kafka-replay/rebuild.html', 'Which price did we show at noon?', 'Rebuild a price list from Kafka and catch a wrong price that passes a row count.',
-    ['Kafka', 'replay', 'partitions', 'offset'], [kafka + '#lesson-4']),
+    ['Kafka', 'replay', 'partitions', 'offset', 'cache', 'compare-and-set'], [kafka + '#lesson-4', kafka + '#lesson-8']),
+  lab('kafka-replay/rebuild.html#partition-scope', 'Which partition keeps the latest price?', 'Run actual compaction in two partitions and show why splitting one product key makes the replay order matter.',
+    ['Kafka', 'compaction', 'partition routing', 'tombstone'], [kafka + '#lesson-4', kafka + '#lesson-7']),
+  lab('kafka-replay/handoff.html#claim-recovery', 'Can a delayed claim steal a recovered partition?', 'Stop an assigned consumer around a SQLite ownership commit and check the delayed claim against the reopened epoch.',
+    ['Kafka', 'consumer group', 'SQLite', 'fencing', 'crash recovery'], [kafka + '#lesson-13']),
 ];
 
 function relatedTo(route) {

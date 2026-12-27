@@ -120,6 +120,21 @@ java -cp 'libs/*:.' ActivePeer</code></pre>
         <p>This controls the order of application writes to expose a process failure. It does not measure concurrent database write contention, broker failure or production network latency. See <a href="https://kafka.apache.org/41/design/design/#message-delivery-semantics">Kafka delivery semantics</a>, <a href="https://www.sqlite.org/lang_transaction.html">SQLite transactions</a> and <a href="https://www.sqlite.org/lang_upsert.html">SQLite conflict handling</a>.</p>
         <p><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-6">Return to the shared bill exercise</a></p>
       </section>
+      <section class="lab-card" aria-labelledby="claim-recovery">
+        <h2 id="claim-recovery">Can a delayed claim steal a recovered partition?</h2>
+        <p>The checkout should show X=21. Worker A left the Kafka group with an unsaved offset 1 and a delayed copy of its original claim (expected epoch 0). B obtains an assignment and exits before or after committing its ownership change. C takes over and waits while A retries. The claim updates ownership only; the price and next offset must still be written by a valid owner.</p>
+        <pre><code>Checkpoint (owner, epoch, next, price)
+Before B: (A, 1, 1, 17)
+B tries:  (B, 2, 1, 17)
+Delayed A claim expects epoch 0</code></pre>
+        <p>Predict C's token and the final row after B exits on each side of the commit. What happens if A's delayed claim ignores the expected epoch even though price writes still check their token?</p>
+        <details data-ui="disclosure" data-variant="plain">
+          <summary>Compare the four recovered rows</summary>
+          <p>Before B commits: safe (C, 2, 3, 21), unsafe (A, 3, 2, 19). After B commits: safe (C, 3, 3, 21), unsafe (A, 4, 2, 19). The old token is rejected in all cases. Removing the claim check issues A a new token, which makes the legitimate C unable to save offset 2.</p>
+        </details>
+        <p>The <a href="claim-recovery.md">complete local setup</a> explains how to reproduce all four conditions. The <a href="claim_recovery.py" download>Python program</a> checks real Kafka assignments, an actual SQLite writer conflict, and reopened write histories. Compare the <a href="claim-recovery-output.txt">captured native runs</a>. The expected-epoch rule rejects a delayed duplicate; it does not authenticate a claim issuer.</p>
+        <p><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-13">Return to claim recovery predictions</a></p>
+      </section>
     </article>
     <p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p>
 </main>

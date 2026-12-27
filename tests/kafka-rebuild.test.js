@@ -196,3 +196,47 @@ test('live rebuild prediction works without JavaScript at 320px', async ({ brows
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   } finally { await page.close(); }
 });
+
+test('partition routing and reverse publication have concrete repair predictions and native evidence', async ({page}) => {
+  await page.goto(chapter);
+  const scope = page.locator('section[aria-labelledby="lesson-4"]');
+  await expect(scope.getByText(/cleaner works on one partition at a time/)).toBeVisible();
+  await scope.getByText('Check your reasoning', {exact:true}).click();
+  await expect(scope.getByText(/p0 then p1 gives C=12, p1 then p0 gives C=9/)).toBeVisible();
+  const link = scope.getByRole('link',{name:'partition-local compaction lab'});
+  expect(await link.getAttribute('href')).toContain('/labs/kafka-replay/rebuild.html#partition-scope');
+  const route = '/labs/kafka-replay/';
+  const response = await page.request.get(route+'partition-scope-output.txt');
+  expect(response.ok()).toBeTruthy();
+  expect(await response.text()).toContain('expected [12, 12], got [12, 9]');
+  const tombstone = page.locator('section[aria-labelledby="lesson-7"]');
+  await expect(tombstone.getByText(/cannot make the cleaner delete a B=4 record/)).toBeVisible();
+  const reverse = page.locator('section[aria-labelledby="lesson-8"]');
+  await reverse.getByText('Check your reasoning', {exact:true}).click();
+  await expect(reverse.getByText(/both guarded publishers preserve A=23, B=4 at next 11/)).toBeVisible();
+  expect(await reverse.getByRole('link',{name:'reverse-writer experiment'}).getAttribute('href')).toContain('rebuild.html#reverse-race');
+  const program = await page.request.get(route+'LiveRebuild.java');
+  expect(program.ok()).toBeTruthy();
+  expect(await program.text()).toContain('serving.compareAndSet(prior,update)');
+  await expect(page.locator('section[aria-labelledby="lesson-13"]').getByText(/inside one SQLite write transaction/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+});
+
+test('native Kafka guides open at their prediction on a narrow phone without JavaScript', async ({browser, baseURL}) => {
+  const page = await browser.newPage({baseURL, javaScriptEnabled:false, viewport:{width:320,height:640}});
+  try {
+    for (const [url,section,summary,answer,back] of [
+      ['rebuild.html#partition-scope','partition-scope','Inspect the partition-local result','12/12 and 12/9','#lesson-4'],
+      ['rebuild.html#reverse-race','reverse-race','Inspect the reverse race result','Both guarded runs end at 11','#lesson-8'],
+      ['handoff.html#claim-recovery','claim-recovery','Compare the four recovered rows','unsafe (A, 4, 2, 19)','#lesson-13'],
+    ]) {
+      await page.goto('/labs/kafka-replay/'+url);
+      const guide = page.locator('section[aria-labelledby="'+section+'"]');
+      await expect(guide.getByRole('heading',{level:2})).toBeVisible();
+      await guide.getByText(summary,{exact:true}).click();
+      await expect(guide.getByText(answer,{exact:false})).toBeVisible();
+      expect(await guide.getByRole('link').last().getAttribute('href')).toContain(back);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    }
+  } finally { await page.close(); }
+});
