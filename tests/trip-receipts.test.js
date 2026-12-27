@@ -60,9 +60,9 @@ test('accept the Tuesday result for Tuesday, reject it for Monday and distinguis
     await page.getByRole('button',{name:expected?'Use the count':'Check again',exact:true}).click();
     await expect(page.locator('#answer')).toHaveAttribute('data-variant','success');
     const sent = day==='Saturday' ? 'Lookup failed' : day+' · '+(day==='Thursday' ? '0 entries' : result);
-    await expect(page.locator('#received')).toHaveText('Original assistant received · '+sent);
+    await expect(page.locator('#received')).toHaveText(sent);
     const actual = {Monday:'2 entries', Thursday:'1 entry', Saturday:'0 entries'}[day] ?? result;
-    await expect(page.locator('#actual')).toHaveText('Independent check · '+day+' · '+actual);
+    await expect(page.locator('#actual')).toHaveText(day+' · '+actual);
     if(day==='Saturday') {
       await expect(page.locator('#answer')).toContainText('failed');
       await expect(page.locator('#actual')).toContainText('0 entries');
@@ -76,6 +76,45 @@ test('accept the Tuesday result for Tuesday, reject it for Monday and distinguis
   await expect(page.locator('#answer')).toHaveAttribute('data-variant','error');
   await page.locator('.article-link a').click();
   await expect(page).toHaveURL(/ai-agent-mcp-queue$/);
+});
+
+test('a phone reader can match the six raw replies to what each client passed on', async ({page})=>{
+  const {typed,groundTruth}=require('../_learning/experiments/queue-mcp/observed.json');
+  const ids=['ash','elm','cedar','beech','oak','yew'];
+  const names={ash:'Tuesday',elm:'Wednesday',cedar:'Monday',beech:'Thursday',oak:'Friday',yew:'Saturday'};
+  const show = data => data ? names[data.op]+' · '+data.count+(data.count===1?' entry':' entries') : 'Count unknown';
+  await page.setViewportSize({width:360,height:720});
+  await page.goto(lab+'?utm_source=facebook&utm_campaign=trips-fb1&analytics=off');
+  await page.evaluate(()=>document.fonts.ready);
+  const shortcut=page.locator('.trip-shortcut a');
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await shortcut.click();
+  await expect(page.locator('#practice')).toContainText('trip ID');
+  for(const id of ids){
+    const c=typed.calls.find(x=>x.name==='receipt_count' && x.args.op===id);
+    await expect(page.locator('#asked-id')).toHaveText(id);
+    await expect(page.locator('#returned-id')).toHaveText(c.structuredContent?.op || '');
+    await expect(page.locator('#step')).toBeHidden();
+    await page.locator('.options button').first().press('Enter');
+    await expect(page.locator('#received')).toHaveText(c.unchecked.isError?'Lookup failed':show(c.unchecked.data));
+    await expect(page.locator('#checked')).toHaveText(show(c.verified.data));
+    await expect(page.locator('#actual')).toHaveText(show({op:id, count:groundTruth[id]}));
+    await expect(page.locator('#answer')).toHaveAttribute('data-variant',c.verified.isError?'error':'success');
+    if(id==='cedar') {
+      await expect(page.locator('#answer')).toContainText(/ash.*cedar/);
+      await expect(page.locator('#answer')).toContainText('1');
+      await page.keyboard.press('Tab');
+      const next = page.locator('#advance button');
+      await expect(next).toBeFocused();
+      await expect(next).toHaveAccessibleDescription(/Old app sent.*Monday · 1 entry.*After checks.*Count unknown.*In the log.*Monday · 2 entries/);
+    }
+    await page.locator('#advance button').press('Enter');
+  }
+  await expect(page.locator('#result')).toHaveText('3 of 6 correct');
+  await page.locator('#follow a[href*="still-green"]').click();
+  await expect(page).toHaveURL(/still-green\/\?analytics=off#trip$/);
+  await expect(page.locator('#sg-receipt')).toBeVisible();
+  await expect(page.locator('#sg-proof')).toBeHidden();
 });
 
 test('a later write changes only the log until the answer is refreshed', async ({page})=>{

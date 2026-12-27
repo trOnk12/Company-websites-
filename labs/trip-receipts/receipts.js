@@ -4,6 +4,9 @@
   const trips = JSON.parse(get('play').dataset.cases);
   const choices = [...document.querySelectorAll('.options button')];
   const next = get('advance').querySelector('button');
+  // Earlier copies of the page have only the original two result lines.
+  const comparison = get('trip-comparison');
+  if (comparison) next.setAttribute('aria-describedby', comparison.id);
   const restart = get('again').querySelector('button');
   const save = get('change').querySelector('button');
   const track = [...document.querySelectorAll('.track i')];
@@ -36,17 +39,19 @@
   document.querySelectorAll('.article-link a, .sources a:not(#quiet)').forEach(link => link.addEventListener('click', () =>
     count(link.hostname === 'github.com' ? 'source' : 'article')));
   document.querySelector('a[download]').addEventListener('click', () => count('python'));
-  const follow = get('follow').querySelectorAll('a');
+  const nextLab = get('follow').querySelector('a[href^="../missing-trip/"]');
+  const game = get('follow').querySelector('a[href^="../still-green/"]');
   if (params.get('analytics') === 'off') {
     document.querySelectorAll('.trace-story a[href^="../../learning"], .article-link a, .sources a[href^="../../learning"], #follow a[href^="../../learning"]').forEach(link=>{
       const target = new URL(link.href);
       target.searchParams.set('analytics','off');
       link.href=target.href;
     });
-    follow[1].href = '../missing-trip/?analytics=off';
+    nextLab.href = '../missing-trip/?analytics=off';
+    if (game) game.search = '?analytics=off';
   }
-  follow[1].addEventListener('click',()=>count('next'));
-  follow[2].addEventListener('click',()=>count('retry-article'));
+  nextLab.addEventListener('click',()=>count('next'));
+  get('follow').querySelector('a[href*="one-tap-two-trips"]').addEventListener('click',()=>count('retry-article'));
   let n = 0, right = 0, locked = false;
   const missed = [];
   const label = count => count === null ? 'Check again' : 'Use the count';
@@ -55,12 +60,16 @@
     const lookup = d.error ? null : trips.find(t=>t.id===d.reply.op);
     get('round').textContent = 'Trip ' + (n+1) + ' of ' + trips.length;
     get('asked').textContent = d.name;
+    if (comparison) {
+      get('asked-id').textContent = d.id;
+      get('returned-id').textContent = lookup ? lookup.id : '';
+    }
     get('returned').textContent = d.error ? 'Failed' : lookup.name;
     get('copies').textContent = d.error ? 'No answer' : d.reply.count == null ? 'Count missing' :
       d.reply.count+(d.reply.count===1?' entry':' entries');
     const question = get('question');
     question.textContent = 'Is this enough to report a count for '+d.name+'?';
-    question.setAttribute('aria-label',get('round').textContent+'. Asked about '+d.name+'. Search result, '+get('returned').textContent+', '+get('copies').textContent+'. '+question.textContent);
+    question.setAttribute('aria-label',get('round').textContent+'. Asked about '+d.name+', ID '+d.id+'. Search result, '+(lookup ? lookup.name+', ID '+lookup.id : 'Failed')+', '+get('copies').textContent+'. '+question.textContent);
     get('score').textContent = n ? right + ' of ' + n + ' correct' : '';
     track.forEach((v,i)=>{v.className = i<n ? 'done' : i===n ? 'now' : ''});
     get('answer').textContent = '';
@@ -72,12 +81,12 @@
     if(move) question.focus({preventScroll:true});
   }
   const reasons = {
-    ash:'Tuesday matches. The same answer would be wrong if you had asked about Monday.',
-    elm:'The search for Wednesday succeeded and found zero entries. Zero is a valid count.',
-    cedar:'The result is for Tuesday. It tells you nothing about Monday. Check Monday’s record separately.',
-    beech:'The trip matches, but the count is blank. Treating a blank as zero would hide a trip.',
-    oak:'The day matches and the answer gives a number. Flag the two entries for review before submitting expenses.',
-    yew:'The search failed. Only a separate check of the log revealed that Saturday had zero entries.'
+    ash:'Both IDs say ash. The tool counted one entry for the trip you asked about.',
+    elm:'The tool searched for elm and found no entries. It returned 0, so you know it finished counting.',
+    cedar:'I made the tool count ash instead of cedar in this test. The old app kept the 1 but replaced ash with cedar from the question. The AI never saw the mismatch.',
+    beech:'The test tool left out the count. The old app filled in 0, hiding a real trip. The checked app leaves the count unknown.',
+    oak:'The tool found two entries for oak. The count is reliable here. Check why one drive appears twice before submitting expenses.',
+    yew:'The search failed before it could count. Only a separate check of the log revealed that Saturday had zero entries.'
   };
   function preference() {
     try {
@@ -108,9 +117,11 @@
     msg.dataset.variant=ok ? 'success':'error';
     msg.textContent=(ok?'Correct. ':'The correct choice was “'+expected+'”. ')+reasons[d.id];
     const entries = v => v + (v === 1 ? ' entry' : ' entries');
-    get('received').textContent = 'Original assistant received · ' +
-      (d.before===null ? 'Lookup failed' : d.name+' · '+entries(d.before));
-    get('actual').textContent='Independent check · '+d.name+' · '+d.rows+(d.rows===1?' entry':' entries');
+    const report = count => d.name+' · '+entries(count);
+    get('received').textContent = (comparison ? '' : 'Old app sent · ') +
+      (d.before===null ? 'Lookup failed' : report(d.before));
+    if (comparison) get('checked').textContent = d.after===null ? 'Count unknown' : report(d.after);
+    get('actual').textContent = (comparison ? '' : 'In the log · ') + report(d.rows);
     get('score').textContent=right+' of '+(n+1)+' correct';
     next.textContent = n===trips.length-1 ? 'See results →':'Next trip →';
     get('step').hidden=false;

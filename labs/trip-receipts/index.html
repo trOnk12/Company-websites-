@@ -26,9 +26,9 @@
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css?v=nav-1">
   <link rel="stylesheet" href="story.css?v=4">
-  <link rel="stylesheet" href="tickets.css?v=4">
+  <link rel="stylesheet" href="tickets.css?v=5">
   <link rel="stylesheet" href="lookup.css?v=7">
-  <script src="receipts.js?v=5" defer></script>
+  <script src="receipts.js?v=6" defer></script>
   <script src="../../labs/trip-receipts/cache.js?v=7" defer></script>
   <script src="/menu.js" defer></script>
 </head>
@@ -55,7 +55,7 @@
       <div class="trip-intro">
         <p class="trip-kind">Fictional dialogue · Python experiment</p>
         <h1>Why did the AI miss a duplicate?</h1>
-        <p>You drove 7 km once on Monday. The report lists it twice. You’d checked Tuesday first. The app saved Tuesday’s count under your account and used it again for Monday without counting.</p>
+        <p>You drove 7 km once. Your expense report shows 14 km. You ask the assistant to check.</p>
       </div>
       <figure class="mileage">
         <figcaption>Monday’s mileage report</figcaption>
@@ -67,14 +67,14 @@
         <p class="ask"><b>You</b> “Is Monday’s trip listed twice?”</p>
         <p class="says"><b>AI assistant</b> “I found one entry for Monday.”</p>
       </figure>
-      <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#practice">Try six examples ↓</a></div>
+      <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#practice">Check six replies ↓</a></div>
     </header>
     <section class="trace-story" aria-labelledby="origin">
-      <h2 id="origin">How could the app mix up two days?</h2>
-      <p>Tuesday’s trip appears once. The app keeps that count so it can answer faster if you ask again. But it only checks “Is this the same driver?” You’re the same driver on both days, so Monday’s question gets Tuesday’s answer.</p>
-      <p>The report counts the actual rows. The assistant sees only the answer the app gives it. That’s how you can see two entries while the assistant reports one.</p>
+      <h2 id="origin">Where did “one” come from?</h2>
+      <p>You checked Tuesday’s trip (<code>ash</code>) first. The app counted one entry and saved the answer under your account to avoid counting again.</p>
+      <p>Next you asked about Monday (<code>cedar</code>). Same account? Yes. The app reused the saved 1 without reading Monday’s two entries. It put Monday’s name on that 1. <b>The assistant never saw Tuesday’s name or the report.</b></p>
       <h3 id="try">Try saving one answer per trip</h3>
-      <p>Tuesday has one entry. Monday has two. Check Tuesday, then Monday. Change how the app saves the first count.</p>
+      <p>Keep the questions in the same order. Change just how the app stores the first answer.</p>
       <div class="lookup-proof">
     <div role="status" aria-atomic="true"><div data-saving="shared">
       <b>One answer per account</b>
@@ -87,8 +87,8 @@
     </div></div>
     <div hidden><button type="button" class="button primary" data-ui="action" data-variant="primary">Save one answer per trip</button></div>
   </div>
-      <h3>Follow the two trip numbers</h3>
-      <p>In this example, the signed-in driver has number <b>7</b>. Selecting a drive gives the app its unique trip ID. Tuesday’s is <code>ash</code> and Monday’s is <code>cedar</code>.</p>
+      <h3>Follow the two trip IDs</h3>
+      <p>The app knows your account number, <b>7</b>, from sign-in. It gets the trip ID from the drive you select.</p>
       <ol class="walk">
         <li><b>Tuesday.</b> The app has no answer saved for driver 7. It counts one row for trip <code>ash</code> and saves that result under 7.<span class="trace-value">Saved for driver 7 → ash · 1 entry</span></li>
         <li><b>Monday.</b> The app asks for <code>cedar</code>. It finds a saved count for 7, so the code that counts Monday’s rows never runs.<span class="trace-value">Asked for cedar → found ash · 1 entry</span></li>
@@ -278,21 +278,20 @@
       <h3>Who can still catch the mistake?</h3>
       <p>The app can, just before it prepares the answer for the assistant. It still has both IDs. It asked for Monday (<code>cedar</code>) and got Tuesday (<code>ash</code>). It can stop there and tell the assistant “I couldn’t verify Monday’s count.” Once the app replaces Tuesday’s ID with Monday’s, the assistant can no longer see the mismatch.</p>
       <p>A fresh count of Monday’s records found <b>two entries</b>. One drive was listed twice.</p>
-      <p>Both copies share the same trip ID. Two genuine drives on Monday would have different IDs. This example starts with the duplicate already stored. <a href="../../learning/one-tap-two-trips#the-gap">See how a retry can create one</a>.</p>
+      <p>Both entries share the same trip ID. Two genuine drives on Monday would have different IDs. Here the duplicate was already in the log. <a href="../../learning/one-tap-two-trips#the-gap">See how a retry can create one</a>.</p>
       <p class="small">The trips and conversation are fictional. The replay above uses saved answers. In the separate test below I deliberately made the Monday lookup return Tuesday’s record so I could test the ID check.</p>
     </section>
   <div class="lab-steps">
     <section id="practice" aria-labelledby="turn">
-      <h2 id="turn">Your turn</h2>
-      <p>These six replies come from a separate test. I deliberately made Monday’s lookup return Tuesday’s count to see whether the app would catch the wrong trip ID.</p>
-      <p>You’re checking the app’s work <b>before it labels the answer</b>. Compare the trip the assistant asked about with the one the search returned. Each day stands for one trip.</p>
-      <p>Choose <b>Use the count</b> when the days match and you have a whole number, including zero. Otherwise choose <b>Check again</b>.</p>
+      <h2 id="turn">Check six replies</h2>
+      <p>Each 7 km drive has a trip ID, like <b>ash</b>. Some replies in this test are deliberately wrong. What can you safely tell the AI?</p>
+      <p>Use the count only if the IDs match and you see a whole number. <b>Zero counts. A blank doesn’t.</b></p>
       <div id="play" hidden data-cases="[{&quot;id&quot;:&quot;ash&quot;,&quot;name&quot;:&quot;Tuesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:1,&quot;after&quot;:1},{&quot;id&quot;:&quot;elm&quot;,&quot;name&quot;:&quot;Wednesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:0,&quot;op&quot;:&quot;elm&quot;},&quot;error&quot;:false,&quot;rows&quot;:0,&quot;before&quot;:0,&quot;after&quot;:0},{&quot;id&quot;:&quot;cedar&quot;,&quot;name&quot;:&quot;Monday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:1,&quot;after&quot;:null},{&quot;id&quot;:&quot;beech&quot;,&quot;name&quot;:&quot;Thursday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;op&quot;:&quot;beech&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:0,&quot;after&quot;:null},{&quot;id&quot;:&quot;oak&quot;,&quot;name&quot;:&quot;Friday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:2,&quot;op&quot;:&quot;oak&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:2,&quot;after&quot;:2},{&quot;id&quot;:&quot;yew&quot;,&quot;name&quot;:&quot;Saturday&quot;,&quot;km&quot;:7,&quot;reply&quot;:null,&quot;error&quot;:true,&quot;rows&quot;:0,&quot;before&quot;:null,&quot;after&quot;:null}]">
         <div class="board">
           <div class="topline"><span id="round">Trip 1 of 6</span><div class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
           <div class="tickets">
-            <div class="pass"><div><span>AI asks about</span><b id="asked"></b></div></div>
-            <div class="pass receipt"><div><span>Search result</span><b id="returned"></b><strong id="copies"></strong></div></div>
+            <div class="pass"><div><span>AI asks about</span><b id="asked"></b><small id="asked-id"></small></div></div>
+            <div class="pass receipt"><div><span>Search result</span><b id="returned"></b><small id="returned-id"></small><strong id="copies"></strong></div></div>
           </div>
           <div id="decision">
             <h3 tabindex="-1" id="question">Can the AI use this count?</h3>
@@ -300,8 +299,11 @@
           </div>
           <p class="operation-status" data-ui="status" data-variant="idle" id="answer" role="status" aria-atomic="true"></p>
           <div id="step" hidden>
-            <p id="received"></p>
-            <p id="actual"></p>
+            <dl class="trip-comparison" id="trip-comparison">
+              <div><dt>Old app sent</dt><dd id="received"></dd></div>
+              <div><dt>After checks</dt><dd id="checked"></dd></div>
+              <div><dt>In the log</dt><dd id="actual"></dd></div>
+            </dl>
             <div id="advance"><button type="button" class="button primary" data-ui="action" data-variant="primary">Next trip →</button></div>
           </div>
           <div class="bottomline"><span>Practice trips</span><span id="score"></span></div>
@@ -312,8 +314,9 @@
           <div id="recap"></div>
           <div id="follow">
             <a href="#twist-title">Can the right trip still have the wrong count?</a>
+            <a href="../still-green/#trip">Can one tap save 14 km? Play Still Green →</a>
+            <a href="../../learning/one-tap-two-trips#the-gap">See how the retry test works</a>
             <a href="../missing-trip/?utm_source=lab&amp;utm_campaign=rides-lab1">Try another case with a missing drive →</a>
-            <a href="../../learning/one-tap-two-trips#the-gap">How can one tap save two copies?</a>
           </div>
           <div id="again"><button type="button" class="button" data-ui="action" data-variant="secondary">Play again</button></div>
         </div>

@@ -11,7 +11,7 @@ const trips=Object.keys(days).map(id=>{
 const opening=meta=>{
   const {render}=require('./design-system');
   const replay=require('./lookup-replay');
-  const shortcut=render('action','text',{text:'Try six examples ↓',href:'#practice'});
+  const shortcut=render('action','text',{text:'Check six replies ↓',href:'#practice'});
   const {esc}=require('./build-learning');
   const [mon,tue]=trips;
   if (mon.km!==7 || mon.rows!==2 || mon.reply.op!==tue.id || mon.reply.count!==1 ||
@@ -36,14 +36,14 @@ const opening=meta=>{
       <div class="trip-shortcut">${shortcut}</div>
     </header>
     <section class="trace-story" aria-labelledby="origin">
-      <h2 id="origin">How could the app mix up two days?</h2>
-      <p>Tuesday’s trip appears once. The app keeps that count so it can answer faster if you ask again. But it only checks “Is this the same driver?” You’re the same driver on both days, so Monday’s question gets Tuesday’s answer.</p>
-      <p>The report counts the actual rows. The assistant sees only the answer the app gives it. That’s how you can see two entries while the assistant reports one.</p>
+      <h2 id="origin">Where did “one” come from?</h2>
+      <p>You checked Tuesday’s trip (<code>ash</code>) first. The app counted one entry and saved the answer under your account to avoid counting again.</p>
+      <p>Next you asked about Monday (<code>cedar</code>). Same account? Yes. The app reused the saved 1 without reading Monday’s two entries. It put Monday’s name on that 1. <b>The assistant never saw Tuesday’s name or the report.</b></p>
       <h3 id="try">Try saving one answer per trip</h3>
-      <p>Tuesday has one entry. Monday has two. Check Tuesday, then Monday. Change how the app saves the first count.</p>
+      <p>Keep the questions in the same order. Change just how the app stores the first answer.</p>
       ${replay.preview('trips')}
-      <h3>Follow the two trip numbers</h3>
-      <p>In this example, the signed-in driver has number <b>7</b>. Selecting a drive gives the app its unique trip ID. Tuesday’s is <code>ash</code> and Monday’s is <code>cedar</code>.</p>
+      <h3>Follow the two trip IDs</h3>
+      <p>The app knows your account number, <b>7</b>, from sign-in. It gets the trip ID from the drive you select.</p>
       <ol class="walk">
         <li><b>Tuesday.</b> The app has no answer saved for driver 7. It counts one row for trip <code>ash</code> and saves that result under 7.<span class="trace-value">Saved for driver 7 → ash · 1 entry</span></li>
         <li><b>Monday.</b> The app asks for <code>cedar</code>. It finds a saved count for 7, so the code that counts Monday’s rows never runs.<span class="trace-value">Asked for cedar → found ash · 1 entry</span></li>
@@ -53,7 +53,7 @@ const opening=meta=>{
       <h3>Who can still catch the mistake?</h3>
       <p>The app can, just before it prepares the answer for the assistant. It still has both IDs. It asked for Monday (<code>cedar</code>) and got Tuesday (<code>ash</code>). It can stop there and tell the assistant “I couldn’t verify Monday’s count.” Once the app replaces Tuesday’s ID with Monday’s, the assistant can no longer see the mismatch.</p>
       <p>A fresh count of Monday’s records found <b>two entries</b>. One drive was listed twice.</p>
-      <p>Both copies share the same trip ID. Two genuine drives on Monday would have different IDs. This example starts with the duplicate already stored. <a href="../../learning/one-tap-two-trips.html#the-gap">See how a retry can create one</a>.</p>
+      <p>Both entries share the same trip ID. Two genuine drives on Monday would have different IDs. Here the duplicate was already in the log. <a href="../../learning/one-tap-two-trips.html#the-gap">See how a retry can create one</a>.</p>
       <p class="small">The trips and conversation are fictional. The replay above uses saved answers. In the separate test below I deliberately made the Monday lookup return Tuesday’s record so I could test the ID check.</p>
     </section>`;
 };

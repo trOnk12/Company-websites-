@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 27 December 2026 · From the wrong count to a failing test
+
+Show the original and checked replies alongside the log for all six trips. The Mileage game now compares the same storage check before and after the database rule changes. Reran the Python MCP and cache examples and the Playwright/SQLite experiment. All three recordings matched. A reader review rated clarity and layout 9/10 for the six replies, and 8.5/10 and 9/10 for Mileage. The review caught an ambiguous PASS label. The question now names the exact one-row expectation. These are review scores. A next learner check is whether someone can explain why rejecting Tuesday’s answer still leaves Monday’s count unknown.
+
 ## 27 December 2026 · What can the phone prove?
 
 Replaced the Mileage multiple-choice edit with a prediction from two recorded requests, followed by a comparison of the saved rows. Orders now lets players change the first question while keeping the final question fixed. Reviewers found that changing the retry label left the new rows invisible, so the replay now shows the actual labels and distances. Next, check whether a reader can explain why two legitimate drives of the same length need separate IDs.

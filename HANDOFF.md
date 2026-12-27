@@ -2,6 +2,12 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 27 December 2026 · Which count reached the assistant?
+
+The [six-trip exercise](labs/trip-receipts/) now pairs trip IDs with days. The three lines after each choice compare the original reply to the assistant, the checked reply and the independent count. Keep the deliberate substitution in the [MCP tool](_learning/experiments/queue-mcp/server.py) separate from the [cache demonstration](_learning/experiments/order-cache/README.md). Checking the ID can stop the wrong answer. It cannot recover the missing count.
+
+The results link to [Mileage](labs/still-green/#trip), a separate test of how a duplicate could arise. Keep the one-row assertion scoped to one save into an empty database. Check that the question, both totals and the share action still fit after a correct prediction at 375 × 740. The article, opt-out and existing review links remain available. No new analytics events.
+
 ## 27 December 2026 · Still Green and the mileage investigation
 
 The Mileage puzzle and [article](learning/one-tap-two-trips.html) now use the same [recorded runs](_learning/experiments/mobile-retry/observed.json). Keep the Lake and Port phone logs identical. Their saved rows differ. Comparing Port and Hill then changes only the retry label. Run the [reproduction](_learning/experiments/mobile-retry/README.md) outside the site tree before updating the evidence.

@@ -30,6 +30,11 @@
     for (const name of ['lake', 'port']) {
       const run = drives[name];
       const row = get(name);
+      const check = row.cells[0].querySelector('strong') || document.createElement('strong');
+      const oneRow = run.rows.length === 1;
+      check.textContent = oneRow ? 'PASS' : 'FAIL';
+      check.className = oneRow ? 'good' : 'bad';
+      row.cells[0].append(check);
       row.cells[1].replaceChildren(...run.rows.map(entry => {
         const label = document.createElement('span');
         label.textContent = entry.op;

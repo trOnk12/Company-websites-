@@ -25,8 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css?v=nav-1">
-  <link rel="stylesheet" href="game.css?v=5">
-  <script src="game.js?v=5" defer></script>
+  <link rel="stylesheet" href="game.css?v=6">
+  <script src="game.js?v=6" defer></script>
   <script src="/menu.js" defer></script>
 </head>
 <body class="portal-ui">
@@ -60,7 +60,7 @@
       <p>A button shows a magnifying glass and opens Search. Its icon supplies the name “Search”. Remove that name and both the screenshot and tap tests still pass. A test of the merged button name catches the change. It also accepts a button that provides the same name itself.</p>
       <h2>Mileage</h2>
       <p>You tap Save once for a 7 km drive. In two recorded tests the database saves the drive under the label trip-7. The test then sends a timeout (504). The phone has no confirmation, so it sends trip-7 again. Both retries get “Saved” (200).</p>
-      <p>One database accepts both rows, totalling 14 km. The other allows each label only once, so it skips the second insert and keeps 7 km. The server says “Saved” in both cases because it never checks whether the retry added a row. If the retry uses trip-8, the second database accepts it too. <a href="../../learning/one-tap-two-trips">Read the experiment</a>.</p>
+      <p>One database accepts both rows, totalling 14 km. The other allows each label only once, so it skips the second insert and keeps 7 km. The server says “Saved” in both cases because it never checks whether the retry added a row. A test expecting one row fails before the fix and passes after it. A test expecting 200 passes both times, so it would miss the bug if it came back. If the retry uses trip-8, the second database accepts it too. <a href="../../learning/one-tap-two-trips">Read the experiment</a>.</p>
       <h2>Orders</h2>
       <p>In this shop simulation the jacket has shipped. The shoes are still being packed. Ask about the jacket first. The shop saves “Shipped” under your account so it can answer faster next time. Ask about the shoes. Your account already has an answer, so the shop skips the second lookup.</p>
       <p>The bot gets “Shoes” from your question and “Shipped” from the jacket. The name matches and the status is a real one. A better test checks which order supplied the status before the reply gets its name. Saving each order separately makes the shop look up the shoes. <a href="../../learning/ai-agent-mcp-queue#try">Compare both runs</a>.</p></details>
@@ -158,8 +158,8 @@
                   </table></details>
             </div>
             <div id="sg-proof" hidden>
-              <h3>Inside two recorded runs</h3>
-              <p>Both saved 7 km before the test sent 504. Only the database rule changed.</p>
+              <h3>Did one tap leave exactly one row?</h3>
+              <p>Each empty database gets 7 km before the timeout. The phone retries.</p>
               <table aria-label="Rows read back from SQLite">
                 <thead><tr><th scope="col">Rule</th><th scope="col">Saved rows</th><th scope="col">Total</th></tr></thead>
                 <tbody>
@@ -167,10 +167,11 @@
                   <tr id="sg-port"><th scope="row">One per label</th><td></td><td></td></tr>
                 </tbody>
               </table>
-              <p>Only the second database skips the repeat. Both servers say “Saved” without checking how many rows changed.</p>
+              <p>Only the second database skips the repeat. The code sends 200 on attempt two, whatever the row count.</p>
+              <p><b>Why test before the fix?</b> Both versions pass the 200 check. Only the row check catches the bug. Undo the fix and it fails again.</p>
               <div id="sg-try-retry" hidden>
                 <h3 id="sg-try-label">Can you still get 14 km?</h3>
-                <p>Keep the one-row-per-label rule. Retry the same drive.</p>
+                <p>One per label is on. Retry the drive.</p>
                 <div role="group" aria-labelledby="sg-try-label" class="sg-drivers">
                   <button id="sg-keep" type="button" class="button" data-ui="action" data-variant="secondary">Keep trip-7</button>
                   <button id="sg-change" type="button" class="button" data-ui="action" data-variant="secondary">Use trip-8</button>
