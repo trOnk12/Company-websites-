@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 27 December 2026 · Two taps, only one mug
+
+Added a voluntary test after the Mileage review. Players try three ways to assign an ID and see each request change the cart by +1 or +0. The first review found the second scenario implicit and the touch highlight hard to read. After both changes a fresh pass rated clarity 10/10 and mobile presentation 9/10. These are reviewer scores. Checked all six outcomes against SQLite 3.54.1 and adjusted the narrowest table headings. A keyboard pass caught the focused option scrolling off short screens. A regression test covers landscape at 740 × 320 and text enlarged to 125% on a narrow phone. Next, compare round entries with first test attempts, and check whether players who try the bonus can explain why a new tap needs its own ID.
+
 ## 27 December 2026 · A visible next step after the mileage prediction
 
 A reviewer flagged that the explanation looked like the end of the game. Marked the retry comparison as optional and named the second round in the primary button. A second review found the action and all three subsequent choices visible at 360 px. The new browser test failed on the previous label and passed after the change. Verified both paths through the comparison in Chromium and ran 222 browser checks. Next, ask fresh players where they stopped without telling them how many rounds to expect.

@@ -101,3 +101,75 @@ test('Mileage identifies the optional retry and lets a reader go straight to rou
   await expect(sg(page,'builds')).toBeVisible();
   await expect(sg(page,'message')).toBeEmpty();
 });
+
+test('After Mileage, a cart rule must allow two taps and suppress a retry', async ({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/labs/still-green/?analytics=off#trip');
+  const cart=sg(page,'cart');
+  const toggle=cart.locator('summary');
+  const feedback=sg(page,'cart-result');
+  await choices(page).last().press('Enter');
+  await expect(cart).toBeHidden();
+  await sg(page,'next').press('Enter');
+  await choices(page).nth(1).press('Enter');
+  await expect(cart).toBeHidden();
+  await choices(page).first().press('Enter');
+  await expect(toggle).toBeInViewport({ratio:0.99});
+  await toggle.press('Enter');
+  await expect(sg(page,'cart-runs')).toBeHidden();
+  await expect(feedback).toBeEmpty();
+  const buttons=cart.getByRole('button');
+  await expect(buttons).toHaveText([/product/i,/tap/i,/request/i]);
+  const cells=sg(page,'cart-runs').locator('tbody td');
+  for(const [index, expected, explanation] of [
+    [0,['M +1','M +0','1','1','M +1','M +0','1','2'],/second tap/i],
+    [2,['A +1','B +1','2','1','A +1','B +1','2','2'],/retry/i],
+    [1,['A +1','A +0','1','1','A +1','B +1','2','2'],/retry/i],
+    [0,['M +1','M +0','1','1','M +1','M +0','1','2'],/second tap/i]
+  ]){
+    await buttons.nth(index).press('Space');
+    await expect(buttons.nth(index)).toBeFocused();
+    await expect(cart.locator('button[aria-pressed=true]')).toHaveCount(1);
+    await expect(buttons.nth(index)).toHaveAttribute('aria-pressed','true');
+    await expect(cells).toHaveText(expected);
+    await expect(feedback).toHaveAttribute('data-variant',index===1?'success':'error');
+    await expect(feedback).toContainText(explanation);
+    await expect(feedback).toBeInViewport({ratio:0.99});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
+  await sg(page,'next').click();
+  await expect(page).toHaveURL(/analytics=off#orders$/);
+  await expect(cart).toBeHidden();
+  await page.goBack();
+  await expect(cart).toBeHidden();
+  await choices(page).first().click();
+  await expect(toggle).toBeVisible();
+  await expect(cart.locator('details')).not.toHaveAttribute('open','');
+  await toggle.click();
+  await expect(feedback).toBeEmpty();
+  await expect(sg(page,'cart-runs')).toBeHidden();
+  await expect(cart.locator('button[aria-pressed=true]')).toHaveCount(0);
+});
+
+test('Mileage keeps keyboard focus visible on short screens and with larger text', async ({page})=>{
+  for (const [width, height, size] of [[740,320,100], [320,568,125]]) {
+    await page.setViewportSize({width,height});
+    await page.goto('/labs/still-green/?analytics=off#review-trip');
+    await page.evaluate(percent=>{document.documentElement.style.fontSize=percent+'%';},size);
+    await page.evaluate(()=>document.fonts.ready);
+    const answer=choices(page).first();
+    await answer.press('Enter');
+    await expect(answer).toBeFocused();
+    await expect(answer).toBeInViewport({ratio:0.99,timeout:1400});
+    await expect(sg(page,'message')).toBeInViewport();
+    await sg(page,'cart').locator('summary').press('Enter');
+    for (const rule of ['request','tap']) {
+      const button=sg(page,rule);
+      await button.press('Enter');
+      await expect(button).toBeFocused();
+      await expect(button).toBeInViewport({ratio:0.99,timeout:1400});
+      await expect(sg(page,'cart-result')).toBeInViewport();
+    }
+    await page.goto('about:blank');
+  }
+});

@@ -384,6 +384,67 @@
     pixel.src = 'https://tronk12.goatcounter.com/count?' + params;
   }
 
+  // A retry belongs to the original tap. Each row starts with a fresh cart.
+  const cart = get('cart').querySelector('details');
+  const cartRuns = get('cart-runs');
+  const cartResult = get('cart-result');
+  const rules = ['product', 'tap', 'request'];
+  // Two sends per run. Tap numbers give us the expected quantity independently of the ID policy.
+  const cartTaps = [[1, 1], [1, 2]];
+  const cartFeedback = {
+    product: 'The second tap also sends M. The store already counted M, so the customer loses a mug.',
+    request: 'The retry sends B instead of A. The store has only seen A, so it adds another mug for the same tap.',
+    tap: 'Both pass. The retry repeats A, so the store skips it. A second tap gets B, so the store adds a second mug.'
+  };
+  function resetCart() {
+    cart.open = false;
+    cartRuns.hidden = true;
+    cartResult.textContent = '';
+    cartResult.dataset.variant = 'idle';
+    for (const rule of rules) get(rule).setAttribute('aria-pressed', 'false');
+  }
+  // A short viewport may not fit the result below the active keyboard control.
+  function revealCartResult(control, end) {
+    const span = end.getBoundingClientRect().bottom - control.getBoundingClientRect().top;
+    if (control.matches(':focus-visible') && span > innerHeight - 32) {
+      control.scrollIntoView({ block: 'start', behavior: 'instant' });
+    } else {
+      end.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }
+  cart.addEventListener('toggle', () => {
+    if (cart.open) revealCartResult(cart.querySelector('summary'), cart);
+  });
+  for (const rule of rules) get(rule).addEventListener('click', () => {
+    count('cart-start', 'trip');
+    for (const name of rules) get(name).setAttribute('aria-pressed', String(name === rule));
+    const checks = cartTaps.map((taps, i) => {
+      const ids = taps.map((tap, j) => {
+        if (rule === 'product') return 'M';
+        const number = rule === 'tap' ? tap : j + 1;
+        return number === 1 ? 'A' : 'B';
+      });
+      const cells = cartRuns.tBodies[0].rows[i].cells;
+      const saved = new Set();
+      ids.forEach((id, j) => {
+        const added = saved.has(id) ? 0 : 1;
+        if (added) saved.add(id);
+        cells[j + 1].textContent = id + ' +' + added;
+      });
+      const goal = Math.max(...taps);
+      cells[3].textContent = saved.size;
+      cells[4].textContent = goal;
+      cells[3].className = saved.size === goal ? 'good' : 'bad';
+      return saved.size === goal;
+    });
+    const passed = checks.every(Boolean);
+    cartRuns.hidden = false;
+    cartResult.dataset.variant = passed ? 'success' : 'error';
+    cartResult.textContent = cartFeedback[rule];
+    if (passed) count('cart-solved', 'trip');
+    revealCartResult(get(rule), cartResult);
+  });
+
   let key, review, revision = 0;
   function clearCopy() {
     revision++;
@@ -623,6 +684,8 @@
     get('success').hidden = get('retry').hidden = get('replay').hidden = true;
     get('again').hidden = key !== 'race' || !review;
     get('share').textContent = review ? (key === 'race' ? 'Copy the four-move challenge' : 'Copy the ' + links.find(link => link.hash === '#' + key).textContent + ' challenge') : 'Copy the test challenge';
+    get('cart').hidden = !review || key !== 'trip';
+    resetCart();
     get('debrief').hidden = !review;
     get('review-text').textContent = review ? reviewText(key) : '';
     for (const name of Object.keys(cases)) get(name + '-links').hidden = key !== name;
@@ -673,12 +736,17 @@
     message.textContent = (solved ? '' : 'Try again. ') +
       (review ? cases[key].tests[index][2] : cases[key].feedback[index]);
     get('success').hidden = !solved;
+    if (review && key === 'trip') resetCart();
     get('replay').hidden = true;
     get('shop-fix').hidden = true;
     if (solved && key === 'orders') compareShop(cases.orders);
     if (solved && key === 'race') compare();
     if (solved) count(review ? 'finish' : 'break', key);
     const predicting = !review && key === 'trip';
+    if (solved && review && key === 'trip') {
+      revealCartResult(button, cart);
+      return;
+    }
     const end = solved ? get(review && (key !== 'race' || innerHeight < 640) ? 'next' : 'share') :
       predicting ? get('proof') : message;
     // Keep the explanation in view when the evidence and actions need more than one screen.
@@ -692,7 +760,9 @@
   }));
   get('next').addEventListener('click', () => {
     const next = { race: 'search', search: 'trip', trip: 'orders', orders: 'race' };
+    const enterMileageReview = !review && key === 'trip';
     go(review ? '#' + next[key] : '#review-' + key);
+    if (enterMileageReview) count('review-enter', 'trip');
   });
   get('retry-button').addEventListener('click', () => draw(true));
   get('again').addEventListener('click', () => go('#race'));

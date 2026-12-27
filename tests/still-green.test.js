@@ -239,6 +239,11 @@ test('only fixed milestones are counted once and visit preferences are respected
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'webdriver', { get: () => false });
     Object.defineProperty(navigator, 'doNotTrack', { get: () => location.search.includes('dnt=1') ? '1' : null });
+    Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => location.search.includes('gpc=1') });
+    if (location.search.includes('local=off')) localStorage.setItem('pachulski:analytics', 'off');
+    if (location.search.includes('blocked=1')) {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
+    }
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
   });
   // Mirror the production origin locally and capture every pixel before it can leave the test.
@@ -255,22 +260,38 @@ test('only fixed milestones are counted once and visit preferences are respected
   await choose(2);
   await page.locator('#sg-share').click();
   await page.locator('#sg-next').click();
+  const counted = path => hits.filter(hit => hit.params.get('p') === 'still-green/' + path + '/trip').length;
+  await expect.poll(() => counted('review-enter')).toBe(1);
+  expect(counted('review-start')).toBe(0);
   await choose(0);
+  await page.locator('#sg-cart summary').click();
+  await page.locator('#sg-request').click();
+  await expect.poll(() => counted('cart-start')).toBe(1);
+  expect(counted('cart-solved')).toBe(0);
+  await page.locator('#sg-tap').click();
+  await page.locator('#sg-product').click();
+  await page.locator('#sg-tap').click();
+  await expect.poll(() => counted('cart-solved')).toBe(1);
   // A teammate opens the link in a fresh document. A fragment change alone stays on the page.
   await page.goto('about:blank');
   await page.goto(origin + lab + '?private=SECRET#review-search');
   await choose(2);
-  for (const suffix of ['?analytics=off', '?dnt=1', '?private=SECRET']) {
-    if (suffix.startsWith('?private')) {
-      await page.evaluate(() => localStorage.setItem('pachulski:analytics', 'off'));
-    }
+  for (const suffix of ['?analytics=off', '?dnt=1', '?gpc=1', '?blocked=1', '?local=off&private=SECRET']) {
     await page.goto(origin + lab + suffix + '#search');
     await choose(1);
+    await page.locator('#sg-nav a[href="#trip"]').click();
+    await choose(2);
+    await page.locator('#sg-next').click();
+    await choose(0);
+    await page.locator('#sg-cart summary').click();
+    await page.locator('#sg-tap').click();
+    await expect(page.locator('#sg-cart-result')).toHaveAttribute('data-variant', 'success');
     await page.waitForLoadState('networkidle');
   }
   expect(hits.map(hit => hit.params.get('p')).sort()).toEqual([
     lab, lab, 'still-green/start/trip', 'still-green/break/trip', 'still-green/copy/trip',
-    'still-green/review-start/trip', 'still-green/finish/trip', 'still-green/review-open/search',
+    'still-green/review-enter/trip', 'still-green/review-start/trip', 'still-green/finish/trip',
+    'still-green/cart-start/trip', 'still-green/cart-solved/trip', 'still-green/review-open/search',
     'still-green/review-start/search', 'still-green/finish/search',
   ].sort());
   for (const { params, ref } of hits) {

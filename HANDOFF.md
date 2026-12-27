@@ -2,6 +2,16 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 27 December 2026 · Does the store drop a real second tap?
+
+After solving the [Mileage review](labs/still-green/#review-trip), expand the optional cart exercise. Keep the two cases in this order. A lost reply leads to a second send from the **same** tap. Two deliberate taps each need a separate addition. Each row starts empty. The browser uses a Set. A separate SQLite check matched each addition and final count.
+
+To check the simulation independently, create an empty table per row with `CREATE TABLE additions (id TEXT PRIMARY KEY NOT NULL, mugs INTEGER NOT NULL)`. For each send run `INSERT INTO additions VALUES (?, 1) ON CONFLICT(id) DO NOTHING`, then compare `changes()` with the displayed +1 or +0 and `SUM(mugs)` with Mugs. Product IDs send M M in both cases. Request IDs send A B in both. Tap IDs send A A then A B across the two cases. Always expect one mug in the retry case and two in the deliberate case.
+
+Keep the manual follow-up separate. A player who opened the bonus has seen an example about shopping. For an unaided explanation, ask before they try the bonus. The opt-out stays in the URL during the game. A copied link is clean and starts a fresh game.
+
+For Mileage, `review-enter` counts the round-one button, `review-open` a new document opened at the review, and `review-start` the first test choice. `cart-start` counts the first rule tried and `cart-solved` the first rule that passes both checks. As with other events these are fixed milestones at most once per page load. They cannot establish unique players, first-try correctness or a shared path across events.
+
 ## 27 December 2026 · Entering the second Mileage round
 
 On [Mileage](labs/still-green/#trip), the retry comparison after the prediction is optional. The main button now names round two. A player can skip the comparison, open the test choices and solve the case. Keep the existing review link and analytics opt-out intact. The first recorded review answer says nothing about players who opened the round but did not answer.

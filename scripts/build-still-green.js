@@ -79,7 +79,7 @@ module.exports = function stillGreen() {
     description: 'Can you break the app while both tests pass? Try Parking, Search, Mileage or Orders. Find the missing test or challenge a teammate.',
     image: url + 'og.png?v=3', imageAlt: 'Still Green. Tests pass. App fails. In the parking puzzle, two phones show “Booked” for a single spot.',
     portalHeader: render('site-header', 'menu', { base, current: 'courses' }),
-    styles: ['game.css?v=6'], script: 'game.js?v=7',
+    styles: ['game.css?v=7'], script: 'game.js?v=8',
     body: `    <article class="wrap sg">
       <div class="sg-head">
         <h1>Still Green</h1>
@@ -231,6 +231,28 @@ module.exports = function stillGreen() {
             </div>
             <div id="sg-success" hidden>
               ${action('sg-next','Switch roles','primary')}
+              <div id="sg-cart" hidden>
+                ${render('disclosure','plain',{
+                  labelHtml:'Bonus · Fix the shopping cart',
+                  bodyHtml:`<h3>Two taps. Only one mug?</h3>
+                    <p>Each tap on Add should add one mug. To ignore retries, the store counts each ID once. The app uses the mug’s product code M as the ID, so both taps send M. Only the first counts.</p>
+                    <p>Start with two empty carts. In one, you tap once. The store adds a mug but the reply gets lost, so the app retries. In the other, you tap twice on purpose.</p>
+                    <h4 id="sg-cart-question">What should get a fresh ID?</h4>
+                    <div role="group" aria-labelledby="sg-cart-question" id="sg-cart-rules">
+                      ${action('sg-product','Each product')}
+                      ${action('sg-tap','Each tap')}
+                      ${action('sg-request','Each request')}
+                    </div>
+                    <table id="sg-cart-runs" aria-label="Each request ID and the number of mugs it adds" hidden>
+                      <thead><tr><th scope="col">Action</th><th scope="col">1st ID</th><th scope="col">2nd ID</th><th scope="col">Mugs</th><th scope="col">Goal</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">1 tap + retry</th><td></td><td></td><td></td><td></td></tr>
+                        <tr><th scope="row">2 taps</th><td></td><td></td><td></td><td></td></tr>
+                      </tbody>
+                    </table>
+                    ${render('status','idle',{ id:'sg-cart-result' })}`
+                })}
+              </div>
               ${action('sg-again','Try another order')}
               ${action('sg-share','Copy a challenge link for a teammate')}
               ${render('status','idle',{ id:'sg-copied' })}
@@ -285,7 +307,7 @@ module.exports = function stillGreen() {
         <p><a href="../../course/testing/01-mutation-testing">Learn how mutation testing finds gaps in your tests</a></p>`,
       })}
     </article>`,
-    footer: `      <p class="small">Made with AI assistance. GoatCounter counts visits, starts, solved rounds and link copies without cookies, answers or move sequences. <a href="../../visits/">Visit settings</a></p>
+    footer: `      <p class="small">Made with AI assistance. GoatCounter counts visits, round entries, attempts, solves and link copies, including cart attempts and solves. No cookies, answers or move sequences. <a href="../../visits/">Visit settings</a></p>
       <p class="small"><a href="../../course/#labs">Practice labs</a> · <a href="../../measured/">Measured</a> · <a href="../../#contact">Contact</a></p>`,
   }).replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-still-green.js. Edit the generator.');
 };

@@ -347,3 +347,27 @@ html { scroll-behavior: auto; }
 @media (max-width: 22.5rem) {
   .sg-board:has(#sg-receipt:not([hidden])) #sg-choices .button { padding-inline: .44rem; gap: .38rem; }
 }
+
+/* Keep both cart checks together when a player switches the ID rule. */
+.sg-board:has(#sg-cart:not([hidden])) :is(#sg-choices button, #sg-cart summary, #sg-cart button) { scroll-margin-block-start: .65rem; }
+#sg-cart details { margin: .65rem 0 0; scroll-margin-block: .8rem; }
+#sg-cart summary { color: var(--ui-primary); }
+#sg-cart h3, #sg-cart h4 { margin: .65rem 0 .45rem; font: 750 1.08rem/1.3 var(--sans); }
+#sg-cart p { margin: .45rem 0; line-height: 1.38; }
+#sg-cart-rules { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; }
+#sg-cart-rules .button { padding: .5rem .3rem; line-height: 1.2; border-color: var(--ui-primary); -webkit-tap-highlight-color: transparent; }
+#sg-cart-rules .button:active { box-shadow: inset 0 0 0 2px var(--ui-primary); }
+#sg-cart-rules .button[aria-pressed=true] { background: var(--ui-primary); color: white; }
+#sg-cart-runs { width: 100%; margin-top: .65rem; border-collapse: collapse; }
+#sg-cart-runs :is(th,td) { padding: .38rem .06rem; font-size: .95rem; line-height: 1.3; border-bottom: 1px solid var(--ui-border); text-align: center; }
+#sg-cart-runs th:first-child { text-align: left; }
+#sg-cart-runs td:is(:nth-child(2),:nth-child(3)) { white-space: nowrap; font: .84rem var(--mono); }
+#sg-cart-runs .good { color: #006451; font-weight: 750; }
+#sg-cart-runs .bad { color: #9c3815; font-weight: 750; }
+#sg-cart-result { scroll-margin-block-end: 1rem; }
+@media (max-width: 22.5rem) {
+  #sg-cart-runs thead th { font-size: .86rem; padding-inline: .16rem; }
+}
+@media (forced-colors: active) {
+  #sg-cart-rules .button[aria-pressed=true] { border: 3px double Highlight; }
+}
