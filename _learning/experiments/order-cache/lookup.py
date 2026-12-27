@@ -50,13 +50,16 @@ def run(case, requests, *, fixed):
         for requested in requests:
             key = (customer, requested) if fixed else customer
             reads = len(queries)
+            before = list(cache)
             if key not in cache:
                 cache[key] = lookup(db, case, customer, requested)
             result = cache[key]
             events.append({
                 "asked": requested,
                 "key": key,
+                "keys_before": before,
                 "reads": len(queries) - reads,
+                "sql": queries[reads:],
                 "result": result,
                 "sent": handoff(requested, result, check_id=False),
                 "checked": handoff(requested, result, check_id=True),
@@ -72,7 +75,10 @@ def experiment():
         report[case] = {}
         for order, pair in [("forward", [first, second]), ("reverse", [second, first])]:
             for mode, fixed in [("shared", False), ("separate", True)]:
-                report[case][order + "_" + mode] = run(case, pair, fixed=fixed)
+                label = order + "_" + mode
+                report[case][label] = run(case, pair, fixed=fixed)
+                # Change only request one. The second request stays identical.
+                report[case]["repeat_" + label] = run(case, [pair[1], pair[1]], fixed=fixed)
     return report
 
 

@@ -18,7 +18,7 @@ const opening=meta=>{
     throw Error('Update the mileage story before publishing a different recording');
   return `<header class="trip-story">
       <div class="trip-intro">
-        <p class="trip-kind">AI debugging · Practice</p>
+        <p class="trip-kind">Fictional dialogue · Python experiment</p>
         <h1>${esc(meta.title)}</h1>
         <p>${esc(meta.summary)}</p>
       </div>
@@ -35,15 +35,16 @@ const opening=meta=>{
       <div class="trip-shortcut">${shortcut}</div>
     </header>
     <section class="trace-story" aria-labelledby="origin">
-      <h2 id="origin">It reused the answer for Tuesday</h2>
-      <p>The assistant can’t see the report. When you select Monday’s trip, it sends your driver number and the trip ID to a program that counts matching entries. Here’s one way that program can get it wrong.</p>
+      <h2 id="origin">How Tuesday’s count can land on Monday</h2>
+      <p>Monday’s drive has two saved rows with the same trip ID, <code>cedar</code>. Tuesday’s drive has one row with ID <code>ash</code>. Each row adds 7 km to the report. The assistant can’t see the report. It gets a trip ID from the selected drive and asks the app to count its rows.</p>
+      <p>Why would Monday’s question get Tuesday’s count? This Python example starts with an empty store of recent answers, called a cache. Saving a count avoids doing the same work if you ask twice. The bug is deciding what counts as “the same”.</p>
       <ol class="walk">
-        <li><b>First you check Tuesday.</b> The app finds one entry. To answer repeated questions faster, it saves that result under your driver number, <b>7</b>.</li>
-        <li><b>Then you check Monday.</b> Same driver, different trip. The app looks under driver 7, finds Tuesday’s answer and skips the database lookup for Monday.</li>
-        <li><b>The code assumes it found the right trip.</b> It copies the trip ID from your question and the count from Tuesday’s answer. The assistant receives <b>“Monday · 1 entry”</b>.</li>
+        <li><b>Check Tuesday first.</b> The app looks under your driver number, 7. Nothing is saved yet, so it counts rows matching driver 7 and trip <code>ash</code>. One row matches. It saves the result under the driver number alone.<span class="trace-value">7 → ash · 1 entry</span></li>
+        <li><b>Check Monday.</b> The request changes to <code>(7, cedar)</code>. The label used to find the copy, called a key, is still <code>7</code>. A saved answer exists under 7. The code only counts rows if the key is missing. It never counts Monday’s two rows.<span class="trace-value">7 → ash · 1 entry</span></li>
+        <li><b>The app builds a reply.</b> It takes <code>cedar</code> from your question and 1 from the saved result. That removes the only sign that the count came from Tuesday. The assistant gets <b>“Monday · 1 entry”</b>.<span class="trace-value">cedar from the tap + 1 from ash</span></li>
       </ol>
-      <h3 id="try">What if you check Monday first?</h3>
-      <p>Each run starts with no saved answers. Reverse the searches. Then add the trip ID to the driver number. Together they form a unique label, or <b>key</b>, for each saved answer. Monday’s ID is <code>cedar</code>. Tuesday’s is <code>ash</code>.</p>
+      <h3 id="try">What if only the first trip changes?</h3>
+      <p>Each replay starts with an empty cache. Try <b>Check Monday twice</b>. The second lookup still uses a saved answer. Which trip supplied it this time? Then ask about both trips and try <b>Use both IDs</b> to give each trip its own key.</p>
       ${require('./lookup-replay')('trips')}
       <h3>Who can still catch the mistake?</h3>
       <p>The app can, just before it prepares the answer for the assistant. It still has both IDs. It asked for Monday (<code>cedar</code>) and got Tuesday (<code>ash</code>). It can stop there and tell the assistant “I couldn’t verify Monday’s count.” Once the app replaces Tuesday’s ID with Monday’s, the assistant can no longer see the mismatch.</p>

@@ -98,3 +98,59 @@ test('the preview stays uncounted between the walkthrough and practice', async (
     expect(await block.evaluate(el=>el.scrollWidth <= el.clientWidth+1)).toBe(true);
   }
 });
+
+const recordings = require('../_learning/experiments/order-cache/observed.json');
+const labels = { '41': 'Jacket', '42': 'Shoes', ash: 'Tuesday', cedar: 'Monday' };
+
+for (const [kind, route] of [['orders', article], ['trips', lab]]) {
+  test(kind + ' trace matches the recorded SQL, including genuine repeats and withheld answers', async ({page}) => {
+    await page.setViewportSize({width:320, height:680});
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const demo = page.locator('.cache-demo');
+    const buttons = demo.locator('.switches button');
+    const panel = demo.locator('[data-run]:visible');
+    await expect(buttons).toHaveCount(4);
+    // Flip one condition at a time. A repeated request can safely reuse even a separate key.
+    const [reverse, separate, repeat, guard] = await buttons.all();
+    for (const [action, mode, guarded] of [
+      [null,     'forward_shared',          false],
+      [guard,    'forward_shared',          true],
+      [repeat,   'repeat_forward_shared',   true],
+      [separate, 'repeat_forward_separate', true],
+      [reverse,  'repeat_reverse_separate', true],
+      [separate, 'repeat_reverse_shared',   true],
+      [repeat,   'reverse_shared',          true],
+      [separate, 'reverse_separate',        true],
+      [reverse,  'forward_separate',        true],
+      [separate, 'forward_shared',          true],
+      [guard,    'forward_shared',          false],
+    ]) {
+      if (action) await action.click();
+      const events = recordings[kind][mode];
+      const second = events[1];
+      const answer = guarded ? second.checked : second.sent;
+      const reads = events.reduce((n, e) => n + e.reads, 0);
+      await expect(panel).toHaveAttribute('data-run', mode);
+      await expect(demo.locator('.handoff:visible')).toHaveCount(1);
+      const handoff = panel.locator('.handoff:visible');
+      if (answer === null) {
+        await expect(handoff.locator('strong')).toHaveText('Withheld');
+      } else {
+        const value = kind === 'orders' ? answer.value : answer.value + (answer.value === 1 ? ' entry' : ' entries');
+        await expect(handoff.locator('strong')).toHaveText(labels[answer.id] + ' · ' + value);
+        await expect(handoff.locator('b')).toHaveText(second.checked === null ? 'Wrong' : 'Correct');
+      }
+      await expect(panel.locator('.key-label')).toContainText(reads === 1 ? '1 database read' : '2 database reads');
+      const sources = events.map(e => e.keys_before.some(key => JSON.stringify(key) === JSON.stringify(e.key))
+        ? 'Saved answer' : 'Database');
+      await expect(panel.locator('.read-row > div:last-child span')).toHaveText(sources);
+      const details = panel.locator('details');
+      if (!await details.evaluate(el => el.open)) await details.locator('summary').click();
+      const rows = details.locator('.sql-row:visible');
+      await expect(rows).toHaveCount(2);
+      await expect(rows).toContainText(events.map(e => e.sql[0] || 'No SQL'));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
+}

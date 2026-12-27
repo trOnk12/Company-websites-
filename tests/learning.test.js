@@ -134,7 +134,7 @@ test.describe('Articles', () => {
       expect(scripts.filter(s => s.src === gate)).toEqual([{ src: gate, defer: true, text: '' }]);
       const expectedScripts = hasCode ? [{src: '../snippets.js', defer: true, text: ''}] : [];
       if (slug === 'ai-agent-mcp-queue') {
-        expectedScripts.push({src: '../labs/trip-receipts/cache.js?v=5', defer: true, text: ''});
+        expectedScripts.push({src: '../labs/trip-receipts/cache.js?v=6', defer: true, text: ''});
       }
       expectedScripts.push({src: '/menu.js', defer: true, text: ''});
       expect(scripts.filter(s => s.src !== gate)).toEqual(expectedScripts);

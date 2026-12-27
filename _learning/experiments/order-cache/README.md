@@ -13,6 +13,8 @@ For `trips`, Tuesday is `ash` and Monday is `cedar`. This is a separate reproduc
 
 To regenerate the two interactive replays, redirect `python3 lookup.py` to `observed.json`, run the checks above and then run `npm run build:learning` from the repository root. The build also copies the standalone script into the public lab.
 
+The runs with a `repeat_` prefix keep the second request fixed and make the first request identical to it. In `repeat_forward_shared` the same key 7 still avoids a second read, but this time the saved record really is for the shoes. In every event, `keys_before` lists the dictionary keys at the moment of the decision and `sql` records the queries SQLite executed during that lookup. A hit has an empty list. The generated examples below show the actual second events.
+
 ## Second lookup for order 42
 
 `orders.forward_shared[1]`
@@ -21,7 +23,11 @@ To regenerate the two interactive replays, redirect `python3 lookup.py` to `obse
 {
   "asked": "42",
   "key": 7,
+  "keys_before": [
+    7
+  ],
   "reads": 0,
+  "sql": [],
   "result": {
     "id": "41",
     "value": "Shipped"
@@ -43,7 +49,16 @@ To regenerate the two interactive replays, redirect `python3 lookup.py` to `obse
     7,
     "42"
   ],
+  "keys_before": [
+    [
+      7,
+      "41"
+    ]
+  ],
   "reads": 1,
+  "sql": [
+    "SELECT id, status FROM orders WHERE customer = 7 AND id = '42'"
+  ],
   "result": {
     "id": "42",
     "value": "Packing"

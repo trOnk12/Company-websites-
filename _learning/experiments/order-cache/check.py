@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from lookup import experiment, run
+from lookup import experiment, handoff, run
 
 
 class LookupTests(unittest.TestCase):
@@ -48,3 +48,41 @@ class LookupTests(unittest.TestCase):
     def test_published_trace_matches_run(self):
         saved = Path(__file__).with_name("observed.json")
         self.assertEqual(json.loads(saved.read_text()), json.loads(json.dumps(experiment())))
+
+class TraceTests(unittest.TestCase):
+    def test_checking_after_relabelling_is_too_late(self):
+        _, wrong, retry = run("orders", ["41", "42", "42"], fixed=False)
+        self.assertEqual(retry["reads"], 0)
+        self.assertEqual(retry["sent"], wrong["sent"])
+        self.assertIsNone(handoff("42", wrong["result"], check_id=True))
+        self.assertEqual(handoff("42", wrong["sent"], check_id=True),
+                         {"id": "42", "value": "Shipped"})
+        fixed = run("orders", ["41", "42", "42"], fixed=True)
+        self.assertEqual([turn["reads"] for turn in fixed], [1, 1, 0])
+        self.assertEqual([turn["sent"]["value"] for turn in fixed],
+                         ["Shipped", "Packing", "Packing"])
+
+    def test_change_only_the_first_request(self):
+        for case, traces in experiment().items():
+            for direction in ("forward", "reverse"):
+                different = traces[direction + "_shared"]
+                repeat = traces["repeat_" + direction + "_shared"]
+                fixed = traces[direction + "_separate"]
+                for run_trace in [different, repeat, fixed, traces["repeat_" + direction + "_separate"]]:
+                    first, second = run_trace
+                    self.assertEqual(second["asked"], different[1]["asked"])
+                    self.assertEqual(first["keys_before"], [])
+                    self.assertEqual(second["keys_before"], [first["key"]])
+                    for turn in run_trace:
+                        self.assertEqual(turn["reads"], len(turn["sql"]))
+                        self.assertEqual(bool(turn["sql"]), turn["key"] not in turn["keys_before"])
+                        if turn["sql"]:
+                            self.assertIn("id = '" + turn["asked"] + "'", turn["sql"][0])
+                            self.assertIn("customer = 7", turn["sql"][0])
+                            self.assertIn("FROM " + case, turn["sql"][0])
+                self.assertEqual(repeat[1]["sql"], [])
+                self.assertEqual(different[1]["sql"], [])
+                self.assertIsNone(different[1]["checked"])
+                self.assertEqual(repeat[1]["sent"], fixed[1]["sent"])
+                self.assertNotEqual(different[1]["sent"], fixed[1]["sent"])
+                self.assertEqual(len(fixed[1]["sql"]), 1)

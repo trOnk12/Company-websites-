@@ -20,13 +20,14 @@ module.exports = function tripPage() {
     title:meta.title+' A mileage app in six examples · Mateusz Pachulski',
     description:'You drove 7 km once. Your expense report shows 14 km. The AI says it found one entry. Trace the mistake, then try the same check on six trips.',
     image:SITE+'/labs/trip-receipts/og.png?v=4',imageAlt:'The mileage report lists Monday’s 7 km drive twice. The AI assistant says it found one entry for Monday.',
-    portalHeader:render('site-header','menu',{base:'../../',current:'courses'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=5'],script:'receipts.js?v=5',
+    portalHeader:render('site-header','menu',{base:'../../',current:'courses'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=6'],script:'receipts.js?v=5',
     body:`    <article class="wrap trip-lab">
     <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a><span aria-hidden="true">/</span><a href="../../course/#labs">Practice labs</a></nav>
   ${opening(meta)}
   <div class="lab-steps">
     <section id="practice" aria-labelledby="turn">
       <h2 id="turn">Your turn</h2>
+      <p>These six replies come from a separate test. I deliberately made Monday’s lookup return Tuesday’s count to see whether the app would catch the wrong trip ID.</p>
       <p>You’re checking the app’s work <b>before it labels the answer</b>. Compare the trip the assistant asked about with the one the search returned. Each day stands for one trip.</p>
       <p>Choose <b>Use the count</b> when the days match and you have a whole number, including zero. Otherwise choose <b>Check again</b>.</p>
       <div id="play" hidden data-cases="${esc(JSON.stringify(data))}">

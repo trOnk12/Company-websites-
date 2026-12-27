@@ -27,9 +27,9 @@
   <link rel="stylesheet" href="../../style.css?v=nav-1">
   <link rel="stylesheet" href="story.css?v=4">
   <link rel="stylesheet" href="tickets.css?v=4">
-  <link rel="stylesheet" href="lookup.css?v=5">
+  <link rel="stylesheet" href="lookup.css?v=6">
   <script src="receipts.js?v=5" defer></script>
-  <script src="../../labs/trip-receipts/cache.js?v=5" defer></script>
+  <script src="../../labs/trip-receipts/cache.js?v=6" defer></script>
   <script src="/menu.js" defer></script>
 </head>
 <body class="portal-ui">
@@ -53,7 +53,7 @@
     <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a><span aria-hidden="true">/</span><a href="../../course/#labs">Practice labs</a></nav>
   <header class="trip-story">
       <div class="trip-intro">
-        <p class="trip-kind">AI debugging · Practice</p>
+        <p class="trip-kind">Fictional dialogue · Python experiment</p>
         <h1>Why did the AI miss a duplicate?</h1>
         <p>You drove 7 km on Monday. Your phone never confirmed the save. Later, the mileage report shows 14 km. You ask the app’s assistant to check.</p>
       </div>
@@ -70,73 +70,195 @@
       <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#practice">Try six examples ↓</a></div>
     </header>
     <section class="trace-story" aria-labelledby="origin">
-      <h2 id="origin">It reused the answer for Tuesday</h2>
-      <p>The assistant can’t see the report. When you select Monday’s trip, it sends your driver number and the trip ID to a program that counts matching entries. Here’s one way that program can get it wrong.</p>
+      <h2 id="origin">How Tuesday’s count can land on Monday</h2>
+      <p>Monday’s drive has two saved rows with the same trip ID, <code>cedar</code>. Tuesday’s drive has one row with ID <code>ash</code>. Each row adds 7 km to the report. The assistant can’t see the report. It gets a trip ID from the selected drive and asks the app to count its rows.</p>
+      <p>Why would Monday’s question get Tuesday’s count? This Python example starts with an empty store of recent answers, called a cache. Saving a count avoids doing the same work if you ask twice. The bug is deciding what counts as “the same”.</p>
       <ol class="walk">
-        <li><b>First you check Tuesday.</b> The app finds one entry. To answer repeated questions faster, it saves that result under your driver number, <b>7</b>.</li>
-        <li><b>Then you check Monday.</b> Same driver, different trip. The app looks under driver 7, finds Tuesday’s answer and skips the database lookup for Monday.</li>
-        <li><b>The code assumes it found the right trip.</b> It copies the trip ID from your question and the count from Tuesday’s answer. The assistant receives <b>“Monday · 1 entry”</b>.</li>
+        <li><b>Check Tuesday first.</b> The app looks under your driver number, 7. Nothing is saved yet, so it counts rows matching driver 7 and trip <code>ash</code>. One row matches. It saves the result under the driver number alone.<span class="trace-value">7 → ash · 1 entry</span></li>
+        <li><b>Check Monday.</b> The request changes to <code>(7, cedar)</code>. The label used to find the copy, called a key, is still <code>7</code>. A saved answer exists under 7. The code only counts rows if the key is missing. It never counts Monday’s two rows.<span class="trace-value">7 → ash · 1 entry</span></li>
+        <li><b>The app builds a reply.</b> It takes <code>cedar</code> from your question and 1 from the saved result. That removes the only sign that the count came from Tuesday. The assistant gets <b>“Monday · 1 entry”</b>.<span class="trace-value">cedar from the tap + 1 from ash</span></li>
       </ol>
-      <h3 id="try">What if you check Monday first?</h3>
-      <p>Each run starts with no saved answers. Reverse the searches. Then add the trip ID to the driver number. Together they form a unique label, or <b>key</b>, for each saved answer. Monday’s ID is <code>cedar</code>. Tuesday’s is <code>ash</code>.</p>
+      <h3 id="try">What if only the first trip changes?</h3>
+      <p>Each replay starts with an empty cache. Try <b>Check Monday twice</b>. The second lookup still uses a saved answer. Which trip supplied it this time? Then ask about both trips and try <b>Use both IDs</b> to give each trip its own key.</p>
       <div class="cache-demo" data-cache-replay="trips">
-    <div class="switches" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Ask about Monday first</button><button type="button" class="button" data-ui="action" data-variant="secondary">Include trip ID</button></div>
-    <div role="status" aria-atomic="true"><div data-run="forward_shared">
+    <div class="switches" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Reverse questions</button><button type="button" class="button" data-ui="action" data-variant="secondary">Use both IDs</button><button type="button" class="button" data-ui="action" data-variant="secondary">Check Monday twice</button><button type="button" class="button" data-ui="action" data-variant="secondary">Check returned ID</button></div>
+    <div class="trace-announce" role="status" aria-atomic="true"></div>
+    <div data-run="forward_shared" data-valid="false">
        <p class="key-label">Driver ID only · 1 database read</p>
        <div class="read-row">
-      <div><b>1. Tuesday</b><span>Key · 7</span></div>
+      <div><b>1. Tuesday · ash</b><span>Key · 7</span></div>
       <div><span>Database</span><b>Tuesday · 1 entry</b></div>
     </div><div class="read-row">
-      <div><b>2. Monday</b><span>Key · 7</span></div>
+      <div><b>2. Monday · cedar</b><span>Key · 7</span></div>
       <div><span>Saved answer</span><b>Tuesday · 1 entry</b></div>
     </div>
-       <p class="handoff wrong"><span>Second answer sent to the bot</span>
-       <strong>Monday · 1 entry</strong>
+       <p class="handoff wrong"><span>Outcome of the second request</span>
+       <strong data-answer="Monday · 1 entry">Monday · 1 entry</strong>
        <b>Wrong</b></p>
-       <p class="reason">Both questions used key 7. The app skipped the second database lookup and put the first answer on the wrong trip.</p>
+       <p class="reason">Both requests use 7. The second one finds ash there and skips the database. Without the ID check, the reply would pair cedar from the question with “1 entry” from ash.</p>
+       <p class="id-check" hidden>Asked for cedar, got ash. The check stops the reply. It can’t supply the missing count.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Tuesday · ash</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is 7 missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'ash' GROUP BY id</code><span>Result · ash · 1 entry</span></div><div class="sql-row"><b>2. Monday · cedar</b>
+      <span>Keys before lookup · 7</span>
+      <span>Is 7 missing? No. Reuse the copy.</span>
+      <b>No SQL</b> · The key already exists.<span>Result · ash · 1 entry</span></div><p>Before building the reply, compare requested ID <b>cedar</b> with returned ID <b>ash</b>.</p></details>
      </div>
-<div data-run="forward_separate" hidden>
-       <p class="key-label">Driver ID + trip ID · 2 database reads</p>
-       <div class="read-row">
-      <div><b>1. Tuesday</b><span>Key · 7 / ash</span></div>
-      <div><span>Database</span><b>Tuesday · 1 entry</b></div>
-    </div><div class="read-row">
-      <div><b>2. Monday</b><span>Key · 7 / cedar</span></div>
-      <div><span>Database</span><b>Monday · 2 entries</b></div>
-    </div>
-       <p class="handoff match"><span>Second answer sent to the bot</span>
-       <strong>Monday · 2 entries</strong>
-       <b>Correct</b></p>
-       <p class="reason">Each trip has its own key. The second question made the app read the database again.</p>
-     </div>
-<div data-run="reverse_shared" hidden>
+<div data-run="repeat_forward_shared" data-valid="true" hidden>
        <p class="key-label">Driver ID only · 1 database read</p>
        <div class="read-row">
-      <div><b>1. Monday</b><span>Key · 7</span></div>
+      <div><b>1. Monday · cedar</b><span>Key · 7</span></div>
       <div><span>Database</span><b>Monday · 2 entries</b></div>
     </div><div class="read-row">
-      <div><b>2. Tuesday</b><span>Key · 7</span></div>
+      <div><b>2. Monday · cedar</b><span>Key · 7</span></div>
       <div><span>Saved answer</span><b>Monday · 2 entries</b></div>
     </div>
-       <p class="handoff wrong"><span>Second answer sent to the bot</span>
-       <strong>Tuesday · 2 entries</strong>
-       <b>Wrong</b></p>
-       <p class="reason">Both questions used key 7. The app skipped the second database lookup and put the first answer on the wrong trip.</p>
+       <p class="handoff match"><span>Outcome of the second request</span>
+       <strong data-answer="Monday · 2 entries">Monday · 2 entries</strong>
+       <b>Correct</b></p>
+       <p class="reason">Same trip twice. Key 7 holds the right record, so reusing it saves one read.</p>
+       <p class="id-check" hidden>Asked for cedar, got cedar. The IDs match, so the reply can go through.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Monday · cedar</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is 7 missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'cedar' GROUP BY id</code><span>Result · cedar · 2 entries</span></div><div class="sql-row"><b>2. Monday · cedar</b>
+      <span>Keys before lookup · 7</span>
+      <span>Is 7 missing? No. Reuse the copy.</span>
+      <b>No SQL</b> · The key already exists.<span>Result · cedar · 2 entries</span></div><p>Before building the reply, compare requested ID <b>cedar</b> with returned ID <b>cedar</b>.</p></details>
      </div>
-<div data-run="reverse_separate" hidden>
+<div data-run="forward_separate" data-valid="true" hidden>
        <p class="key-label">Driver ID + trip ID · 2 database reads</p>
        <div class="read-row">
-      <div><b>1. Monday</b><span>Key · 7 / cedar</span></div>
+      <div><b>1. Tuesday · ash</b><span>Key · (7, ash)</span></div>
+      <div><span>Database</span><b>Tuesday · 1 entry</b></div>
+    </div><div class="read-row">
+      <div><b>2. Monday · cedar</b><span>Key · (7, cedar)</span></div>
+      <div><span>Database</span><b>Monday · 2 entries</b></div>
+    </div>
+       <p class="handoff match"><span>Outcome of the second request</span>
+       <strong data-answer="Monday · 2 entries">Monday · 2 entries</strong>
+       <b>Correct</b></p>
+       <p class="reason">The first answer is under (7, ash). There’s nothing under (7, cedar) yet, so the second request runs its own query.</p>
+       <p class="id-check" hidden>Asked for cedar, got cedar. The IDs match, so the reply can go through.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Tuesday · ash</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is (7, ash) missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'ash' GROUP BY id</code><span>Result · ash · 1 entry</span></div><div class="sql-row"><b>2. Monday · cedar</b>
+      <span>Keys before lookup · (7, ash)</span>
+      <span>Is (7, cedar) missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'cedar' GROUP BY id</code><span>Result · cedar · 2 entries</span></div><p>Before building the reply, compare requested ID <b>cedar</b> with returned ID <b>cedar</b>.</p></details>
+     </div>
+<div data-run="repeat_forward_separate" data-valid="true" hidden>
+       <p class="key-label">Driver ID + trip ID · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Monday · cedar</b><span>Key · (7, cedar)</span></div>
       <div><span>Database</span><b>Monday · 2 entries</b></div>
     </div><div class="read-row">
-      <div><b>2. Tuesday</b><span>Key · 7 / ash</span></div>
+      <div><b>2. Monday · cedar</b><span>Key · (7, cedar)</span></div>
+      <div><span>Saved answer</span><b>Monday · 2 entries</b></div>
+    </div>
+       <p class="handoff match"><span>Outcome of the second request</span>
+       <strong data-answer="Monday · 2 entries">Monday · 2 entries</strong>
+       <b>Correct</b></p>
+       <p class="reason">Same trip twice. Key (7, cedar) holds the right record, so reusing it saves one read.</p>
+       <p class="id-check" hidden>Asked for cedar, got cedar. The IDs match, so the reply can go through.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Monday · cedar</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is (7, cedar) missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'cedar' GROUP BY id</code><span>Result · cedar · 2 entries</span></div><div class="sql-row"><b>2. Monday · cedar</b>
+      <span>Keys before lookup · (7, cedar)</span>
+      <span>Is (7, cedar) missing? No. Reuse the copy.</span>
+      <b>No SQL</b> · The key already exists.<span>Result · cedar · 2 entries</span></div><p>Before building the reply, compare requested ID <b>cedar</b> with returned ID <b>cedar</b>.</p></details>
+     </div>
+<div data-run="reverse_shared" data-valid="false" hidden>
+       <p class="key-label">Driver ID only · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Monday · cedar</b><span>Key · 7</span></div>
+      <div><span>Database</span><b>Monday · 2 entries</b></div>
+    </div><div class="read-row">
+      <div><b>2. Tuesday · ash</b><span>Key · 7</span></div>
+      <div><span>Saved answer</span><b>Monday · 2 entries</b></div>
+    </div>
+       <p class="handoff wrong"><span>Outcome of the second request</span>
+       <strong data-answer="Tuesday · 2 entries">Tuesday · 2 entries</strong>
+       <b>Wrong</b></p>
+       <p class="reason">Both requests use 7. The second one finds cedar there and skips the database. Without the ID check, the reply would pair ash from the question with “2 entries” from cedar.</p>
+       <p class="id-check" hidden>Asked for ash, got cedar. The check stops the reply. It can’t supply the missing count.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Monday · cedar</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is 7 missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'cedar' GROUP BY id</code><span>Result · cedar · 2 entries</span></div><div class="sql-row"><b>2. Tuesday · ash</b>
+      <span>Keys before lookup · 7</span>
+      <span>Is 7 missing? No. Reuse the copy.</span>
+      <b>No SQL</b> · The key already exists.<span>Result · cedar · 2 entries</span></div><p>Before building the reply, compare requested ID <b>ash</b> with returned ID <b>cedar</b>.</p></details>
+     </div>
+<div data-run="repeat_reverse_shared" data-valid="true" hidden>
+       <p class="key-label">Driver ID only · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Tuesday · ash</b><span>Key · 7</span></div>
+      <div><span>Database</span><b>Tuesday · 1 entry</b></div>
+    </div><div class="read-row">
+      <div><b>2. Tuesday · ash</b><span>Key · 7</span></div>
+      <div><span>Saved answer</span><b>Tuesday · 1 entry</b></div>
+    </div>
+       <p class="handoff match"><span>Outcome of the second request</span>
+       <strong data-answer="Tuesday · 1 entry">Tuesday · 1 entry</strong>
+       <b>Correct</b></p>
+       <p class="reason">Same trip twice. Key 7 holds the right record, so reusing it saves one read.</p>
+       <p class="id-check" hidden>Asked for ash, got ash. The IDs match, so the reply can go through.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Tuesday · ash</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is 7 missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'ash' GROUP BY id</code><span>Result · ash · 1 entry</span></div><div class="sql-row"><b>2. Tuesday · ash</b>
+      <span>Keys before lookup · 7</span>
+      <span>Is 7 missing? No. Reuse the copy.</span>
+      <b>No SQL</b> · The key already exists.<span>Result · ash · 1 entry</span></div><p>Before building the reply, compare requested ID <b>ash</b> with returned ID <b>ash</b>.</p></details>
+     </div>
+<div data-run="reverse_separate" data-valid="true" hidden>
+       <p class="key-label">Driver ID + trip ID · 2 database reads</p>
+       <div class="read-row">
+      <div><b>1. Monday · cedar</b><span>Key · (7, cedar)</span></div>
+      <div><span>Database</span><b>Monday · 2 entries</b></div>
+    </div><div class="read-row">
+      <div><b>2. Tuesday · ash</b><span>Key · (7, ash)</span></div>
       <div><span>Database</span><b>Tuesday · 1 entry</b></div>
     </div>
-       <p class="handoff match"><span>Second answer sent to the bot</span>
-       <strong>Tuesday · 1 entry</strong>
+       <p class="handoff match"><span>Outcome of the second request</span>
+       <strong data-answer="Tuesday · 1 entry">Tuesday · 1 entry</strong>
        <b>Correct</b></p>
-       <p class="reason">Each trip has its own key. The second question made the app read the database again.</p>
-     </div></div>
+       <p class="reason">The first answer is under (7, cedar). There’s nothing under (7, ash) yet, so the second request runs its own query.</p>
+       <p class="id-check" hidden>Asked for ash, got ash. The IDs match, so the reply can go through.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Monday · cedar</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is (7, cedar) missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'cedar' GROUP BY id</code><span>Result · cedar · 2 entries</span></div><div class="sql-row"><b>2. Tuesday · ash</b>
+      <span>Keys before lookup · (7, cedar)</span>
+      <span>Is (7, ash) missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'ash' GROUP BY id</code><span>Result · ash · 1 entry</span></div><p>Before building the reply, compare requested ID <b>ash</b> with returned ID <b>ash</b>.</p></details>
+     </div>
+<div data-run="repeat_reverse_separate" data-valid="true" hidden>
+       <p class="key-label">Driver ID + trip ID · 1 database read</p>
+       <div class="read-row">
+      <div><b>1. Tuesday · ash</b><span>Key · (7, ash)</span></div>
+      <div><span>Database</span><b>Tuesday · 1 entry</b></div>
+    </div><div class="read-row">
+      <div><b>2. Tuesday · ash</b><span>Key · (7, ash)</span></div>
+      <div><span>Saved answer</span><b>Tuesday · 1 entry</b></div>
+    </div>
+       <p class="handoff match"><span>Outcome of the second request</span>
+       <strong data-answer="Tuesday · 1 entry">Tuesday · 1 entry</strong>
+       <b>Correct</b></p>
+       <p class="reason">Same trip twice. Key (7, ash) holds the right record, so reusing it saves one read.</p>
+       <p class="id-check" hidden>Asked for ash, got ash. The IDs match, so the reply can go through.</p>
+       <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Inspect the SQL trace</summary><div class="sql-row"><b>1. Tuesday · ash</b>
+      <span>Keys before lookup · empty</span>
+      <span>Is (7, ash) missing? Yes. Read and save.</span>
+      <code>SELECT id, count(*) FROM trips WHERE customer = 7 AND id = 'ash' GROUP BY id</code><span>Result · ash · 1 entry</span></div><div class="sql-row"><b>2. Tuesday · ash</b>
+      <span>Keys before lookup · (7, ash)</span>
+      <span>Is (7, ash) missing? No. Reuse the copy.</span>
+      <b>No SQL</b> · The key already exists.<span>Result · ash · 1 entry</span></div><p>Before building the reply, compare requested ID <b>ash</b> with returned ID <b>ash</b>.</p></details>
+     </div>
     <p class="without-controls">With separate keys, each request looks up its own record. Reverse the questions with a shared key and the second answer still comes from the first record.</p>
   </div>
       <h3>Who can still catch the mistake?</h3>
@@ -148,6 +270,7 @@
   <div class="lab-steps">
     <section id="practice" aria-labelledby="turn">
       <h2 id="turn">Your turn</h2>
+      <p>These six replies come from a separate test. I deliberately made Monday’s lookup return Tuesday’s count to see whether the app would catch the wrong trip ID.</p>
       <p>You’re checking the app’s work <b>before it labels the answer</b>. Compare the trip the assistant asked about with the one the search returned. Each day stands for one trip.</p>
       <p>Choose <b>Use the count</b> when the days match and you have a whole number, including zero. Otherwise choose <b>Check again</b>.</p>
       <div id="play" hidden data-cases="[{&quot;id&quot;:&quot;ash&quot;,&quot;name&quot;:&quot;Tuesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:1,&quot;after&quot;:1},{&quot;id&quot;:&quot;elm&quot;,&quot;name&quot;:&quot;Wednesday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:0,&quot;op&quot;:&quot;elm&quot;},&quot;error&quot;:false,&quot;rows&quot;:0,&quot;before&quot;:0,&quot;after&quot;:0},{&quot;id&quot;:&quot;cedar&quot;,&quot;name&quot;:&quot;Monday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:1,&quot;op&quot;:&quot;ash&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:1,&quot;after&quot;:null},{&quot;id&quot;:&quot;beech&quot;,&quot;name&quot;:&quot;Thursday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;op&quot;:&quot;beech&quot;},&quot;error&quot;:false,&quot;rows&quot;:1,&quot;before&quot;:0,&quot;after&quot;:null},{&quot;id&quot;:&quot;oak&quot;,&quot;name&quot;:&quot;Friday&quot;,&quot;km&quot;:7,&quot;reply&quot;:{&quot;count&quot;:2,&quot;op&quot;:&quot;oak&quot;},&quot;error&quot;:false,&quot;rows&quot;:2,&quot;before&quot;:2,&quot;after&quot;:2},{&quot;id&quot;:&quot;yew&quot;,&quot;name&quot;:&quot;Saturday&quot;,&quot;km&quot;:7,&quot;reply&quot;:null,&quot;error&quot;:true,&quot;rows&quot;:0,&quot;before&quot;:null,&quot;after&quot;:null}]">
