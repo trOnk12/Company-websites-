@@ -1,5 +1,7 @@
 # What can a learner independently demonstrate?
 
+**27 December 2026 · second iteration.** The catalog has 176 practice lessons. The [group recovery exercise](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-12) separates Kafka assignment, the group checkpoint and the SQLite checkpoint. The [group resume lab](../labs/kafka-replay/group-resume.md) tests opposite checkpoint errors across two partitions: arriving at the broker end with A=17, then recovering A=19 by choosing the SQLite position on assignment. Transfer: append D=10 while the old process is down. Concurrent old-owner writes and recovery during broker failure remain open.
+
 **27 December 2026.** The catalog has 175 practice lessons. The [Kafka restart exercise](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-11) checks the next position and prices after an actual process exit. The [recorded two-partition run](../labs/kafka-replay/durable-restart-output.txt) explains how every case can finish at [2, 3] while the bad save leaves A at 17. The transfer run appends another live record after the reader exits. Rebalances during recovery still need a separate check.
 
 **26 December 2026.** [Data structures](structures/REVIEW.md) adds nine puzzles and seven practice lessons for 16 courses and 174 practice lessons in total. The [Kotlin pack](../labs/structures-kotlin/) includes 57 checks. Use the Android restart project to assess the boundaries between a local data structure and durable state.

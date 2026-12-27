@@ -392,3 +392,12 @@ with one worker (7/7); no test expectations were weakened. Full suite
 completion is still open. The Pages deployment was checked against the
 lesson, guide, program, retained evidence and progress index; all five
 live files matched the committed bytes.
+
+
+## 27 December 2026 · Which position should the replacement trust?
+
+[Kafka practice 12](../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-12) extends [practice 11](../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-11) from manually assigned partitions to actual group reassignment. Review: fresh learner 8/10, second learner 9/10, both independently predicted all four results. Clarified offset numbering, the transaction promise, the old reader versus item A, explicit stale group commit, the producer, and resetting the initial checkpoint before the repair. Technical review reproduced all four query row sets and SQLite-level effects. The fixed consumer passes database positions in the group assignment callback. It does not update the broker's checkpoints; a real run checks them, the exact received records, and the reopened database. The local broker bootstrap address must be one loopback endpoint.
+
+[Native evidence](../../labs/kafka-replay/group-resume-output.txt): 12 schedules (3 repetitions, 4 conditions), six expected failed business assertions and six successes, pinned Kafka 4.1.1 and Python client 2.12.2. The browser report is not a Kafka simulation; it models the starting-offset choice using exact records. The actual broker group test also verifies who was assigned and which records were subsequently delivered. A crashed claim, stale live owner, broker failure and continuous writes remain unqualified. Prior practice IDs and links preserved.
+
+Final source/build check, lint, design and site links passed. The browser case passed on all three Chromium profiles at 320 CSS pixels, with all four result sets and preservation of the two practice saves after reload. A 360px direct-link inspection confirmed the explanation, SQL and result tables fit. Previous Kafka practice-11 Android check passed in isolation after its initial timeout. A wider regression run was still in progress at release preparation.

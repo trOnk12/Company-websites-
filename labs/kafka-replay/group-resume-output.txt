@@ -1,0 +1,181 @@
+Captured 27 December 2026. Local checkout path prefix removed from traceback lines; trailing command whitespace trimmed.
+Kafka 4.1.1; archive SHA-512 verified against Apache release checksum.
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+Python 3.12.16
+
+Round 1: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --trust-broker
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=False
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B leaves Kafka next [2,0]
+B received [(1, 0, 'already saved'), (1, 1, 'saved')]; both broker ends; reopened SQLite ([(0, 1), (1, 2)], [('A', 17), ('D', 9)])
+Traceback (most recent call last):
+  File "labs/kafka-replay/group_resume.py", line 186, in <module>
+    run(args.broker,not args.trust_broker,args.append_d10)
+  File "labs/kafka-replay/group_resume.py", line 171, in run
+    replacement(broker,name,name,path,fixed,extra)
+  File "labs/kafka-replay/group_resume.py", line 145, in replacement
+    check('checkout A price', dict(state(db)[1])['A'], 19)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout A price: expected 19, got 17
+exit=1
+
+Round 1: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=True
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B supplies SQLite next offsets [1,1]
+B leaves Kafka next [2,0]
+B received [(0, 1, 'saved'), (1, 1, 'saved')]; both broker ends; reopened SQLite ([(0, 2), (1, 2)], [('A', 19), ('D', 9)])
+PASS: prices and positions agree
+exit=0
+
+Round 1: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --trust-broker --append-d10
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=False
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+Producer adds p1:2 D=10 while A is gone
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B leaves Kafka next [2,0]
+B received [(1, 0, 'already saved'), (1, 1, 'saved'), (1, 2, 'saved')]; both broker ends; reopened SQLite ([(0, 1), (1, 3)], [('A', 17), ('D', 10)])
+Traceback (most recent call last):
+  File "labs/kafka-replay/group_resume.py", line 186, in <module>
+    run(args.broker,not args.trust_broker,args.append_d10)
+  File "labs/kafka-replay/group_resume.py", line 171, in run
+    replacement(broker,name,name,path,fixed,extra)
+  File "labs/kafka-replay/group_resume.py", line 145, in replacement
+    check('checkout A price', dict(state(db)[1])['A'], 19)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout A price: expected 19, got 17
+exit=1
+
+Round 1: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --append-d10
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=True
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+Producer adds p1:2 D=10 while A is gone
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B supplies SQLite next offsets [1,1]
+B leaves Kafka next [2,0]
+B received [(0, 1, 'saved'), (1, 1, 'saved'), (1, 2, 'saved')]; both broker ends; reopened SQLite ([(0, 2), (1, 3)], [('A', 19), ('D', 10)])
+PASS: prices and positions agree
+exit=0
+
+Round 2: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --trust-broker
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=False
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B leaves Kafka next [2,0]
+B received [(1, 0, 'already saved'), (1, 1, 'saved')]; both broker ends; reopened SQLite ([(0, 1), (1, 2)], [('A', 17), ('D', 9)])
+Traceback (most recent call last):
+  File "labs/kafka-replay/group_resume.py", line 186, in <module>
+    run(args.broker,not args.trust_broker,args.append_d10)
+  File "labs/kafka-replay/group_resume.py", line 171, in run
+    replacement(broker,name,name,path,fixed,extra)
+  File "labs/kafka-replay/group_resume.py", line 145, in replacement
+    check('checkout A price', dict(state(db)[1])['A'], 19)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout A price: expected 19, got 17
+exit=1
+
+Round 2: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=True
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B supplies SQLite next offsets [1,1]
+B leaves Kafka next [2,0]
+B received [(0, 1, 'saved'), (1, 1, 'saved')]; both broker ends; reopened SQLite ([(0, 2), (1, 2)], [('A', 19), ('D', 9)])
+PASS: prices and positions agree
+exit=0
+
+Round 2: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --trust-broker --append-d10
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=False
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+Producer adds p1:2 D=10 while A is gone
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B leaves Kafka next [2,0]
+B received [(1, 0, 'already saved'), (1, 1, 'saved'), (1, 2, 'saved')]; both broker ends; reopened SQLite ([(0, 1), (1, 3)], [('A', 17), ('D', 10)])
+Traceback (most recent call last):
+  File "labs/kafka-replay/group_resume.py", line 186, in <module>
+    run(args.broker,not args.trust_broker,args.append_d10)
+  File "labs/kafka-replay/group_resume.py", line 171, in run
+    replacement(broker,name,name,path,fixed,extra)
+  File "labs/kafka-replay/group_resume.py", line 145, in replacement
+    check('checkout A price', dict(state(db)[1])['A'], 19)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout A price: expected 19, got 17
+exit=1
+
+Round 2: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --append-d10
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=True
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+Producer adds p1:2 D=10 while A is gone
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B supplies SQLite next offsets [1,1]
+B leaves Kafka next [2,0]
+B received [(0, 1, 'saved'), (1, 1, 'saved'), (1, 2, 'saved')]; both broker ends; reopened SQLite ([(0, 2), (1, 3)], [('A', 19), ('D', 10)])
+PASS: prices and positions agree
+exit=0
+
+Round 3: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --trust-broker
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=False
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B leaves Kafka next [2,0]
+B received [(1, 0, 'already saved'), (1, 1, 'saved')]; both broker ends; reopened SQLite ([(0, 1), (1, 2)], [('A', 17), ('D', 9)])
+Traceback (most recent call last):
+  File "labs/kafka-replay/group_resume.py", line 186, in <module>
+    run(args.broker,not args.trust_broker,args.append_d10)
+  File "labs/kafka-replay/group_resume.py", line 171, in run
+    replacement(broker,name,name,path,fixed,extra)
+  File "labs/kafka-replay/group_resume.py", line 145, in replacement
+    check('checkout A price', dict(state(db)[1])['A'], 19)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout A price: expected 19, got 17
+exit=1
+
+Round 3: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=True
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B supplies SQLite next offsets [1,1]
+B leaves Kafka next [2,0]
+B received [(0, 1, 'saved'), (1, 1, 'saved')]; both broker ends; reopened SQLite ([(0, 2), (1, 2)], [('A', 19), ('D', 9)])
+PASS: prices and positions agree
+exit=0
+
+Round 3: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --trust-broker --append-d10
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=False
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+Producer adds p1:2 D=10 while A is gone
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B leaves Kafka next [2,0]
+B received [(1, 0, 'already saved'), (1, 1, 'saved'), (1, 2, 'saved')]; both broker ends; reopened SQLite ([(0, 1), (1, 3)], [('A', 17), ('D', 10)])
+Traceback (most recent call last):
+  File "labs/kafka-replay/group_resume.py", line 186, in <module>
+    run(args.broker,not args.trust_broker,args.append_d10)
+  File "labs/kafka-replay/group_resume.py", line 171, in run
+    replacement(broker,name,name,path,fixed,extra)
+  File "labs/kafka-replay/group_resume.py", line 145, in replacement
+    check('checkout A price', dict(state(db)[1])['A'], 19)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout A price: expected 19, got 17
+exit=1
+
+Round 3: python3 -u labs/kafka-replay/group_resume.py --broker 127.0.0.1:39392 --append-d10
+Python client 2.12.2; SQLite 3.55.0; prefer SQLite=True
+A assigned [0, 1]; fetched [(0, 0), (0, 1), (1, 0)]; SQLite ([(0, 1), (1, 1)], [('A', 17), ('D', 8)]); Kafka next [2,0]; exit before A=19 save
+Producer adds p1:2 D=10 while A is gone
+B assigned [0, 1]; Kafka next [(0, 2), (1, 0)]; SQLite next [(0, 1), (1, 1)]
+B supplies SQLite next offsets [1,1]
+B leaves Kafka next [2,0]
+B received [(0, 1, 'saved'), (1, 1, 'saved'), (1, 2, 'saved')]; both broker ends; reopened SQLite ([(0, 2), (1, 3)], [('A', 19), ('D', 10)])
+PASS: prices and positions agree
+exit=0
+Topic cleanup checked.

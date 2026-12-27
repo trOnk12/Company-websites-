@@ -290,3 +290,12 @@ partition's database ownership token while the old client waits for the
 row lock. Removing only the token check leaves the correct final bill but
 the wrong writer for E7. The guide contains the exact schedule, prediction,
 repair and repeatable commands.
+
+## Resume a group from the database, not the broker
+
+The [group resume exercise](group-resume.md) extends the durable two-partition
+restart with an actual Kafka group. Two opposite checkpoint errors in the
+broker cause the replacement to skip a new price and receive an old one.
+Predict both deliveries, then give the consumer SQLite’s saved starting
+positions in the assignment callback. The lab checks the actual received
+records, the unchanged broker checkpoints and exact reopened SQLite rows.

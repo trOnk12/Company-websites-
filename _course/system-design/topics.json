@@ -303,6 +303,48 @@
         },
         "source": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
         "sourceTitle": "Kafka 4.1 · Storing offsets outside Kafka"
+      },
+      {
+        "title": "Which position should a replacement Kafka consumer trust?",
+        "explanation": "A checkout still charges 17 for item A after its price reader restarts. The shop sent the new price of 19. This time the database's price and its saved position agree, unlike lesson 11. The problem is which saved position the replacement uses.\n\nThe first reader is called worker A (not item A); its replacement is worker B. They share a consumer group: Kafka decides which reader handles each partition (one ordered list of records). Both readers can access the same SQLite file in this local exercise.\n\nEach partition starts numbering its records at offset 0. A position is the offset of the next record to read in that partition; [1, 0] means next offset 1 in partition 0 and next offset 0 in partition 1. SQLite saves the price and the next position in one transaction: both changes become permanent together, or neither does.\n\nKafka can also save a group's next position separately, in the broker (the server holding the records). Saving one number in SQLite does not save it in Kafka.\n\nHere are the four records, in order within each partition. Partition 0: at offset 0, A=17; at offset 1, A=19. Partition 1: at offset 0, D=8; at offset 1, D=9.\n\nReader A saves the two offset-0 prices in SQLite. Its database says next [1, 1], prices A=17, D=8. It fetches A=19 but has not saved it.\n\nFor the failure, we deliberately make reader A tell Kafka that partition 0 is finished through offset 1 even though A has only fetched that record, not saved its price. That saves broker position 2. At the same time A explicitly commits 0 for partition 1 at the broker, even though its first price is saved in SQLite. A's process exits before saving A=19. The broker still has all four records.",
+        "example": "B joins the same group. Kafka notices A is no longer sending messages that show it is alive and assigns both partitions to B. The assignment says which lists B may read. It does not check the price database.\n\nBy default B starts at the group's saved broker positions, [2, 0]. Why is that wrong? In partition 0, position 2 is the valid next position after the last current record (offset 1), so B receives no A=19.\n\nIn partition 1, position 0 sends D=8 again. SQLite already holds position 1, so B skips the duplicate. B receives D=9 next, saves it with position 2 and reaches the broker end of both partitions. The till still charges 17 for item A. Its database positions are now [1, 2].\n\nStart again from the original database checkpoint [1, 1], changing only B’s starting-position choice. Repair B, not the log: when Kafka tells B which partitions it owns, B reads the corresponding next positions from SQLite and tells its consumer to start there instead. Now both starting positions are 1. B sees A=19 and D=9, and saves each price with its position. The database reaches [2, 2].\n\nRun the browser model below before trying the real broker.\n\nThe first table shows the two independent saved positions and the one B chooses (`start`). The second shows each record B would receive, because `off >= start` keeps records at or after its chosen position. `CASE` labels a record before the SQLite position as already saved, otherwise as a record to save.\n\nThis query predicts receipt and decisions; it does not actually connect to Kafka or update prices. Every run resets the same saved positions and four initial records. The later-record variants add one record.",
+        "sql": "CREATE TABLE checkpoint(part, broker_next, db_next);\nINSERT INTO checkpoint VALUES (0,2,1),(1,0,1);\nCREATE TABLE log(part, off, price);\nINSERT INTO log VALUES\n (0,0,'A=17'),(0,1,'A=19'),\n (1,0,'D=8'),(1,1,'D=9');\nCREATE VIEW chosen AS\n SELECT part,broker_next,db_next,\n        broker_next AS start\n FROM checkpoint;\nSELECT * FROM chosen ORDER BY part;\nSELECT log.part,off,price,\n CASE WHEN off < db_next\n THEN 'already saved' ELSE 'save' END AS decision\nFROM log JOIN chosen USING(part)\nWHERE off >= start\nORDER BY log.part,off;",
+        "sqlVariants": {
+          "Start from SQLite": [
+            [
+              "broker_next AS start",
+              "db_next AS start"
+            ]
+          ],
+          "Broker start + one later D=10": [
+            [
+              "(1,0,'D=8'),(1,1,'D=9');",
+              "(1,0,'D=8'),(1,1,'D=9'),(1,2,'D=10');"
+            ]
+          ],
+          "SQLite start + one later D=10": [
+            [
+              "broker_next AS start",
+              "db_next AS start"
+            ],
+            [
+              "(1,0,'D=8'),(1,1,'D=9');",
+              "(1,0,'D=8'),(1,1,'D=9'),(1,2,'D=10');"
+            ]
+          ]
+        },
+        "exercise": "Before running SQL, write the offsets B asks for in both partitions. Which returned row is already saved? Which missing row would have changed A? Predict the final prices and the next positions in SQLite. Run the original report. Then select **Start from SQLite** and predict both tables again. Explain why B can reach the same end positions [2, 2] of the broker log with two different prices for A.",
+        "hints": [
+          "Kafka and SQLite save different numbers. In the first table, read the start column, not just db_next.",
+          "The database already contains the records before its saved next position. A's change at partition 0, offset 1, does not appear when B starts at 2."
+        ],
+        "answer": "With the broker as the starting point, B starts at [2, 0]. It receives partition 1 offset 0 (already saved), then offset 1 (save D=9). It does not see partition 0 offset 1. Final SQLite positions [1, 2], prices A=17 and D=9.\n\nWith the repair, B starts at [1, 1]. It receives partition 0 offset 1 and partition 1 offset 1; both are new and each is saved. Final positions [2, 2], prices A=19 and D=9. The two partitions can be read in either order; the SQL sorts the report for comparison.\n\nRun the [actual group handoff](https://pachulski.dev/labs/kafka-replay/group-resume.md) with Kafka 4.1.1 and Python. It starts A in a separate process, verifies its broker commits and database rows, stops it abruptly, and waits for B's real group assignment. It records what B actually receives and checks the price, not just whether B saw the end. In the repaired version, the database checkpoint is the authority for replay. B does not update the broker checkpoints in this lab; they remain [2, 0]. This only tests a shared local database after A has exited. It does not prevent an old, still-running owner from writing after reassignment; lesson 9 discusses that separate guarantee.",
+        "transfer": {
+          "prompt": "After A exits, the producer (the program sending records) appends D=10 to partition 1. Select the corresponding two reports. What offset does it have? Which final next position moves? Does this fix the missing A=19 in the original run?",
+          "answer": "D=10 is at partition 1 offset 2, so the final SQLite position for that partition becomes 3 in both runs. Partition 0 remains at 1 in the broken run and reaches 2 in the repaired run. Both now have D=10, but only the repaired run has A=19. A new record in another partition cannot repair the skipped price."
+        },
+        "source": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+        "sourceTitle": "Kafka consumer API · Storing offsets outside Kafka"
       }
     ]
   },

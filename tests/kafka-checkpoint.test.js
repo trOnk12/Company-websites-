@@ -63,3 +63,35 @@ test('after restart two matching Kafka positions can still hide a stale price', 
   await page.reload();
   await expect(section.getByRole('checkbox')).toBeChecked();
 });
+
+test('Kafka assignment does not choose the correct database checkpoint for the replacement', async ({page}) => {
+  await page.setViewportSize({width:320,height:780});
+  await page.goto('/course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-12');
+  const previous = page.locator('section[aria-labelledby="lesson-11"] input[data-practice-item]');
+  await previous.check();
+  const section = page.locator('section[aria-labelledby="lesson-12"]');
+  const sql = section.locator('[data-sql-exercise]');
+  await expect(section.getByRole('heading', {name:'Which position should a replacement Kafka consumer trust?'})).toBeVisible();
+  const old = ['0','2','1','2','1','0','1','0'];
+  const fixed = ['0','2','1','1','1','0','1','1'];
+  const b = ['1','0','D=8','already saved','1','1','D=9','save'];
+  const f = ['0','1','A=19','save','1','1','D=9','save'];
+  const d = ['1','2','D=10','save'];
+  for (const [label, rows] of [
+    ['Original report', [...old,...b]],
+    ['Start from SQLite', [...fixed,...f]],
+    ['Broker start + one later D=10', [...old,...b,...d]],
+    ['SQLite start + one later D=10', [...fixed,...f,...d]]
+  ]) {
+    await sql.getByRole('combobox').selectOption({label});
+    await sql.getByRole('button',{name:'Run SQL'}).click();
+    await expect(sql.getByRole('cell')).toHaveText(rows,{timeout:16000});
+  }
+  await section.getByText('Compare your answer',{exact:true}).click();
+  await expect(section.getByRole('link',{name:'actual group handoff'})).toHaveAttribute('href','/labs/kafka-replay/group-resume.md');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await section.getByRole('checkbox').check();
+  await page.reload();
+  await expect(previous).toBeChecked();
+  await expect(section.getByRole('checkbox')).toBeChecked();
+});
