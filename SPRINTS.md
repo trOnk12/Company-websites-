@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 27 December 2026 · A visible next step after the mileage prediction
+
+A reviewer flagged that the explanation looked like the end of the game. Marked the retry comparison as optional and named the second round in the primary button. A second review found the action and all three subsequent choices visible at 360 px. The new browser test failed on the previous label and passed after the change. Verified both paths through the comparison in Chromium and ran 222 browser checks. Next, ask fresh players where they stopped without telling them how many rounds to expect.
+
 ## 27 December 2026 · From the wrong count to a failing test
 
 Show the original and checked replies alongside the log for all six trips. The Mileage game now compares the same storage check before and after the database rule changes. Reran the Python MCP and cache examples and the Playwright/SQLite experiment. All three recordings matched. A reader review rated clarity and layout 9/10 for the six replies, and 8.5/10 and 9/10 for Mileage. The review caught an ambiguous PASS label. The question now names the exact one-row expectation. These are review scores. A next learner check is whether someone can explain why rejecting Tuesday’s answer still leaves Monday’s count unknown.

@@ -83,3 +83,21 @@ test('Mileage review shares the original prediction without keys, results or que
   await page.goto(link);
   await fresh(page);
 });
+
+test('Mileage identifies the optional retry and lets a reader go straight to round two', async ({page})=>{
+  await page.setViewportSize({width:360,height:720});
+  await page.goto('/labs/still-green/?analytics=off#trip');
+  await page.evaluate(()=>document.fonts.ready);
+  await choices(page).last().press('Enter');
+  const next=sg(page,'next');
+  await expect(next).toHaveAccessibleName(/Round 2 of 2.*test/i);
+  await expect(sg(page,'try-retry')).toContainText('Optional');
+  await expect(sg(page,'decision')).toBeEmpty();
+  await expect(next).toBeInViewport({ratio:0.99});
+  await expect(sg(page,'message')).toBeInViewport({ratio:0.99});
+  await next.click();
+  await expect(page).toHaveURL(/\?analytics=off#review-trip$/);
+  await expect(sg(page,'phase')).toContainText('Round 2 of 2');
+  await expect(sg(page,'builds')).toBeVisible();
+  await expect(sg(page,'message')).toBeEmpty();
+});

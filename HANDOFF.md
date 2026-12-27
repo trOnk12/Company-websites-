@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 27 December 2026 · Entering the second Mileage round
+
+On [Mileage](labs/still-green/#trip), the retry comparison after the prediction is optional. The main button now names round two. A player can skip the comparison, open the test choices and solve the case. Keep the existing review link and analytics opt-out intact. The first recorded review answer says nothing about players who opened the round but did not answer.
+
 ## 27 December 2026 · Which count reached the assistant?
 
 The [six-trip exercise](labs/trip-receipts/) now pairs trip IDs with days. The three lines after each choice compare the original reply to the assistant, the checked reply and the independent count. Keep the deliberate substitution in the [MCP tool](_learning/experiments/queue-mcp/server.py) separate from the [cache demonstration](_learning/experiments/order-cache/README.md). Checking the ID can stop the wrong answer. It cannot recover the missing count.

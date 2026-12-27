@@ -626,7 +626,8 @@
     get('debrief').hidden = !review;
     get('review-text').textContent = review ? reviewText(key) : '';
     for (const name of Object.keys(cases)) get(name + '-links').hidden = key !== name;
-    get('next').textContent = shopping || predicting ? 'Choose a test to catch it →' : !review ? 'Switch roles and catch it →' :
+    get('next').textContent = predicting ? 'Round 2 of 2 · Pick the test →' :
+      shopping ? 'Choose a test to catch it →' : !review ? 'Switch roles and catch it →' :
       key === 'race' ? 'Next case · Search →' : key === 'search' ? 'Next case · Mileage →' :
       key === 'trip' ? 'Next case · Orders →' : 'Play Parking →';
     showOrders();

@@ -79,7 +79,7 @@ module.exports = function stillGreen() {
     description: 'Can you break the app while both tests pass? Try Parking, Search, Mileage or Orders. Find the missing test or challenge a teammate.',
     image: url + 'og.png?v=3', imageAlt: 'Still Green. Tests pass. App fails. In the parking puzzle, two phones show “Booked” for a single spot.',
     portalHeader: render('site-header', 'menu', { base, current: 'courses' }),
-    styles: ['game.css?v=6'], script: 'game.js?v=6',
+    styles: ['game.css?v=6'], script: 'game.js?v=7',
     body: `    <article class="wrap sg">
       <div class="sg-head">
         <h1>Still Green</h1>
@@ -196,7 +196,7 @@ module.exports = function stillGreen() {
               <p><b>Why test before the fix?</b> Both versions pass the 200 check. Only the row check catches the bug. Undo the fix and it fails again.</p>
               <div id="sg-try-retry" hidden>
                 <h3 id="sg-try-label">Can you still get 14 km?</h3>
-                <p>One per label is on. Retry the drive.</p>
+                <p>Optional retry · One row per label</p>
                 <div role="group" aria-labelledby="sg-try-label" class="sg-drivers">
                   ${action('sg-keep','Keep trip-7')}
                   ${action('sg-change','Use trip-8')}
