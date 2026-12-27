@@ -1,7 +1,7 @@
 'use strict';
 
 const { test, expect } = require('./fixtures');
-const { evidence } = require('../_learning/experiments/mobile-retry/observed.json');
+const { evidence, weak, strict } = require('../_learning/experiments/mobile-retry/observed.json');
 const runs = Object.fromEntries(evidence.map(run => [run.label, run]));
 const total = run => new RegExp('\\b' + run.rows.reduce((sum, row) => sum + row.km, 0) + '\\s*km\\b', 'i');
 const play = '/labs/still-green/#trip';
@@ -32,6 +32,9 @@ test('Mileage shows identical phone logs before revealing different SQLite total
     for (const run of [runs.lake, runs.port]) {
       const card = sg(page, run.label);
       await expect(card).toBeVisible();
+      const saved = evidence.findIndex(e=>e.label === run.label);
+      expect(weak[saved]).toBe('passed');
+      await expect(card.locator('th strong')).toHaveText(strict[saved] === 'passed' ? 'PASS' : 'FAIL');
       await expect(card.locator('td').last()).toHaveText(total(run));
       await expect(card.locator('td span')).toHaveText(run.rows.map(row => row.op));
     }

@@ -5,7 +5,7 @@ module.exports = function tripPage() {
   const {page, esc, SITE} = require('./build-learning');
   const {opening,trips} = require('./trip-example');
   const meta = {title:'Why did the AI miss a duplicate?',
-    summary:'You drove 7 km once on Monday. The report lists it twice. You’d checked Tuesday first. The app saved Tuesday’s count under your account and used it again for Monday without counting.'};
+    summary:'You drove 7 km once. Your expense report shows 14 km. You ask the assistant to check.'};
   // Tuesday is the positive control for the same response rejected on Monday.
   const data = [...trips.slice(1,3),trips[0],...trips.slice(3)];
   const matrix = trips.map(d => {
@@ -20,22 +20,21 @@ module.exports = function tripPage() {
     title:meta.title+' A mileage app in six examples · Mateusz Pachulski',
     description:'You drove 7 km once. Your expense report shows 14 km. The AI says it found one entry. Trace the mistake, then try the same check on six trips.',
     image:SITE+'/labs/trip-receipts/og.png?v=4',imageAlt:'The mileage report lists Monday’s 7 km drive twice. The AI assistant says it found one entry for Monday.',
-    portalHeader:render('site-header','menu',{base:'../../',current:'courses'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=7'],script:'receipts.js?v=5',
+    portalHeader:render('site-header','menu',{base:'../../',current:'courses'}),styles:['story.css?v=4','tickets.css?v=5','lookup.css?v=7'],script:'receipts.js?v=6',
     body:`    <article class="wrap trip-lab">
     <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a><span aria-hidden="true">/</span><a href="../../course/#labs">Practice labs</a></nav>
   ${opening(meta)}
   <div class="lab-steps">
     <section id="practice" aria-labelledby="turn">
-      <h2 id="turn">Your turn</h2>
-      <p>These six replies come from a separate test. I deliberately made Monday’s lookup return Tuesday’s count to see whether the app would catch the wrong trip ID.</p>
-      <p>You’re checking the app’s work <b>before it labels the answer</b>. Compare the trip the assistant asked about with the one the search returned. Each day stands for one trip.</p>
-      <p>Choose <b>Use the count</b> when the days match and you have a whole number, including zero. Otherwise choose <b>Check again</b>.</p>
+      <h2 id="turn">Check six replies</h2>
+      <p>Each 7 km drive has a trip ID, like <b>ash</b>. Some replies in this test are deliberately wrong. What can you safely tell the AI?</p>
+      <p>Use the count only if the IDs match and you see a whole number. <b>Zero counts. A blank doesn’t.</b></p>
       <div id="play" hidden data-cases="${esc(JSON.stringify(data))}">
         <div class="board">
           <div class="topline"><span id="round">Trip 1 of 6</span><div class="track" aria-hidden="true">${'<i></i>'.repeat(6)}</div></div>
           <div class="tickets">
-            <div class="pass"><div><span>AI asks about</span><b id="asked"></b></div></div>
-            <div class="pass receipt"><div><span>Search result</span><b id="returned"></b><strong id="copies"></strong></div></div>
+            <div class="pass"><div><span>AI asks about</span><b id="asked"></b><small id="asked-id"></small></div></div>
+            <div class="pass receipt"><div><span>Search result</span><b id="returned"></b><small id="returned-id"></small><strong id="copies"></strong></div></div>
           </div>
           <div id="decision">
             <h3 tabindex="-1" id="question">Can the AI use this count?</h3>
@@ -43,8 +42,11 @@ module.exports = function tripPage() {
           </div>
           ${render('status','idle',{id:'answer'})}
           <div id="step" hidden>
-            <p id="received"></p>
-            <p id="actual"></p>
+            <dl class="trip-comparison" id="trip-comparison">
+              <div><dt>Old app sent</dt><dd id="received"></dd></div>
+              <div><dt>After checks</dt><dd id="checked"></dd></div>
+              <div><dt>In the log</dt><dd id="actual"></dd></div>
+            </dl>
             <div id="advance">${action('Next trip →','primary')}</div>
           </div>
           <div class="bottomline"><span>Practice trips</span><span id="score"></span></div>
@@ -55,8 +57,9 @@ module.exports = function tripPage() {
           <div id="recap"></div>
           <div id="follow">
             <a href="#twist-title">Can the right trip still have the wrong count?</a>
+            <a href="../still-green/#trip">Can one tap save 14 km? Play Still Green →</a>
+            <a href="../../learning/one-tap-two-trips.html#the-gap">See how the retry test works</a>
             <a href="../missing-trip/?utm_source=lab&amp;utm_campaign=rides-lab1">Try another case with a missing drive →</a>
-            <a href="../../learning/one-tap-two-trips.html#the-gap">How can one tap save two copies?</a>
           </div>
           <div id="again">${action('Play again')}</div>
         </div>
