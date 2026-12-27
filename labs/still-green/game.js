@@ -12,17 +12,46 @@
     const opens = edit !== 2;
     return { checks: [icon, opens], broken: !icon || !label || !opens };
   }
-  function mileage(edit) {
-    const attempts = [{ request: 'a', trip: 'lake', kilometres: 7 }];
-    if (edit !== 0) attempts.push({ request: 'b', trip: 'lake', kilometres: 7 });
-    const rows = new Map();
-    for (const attempt of attempts) {
-      const key = edit === 2 ? attempt.request : attempt.trip;
-      if (!rows.has(key)) rows.set(key, attempt.kilometres);
+  // Playwright recorded the phone log. The saved rows came from reopening
+  // each SQLite file after the server stopped. Never infer one from the other.
+  const drives = JSON.parse(get('receipt').dataset.runs);
+  function distance(run) {
+    return run.rows.reduce((km, row) => km + row.km, 0) + ' km';
+  }
+  function showDrive() {
+    const {requests} = drives.lake;
+    for (const [index, turn] of ['first', 'last'].entries()) {
+      const [status, label] = requests[index];
+      get(turn + '-label').textContent = label;
+      get(turn + '-status').textContent = status + (status === 504 ? ' Timeout' : ' Saved');
     }
-    const lastReply = attempts.length === 1 ? 504 : edit === 1 ? 500 : 200;
-    const km = [...rows.values()].reduce((sum, distance) => sum + distance, 0);
-    return { checks: [attempts.length === 2, lastReply === 200], broken: km !== 7, km };
+    const checks = [['Two attempts', requests.length === 2], ['Final reply is 200', requests[1][0] === 200]];
+    checks.forEach(([text, ok], i) => result(get('check' + (i + 1)), text, ok ? 'PASS' : 'FAIL', ok));
+    for (const name of ['lake', 'port']) {
+      const run = drives[name];
+      const row = get(name);
+      row.cells[1].replaceChildren(...run.rows.map(entry => {
+        const label = document.createElement('span');
+        label.textContent = entry.op;
+        return label;
+      }));
+      row.cells[2].textContent = distance(run);
+    }
+    for (const id of ['keep','change']) get(id).setAttribute('aria-pressed', 'false');
+    get('decision').textContent = '';
+  }
+  for (const id of ['keep','change']) {
+    get(id).addEventListener('click', () => {
+      const run = id === 'keep' ? drives.port : drives.hill;
+      const label = run.requests[1][1];
+      for (const name of ['keep','change']) get(name).setAttribute('aria-pressed', String(name === id));
+      const decision = get('decision');
+      const saved = run.rows.map(row => row.op + ' (' + row.km + ' km)').join(' + ');
+      decision.textContent = saved + ' = ' + distance(run) + '.\n' + label + (run.rows.length === 1 ?
+        ' already exists. The database skips the second write.' :
+        ' is new. The database accepts it even though you drove only once.');
+      decision.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
   }
   // Same ordered operations as labs/parking-design/confirmations.py. A check
   // is a snapshot. The conditional save still has to win the spot.
@@ -142,7 +171,12 @@
       : 'You asked about the ' + name + ' twice. The saved answer still fits. What if you ask about the other order next time?';
     get('success').hidden = !won;
     get('retry').hidden = won;
-    if (won) count('break', 'orders');
+    if (won) {
+      count('break', 'orders');
+      get('alternate-question').textContent = 'Start with no saved answer. Ask about the ' +
+        product(two) + ' twice. What status will the bot give the second time?';
+      get('alternate').hidden = false;
+    }
     get(won ? 'next' : 'retry').scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
   for (const id of Object.keys(items)) {
@@ -152,6 +186,41 @@
       count('start', 'orders');
       questions.push(id);
       showShop();
+    });
+  }
+  // These are independent runs. Keep the final request and the account-only
+  // rule fixed. The question chosen first determines which row is saved.
+  const predictions = [...get('alternate').querySelectorAll('button')];
+  function resetPrediction() {
+    get('alternate').hidden = true;
+    get('alternate').querySelector('details').open = false;
+    get('alternate-reason').textContent = '';
+    get('pairs').hidden = true;
+    for (const button of predictions) button.setAttribute('aria-pressed', 'false');
+  }
+  for (const button of predictions) {
+    button.addEventListener('click', () => {
+      const [, last] = questions;
+      const original = shop[questions.join('-')];
+      const repeated = shop[last + '-' + last];
+      const body = get('pairs').tBodies[0];
+      body.replaceChildren();
+      for (const [first, second] of [original, repeated]) {
+        const row = body.insertRow();
+        for (const value of [items[first.asked], items[second.asked], second.sent.value]) {
+          row.insertCell().textContent = value;
+        }
+      }
+      get('pairs').hidden = false;
+      for (const other of predictions) other.setAttribute('aria-pressed', String(other === button));
+      const answer = repeated[1].sent.value;
+      const correct = button.textContent === answer;
+      const note = get('alternate-reason');
+      note.dataset.variant = correct ? 'success' : 'error';
+      note.textContent = (correct ? 'Right. ' : 'Look at the first question. ') +
+        'The shop saved “' + answer + '” for the ' + product(last) +
+        ' first. It still skips the second lookup. This time the saved order matches.';
+      get('pairs').scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
   }
   function reviewShop(selected) {
@@ -238,27 +307,27 @@
       ]
     },
     trip: {
-      run: mileage,
-      title: 'Make a 7 km drive count twice.',
-      story: 'You tap Save once. The server stores 7 km, but the reply gets lost. Your phone retries with a new request ID and the same trip ID. Keep both tests green.',
-      checks: ['Two attempts', 'Last reply is 200 OK'],
-      edits: ['Turn off retries', 'Return an error on retry', 'Detect duplicates by request ID instead of trip ID'],
+      title: 'One tap. 7 km or 14 km?',
+      story: 'You save one 7 km drive. After a timeout, the phone tries again with the same label, trip-7.',
+      edits: ['Only 7 km', 'Only 14 km', 'Either is possible'],
       feedback: [
-        'The only attempt timed out. The phone never saw a success reply. Try keeping the retry.',
-        'The retry returns an error. The test expects 200 OK, so it fails.',
-        'Both tests pass. Requests A and B have different IDs, so the server stores two rows for one drive. The report now shows 14 km.'
+        '7 km is possible. What if the database accepts the same label twice?',
+        '14 km is possible. What if the database skips a repeated label?',
+        'Both totals fit. Neither reply counts the saved rows.'
       ],
       review: 'Can you catch the extra 7 km?',
-      brief: 'One driver saved a 7 km trip. The phone sent it again after a timeout. The report now shows 14 km. Each drive has its own trip ID and should have one row in the report. All three examples end with 200 OK, a success reply.',
+      brief: 'Each tap on Save gives a drive a label, its trip ID. In the last example the phone retries after a timeout but changes the ID. Each example ends with “Saved” (200).',
+      // Port and Hill replay one tap. The two-drive control deliberately has
+      // the same stored IDs as Hill, but two distinct user actions.
       fixtures: [
-        { title: 'One trip saved once', intended: ['lake'], rows: ['lake'], status: 200 },
-        { title: 'Two different 7 km trips', intended: ['lake', 'hill'], rows: ['lake', 'hill'], status: 200 },
-        { title: 'One trip saved twice', intended: ['lake'], rows: ['lake', 'lake'], status: 200 }
-      ],
+        { title: 'One drive', intended: ['trip-7'], rows: drives.port.rows.map(row => row.op), status: drives.port.requests[1][0] },
+        { title: 'Two real drives', intended: ['trip-7', 'trip-8'], rows: ['trip-7', 'trip-8'], status: 200 },
+        { title: 'One drive retried', intended: ['trip-7'], rows: drives.hill.rows.map(row => row.op), status: drives.hill.requests[1][0] }
+      ].map(example => ({ ...example, source: 'Saved rows · ' + example.rows.join(', ') })),
       tests: [
-        ['Expect one row for each intended trip ID', row => row.intended.length === row.rows.length &&
+        ['Match the full list of saved IDs to the original trip IDs', row => row.intended.length === row.rows.length &&
           row.intended.every(id => row.rows.includes(id)),
-          'Caught it. A retry should leave one row for that trip. A second drive has its own ID and needs its own row even if it is also 7 km.'],
+          'Caught it. The last two reports look identical. Only a second real drive justifies trip-8. A retry must reuse trip-7, and the database must allow it just once.'],
         ['Expect one row per driver', row => row.rows.length === 1,
           'False alarm. The same driver can make two real trips. A one-row limit would reject the second drive.'],
         ['Check the last reply for 200 OK', row => row.status === 200,
@@ -266,6 +335,32 @@
       ]
     }
   };
+
+  // Static review instructions. No code, URLs, answers or player state enter the prompt.
+  const reviewPrompts = {
+    race: 'Find a flow where two users can claim the last available item. Pause both after they see it as free. Let A claim it, then let B try. Which value controls each confirmation? Show a test for both write orders that compares the confirmations with the final owner. A row count alone can miss a false promise.',
+    search: 'Find a Jetpack Compose icon button. Trace how its accessible name reaches the merged semantics tree. Propose a test that accepts a name on either the icon or the button, then fails when both names disappear even though tapping still works. Separate what the test proves from what still needs checking with TalkBack.',
+    trip: 'Find a mobile write that can be retried. Where is its operation ID created and stored? Trace a successful database write followed by a timeout and a retry. Show a test that rejects an extra saved row even if a retry generates a new ID. Accept two genuine actions with identical data and separate IDs. If only client code is available, state which server evidence is missing.',
+    orders: 'Find a cached lookup for two items on one account. Give the items different values. Compare A then B with B then B, starting with an empty cache each time. Which key controls the lookup? Show a test that compares the original returned ID with the requested ID before the UI adds its own label. Allow correct cache hits.'
+  };
+  function reviewText(id) {
+    return reviewPrompts[id] + '\n\nRead the code locally. Cite file paths and lines. Propose the test as a snippet. Leave files unchanged and avoid external services. If the flow is absent, say so.';
+  }
+  get('copy-prompt').addEventListener('click', async () => {
+    const id = revision;
+    const status = get('prompt-status');
+    try {
+      await navigator.clipboard.writeText(get('review-text').textContent);
+      if (id !== revision) return;
+      status.dataset.variant = 'success';
+      status.textContent = 'Review prompt copied.';
+    } catch {
+      if (id !== revision) return;
+      status.dataset.variant = 'error';
+      status.textContent = 'Select the prompt above and copy it manually.';
+    }
+    status.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  });
 
   // Send only fixed event names. No address fragments, choices or clipboard data.
   const counted = new Set();
@@ -287,6 +382,8 @@
   let key, review, revision = 0;
   function clearCopy() {
     revision++;
+    get('takeaway').querySelector('details').open = false;
+    get('prompt-status').textContent = '';
     get('manual').hidden = true;
     get('link').value = '';
     get('copied').textContent = '';
@@ -302,9 +399,14 @@
     node.replaceChildren(text, tag);
   }
   function runEdit(index) {
+    if (key === 'trip') {
+      get('proof').hidden = index === undefined;
+      get('try-retry').hidden = index !== 2;
+      if (index === undefined) showDrive();
+      return index === 2;
+    }
     const item = cases[key];
     const state = item.run(index);
-    get('km').textContent = (state.km || 7) + ' km';
     const blank = key === 'search' && !state.checks[0];
     get('search').classList.toggle('blank', blank);
     get('search').setAttribute('aria-label', blank ? 'Button without an icon' : 'Button with a magnifying glass');
@@ -483,6 +585,7 @@
   function draw(moveFocus) {
     clearCopy();
     const playing = key === 'race' && !review;
+    const predicting = key === 'trip' && !review;
     const shopping = key === 'orders' && !review;
     const item = cases[key];
     if (key === 'orders' && review) {
@@ -494,29 +597,31 @@
       if (link.hash === '#' + key) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
-    get('phase').textContent = review ? 'Round 2 of 2 · Review the change' : playing || shopping ? 'Round 1 of 2 · Trigger the bug' : 'Round 1 of 2 · Introduce a bug';
+    get('phase').textContent = review ? 'Round 2 of 2 · Review the change' : predicting ? 'Round 1 of 2 · Predict the result' : playing || shopping ? 'Round 1 of 2 · Trigger the bug' : 'Round 1 of 2 · Introduce a bug';
     get('title').textContent = review ? item.review : item.title;
     get('story').textContent = review ? item.brief : item.story;
-    get('prompt').textContent = review ? 'Choose one extra test' : 'Choose one change';
+    get('prompt').textContent = review ? 'Choose one extra test' : predicting ? 'What can the phone prove?' : 'Choose one change';
     get('builds').hidden = !review;
     get('checks').hidden = review;
-    get('preview').hidden = review || playing || shopping;
+    get('preview').hidden = review || key !== 'search';
     get('ask').hidden = get('shop').hidden = !shopping;
     get('shop-fix').hidden = true;
     get('retry-button').textContent = shopping ? 'Ask two more questions' : 'Try a different order';
     get('search').hidden = key !== 'search';
-    get('receipt').hidden = key !== 'trip';
+    get('receipt').hidden = !predicting;
+    get('proof').hidden = true;
+    resetPrediction();
     get('parking').hidden = get('moves').hidden = !playing;
     get('choices').hidden = playing || shopping;
     get('message').textContent = get('announce').textContent = '';
     get('message').dataset.variant = 'idle';
     get('success').hidden = get('retry').hidden = get('replay').hidden = true;
     get('again').hidden = key !== 'race' || !review;
-    get('share').hidden = review && key !== 'race';
-    get('share').textContent = review ? 'Copy the four-move challenge' : 'Copy a challenge link for a teammate';
+    get('share').textContent = review ? (key === 'race' ? 'Copy the four-move challenge' : 'Copy the ' + links.find(link => link.hash === '#' + key).textContent + ' challenge') : 'Copy the test challenge';
     get('debrief').hidden = !review;
+    get('review-text').textContent = review ? reviewText(key) : '';
     for (const name of Object.keys(cases)) get(name + '-links').hidden = key !== name;
-    get('next').textContent = shopping ? 'Choose a test to catch it →' : !review ? 'Switch roles and catch it →' :
+    get('next').textContent = shopping || predicting ? 'Choose a test to catch it →' : !review ? 'Switch roles and catch it →' :
       key === 'race' ? 'Next case · Search →' : key === 'search' ? 'Next case · Mileage →' :
       key === 'trip' ? 'Next case · Orders →' : 'Play Parking →';
     showOrders();
@@ -567,7 +672,14 @@
     if (solved && key === 'orders') compareShop(cases.orders);
     if (solved && key === 'race') compare();
     if (solved) count(review ? 'finish' : 'break', key);
-    const end = solved ? get(review && (key !== 'race' || innerHeight < 640) ? 'next' : 'share') : message;
+    const predicting = !review && key === 'trip';
+    const end = solved ? get(review && (key !== 'race' || innerHeight < 640) ? 'next' : 'share') :
+      predicting ? get('proof') : message;
+    // Keep the explanation in view when the evidence and actions need more than one screen.
+    if (predicting && end.getBoundingClientRect().bottom - message.getBoundingClientRect().top > innerHeight - 24) {
+      message.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return;
+    }
     if (end.getBoundingClientRect().bottom > innerHeight - 16) {
       end.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
@@ -587,8 +699,8 @@
     clearCopy();
     const id = revision;
     const sharedKey = key;
-    const playLink = review && key === 'race';
-    const target = playLink ? '#race' : '#review-' + key;
+    const playLink = review;
+    const target = (playLink ? '#' : '#review-') + key;
     const url = new URL('/labs/still-green/' + target, location.origin).href;
     get('share').setAttribute('aria-disabled', 'true');
     try {
@@ -596,7 +708,11 @@
       count(playLink ? 'copy-play' : 'copy', sharedKey);
       if (id !== revision) return;
       get('copied').dataset.variant = 'success';
-      get('copied').textContent = playLink ? 'Copied. They get a fresh parking spot and four moves.' : 'Copied. Your teammate gets the symptom and three tests to choose from.';
+      let notice = 'Your teammate gets the symptom and three tests to choose from.';
+      if (!playLink && key === 'orders') notice = 'They review a fresh example with the jacket first.';
+      if (playLink) notice = key === 'race' ? 'They get a fresh parking spot and four moves.' :
+        'They start at the first round with no answers shown.';
+      get('copied').textContent = 'Copied. ' + notice;
       get('copied').scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } catch {
       if (id !== revision) return;

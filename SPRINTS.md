@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 27 December 2026 · What can the phone prove?
+
+Replaced the Mileage multiple-choice edit with a prediction from two recorded requests, followed by a comparison of the saved rows. Orders now lets players change the first question while keeping the final question fixed. Reviewers found that changing the retry label left the new rows invisible, so the replay now shows the actual labels and distances. Next, check whether a reader can explain why two legitimate drives of the same length need separate IDs.
+
 ## 26 December 2026 · Parking decisions in Kotlin
 
 Built the planned [data structures course](course/structures/) with nine two-case diagrams, seven Kotlin problems and a restart assignment. The next investigations are in the [roadmap](_course/structures/ROADMAP.md).

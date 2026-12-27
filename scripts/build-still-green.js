@@ -36,6 +36,22 @@ function shopRuns() {
   return esc(JSON.stringify(runs));
 }
 
+// Use the same HTTP traces and reopened SQLite files as the article. The
+// exercise depends on Lake and Port being indistinguishable from the phone.
+function mileageRuns() {
+  const { evidence } = require('../_learning/experiments/mobile-retry/observed.json');
+  const runs = Object.fromEntries(evidence.map(({label, requests, rows}) => [label, {requests, rows}]));
+  for (const [label, run] of Object.entries(runs)) {
+    const second = label === 'hill' ? 'trip-8' : 'trip-7';
+    const keys = label === 'port' ? ['trip-7'] : ['trip-7', second];
+    if (JSON.stringify(run.requests) !== JSON.stringify([[504, 'trip-7'], [200, second]]) ||
+        JSON.stringify(run.rows.map(row => row.op)) !== JSON.stringify(keys) ||
+        run.rows.some(row => row.km !== 7)) throw Error('Review the mileage replay for ' + label);
+  }
+  if (!runs.lake || !runs.port || !runs.hill) throw Error('Missing mileage evidence');
+  return esc(JSON.stringify(runs));
+}
+
 module.exports = function stillGreen() {
   const base = '../../';
   const url = SITE + '/labs/still-green/';
@@ -51,7 +67,8 @@ module.exports = function stillGreen() {
       <h2>Search</h2>
       <p>A button shows a magnifying glass and opens Search. Its icon supplies the name “Search”. Remove that name and both the screenshot and tap tests still pass. A test of the merged button name catches the change. It also accepts a button that provides the same name itself.</p>
       <h2>Mileage</h2>
-      <p>You save a 7 km drive. The server stores it, but the reply gets lost. Your phone retries with a fresh request ID. If the server checks only request IDs, it saves the same trip again. Both attempts ran and the last reply says “saved”, yet the report shows 14 km. Compare the rows against the intended trips. Two different drives of 7 km should still count twice.</p>
+      <p>You tap Save once for a 7 km drive. In two recorded tests the database saves the drive under the label trip-7. The test then sends a timeout (504). The phone has no confirmation, so it sends trip-7 again. Both retries get “Saved” (200).</p>
+      <p>One database accepts both rows, totalling 14 km. The other allows each label only once, so it skips the second insert and keeps 7 km. The server says “Saved” in both cases because it never checks whether the retry added a row. If the retry uses trip-8, the second database accepts it too. <a href="../../learning/one-tap-two-trips">Read the experiment</a>.</p>
       <h2>Orders</h2>
       <p>In this shop simulation the jacket has shipped. The shoes are still being packed. Ask about the jacket first. The shop saves “Shipped” under your account so it can answer faster next time. Ask about the shoes. Your account already has an answer, so the shop skips the second lookup.</p>
       <p>The bot gets “Shoes” from your question and “Shipped” from the jacket. The name matches and the status is a real one. A better test checks which order supplied the status before the reply gets its name. Saving each order separately makes the shop look up the shoes. <a href="../../learning/ai-agent-mcp-queue#try">Compare both runs</a>.</p>`,
@@ -62,7 +79,7 @@ module.exports = function stillGreen() {
     description: 'Can you break the app while both tests pass? Try Parking, Search, Mileage or Orders. Find the missing test or challenge a teammate.',
     image: url + 'og.png?v=3', imageAlt: 'Still Green. Tests pass. App fails. In the parking puzzle, two phones show “Booked” for a single spot.',
     portalHeader: render('site-header', 'menu', { base, current: 'courses' }),
-    styles: ['game.css?v=4'], script: 'game.js?v=4',
+    styles: ['game.css?v=5'], script: 'game.js?v=5',
     body: `    <article class="wrap sg">
       <div class="sg-head">
         <h1>Still Green</h1>
@@ -106,7 +123,15 @@ module.exports = function stillGreen() {
                   <circle cx="20" cy="20" r="12"/><path d="M29 29L40 40"/>
                 </svg>
               </div>
-              <div id="sg-receipt" hidden><span>Trip report</span><strong id="sg-km">7 km</strong></div>
+            </div>
+            <div id="sg-receipt" data-runs="${mileageRuns()}" hidden>
+              <table aria-label="What the phone sent and heard back">
+                <thead><tr><th scope="col">Phone</th><th scope="col">Label</th><th scope="col">Reply</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Save</th><td id="sg-first-label"></td><td id="sg-first-status"></td></tr>
+                  <tr><th scope="row">Retry</th><td id="sg-last-label"></td><td id="sg-last-status"></td></tr>
+                </tbody>
+              </table>
             </div>
             <div class="sg-checks" id="sg-checks">
               <div id="sg-check1"></div>
@@ -142,6 +167,42 @@ module.exports = function stillGreen() {
               ${[1,2,3].map(() => render('action','secondary',{ text: '' })).join('\n              ')}
             </div>
             ${render('status','idle',{ id:'sg-message' })}
+            <div id="sg-alternate" hidden>
+              ${render('disclosure','plain',{
+                labelHtml:'Change only the first question',
+                bodyHtml:`<p id="sg-alternate-question"></p>
+                  <div class="sg-drivers" role="group" aria-labelledby="sg-alternate-question">
+                    ${action('sg-shipped','Shipped')}
+                    ${action('sg-packing','Packing')}
+                  </div>
+                  ${render('status','idle',{ id:'sg-alternate-reason' })}
+                  <table id="sg-pairs" hidden aria-label="Two runs with the same last question">
+                    <thead><tr><th scope="col">First</th><th scope="col">Last</th><th scope="col">Bot says</th></tr></thead>
+                    <tbody></tbody>
+                  </table>`
+              })}
+            </div>
+            <div id="sg-proof" hidden>
+              <h3>Inside two recorded runs</h3>
+              <p>Both saved 7 km before the test sent 504. Only the database rule changed.</p>
+              <table aria-label="Rows read back from SQLite">
+                <thead><tr><th scope="col">Rule</th><th scope="col">Saved rows</th><th scope="col">Total</th></tr></thead>
+                <tbody>
+                  <tr id="sg-lake"><th scope="row">Allow repeats</th><td></td><td></td></tr>
+                  <tr id="sg-port"><th scope="row">One per label</th><td></td><td></td></tr>
+                </tbody>
+              </table>
+              <p>Only the second database skips the repeat. Both servers say “Saved” without checking how many rows changed.</p>
+              <div id="sg-try-retry" hidden>
+                <h3 id="sg-try-label">Can you still get 14 km?</h3>
+                <p>Keep the one-row-per-label rule. Retry the same drive.</p>
+                <div role="group" aria-labelledby="sg-try-label" class="sg-drivers">
+                  ${action('sg-keep','Keep trip-7')}
+                  ${action('sg-change','Use trip-8')}
+                </div>
+                ${render('status','idle',{ id:'sg-decision' })}
+              </div>
+            </div>
             <div id="sg-retry" hidden>${action('sg-retry-button','Try a different order','primary')}</div>
             <div id="sg-replay" hidden>
               <h3 id="sg-replay-title">Same moves with the fix</h3>
@@ -176,6 +237,15 @@ module.exports = function stillGreen() {
                 <input readonly id="sg-link" type="url">
               </label>
               <div id="sg-debrief" hidden>
+                <div id="sg-takeaway">
+                  ${render('disclosure','plain',{
+                    labelHtml:'Try this review in your own project',
+                    bodyHtml:`<p>Paste this prompt into a coding assistant with access to your project. Check its claims against the lines it cites.</p>
+                      <p id="sg-review-text"></p>
+                      ${action('sg-copy-prompt','Copy review prompt')}
+                      ${render('status','idle',{ id:'sg-prompt-status' })}`
+                  })}
+                </div>
                 <div id="sg-race-links">
                   <a href="../parking-design/#confirmations">Check all six orders against the SQLite experiment</a>
                   <a href="../../course/system-design/03-conditional-write">Try the database update in SQL</a>
@@ -190,6 +260,7 @@ module.exports = function stillGreen() {
                 </div>
                 <div id="sg-trip-links">
                   <a href="../../learning/one-tap-two-trips">Inspect the request traces and database rows</a>
+                  <a href="../missing-trip/">Can 14 km be right while a trip is missing?</a>
                   <a href="../../course/sysdesign/10-retry-without-charging-twice">Practise safe retries</a>
                 </div>
               </div>
@@ -206,8 +277,9 @@ module.exports = function stillGreen() {
       </div>
       ${render('disclosure','plain',{
         labelHtml:'How these challenges work',
-        bodyHtml:`<p>In Parking, you decide when each driver checks and tries to book. See how many different move orders expose a false confirmation. Winning orders stay in this browser when storage is available. You can clear them at any time.</p><p>In Search and Mileage, change one thing that breaks the app without failing either test. Each choice starts from the original example. In Orders, ask twice and compare the bot’s answers with the warehouse. Each pair of taps replays a recorded Python and SQLite experiment from <a href="../../learning/ai-agent-mcp-queue">the shop article</a>. In each case, pick a test that catches the bug and accepts both correct versions.</p>
-        <p>After you break the app, copy a link for a teammate. They get the symptom and three tests to choose from. Your answer stays on this device.</p>
+        bodyHtml:`<p>In Parking, you decide when each driver checks and tries to book. See how many different move orders expose a false confirmation. Winning orders stay in this browser when storage is available. You can clear them at any time.</p><p>In Search, change the button while keeping both tests green. In Mileage, predict what the phone log can prove, then change the retry label. Each replay uses a separate database from the recorded experiment.</p>
+        <p>In Orders, ask twice and compare the bot’s answers with the warehouse. Each pair of taps replays a recorded Python and SQLite experiment from <a href="../../learning/ai-agent-mcp-queue">the shop article</a>. In each case, pick a test that catches the bug and accepts both correct versions.</p>
+        <p>After round one, copy a review for a teammate. They get a fresh example and three tests to choose from. After round two, you can share the original puzzle instead. The links leave out your moves and answers.</p>
         <p>These are small simulations. The browser does not run Android, TalkBack or a real server. See the <a href="../../measured/005-compose-accessibility/">Compose experiment</a> and the <a href="../../learning/one-tap-two-trips">mileage investigation</a> for the original evidence.</p>
         <p><a href="../../course/testing/01-mutation-testing">Learn how mutation testing finds gaps in your tests</a></p>`,
       })}

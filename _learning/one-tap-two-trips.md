@@ -1,27 +1,31 @@
 ---
-title: One tap, two trips and three passing tests
+title: One tap on Save. Why did 7 km become 14?
 date: 2026-12-21
 status: budding
 review: F75
 blocks: [sysdesign/retry-without-charging-twice]
 tags: [mobile, AI tools, Playwright]
-summary: An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.
+summary: Two tests sent the same drive twice. Both got “Saved”. Only one database counted it twice. What could an AI reviewer tell from the phone log?
 ---
 
 ## The gap
 
-You finish a 7 km drive, tap **Save** once and put your phone away. At the end of the month, your mileage report includes 14 km for that drive. Where would you look first?
+You finish a 7 km drive and tap **Save** once. At the end of the month, your report lists the drive twice. You check the phone log. It shows two attempts and only one success.
 
-Here is the puzzle I gave an AI coding agent. A client sends the trip to a server. A gateway, the machine waiting for the server to answer, reports a timeout. The client tries again. This time it sees “saved”.
+The app sends two things. The distance tells the server how far you drove. A label, `trip-7`, lets it recognise a second attempt to save the same drive. The 7 in the label is a serial number. It could just as well say `trip-93`.
+
+A gateway sits between the phone and the server. If it waits too long for a reply, it can send back a timeout (`504`). The app needs confirmation, so it tries again. This time it gets `200` and “saved”.
+
+In the experiment, Playwright stands in for the phone. The test server deliberately returns the timeout after the first write. The test script sends the retry explicitly.
 
 ```text
-First attempt    POST /trips   504   trip-7
-Second attempt   POST /trips   200   trip-7
+Save    7 km    trip-7    504 timeout
+Retry   7 km    trip-7    200 saved
 ```
 
-Both requests carry the same distance. The last column is a label the client sends to say “these attempts belong to the same action”. The HTTP header for that label in this example is `Idempotency-Key`.
+[Play Still Green · Predict the total before you open the database](https://pachulski.dev/labs/still-green/#trip)
 
-**Predict before scrolling.** How many trips did the server keep? Would you approve a release if every test showed this sequence and passed?
+Suppose an AI reviewer sees the requests but can’t open your report. Do those two lines prove the drive counted twice?
 
 ## The click
 
@@ -34,9 +38,18 @@ A `504` tells us the gateway did not get a reply in time. By then the server may
 1. The server saves a row for `trip-7`. That write is complete.
 2. The test deliberately returns `504` instead of delivering the success message.
 3. The second request also says `trip-7`. One server accepts another row. The other has a database rule that allows that key only once.
-4. Both servers answer `200 saved`. The phone looks fine in both runs.
+4. Both servers answer `200 saved`. The code below sends that reply on the second attempt whether the database inserted a row or skipped it.
 
-The two requests alone do not prove a duplicate. The two stored rows do.
+```js
+db.prepare('INSERT OR IGNORE INTO trips(op, km) VALUES (?, ?)').run(key, JSON.parse(body).km);
+// SQLite has already committed. Simulate a gateway missing the first reply.
+if (++attempts === 1) res.writeHead(504).end('gateway timeout');
+else res.writeHead(200).end('saved');
+```
+
+Read the lines in order. The first line asks SQLite to store the label and distance. The next decision reads only the attempt counter. It never uses the number of rows SQLite changed. The test sends the timeout deliberately, so we know exactly when it happens. A real timeout alone leaves the outcome unknown.
+
+The phone sends the label in an HTTP header called `Idempotency-Key`. To find out whether the server actually used it, I opened each database after the retry.
 
 ## How I checked it
 
@@ -48,7 +61,7 @@ I used Playwright Test 1.62.1 to send real HTTP requests to a local Node server.
 | Hill | 7 then 8 | One row per key | 2 |
 | Port | 7 then 7 | One row per key | 1 |
 
-The table shortens `trip-7` to `7`. Compare Lake with Port. The client sends exactly the same keys. Only Port has this extra database rule.
+The table shortens `trip-7` to `7`. Compare Lake with Port. The client sends exactly the same keys in those two runs. Port enforces the rule below. Hill uses it too. Lake allows repeats.
 
 ```sql
 CREATE UNIQUE INDEX one_per_key ON trips(op);

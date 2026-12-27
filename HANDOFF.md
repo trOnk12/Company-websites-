@@ -2,6 +2,12 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 27 December 2026 · Still Green and the mileage investigation
+
+The Mileage puzzle and [article](learning/one-tap-two-trips.html) now use the same [recorded runs](_learning/experiments/mobile-retry/observed.json). Keep the Lake and Port phone logs identical. Their saved rows differ. Comparing Port and Hill then changes only the retry label. Run the [reproduction](_learning/experiments/mobile-retry/README.md) outside the site tree before updating the evidence.
+
+The first share link opens a fresh review. After a successful review the link opens the original puzzle. Keep player choices, query strings and clipboard contents out of the URLs and counters. Each case offers a local review prompt after the second round. The site does not contact an AI service.
+
 ## 27 December 2026 · Shared navigation, courses and articles
 
 Use the existing menu in scripts/design-system.js. The English homepage and catalogue share five paths from _course/catalog.json. Keep #device and #group-4 as bookmark targets. My progress stays in Courses. The Articles archive at /learning/ includes the Measured experiments. Add new experiment and lab entries in scripts/content-map.js so they are searchable and their lesson links can be checked in both directions. Keep the Polish and Dutch service navigation local. Preserve course IDs, canonical URLs and progress keys. Rebuild course then learning and check internal links after changes to either section.

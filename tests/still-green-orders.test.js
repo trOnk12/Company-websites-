@@ -34,6 +34,7 @@ for (const mode of ['forward', 'reverse', 'repeat_forward', 'repeat_reverse']) {
     await expect(sg(page, 'shop-reason')).toContainText(/sav|reus|cop|repeat|remember|earlier/i);
     await expect(page.locator('#sg-check1, #sg-check2')).toContainText([/pass/i, /pass/i]);
     await expect(sg(page, 'message')).toHaveAttribute('data-variant', exposed ? 'success' : 'error');
+    await expect(sg(page, 'alternate')).toBeVisible({ visible: exposed });
     for (const id of ['next', 'share']) await expect(sg(page, id)).toBeVisible({ visible: exposed });
     await fits(page);
     if (!exposed) {
@@ -47,8 +48,22 @@ for (const mode of ['forward', 'reverse', 'repeat_forward', 'repeat_reverse']) {
       await expect(sg(page, 'message')).toBeEmpty();
       return;
     }
+    // Keep the last question and account-only rule. Only the first item changes.
+    const control = orders['repeat_' + mode + '_shared'][1];
+    expect(control.asked).toBe(second.asked);
+    await sg(page, 'alternate').locator('summary').press('Enter');
+    await expect(sg(page, 'pairs')).toBeHidden();
+    await sg(page, second.sent.value.toLowerCase()).press('Space');
+    await expect(sg(page, 'alternate-reason')).toHaveAttribute('data-variant', 'error');
+    await sg(page, control.sent.value.toLowerCase()).press('Enter');
+    await expect(sg(page, 'alternate-reason')).toHaveAttribute('data-variant', 'success');
+    const pair = sg(page, 'pairs').locator('tbody tr');
+    await expect(pair.locator('td:nth-child(2)')).toHaveText([new RegExp(item[second.asked], 'i'), new RegExp(item[control.asked], 'i')]);
+    await expect(pair.locator('td:nth-child(3)')).toHaveText([second.sent.value, control.sent.value]);
+    await fits(page);
     await sg(page, 'next').click();
     await expect(page).toHaveURL(review);
+    await expect(sg(page, 'alternate')).toBeHidden();
     const rows = page.locator('#sg-builds > div');
     await expect(rows).toContainText([/should pass/i, /should pass/i, /should fail/i]);
     await expect(sg(page, 'shop-fix')).toBeHidden();

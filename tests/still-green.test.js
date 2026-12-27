@@ -30,7 +30,7 @@ test('the homepage and Software testing section open Still Green', async ({ page
   await expect(page.locator('#sg-moves')).toBeVisible();
 });
 
-test('both multiple-choice cases distinguish failing checks, false alarms and missed bugs', async ({ page }) => {
+test('Search and Mileage distinguish failed checks, uncertain outcomes, false alarms and missed bugs', async ({ page }) => {
   await page.goto(lab + '#search');
   const checks = page.locator('#sg-check1, #sg-check2');
   const builds = page.locator('#sg-builds');
@@ -51,9 +51,9 @@ test('both multiple-choice cases distinguish failing checks, false alarms and mi
       [/merges/i, [/allowed/i, /allowed/i, /caught/i], /merged|semantics/i],
     ] },
     { title: /7\s*km|trip|drive/i, trip: true, attempts: [
-      [/retries/i, [/fail/i, /fail/i], /attempt|retry|timed out/i],
-      [/error/i, [/pass/i, /fail/i], /error|reply|response/i],
-      [/request ID/i, [/pass/i, /pass/i], /request|two rows|twice/i],
+      [/7 km/i, [/pass/i, /pass/i], /accepts/i],
+      [/14 km/i, [/pass/i, /pass/i], /skips/i],
+      [/either/i, [/pass/i, /pass/i], /both totals/i],
     ] },
     { title: /km|trip|drive/i, review: true, attempts: [
       [/driver/i, [/allowed/i, /false alarm/i, /caught/i], /driver|second|two/i],
@@ -76,11 +76,11 @@ test('both multiple-choice cases distinguish failing checks, false alarms and mi
       await expect(button).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('#sg-choices button[aria-pressed=true]')).toHaveCount(1);
       await expect(review ? page.locator('#sg-builds > div') : checks).toContainText(results);
-      if (trip) await expect(page.locator('#sg-km')).toHaveText(solved ? '14 km' : '7 km');
+      if (trip) await expect(page.locator('#sg-proof')).toContainText(/14 km.*7 km/s);
       await expect(message).toContainText(feedback);
       await expect(message).toHaveAttribute('data-variant', solved ? 'success' : 'error');
       await expect(next).toBeVisible({ visible: solved });
-      await expect(page.locator('#sg-share')).toBeVisible({ visible: solved && !review });
+      await expect(page.locator('#sg-share')).toBeVisible({ visible: solved });
       await expect(page.locator('#sg-debrief')).toBeVisible({ visible: solved && review });
     }
     await next.click();
@@ -203,8 +203,8 @@ test('retrying a denied copy replaces stale feedback and restart clears the link
   }
   await page.locator('#sg-restart').click();
   await expectUnanswered(page);
-  await expect(page.locator('#sg-km')).toBeVisible();
-  await expect(page.locator('#sg-km')).toHaveText('7 km');
+  await expect(page.locator('#sg-receipt')).toBeVisible();
+  await expect(page.locator('#sg-proof')).toBeHidden();
 });
 
 test('the choices and results fit a 320 px screen in every round', async ({ page }) => {
@@ -277,5 +277,44 @@ test('only fixed milestones are counted once and visit preferences are respected
     expect(ref).toBeUndefined();
     expect(params.toString()).not.toMatch(/SECRET|private|choice/);
     expect([...params.keys()].sort()).toEqual(params.get('p') === lab ? ['p', 'rnd'] : ['e', 'p', 'rnd']);
+  }
+});
+
+test('solved cases offer only their own review prompt and a fresh playable link', async ({page, baseURL}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async value => {
+      if (window.deny) throw new DOMException('Denied', 'NotAllowedError');
+      window.copied = value;
+    } }
+  }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  const sg = id => page.locator('#sg-' + id);
+  const prompt = sg('takeaway').locator('details');
+  for (const [key, correct, expected] of [
+    ['race', 1, 'final owner'], ['search', 2, 'merged semantics'],
+    ['trip', 0, 'timeout and a retry'], ['orders', 2, 'B then B'],
+  ]) {
+    await page.goto(lab + '?note=private#review-' + key);
+    await expect(prompt).toBeHidden();
+    await sg('choices').locator('button').nth(correct).click();
+    await expect(prompt).toBeVisible();
+    await expect(prompt).not.toHaveAttribute('open', '');
+    await prompt.locator('summary').press('Enter');
+    await expect(sg('review-text')).toContainText(expected);
+    if (key === 'orders') {
+      await page.evaluate(() => { window.deny = true; });
+      await sg('copy-prompt').click();
+      await expect(sg('prompt-status')).toHaveAttribute('data-variant', 'error');
+      await page.evaluate(() => { window.deny = false; });
+    }
+    await sg('copy-prompt').press('Space');
+    await expect(sg('prompt-status')).toHaveAttribute('data-variant', 'success');
+    const text = await page.evaluate(() => window.copied);
+    expect(text).toEqual(await sg('review-text').textContent());
+    expect(text).not.toMatch(/private|https?:/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await sg('share').click();
+    await expect(sg('copied')).toHaveAttribute('data-variant', 'success');
+    expect(await page.evaluate(() => window.copied)).toEqual(new URL(lab + '#' + key, baseURL).href);
   }
 });

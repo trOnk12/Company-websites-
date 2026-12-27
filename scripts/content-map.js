@@ -97,7 +97,7 @@ const labs = [
     ['testing/mutation-testing', semantics, retry, 'system-design/conditional-write', 'backend-ops/cache'], [
       { id: 'orders', title: 'Orders', summary: 'Make the shop bot mix up a jacket and shoes.', tags: 'cache key order status' },
       { id: 'search', title: 'Search', summary: 'Break the button for a screen reader.', tags: 'Android Compose TalkBack accessibility' },
-      { id: 'trip', title: 'Mileage', summary: 'Turn one drive into two entries.', tags: 'trip retry idempotency' },
+      { id: 'trip', title: 'Mileage', summary: 'One 7 km drive. Can the phone tell whether it counted twice?', tags: 'trip retry idempotency 504 SQLite' },
     ]),
   lab('parking-design/', 'Reservation lab', 'Send two requests for the last parking space and inspect what the database saved.',
     ['system design', 'race', 'SQL', 'concurrency'], ['system-design/conditional-write', 'system-design/retry-identity']),

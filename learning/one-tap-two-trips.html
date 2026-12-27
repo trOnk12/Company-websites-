@@ -4,22 +4,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.">
+  <meta name="description" content="Two tests sent the same drive twice. Both got “Saved”. Only one database counted it twice. What could an AI reviewer tell from the phone log?">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="One tap, two trips and three passing tests – Articles – Mateusz Pachulski">
-  <meta property="og:description" content="An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.">
+  <meta property="og:title" content="One tap on Save. Why did 7 km become 14? – Articles – Mateusz Pachulski">
+  <meta property="og:description" content="Two tests sent the same drive twice. Both got “Saved”. Only one database counted it twice. What could an AI reviewer tell from the phone log?">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/learning/one-tap-two-trips">
   <meta property="og:site_name" content="Mateusz Pachulski">
   <meta property="og:image" content="https://pachulski.dev/learning/og/one-tap-two-trips.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="One tap, two trips and three passing tests">
+  <meta property="og:image:alt" content="One tap on Save. Why did 7 km become 14?">
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>One tap, two trips and three passing tests – Articles – Mateusz Pachulski</title>
+  <title>One tap on Save. Why did 7 km become 14? – Articles – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/one-tap-two-trips">
   <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Articles" href="../learning/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
@@ -49,33 +49,43 @@
     <article class="card wrap engineering-article narrow">
       <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>
       <p class="eyebrow"><time datetime="2026-12-21">2026-12-21</time> · <span class="status status-budding">budding</span> · mobile, AI tools, Playwright</p>
-      <h1>One tap, two trips and three passing tests</h1>
-      <p class="lede">An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.</p>
+      <h1>One tap on Save. Why did 7 km become 14?</h1>
+      <p class="lede">Two tests sent the same drive twice. Both got “Saved”. Only one database counted it twice. What could an AI reviewer tell from the phone log?</p>
       <section aria-labelledby="the-gap">
         <h2 id="the-gap">The gap</h2>
-<p>You finish a 7 km drive, tap <b>Save</b> once and put your phone away. At the end of the month, your mileage report includes 14 km for that drive. Where would you look first?</p>
-<p>Here is the puzzle I gave an AI coding agent. A client sends the trip to a server. A gateway, the machine waiting for the server to answer, reports a timeout. The client tries again. This time it sees “saved”.</p>
+<p>You finish a 7 km drive and tap <b>Save</b> once. At the end of the month, your report lists the drive twice. You check the phone log. It shows two attempts and only one success.</p>
+<p>The app sends two things. The distance tells the server how far you drove. A label, <code>trip-7</code>, lets it recognise a second attempt to save the same drive. The 7 in the label is a serial number. It could just as well say <code>trip-93</code>.</p>
+<p>A gateway sits between the phone and the server. If it waits too long for a reply, it can send back a timeout (<code>504</code>). The app needs confirmation, so it tries again. This time it gets <code>200</code> and “saved”.</p>
+<p>In the experiment, Playwright stands in for the phone. The test server deliberately returns the timeout after the first write. The test script sends the retry explicitly.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">First attempt    POST /trips   504   trip-7
-Second attempt   POST /trips   200   trip-7</code></pre>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Save    7 km    trip-7    504 timeout
+Retry   7 km    trip-7    200 saved</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>Both requests carry the same distance. The last column is a label the client sends to say “these attempts belong to the same action”. The HTTP header for that label in this example is <code>Idempotency-Key</code>.</p>
-<p><b>Predict before scrolling.</b> How many trips did the server keep? Would you approve a release if every test showed this sequence and passed?</p>
+<p><a href="/labs/still-green/#trip">Play Still Green · Predict the total before you open the database</a></p>
+<p>Suppose an AI reviewer sees the requests but can’t open your report. Do those two lines prove the drive counted twice?</p>
       </section>
       <section aria-labelledby="the-click">
         <h2 id="the-click">The click</h2>
 <p>I ran the same server with two different database rules. Both produced the two lines above. One saved a single trip. The other saved two. You could read those lines perfectly and still have no way to choose the right number.</p>
 <p>A <code>504</code> tells us the gateway did not get a reply in time. By then the server may already have saved the trip. The label helps only if the server uses it to prevent a second write.</p>
 <h3>Follow the first tap</h3>
-<ol><li>The server saves a row for <code>trip-7</code>. That write is complete.</li><li>The test deliberately returns <code>504</code> instead of delivering the success message.</li><li>The second request also says <code>trip-7</code>. One server accepts another row. The other has a database rule that allows that key only once.</li><li>Both servers answer <code>200 saved</code>. The phone looks fine in both runs.</li></ol>
-<p>The two requests alone do not prove a duplicate. The two stored rows do.</p>
+<ol><li>The server saves a row for <code>trip-7</code>. That write is complete.</li><li>The test deliberately returns <code>504</code> instead of delivering the success message.</li><li>The second request also says <code>trip-7</code>. One server accepts another row. The other has a database rule that allows that key only once.</li><li>Both servers answer <code>200 saved</code>. The code below sends that reply on the second attempt whether the database inserted a row or skipped it.</li></ol>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">JavaScript</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="JavaScript code"><code class="hljs language-js">db.<span class="hljs-title function_">prepare</span>(<span class="hljs-string">&#x27;INSERT OR IGNORE INTO trips(op, km) VALUES (?, ?)&#x27;</span>).<span class="hljs-title function_">run</span>(key, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(body).<span class="hljs-property">km</span>);
+<span class="hljs-comment">// SQLite has already committed. Simulate a gateway missing the first reply.</span>
+<span class="hljs-keyword">if</span> (++attempts === <span class="hljs-number">1</span>) res.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">504</span>).<span class="hljs-title function_">end</span>(<span class="hljs-string">&#x27;gateway timeout&#x27;</span>);
+<span class="hljs-keyword">else</span> res.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>).<span class="hljs-title function_">end</span>(<span class="hljs-string">&#x27;saved&#x27;</span>);</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>Read the lines in order. The first line asks SQLite to store the label and distance. The next decision reads only the attempt counter. It never uses the number of rows SQLite changed. The test sends the timeout deliberately, so we know exactly when it happens. A real timeout alone leaves the outcome unknown.</p>
+<p>The phone sends the label in an HTTP header called <code>Idempotency-Key</code>. To find out whether the server actually used it, I opened each database after the retry.</p>
       </section>
       <section aria-labelledby="how-i-checked-it">
         <h2 id="how-i-checked-it">How I checked it</h2>
 <p>I used Playwright Test 1.62.1 to send real HTTP requests to a local Node server. Each run started with an empty SQLite database. A third case changed the key on the second attempt. The original test checked the timeout, the successful retry, its response text and the number of requests. <b>All three tests passed.</b></p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Keys sent</th><th scope="col">Server rule</th><th scope="col">Trips saved</th></tr></thead><tbody><tr><th scope="row">Lake</th><td>7 then 7</td><td>Accept both</td><td>2</td></tr><tr><th scope="row">Hill</th><td>7 then 8</td><td>One row per key</td><td>2</td></tr><tr><th scope="row">Port</th><td>7 then 7</td><td>One row per key</td><td>1</td></tr></tbody></table></div>
-<p>The table shortens <code>trip-7</code> to <code>7</code>. Compare Lake with Port. The client sends exactly the same keys. Only Port has this extra database rule.</p>
+<p>The table shortens <code>trip-7</code> to <code>7</code>. Compare Lake with Port. The client sends exactly the same keys in those two runs. Port enforces the rule below. Hill uses it too. Lake allows repeats.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE</span> <span class="hljs-keyword">UNIQUE</span> INDEX one_per_key <span class="hljs-keyword">ON</span> trips(op);</code></pre>

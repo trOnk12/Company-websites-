@@ -80,8 +80,6 @@ html { scroll-behavior: auto; }
 }
 #sg-search svg { width: 69%; height: auto; }
 #sg-search.blank svg { visibility: hidden; }
-#sg-receipt { text-align: center; font: .9rem/1.25 var(--mono); color: var(--ui-panel-muted); }
-#sg-km { display: block; font: 750 2.2rem/1.1 var(--sans); color: var(--ui-surface); }
 .sg-checks > div, #sg-builds > div { font-size: 1rem; line-height: 1.25; padding: .85rem 0; }
 #sg-builds > div { padding: 1.2rem 0; }
 .sg-checks > div + div, #sg-builds > div + div { border-top: 1px solid var(--ui-panel-border); }
@@ -136,8 +134,6 @@ html { scroll-behavior: auto; }
   .sg-evidence { display: flex; padding: .45rem .9rem; gap: .9rem; }
   #sg-preview { border: 0; min-height: auto; }
   #sg-search { width: 3rem; height: 3rem; }
-  #sg-receipt { max-width: 4.3rem; font-size: .8rem; }
-  #sg-km { font-size: 1.45rem; }
   #sg-builds, .sg-checks { flex: 1; }
   #sg-builds > div, .sg-checks > div { padding: .56rem 0; font-size: .94rem; gap: .25rem; }
   .sg-checks strong, #sg-builds strong { font-size: .8rem; }
@@ -269,11 +265,11 @@ html { scroll-behavior: auto; }
 }
 
 /* The warehouse and the replies stay side by side throughout both taps. */
-.sg-evidence:has(#sg-shop:not([hidden])) { display: block; }
-#sg-shop table { width: 100%; margin: .35rem 0 0; border-collapse: collapse; font-size: 1rem; line-height: 1.3; }
-#sg-shop th, #sg-shop td { padding: .55rem .1rem; text-align: left; border-bottom: 1px solid var(--ui-panel-border); }
-#sg-shop thead th { font-size: .9rem; color: var(--ui-panel-muted); }
-#sg-shop td.bad { font-weight: bold; }
+.sg-evidence:has(:is(#sg-shop, #sg-receipt):not([hidden])) { display: block; }
+:is(#sg-shop, #sg-receipt) table { width: 100%; margin: .35rem 0 0; border-collapse: collapse; font-size: 1rem; line-height: 1.3; }
+:is(#sg-shop, #sg-receipt) th, :is(#sg-shop, #sg-receipt) td { padding: .55rem .1rem; text-align: left; border-bottom: 1px solid var(--ui-panel-border); }
+:is(#sg-shop, #sg-receipt) thead th { font-size: .9rem; color: var(--ui-panel-muted); }
+:is(#sg-shop, #sg-receipt) td.bad { font-weight: bold; }
 #sg-shop-turn strong:not(:empty), #sg-shop-fix strong { display: block; margin-top: .75rem; color: var(--ui-primary); }
 #sg-shop-reason, #sg-shop-change { margin: .25rem 0 0; font-size: 1rem; line-height: 1.4; }
 #sg-shop-reason:empty { margin: 0; }
@@ -281,8 +277,8 @@ html { scroll-behavior: auto; }
 #sg-shop-fix { margin-top: .85rem; }
 #sg-shop-fix h3 { margin: 0; font-size: 1.1rem; }
 @media (max-width: 49rem) {
-  #sg-shop th, #sg-shop td { padding-block: .4rem; }
-  #sg-shop:not([hidden]) ~ .sg-checks > div { padding: .45rem 0; }
+  :is(#sg-shop, #sg-receipt) th, :is(#sg-shop, #sg-receipt) td { padding-block: .4rem; }
+  :is(#sg-shop, #sg-receipt):not([hidden]) ~ .sg-checks > div { padding: .45rem 0; }
 }
 @media (max-width: 26rem) {
   #sg-nav { flex: 1 1 100%; }
@@ -290,9 +286,9 @@ html { scroll-behavior: auto; }
   #sg-nav a { justify-content: center; }
 }
 @media (max-width: 22.5rem) {
-  .sg-evidence:has(#sg-shop:not([hidden])) { padding-inline: .55rem; }
-  #sg-shop table { font-size: .94rem; }
-  #sg-shop thead th { font-size: .82rem; }
+  .sg-evidence:has(:is(#sg-shop, #sg-receipt):not([hidden])) { padding-inline: .55rem; }
+  :is(#sg-shop, #sg-receipt) table { font-size: .94rem; }
+  :is(#sg-shop, #sg-receipt) thead th { font-size: .82rem; }
 }
 #sg-shop-turn { scroll-margin-block-end: 1rem; }
 #sg-shop-fix details { margin-top: .8rem; }
@@ -300,5 +296,51 @@ html { scroll-behavior: auto; }
 #sg-builds > div:has(.sg-source) { gap: .22rem .45rem; }
 #sg-builds .sg-source { flex-basis: 100%; color: var(--ui-panel-muted); font-size: .94rem; }
 @media (max-width: 22.5rem) {
-  #sg-shop:not([hidden]) ~ .sg-checks > div { font-size: .92rem; }
+  :is(#sg-shop, #sg-receipt):not([hidden]) ~ .sg-checks > div { font-size: .92rem; }
+}
+
+/* The phone log is visible before a prediction. Only the proof shows storage. */
+#sg-receipt td:last-child, #sg-receipt th:last-child { text-align: right; }
+#sg-receipt td:nth-child(2) { font-family: var(--mono); font-size: .9em; }
+#sg-proof { margin-top: .9rem; }
+#sg-proof h3 { font: 750 1.08rem/1.3 var(--sans); margin: .85rem 0 .4rem; }
+#sg-proof p { font-size: 1rem; line-height: 1.38; margin: .4rem 0; }
+#sg-proof table { width: 100%; margin: .5rem 0; border-collapse: collapse; }
+#sg-proof th, #sg-proof td { text-align: left; padding: .4rem .1rem; font-size: .96rem; line-height: 1.3; border-bottom: 1px solid var(--ui-border); }
+#sg-proof th:first-child { width: 35%; }
+#sg-proof td:nth-child(2) { font: .85rem/1.4 var(--mono); }
+#sg-proof :is(th,td):last-child { text-align: right; white-space: nowrap; font-weight: 750; }
+:is(#sg-proof, #sg-alternate) .button[aria-pressed=false] { background: var(--ui-surface); color: var(--ui-primary); }
+:is(#sg-proof, #sg-alternate) .button[aria-pressed=false]:hover { background: var(--ui-tint); }
+#sg-decision { scroll-margin-block-end: 1rem; }
+@media (forced-colors: active) {
+  :is(#sg-proof, #sg-alternate) .button[aria-pressed=true] { border: 3px double Highlight; }
+}
+
+#sg-proof td:nth-child(2) span { display: block; }
+#sg-message { scroll-margin-block-start: .7rem; }
+.sg-board:has(#sg-receipt:not([hidden])) #sg-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+}
+.sg-board:has(#sg-receipt:not([hidden])) #sg-choices .button:last-child { grid-column: 1 / -1; }
+@media (max-width: 22.5rem) {
+  .sg-intro:has(+ .sg-board #sg-receipt:not([hidden])) #sg-title { font-size: 1.4rem; }
+  .sg-intro:has(+ .sg-board #sg-receipt:not([hidden])) #sg-story { margin-bottom: .65rem; }
+  #sg-receipt:not([hidden]) ~ .sg-checks > div { padding: .36rem 0; }
+}
+
+#sg-alternate details { margin: .55rem 0 0; }
+#sg-alternate-question { margin: 0 0 .65rem; line-height: 1.4; }
+#sg-pairs { width: 100%; border-collapse: collapse; scroll-margin-block-end: 1rem; }
+#sg-pairs th, #sg-pairs td { padding: .36rem .08rem; text-align: left; border-bottom: 1px solid var(--ui-border); }
+#sg-pairs td:last-child { font-weight: 750; }
+
+#sg-takeaway p { margin: .65rem 0; line-height: 1.45; }
+#sg-review-text { white-space: pre-line; user-select: all; border-left: .2rem solid var(--ui-border); padding-left: .75rem; }
+#sg-copy-prompt { width: 100%; }
+#sg-prompt-status { scroll-margin-block-end: 1rem; }
+
+@media (max-width: 22.5rem) {
+  .sg-board:has(#sg-receipt:not([hidden])) #sg-choices .button { padding-inline: .44rem; gap: .38rem; }
 }
