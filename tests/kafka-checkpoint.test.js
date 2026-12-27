@@ -95,3 +95,32 @@ test('Kafka assignment does not choose the correct database checkpoint for the r
   await expect(previous).toBeChecked();
   await expect(section.getByRole('checkbox')).toBeChecked();
 });
+
+test('a delayed claim cannot steal ownership after a replacement crashes', async ({page}) => {
+  await page.setViewportSize({width:320,height:780});
+  await page.goto('/course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-13');
+  const previous = page.locator('section[aria-labelledby="lesson-12"] input[data-practice-item]');
+  await previous.check();
+  const section = page.locator('section[aria-labelledby="lesson-13"]');
+  const sql = section.locator('[data-sql-exercise]');
+  await expect(section.getByRole('heading', {name:'Can a delayed ownership request steal a recovered partition?'})).toBeVisible();
+  const before = ['B exited','(A, 1, 1, 17)','NULL','C claim','(C, 2, 1, 17)','1'];
+  const after = ['B exited','(B, 2, 1, 17)','NULL','C claim','(C, 3, 1, 17)','1'];
+  for (const [label, rows] of [
+    ['Original report', [...before,'Late A claim','(C, 2, 1, 17)','0']],
+    ['B exits after commit', [...after,'Late A claim','(C, 3, 1, 17)','0']],
+    ['Allow stale claim', [...before,'Late A claim','(A, 3, 1, 17)','1']],
+    ['After commit + allow stale claim', [...after,'Late A claim','(A, 4, 1, 17)','1']]
+  ]) {
+    await sql.getByRole('combobox').selectOption({label});
+    await sql.getByRole('button',{name:'Run SQL'}).click();
+    await expect(sql.getByRole('cell')).toHaveText(rows,{timeout:16000});
+  }
+  await section.getByText('Compare your answer',{exact:true}).click();
+  await expect(section.getByRole('link',{name:'real group recovery lab'})).toHaveAttribute('href','/labs/kafka-replay/claim-recovery.md');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await section.getByRole('checkbox').check();
+  await page.reload();
+  await expect(previous).toBeChecked();
+  await expect(section.getByRole('checkbox')).toBeChecked();
+});

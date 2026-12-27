@@ -299,3 +299,12 @@ broker cause the replacement to skip a new price and receive an old one.
 Predict both deliveries, then give the consumer SQLite’s saved starting
 positions in the assignment callback. The lab checks the actual received
 records, the unchanged broker checkpoints and exact reopened SQLite rows.
+
+## Recover an interrupted claim and reject a delayed old one
+
+The [claim recovery exercise](claim-recovery.md) combines actual group
+assignment, a durable SQLite checkpoint, process exit before or after a claim
+commit, and a real competing writer. Predict the two recovered epochs and
+check why an old request that makes a new token can defeat a correct token
+check. Run the four cases and compare the raw histories. The trusted issuance
+and single-partition scope are explicit; this is not a broker failure test.

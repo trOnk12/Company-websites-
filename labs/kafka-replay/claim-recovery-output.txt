@@ -1,0 +1,241 @@
+Captured 27 December 2026. Local checkout path prefix removed from traceback lines.
+Kafka 4.1.1; archive SHA-512 verified against Apache release checksum.
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+Python 3.12.16
+
+Round 1: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash before
+Python client 2.12.2; SQLite 3.55.0; B crash=before; conditional claim=True
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit before COMMIT
+Reopened after B exit: ('A', 1, 1, 17); claims [(1, 'A', 0, 0)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 2); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=0, result=None; held offset 1: no token; DB ('C', 2, 1, 17)
+C received [(1, 'saved'), (2, 'saved')]; reopened DB ('C', 2, 3, 21); claims [(1, 'A', 0, 0), (2, 'C', 1, 1)]; writes [(0, 'A', 1, 17), (1, 'C', 2, 19), (2, 'C', 2, 21)]
+PASS: legitimate replacement owns the checkpoint and price 21
+exit=0
+
+Round 1: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash after
+Python client 2.12.2; SQLite 3.55.0; B crash=after; conditional claim=True
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit after COMMIT
+Reopened after B exit: ('B', 2, 1, 17); claims [(1, 'A', 0, 0), (2, 'B', 1, 1)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 3); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=0, result=None; held offset 1: no token; DB ('C', 3, 1, 17)
+C received [(1, 'saved'), (2, 'saved')]; reopened DB ('C', 3, 3, 21); claims [(1, 'A', 0, 0), (2, 'B', 1, 1), (3, 'C', 2, 1)]; writes [(0, 'A', 1, 17), (1, 'C', 3, 19), (2, 'C', 3, 21)]
+PASS: legitimate replacement owns the checkpoint and price 21
+exit=0
+
+Round 1: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash before --allow-stale-claim
+Python client 2.12.2; SQLite 3.55.0; B crash=before; conditional claim=False
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit before COMMIT
+Reopened after B exit: ('A', 1, 1, 17); claims [(1, 'A', 0, 0)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 2); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=1, result=('A', 3); held offset 1: saved; DB ('A', 3, 2, 19)
+C received [(1, 'stale owner'), (2, 'stale owner')]; reopened DB ('A', 3, 2, 19); claims [(1, 'A', 0, 0), (2, 'C', 1, 1), (3, 'A', 0, 1)]; writes [(0, 'A', 1, 17), (1, 'A', 3, 19)]
+Traceback (most recent call last):
+  File "labs/kafka-replay/claim_recovery.py", line 281, in <module>
+    run(args.broker,args.crash,args.allow_stale_claim)
+  File "labs/kafka-replay/claim_recovery.py", line 258, in run
+    final_reader(broker,topic,path,stage,unsafe,competing,busy,release,result)
+  File "labs/kafka-replay/claim_recovery.py", line 228, in final_reader
+    check('checkout must have final price',row(reopened)[3],21)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout must have final price: expected 21, got 19
+exit=1
+
+Round 1: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash after --allow-stale-claim
+Python client 2.12.2; SQLite 3.55.0; B crash=after; conditional claim=False
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit after COMMIT
+Reopened after B exit: ('B', 2, 1, 17); claims [(1, 'A', 0, 0), (2, 'B', 1, 1)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 3); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=1, result=('A', 4); held offset 1: saved; DB ('A', 4, 2, 19)
+C received [(1, 'stale owner'), (2, 'stale owner')]; reopened DB ('A', 4, 2, 19); claims [(1, 'A', 0, 0), (2, 'B', 1, 1), (3, 'C', 2, 1), (4, 'A', 0, 1)]; writes [(0, 'A', 1, 17), (1, 'A', 4, 19)]
+Traceback (most recent call last):
+  File "labs/kafka-replay/claim_recovery.py", line 281, in <module>
+    run(args.broker,args.crash,args.allow_stale_claim)
+  File "labs/kafka-replay/claim_recovery.py", line 258, in run
+    final_reader(broker,topic,path,stage,unsafe,competing,busy,release,result)
+  File "labs/kafka-replay/claim_recovery.py", line 228, in final_reader
+    check('checkout must have final price',row(reopened)[3],21)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout must have final price: expected 21, got 19
+exit=1
+
+Round 2: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash before
+Python client 2.12.2; SQLite 3.55.0; B crash=before; conditional claim=True
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit before COMMIT
+Reopened after B exit: ('A', 1, 1, 17); claims [(1, 'A', 0, 0)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 2); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=0, result=None; held offset 1: no token; DB ('C', 2, 1, 17)
+C received [(1, 'saved'), (2, 'saved')]; reopened DB ('C', 2, 3, 21); claims [(1, 'A', 0, 0), (2, 'C', 1, 1)]; writes [(0, 'A', 1, 17), (1, 'C', 2, 19), (2, 'C', 2, 21)]
+PASS: legitimate replacement owns the checkpoint and price 21
+exit=0
+
+Round 2: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash after
+Python client 2.12.2; SQLite 3.55.0; B crash=after; conditional claim=True
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit after COMMIT
+Reopened after B exit: ('B', 2, 1, 17); claims [(1, 'A', 0, 0), (2, 'B', 1, 1)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 3); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=0, result=None; held offset 1: no token; DB ('C', 3, 1, 17)
+C received [(1, 'saved'), (2, 'saved')]; reopened DB ('C', 3, 3, 21); claims [(1, 'A', 0, 0), (2, 'B', 1, 1), (3, 'C', 2, 1)]; writes [(0, 'A', 1, 17), (1, 'C', 3, 19), (2, 'C', 3, 21)]
+PASS: legitimate replacement owns the checkpoint and price 21
+exit=0
+
+Round 2: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash before --allow-stale-claim
+Python client 2.12.2; SQLite 3.55.0; B crash=before; conditional claim=False
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit before COMMIT
+Reopened after B exit: ('A', 1, 1, 17); claims [(1, 'A', 0, 0)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 2); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=1, result=('A', 3); held offset 1: saved; DB ('A', 3, 2, 19)
+C received [(1, 'stale owner'), (2, 'stale owner')]; reopened DB ('A', 3, 2, 19); claims [(1, 'A', 0, 0), (2, 'C', 1, 1), (3, 'A', 0, 1)]; writes [(0, 'A', 1, 17), (1, 'A', 3, 19)]
+Traceback (most recent call last):
+  File "labs/kafka-replay/claim_recovery.py", line 281, in <module>
+    run(args.broker,args.crash,args.allow_stale_claim)
+  File "labs/kafka-replay/claim_recovery.py", line 258, in run
+    final_reader(broker,topic,path,stage,unsafe,competing,busy,release,result)
+  File "labs/kafka-replay/claim_recovery.py", line 228, in final_reader
+    check('checkout must have final price',row(reopened)[3],21)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout must have final price: expected 21, got 19
+exit=1
+
+Round 2: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash after --allow-stale-claim
+Python client 2.12.2; SQLite 3.55.0; B crash=after; conditional claim=False
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit after COMMIT
+Reopened after B exit: ('B', 2, 1, 17); claims [(1, 'A', 0, 0), (2, 'B', 1, 1)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 3); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=1, result=('A', 4); held offset 1: saved; DB ('A', 4, 2, 19)
+C received [(1, 'stale owner'), (2, 'stale owner')]; reopened DB ('A', 4, 2, 19); claims [(1, 'A', 0, 0), (2, 'B', 1, 1), (3, 'C', 2, 1), (4, 'A', 0, 1)]; writes [(0, 'A', 1, 17), (1, 'A', 4, 19)]
+Traceback (most recent call last):
+  File "labs/kafka-replay/claim_recovery.py", line 281, in <module>
+    run(args.broker,args.crash,args.allow_stale_claim)
+  File "labs/kafka-replay/claim_recovery.py", line 258, in run
+    final_reader(broker,topic,path,stage,unsafe,competing,busy,release,result)
+  File "labs/kafka-replay/claim_recovery.py", line 228, in final_reader
+    check('checkout must have final price',row(reopened)[3],21)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout must have final price: expected 21, got 19
+exit=1
+
+Round 3: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash before
+Python client 2.12.2; SQLite 3.55.0; B crash=before; conditional claim=True
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit before COMMIT
+Reopened after B exit: ('A', 1, 1, 17); claims [(1, 'A', 0, 0)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 2); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=0, result=None; held offset 1: no token; DB ('C', 2, 1, 17)
+C received [(1, 'saved'), (2, 'saved')]; reopened DB ('C', 2, 3, 21); claims [(1, 'A', 0, 0), (2, 'C', 1, 1)]; writes [(0, 'A', 1, 17), (1, 'C', 2, 19), (2, 'C', 2, 21)]
+PASS: legitimate replacement owns the checkpoint and price 21
+exit=0
+
+Round 3: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash after
+Python client 2.12.2; SQLite 3.55.0; B crash=after; conditional claim=True
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit after COMMIT
+Reopened after B exit: ('B', 2, 1, 17); claims [(1, 'A', 0, 0), (2, 'B', 1, 1)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 3); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=0, result=None; held offset 1: no token; DB ('C', 3, 1, 17)
+C received [(1, 'saved'), (2, 'saved')]; reopened DB ('C', 3, 3, 21); claims [(1, 'A', 0, 0), (2, 'B', 1, 1), (3, 'C', 2, 1)]; writes [(0, 'A', 1, 17), (1, 'C', 3, 19), (2, 'C', 3, 21)]
+PASS: legitimate replacement owns the checkpoint and price 21
+exit=0
+
+Round 3: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash before --allow-stale-claim
+Python client 2.12.2; SQLite 3.55.0; B crash=before; conditional claim=False
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit before COMMIT
+Reopened after B exit: ('A', 1, 1, 17); claims [(1, 'A', 0, 0)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 2); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=1, result=('A', 3); held offset 1: saved; DB ('A', 3, 2, 19)
+C received [(1, 'stale owner'), (2, 'stale owner')]; reopened DB ('A', 3, 2, 19); claims [(1, 'A', 0, 0), (2, 'C', 1, 1), (3, 'A', 0, 1)]; writes [(0, 'A', 1, 17), (1, 'A', 3, 19)]
+Traceback (most recent call last):
+  File "labs/kafka-replay/claim_recovery.py", line 281, in <module>
+    run(args.broker,args.crash,args.allow_stale_claim)
+  File "labs/kafka-replay/claim_recovery.py", line 258, in run
+    final_reader(broker,topic,path,stage,unsafe,competing,busy,release,result)
+  File "labs/kafka-replay/claim_recovery.py", line 228, in final_reader
+    check('checkout must have final price',row(reopened)[3],21)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout must have final price: expected 21, got 19
+exit=1
+
+Round 3: python3 -u labs/kafka-replay/claim_recovery.py --broker 127.0.0.1:39592 --crash after --allow-stale-claim
+Python client 2.12.2; SQLite 3.55.0; B crash=after; conditional claim=False
+A assignment callback: partition 0
+A leaves Kafka group, retains fetched (1, 19) and token ('A', 1); DB ('A', 1, 1, 17)
+B assignment callback: partition 0
+B prepared claim ('B', 2); price/next unchanged; exit after COMMIT
+Reopened after B exit: ('B', 2, 1, 17); claims [(1, 'A', 0, 0), (2, 'B', 1, 1)]
+C assignment callback: partition 0
+A delayed claim: SQLITE_BUSY while C holds the write lock
+C commits token ('C', 3); resumes at offset 1
+A original token: stale owner; delayed claim expected=0, changed=1, result=('A', 4); held offset 1: saved; DB ('A', 4, 2, 19)
+C received [(1, 'stale owner'), (2, 'stale owner')]; reopened DB ('A', 4, 2, 19); claims [(1, 'A', 0, 0), (2, 'B', 1, 1), (3, 'C', 2, 1), (4, 'A', 0, 1)]; writes [(0, 'A', 1, 17), (1, 'A', 4, 19)]
+Traceback (most recent call last):
+  File "labs/kafka-replay/claim_recovery.py", line 281, in <module>
+    run(args.broker,args.crash,args.allow_stale_claim)
+  File "labs/kafka-replay/claim_recovery.py", line 258, in run
+    final_reader(broker,topic,path,stage,unsafe,competing,busy,release,result)
+  File "labs/kafka-replay/claim_recovery.py", line 228, in final_reader
+    check('checkout must have final price',row(reopened)[3],21)
+  File "labs/kafka-replay/durable_restart.py", line 24, in check
+    raise AssertionError(f"{label}: expected {expected}, got {actual}")
+AssertionError: checkout must have final price: expected 21, got 19
+exit=1
+No disposable course-claim topics remain.
