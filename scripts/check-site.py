@@ -1,5 +1,7 @@
 """Verify published file links, fragments, lesson exports and browser exercise routes."""
 import json
+import re
+import xml.etree.ElementTree as ET
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -15,16 +17,75 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = Counter()
         self.links = []
+        self.canonicals = []
+        self.in_head = self.noindex = self.refresh = False
         self.feed(path.read_text())
         self.close()
 
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
+
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "head":
+            self.in_head = True
+        if tag == "link" and "canonical" in values.get("rel", "").lower().split():
+            self.canonicals.append(values.get("href") if self.in_head else None)
+        if tag == "meta":
+            if values.get("name", "").lower() in ("robots", "googlebot"):
+                self.noindex |= bool(re.search(r"\b(noindex|none)\b", values.get("content", ""), re.I))
+            self.refresh |= values.get("http-equiv", "").lower() == "refresh"
         if values.get("id"):
             self.ids[values["id"]] += 1
         attr = {"a": "href", "script": "src", "img": "src", "link": "href"}.get(tag)
         if attr and values.get(attr) and "canonical" != values.get("rel"):
             self.links.append(values[attr])
+
+
+def public_url(path):
+    if path.endswith("/index.html") or path == "index.html":
+        return ORIGIN + path[:-len("index.html")]
+    if path.startswith(("course/", "learning/")):
+        return ORIGIN + path[:-len(".html")]
+    return ORIGIN + path
+
+
+def check_sitemap(pages, errors):
+    # Only hand-authored and generated site pages. Keep raw experiment data,
+    # Markdown rendered by Pages, build templates and verification files separate.
+    excluded = {
+        "automatyzacja/case-study/index.html", "automatyzacja/case-study/warsztat/index.html",
+        "korepetycje/olx/index.html", "korepetycje/udostepnij/index.html", "visits/index.html",
+    }
+    expected = set()
+    for path, page in pages.items():
+        url = public_url(path)
+        if page.noindex != (path in excluded):
+            errors.append(f"{path}: unexpected or missing noindex")
+        if path in excluded:
+            continue
+        if page.canonicals != [url] or page.refresh:
+            errors.append(f"{path}: expected one head canonical {url} and no refresh")
+        expected.add(url)
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    tree = ET.parse(ROOT / "sitemap.xml").getroot()
+    if tree.tag != ns + "urlset":
+        errors.append("Invalid sitemap root or namespace")
+    entries = []
+    for item in tree.findall(ns + "url"):
+        loc = item.findall(ns + "loc")
+        if len(loc) != 1 or not loc[0].text:
+            errors.append("Expected one non-empty loc per sitemap entry")
+        else:
+            entries.append(loc[0].text)
+    for url, count in Counter(entries).items():
+        if count != 1 or url not in expected:
+            errors.append(f"Unexpected or repeated sitemap URL: {url}")
+    for url in sorted(expected.difference(entries)):
+        errors.append(f"Missing sitemap URL: {url}")
+    if "Sitemap: " + ORIGIN + "sitemap.xml" not in (ROOT / "robots.txt").read_text().splitlines():
+        errors.append("Missing sitemap reference in robots.txt")
 
 
 def run():
@@ -33,6 +94,7 @@ def run():
         paths.extend((ROOT / directory).rglob("*.html"))
     pages = {path.relative_to(ROOT).as_posix(): Page(path) for path in paths}
     errors = []
+    check_sitemap(pages, errors)
     topics = 0
     for folder in sorted((ROOT / "_course").iterdir()):
         source = folder / "course.json"

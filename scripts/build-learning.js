@@ -330,6 +330,12 @@ function sitemap(cards) {
     ...fs.readdirSync(path.join(ROOT, 'measured'), { withFileTypes: true })
       .filter(d => d.isDirectory() && fs.existsSync(path.join(ROOT, 'measured', d.name, 'index.html')))
       .map(d => d.name).sort().reverse().map(name => ({ loc: `${SITE}/measured/${name}/`, freq: 'monthly', prio: '0.7' })),
+    // Standalone pages outside the course list and the Measured index pages.
+    ...[
+      'design-system/',
+      'measured/004-ai-written-tests/trace-mutation.html',
+      'measured/004-ai-written-tests/trace-spec.html',
+    ].map(route => ({ loc: SITE + '/' + route, freq: 'monthly', prio: '0.6' })),
     ...cards.map(c => ({ loc: `${SITE}/learning/${c.slug}`, freq: 'monthly', prio: '0.6', mod: c.meta.date })),
     ...require('./build-course').courseUrls().map(loc => ({ loc, freq: 'monthly', prio: '0.7' })),
     // Include public lab pages only. The labs directory also contains exercise files.
@@ -371,7 +377,7 @@ function feed(cards) {
   <author><name>Mateusz Pachulski</name></author>
 ${cards.map(c => `  <entry>
     <title>${esc(c.meta.title)}</title>
-    <link href="${SITE}/learning/${c.slug}.html"/>
+    <link href="${SITE}/learning/${c.slug}"/>
     <id>${SITE}/learning/${c.slug}</id>
     <updated>${c.meta.date}T00:00:00Z</updated>
     <summary>${esc(c.meta.summary)}</summary>
