@@ -1,3 +1,5 @@
+/* Use instant fragment jumps so a late scroll to a case cannot hide its result. */
+html { scroll-behavior: auto; }
 .sg {
   max-width: 62rem;
   padding-block: clamp(1rem, 3vw, 2.5rem) 2rem;
@@ -160,3 +162,99 @@
   #sg-choices .button[aria-pressed=true], .sg-head a[aria-current] { border: 3px double Highlight; }
   #sg-search { border: 1px solid; }
 }
+
+/* Parking. Keep the two replies and the single saved owner visible together. */
+.sg-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sg-evidence:has(#sg-parking:not([hidden])) { display: block; }
+#sg-parking {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  text-align: center;
+  align-items: center;
+  gap: .55rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--ui-panel-border);
+}
+.sg-phone, .sg-space { display: grid; justify-items: center; gap: .15rem; line-height: 1.25; }
+.sg-phone {
+  background: #f9f6ec;
+  color: #233730;
+  border-radius: .8rem;
+  padding: .5rem .15rem .85rem;
+  box-shadow: inset 0 0 0 3px #8ba99c, inset 0 0 0 5px #21372f;
+}
+.sg-phone::before {
+  content: "";
+  background: #314a40;
+  height: .27rem;
+  width: 26%;
+  border-radius: .3rem;
+  margin-bottom: .35rem;
+}
+.sg-phone span { font-size: .96rem; }
+.sg-phone strong, .sg-space strong { font-size: 1.1rem; }
+.sg-phone strong[data-booked=true] { color: #fff; background: var(--ui-primary); padding-inline: .33rem; border-radius: .28rem; }
+.sg-space svg { width: 2.8rem; height: auto; color: #a7efba; }
+.sg-space span { font-size: .84rem; color: var(--ui-panel-muted); }
+.sg-drivers, #sg-order { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.sg-drivers .button { padding-inline: .25rem; min-height: 3.35rem; border-color: var(--ui-primary); }
+.sg-drivers .button:not([aria-disabled=true]) { color: white; background: var(--ui-primary); }
+.sg-drivers .button:not([aria-disabled=true]):hover { background: var(--ui-primary-hover); }
+#sg-moves [aria-disabled=true] { color: var(--ui-muted); background: var(--ui-tint); border-color: var(--ui-border); cursor: default; }
+#sg-order { grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: .85rem 0 .45rem; padding: 0; gap: .35rem; }
+#sg-order li {
+  margin: 0;
+  border: 1px dashed #83998b;
+  border-radius: .5rem;
+  min-height: 3.45rem;
+  display: grid;
+  place-content: center;
+  padding: .18rem;
+  text-align: center;
+  font: 600 1rem/1.2 var(--sans);
+  color: var(--ui-muted);
+}
+#sg-order li[aria-current] { border: 2px solid var(--ui-primary); color: var(--ui-primary); }
+#sg-order li[data-driver] { border: 1px solid transparent; background: #e2efe7; color: #193e31; }
+#sg-order li[data-driver=B] { background: #f7e9d3; color: #583716; }
+#sg-order span { font: 400 .8rem/1.4 var(--mono); }
+.sg-line { display: flex; align-items: center; justify-content: space-between; gap: .25rem; font-size: .94rem; }
+#sg-undo { min-height: 2.75rem; min-width: 4.5rem; padding: .3rem .6rem; }
+#sg-undo, #sg-retry, #sg-replay { scroll-margin-block-end: 1rem; }
+#sg-retry button { width: 100%; margin-top: .75rem; }
+#sg-replay { margin-top: 1rem; }
+#sg-replay h3 { font: 750 1.1rem/1.35 var(--sans); margin: 0; }
+#sg-replay p { margin: .35rem 0; line-height: 1.4; }
+#sg-replay-moves { font-size: .94rem; color: var(--ui-primary); }
+#sg-replay table { border-collapse: collapse; width: 100%; }
+#sg-replay th, #sg-replay td { padding: .4rem .1rem; text-align: left; border-bottom: 1px solid var(--ui-border); }
+#sg-replay td:last-child { color: var(--ui-primary); font-weight: 750; }
+#sg-storage { font-size: .95rem; }
+@media (max-width: 49rem) {
+  #sg-parking { padding: .28rem 0 .7rem; }
+  .sg-space svg { width: 2.15rem; }
+  .sg-phone { padding-bottom: .7rem; }
+  .sg-phone::before { margin-bottom: .15rem; }
+  .sg-phone strong, .sg-space strong { font-size: 1rem; }
+  #sg-parking:not([hidden]) ~ .sg-checks > div { padding: .42rem 0; }
+  .sg-head { gap: .3rem; }
+  .sg-head .section-links { gap: .2rem; }
+  .sg-head .section-links a { padding-inline: .4rem; }
+  .sg-head h1 { font-size: 1.15rem; }
+  #sg-order { margin-top: .6rem; }
+  .sg-drivers .button { min-height: 3rem; }
+}
+@media (max-width: 22.5rem) {
+  .sg-head h1 { font-size: 1.05rem; }
+  .sg-head h1::before { display: none; }
+  .sg-head .section-links a { padding-inline: .32rem; font-size: .84rem; }
+  .sg-phone strong { font-size: .94rem; }
+  #sg-parking { gap: .3rem; }
+}
+@media (forced-colors: active) {
+  .sg-phone, #sg-order li[data-driver] { border: 1px solid CanvasText; }
+}
+.sg-phone.button { display: grid; min-width: 0; border: 0; color: #233730; padding-inline: .1rem; }
+.sg-phone.button:not([aria-disabled=true]):hover { background: #d6f1e0; }
+.sg-phone.button[aria-disabled=true] { cursor: default; }
+.sg-phone.button:focus-visible { outline: 3px solid #ffce91; outline-offset: 3px; }

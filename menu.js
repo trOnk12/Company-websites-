@@ -33,7 +33,7 @@ if (location.pathname === '/' || location.pathname === '/index.html') {
     play.dataset.ui = 'action';
     play.dataset.variant = 'text';
     play.href = '/labs/still-green/';
-    play.textContent = 'Play Still Green · Can you break the app while both tests pass?';
+    play.textContent = 'Play Still Green · One spot. Can both phones say “Booked”?';
     row.append(play);
     hero.insertBefore(row, hero.querySelector(':scope > .small'));
   }

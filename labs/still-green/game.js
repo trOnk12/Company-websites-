@@ -24,7 +24,79 @@
     const km = [...rows.values()].reduce((sum, distance) => sum + distance, 0);
     return { checks: [attempts.length === 2, lastReply === 200], broken: km !== 7, km };
   }
+  // Same ordered operations as labs/parking-design/confirmations.py. A check
+  // is a snapshot. The conditional save still has to win the spot.
+  const drivers = { A: 'Ada', B: 'Ben' };
+  const schedules = ['AABB', 'ABAB', 'ABBA', 'BAAB', 'BABA', 'BBAA'];
+  function parking(order, fixed = false) {
+    const phone = { A: 'Ready', B: 'Ready' };
+    const seen = {};
+    let owner = '', changes = 0, replies = 0;
+    for (const id of order) {
+      if (!(id in seen)) {
+        seen[id] = !owner;
+        phone[id] = seen[id] ? 'Saw free' : 'Saw full';
+      } else {
+        const saved = seen[id] && !owner;
+        if (saved) {
+          owner = id;
+          changes++;
+        }
+        // The bug is in the reply. A losing save changes zero rows.
+        phone[id] = (fixed ? saved : seen[id]) ? 'Booked' : 'Full';
+        replies++;
+      }
+    }
+    const checks = [changes <= 1, replies === 2];
+    const broken = phone.A === 'Booked' && phone.B === 'Booked';
+    return { phone, owner, checks, broken };
+  }
+  const winning = schedules.filter(order => parking(order).broken);
+  const storeKey = 'still-green:parking:v1';
+  const found = new Set();
+  let persistent = true;
+  function loadOrders() {
+    try {
+      const raw = localStorage.getItem(storeKey) || '';
+      found.clear();
+      for (const order of raw.split(',')) if (winning.includes(order)) found.add(order);
+    } catch { persistent = false; }
+  }
+  loadOrders();
+  let moves = '', reviewOrder = '';
+
+  function reviewParking() {
+    // Whichever driver checked first, either driver could have booked first.
+    const order = reviewOrder || 'ABAB';
+    const first = order[0];
+    const second = order[1];
+    const sample = parking(order);
+    const examples = [parking(first + second + first + second, true),
+      parking(first + second + second + first, true), sample];
+    return {
+      review: 'Which test catches the false promise?',
+      brief: drivers[first] + ' checked first. Both drivers saw a free spot. Both phones say “Booked”, but only ' +
+        drivers[sample.owner] + ' owns it. A check doesn’t reserve a spot. Either driver could book first.',
+      fixtures: examples.map((row, i) => ({
+        ...row, title: drivers[row.owner] + ' owns it · ' + (i === 2 ? 'both' : drivers[row.owner]) + ' told “Booked”'
+      })),
+      tests: [
+        ['Always confirm the first driver to check', row => row.phone[first] === 'Booked' && row.phone[second] === 'Full',
+          'False alarm. ' + drivers[second] + ' can book first even when ' + drivers[first] + ' checked first.'],
+        ['Confirm the saved owner and nobody else', row =>
+          Object.keys(drivers).every(id => (row.phone[id] === 'Booked') === (id === row.owner)),
+          'Caught it. Both phones got a reply, but only one driver got the spot.'],
+        ['Check that the saved owner got “Booked”', row => row.phone[row.owner] === 'Booked',
+          'Missed it. The owner did get “Booked”. Who else got that message?']
+      ]
+    };
+  }
+
   const cases = {
+    race: {
+      title: 'One spot. Make both phones say “Booked”.',
+      story: 'Tap a phone to check the spot. Tap it again to try booking. Pick the order and keep both tests green.'
+    },
     search: {
       run: search,
       title: 'Break Search. Keep both tests green.',
@@ -145,35 +217,174 @@
     });
     return success;
   }
+  function showOrders() {
+    get('found').textContent = found.size === winning.length ? 'All 4 of 4 orders found' :
+      found.size + ' of ' + winning.length + ' winning orders';
+    get('history').hidden = !found.size || key !== 'race';
+    get('saved').replaceChildren();
+    for (const order of found) {
+      const item = document.createElement('li');
+      item.textContent = [...order].map(id => drivers[id]).join(' → ');
+      get('saved').append(item);
+    }
+    get('storage').textContent = persistent
+      ? 'Saved only in this browser. Each order counts once.'
+      : 'Storage is unavailable. These orders last until you leave the page.';
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === storeKey || event.key === null) {
+      loadOrders();
+      showOrders();
+    }
+  });
+  function remember(order) {
+    if (persistent) loadOrders();
+    found.add(order);
+    try { localStorage.setItem(storeKey, [...found].join(',')); }
+    catch { persistent = false; }
+    showOrders();
+  }
+  get('clear').addEventListener('click', () => {
+    try { localStorage.removeItem(storeKey); }
+    catch { persistent = false; }
+    found.clear();
+    showOrders();
+    get('restart').focus();
+  });
+  const control = id => get(id === 'A' ? 'ada' : 'ben');
+  function drawParking() {
+    const state = parking(moves);
+    const done = moves.length === 4;
+    get('owner').textContent = drivers[state.owner] || 'Free';
+    for (const id of Object.keys(drivers)) {
+      const status = state.phone[id];
+      const screen = get('phone-' + id.toLowerCase());
+      screen.textContent = status;
+      screen.dataset.booked = String(status === 'Booked');
+      const action = { Ready: 'Check', 'Saw free': 'Book', 'Saw full': 'Finish' }[status];
+      screen.parentElement.setAttribute('aria-disabled', String(!action));
+      screen.nextElementSibling.textContent = action ? ' · ' + action : '';
+      control(id).setAttribute('aria-disabled', String(!action));
+      control(id).textContent = drivers[id] + ' · ' + (action || status);
+    }
+    result(get('check1'), 'At most one saved owner', state.checks[0] ? 'PASS' : 'FAIL', state.checks[0]);
+    result(get('check2'), 'Both phones get a reply', done ? (state.checks[1] ? 'PASS' : 'FAIL') : 'WAIT',
+      done ? state.checks[1] : undefined);
+    get('prompt').textContent = done ? 'Your four moves' : 'Move ' + (moves.length + 1) + ' of 4 · Who goes next?';
+    get('undo').setAttribute('aria-disabled', String(!moves));
+    get('order').replaceChildren();
+    for (let i = 0; i < 4; i++) {
+      const step = document.createElement('li');
+      const id = moves[i];
+      if (id) {
+        const verb = document.createElement('span');
+        verb.textContent = moves.indexOf(id) === i ? 'Check' : state.phone[id] === 'Full' ? 'Finish' : 'Book';
+        step.append(drivers[id], verb);
+        step.dataset.driver = id;
+      } else {
+        step.textContent = String(i + 1);
+        if (i === moves.length) step.setAttribute('aria-current', 'step');
+      }
+      get('order').append(step);
+    }
+    const message = get('message');
+    const win = done && state.broken && state.checks.every(Boolean);
+    get('success').hidden = !win;
+    get('retry').hidden = !done || win;
+    if (win) {
+      const other = state.owner === 'A' ? 'Ben' : 'Ada';
+      const repeated = found.has(moves);
+      remember(moves);
+      count('break', 'race');
+      if (found.size === winning.length) count('all-orders', 'race');
+      message.dataset.variant = 'success';
+      message.textContent = (repeated ? 'You’ve found this order before. ' : '') +
+        drivers[state.owner] + ' booked first. ' + other + ' saw “Free” earlier. The app used that old check to say “Booked” even though the spot was taken. Both tests pass.';
+      get('share').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    } else if (done) {
+      message.dataset.variant = 'error';
+      message.textContent = drivers[moves[0]] + ' booked before ' + drivers[moves[2]] +
+        ' checked. The second phone correctly says “Full”. Can both check while the spot is free?';
+      get('retry').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    } else {
+      message.dataset.variant = 'idle';
+      message.textContent = '';
+    }
+    get('announce').textContent = moves ? 'Move ' + moves.length + '. Ada. ' + state.phone.A +
+      '. Ben. ' + state.phone.B + '. Spot owner. ' + (drivers[state.owner] || 'None') + '.' : '';
+    showOrders();
+  }
+  for (const id of Object.keys(drivers)) {
+    get('phone-' + id.toLowerCase()).parentElement.addEventListener('click', () => control(id).click());
+    control(id).addEventListener('click', () => {
+      if (control(id).getAttribute('aria-disabled') === 'true') return;
+      clearCopy();
+      count('start', 'race');
+      moves += id;
+      drawParking();
+    });
+  }
+  get('undo').addEventListener('click', () => {
+    if (!moves) return;
+    clearCopy();
+    const undone = moves.slice(-1);
+    moves = moves.slice(0, -1);
+    drawParking();
+    control(undone).focus();
+  });
+  function compare() {
+    const order = reviewOrder || 'ABAB';
+    const fixed = parking(order, true);
+    const loser = fixed.owner === 'A' ? 'Ben' : 'Ada';
+    get('replay-title').textContent = reviewOrder ? 'Your four moves with the fix' : 'An example with the fix';
+    get('replay-moves').textContent = [...order].map(id => drivers[id]).join(' → ');
+    for (const id of Object.keys(drivers)) get('fixed-' + id.toLowerCase()).textContent = fixed.phone[id];
+    get('fix').textContent = 'The database saves a name only if the spot is still free. ' + drivers[fixed.owner] +
+      ' changed one row. ' + loser + ' changed zero. Use that count for the reply instead of the earlier availability check.';
+    get('replay').hidden = false;
+  }
+
   function draw(moveFocus) {
     clearCopy();
+    const playing = key === 'race' && !review;
     const item = cases[key];
+    if (key === 'race' && review) Object.assign(item, reviewParking());
     for (const link of links) {
       if (link.hash === '#' + key) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
-    get('phase').textContent = review ? 'Round 2 of 2 · Review the change' : 'Round 1 of 2 · Introduce a bug';
+    get('phase').textContent = review ? 'Round 2 of 2 · Review the change' : playing ? 'Round 1 of 2 · Trigger the bug' : 'Round 1 of 2 · Introduce a bug';
     get('title').textContent = review ? item.review : item.title;
     get('story').textContent = review ? item.brief : item.story;
     get('prompt').textContent = review ? 'Choose one extra test' : 'Choose one change';
     get('builds').hidden = !review;
-    get('preview').hidden = get('checks').hidden = review;
+    get('checks').hidden = review;
+    get('preview').hidden = review || playing;
     get('search').hidden = key !== 'search';
     get('receipt').hidden = key !== 'trip';
-    if (review) runReview(); else runEdit();
-    choices.forEach((button, i) => {
-      button.textContent = review ? item.tests[i][0] : item.edits[i];
-      button.setAttribute('aria-pressed','false');
-    });
-    get('message').textContent = '';
+    get('parking').hidden = get('moves').hidden = !playing;
+    get('choices').hidden = playing;
+    get('message').textContent = get('announce').textContent = '';
     get('message').dataset.variant = 'idle';
-    get('success').hidden = true;
-    get('share').hidden = review;
+    get('success').hidden = get('retry').hidden = get('replay').hidden = true;
+    get('again').hidden = key !== 'race' || !review;
+    get('share').hidden = review && key !== 'race';
+    get('share').textContent = review ? 'Copy the four-move challenge' : 'Copy a challenge link for a teammate';
     get('debrief').hidden = !review;
-    get('search-links').hidden = key !== 'search';
-    get('trip-links').hidden = key !== 'trip';
+    for (const name of Object.keys(cases)) get(name + '-links').hidden = key !== name;
     get('next').textContent = !review ? 'Switch roles and catch it →' :
-      key === 'search' ? 'Next case · Mileage →' : 'Play Search →';
+      key === 'race' ? 'Next case · Search →' : key === 'search' ? 'Next case · Mileage →' : 'Play Parking →';
+    showOrders();
+    if (playing) {
+      moves = '';
+      drawParking();
+    } else {
+      if (review) runReview(); else runEdit();
+      choices.forEach((button, i) => {
+        button.textContent = review ? item.tests[i][0] : item.edits[i];
+        button.setAttribute('aria-pressed','false');
+      });
+    }
     if (moveFocus) {
       get('title').focus({ preventScroll: true });
       get('title').scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -181,12 +392,15 @@
   }
   function route(moveFocus) {
     const hash = location.hash;
-    key = ['#trip', '#review-trip'].includes(hash) ? 'trip' : 'search';
+    reviewOrder = hash === '#review-race' && winning.includes(history.state?.order) ? history.state.order : '';
+    key = Object.keys(cases).find(id => hash === '#' + id || hash === '#review-' + id) ||
+      (!hash || hash === '#main' ? 'race' : 'search');
     review = hash === '#review-' + key;
     draw(moveFocus);
   }
   function go(hash) {
-    history.pushState(null, '', hash);
+    const state = hash === '#review-race' && winning.includes(moves) ? { order: moves } : null;
+    history.pushState(state, '', hash);
     route(true);
   }
   choices.forEach((button, index) => button.addEventListener('click', () => {
@@ -199,13 +413,20 @@
     message.textContent = (solved ? '' : 'Try again. ') +
       (review ? cases[key].tests[index][2] : cases[key].feedback[index]);
     get('success').hidden = !solved;
+    get('replay').hidden = true;
+    if (solved && key === 'race') compare();
     if (solved) count(review ? 'finish' : 'break', key);
-    const end = solved ? get(review ? 'next' : 'share') : message;
+    const end = solved ? get(review && (key !== 'race' || innerHeight < 640) ? 'next' : 'share') : message;
     if (end.getBoundingClientRect().bottom > innerHeight - 16) {
       end.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
   }));
-  get('next').addEventListener('click', () => go(!review ? '#review-' + key : key === 'search' ? '#trip' : '#search'));
+  get('next').addEventListener('click', () => {
+    const next = { race: 'search', search: 'trip', trip: 'race' };
+    go(review ? '#' + next[key] : '#review-' + key);
+  });
+  get('retry-button').addEventListener('click', () => draw(true));
+  get('again').addEventListener('click', () => go('#race'));
   get('restart').addEventListener('click', () => {
     if (location.hash === '#' + key) draw(true);
     else go('#' + key);
@@ -215,14 +436,16 @@
     clearCopy();
     const id = revision;
     const sharedKey = key;
-    const url = new URL('/labs/still-green/#review-' + key, location.origin).href;
+    const playLink = review && key === 'race';
+    const target = playLink ? '#race' : '#review-' + key;
+    const url = new URL('/labs/still-green/' + target, location.origin).href;
     get('share').setAttribute('aria-disabled', 'true');
     try {
       await navigator.clipboard.writeText(url);
-      count('copy', sharedKey);
+      count(playLink ? 'copy-play' : 'copy', sharedKey);
       if (id !== revision) return;
       get('copied').dataset.variant = 'success';
-      get('copied').textContent = 'Copied. Your teammate gets the symptom and three tests to choose from.';
+      get('copied').textContent = playLink ? 'Copied. They get a fresh parking spot and four moves.' : 'Copied. Your teammate gets the symptom and three tests to choose from.';
       get('copied').scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } catch {
       if (id !== revision) return;
@@ -231,7 +454,7 @@
       get('link').value = url;
       get('link').focus();
       get('link').select();
-      get('copied').textContent = 'Copy this link to challenge a teammate without revealing the change.';
+      get('copied').textContent = 'Copy this link to challenge a teammate without revealing the answer.';
     } finally {
       if (id === revision) get('share').removeAttribute('aria-disabled');
     }

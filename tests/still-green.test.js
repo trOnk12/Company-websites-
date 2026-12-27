@@ -18,18 +18,20 @@ test('the homepage and Software testing section open Still Green', async ({ page
     await page.goto(path);
     await page.locator(section).getByRole('link', { name: /still green/i }).click();
     await expect(page).toHaveURL(lab);
-    await expect(page.locator('#sg-title')).toContainText(/search/i);
-    await expectUnanswered(page);
+    await expect(page.locator('#sg-title')).toContainText(/one spot/i);
+    await expect(page.locator('#sg-ada')).toBeVisible();
+    await expect(page.locator('#sg-message')).toBeEmpty();
   }
   await page.goto('/course/');
   await page.getByRole('searchbox').fill('Still Green');
   await page.locator('.catalog-search a[href="../labs/still-green/"]').click();
   await expect(page).toHaveURL(lab);
-  await expectUnanswered(page);
+  await expect(page.locator('#sg-owner')).toHaveText('Free');
+  await expect(page.locator('#sg-moves')).toBeVisible();
 });
 
-test('both cases distinguish failing checks, false alarms and missed bugs', async ({ page }) => {
-  await page.goto(lab);
+test('both multiple-choice cases distinguish failing checks, false alarms and missed bugs', async ({ page }) => {
+  await page.goto(lab + '#search');
   const checks = page.locator('#sg-check1, #sg-check2');
   const builds = page.locator('#sg-builds');
   const message = page.locator('#sg-message');
@@ -84,8 +86,10 @@ test('both cases distinguish failing checks, false alarms and missed bugs', asyn
     await next.click();
     await expect(page.locator('#sg-title')).toBeFocused();
   }
-  await expect(page.locator('#sg-title')).toContainText(/search/i);
-  await expectUnanswered(page);
+  await expect(page.locator('#sg-title')).toContainText(/one spot/i);
+  await expect(page.locator('#sg-message')).toBeEmpty();
+  await expect(page.locator('#sg-next')).toBeHidden();
+  await expect(page.locator('#sg-owner')).toHaveText('Free');
 });
 
 test('unknown fragments start at Search and keyboard users can retry and advance', async ({ page }) => {
@@ -115,7 +119,7 @@ test('unknown fragments start at Search and keyboard users can retry and advance
 });
 
 for (const [key, start, edit, symptom, answer] of [
-  ['search', '', 1, /name|label/i, 2],
+  ['search', '#search', 1, /name|label/i, 2],
   ['trip', '#trip', 2, /km|trip|drive/i, 0],
 ]) {
   test('sharing ' + key + ' opens the unsolved review for another player', async ({ page, baseURL }) => {
@@ -199,7 +203,7 @@ test('retrying a denied copy replaces stale feedback and restart clears the link
 
 test('the choices and results fit a 320 px screen in every round', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
-  await page.goto(lab);
+  await page.goto(lab + '#search');
   await page.evaluate(() => document.fonts.ready);
   for (const answer of [1, 2, 2, 0]) {
     await page.locator('#sg-choices button').nth(answer).click();
@@ -254,7 +258,7 @@ test('only fixed milestones are counted once and visit preferences are respected
     if (suffix.startsWith('?private')) {
       await page.evaluate(() => localStorage.setItem('pachulski:analytics', 'off'));
     }
-    await page.goto(origin + lab + suffix);
+    await page.goto(origin + lab + suffix + '#search');
     await choose(1);
     await page.waitForLoadState('networkidle');
   }

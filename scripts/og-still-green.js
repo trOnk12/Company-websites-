@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Regenerate the shared preview for both challenges with node scripts/og-still-green.js.
+// Regenerate the shared preview for Still Green with node scripts/og-still-green.js.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('@playwright/test');
@@ -9,39 +9,52 @@ const ROOT = path.join(__dirname, '..');
 const out = path.join(ROOT, 'labs', 'still-green', 'og.png');
 const font = f => `url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, 'fonts', f), 'base64')})`;
 
+// Keep the parking bay and the two phones as vector shapes until the final render.
+function phone(x, tilt) {
+  return `<g transform="translate(${x} 393) rotate(${tilt})">
+    <rect x="-91" y="-141" width="182" height="294" rx="33" fill="#0b211e"/>
+    <rect x="-91" y="-147" width="182" height="294" rx="33" fill="#0c2821" stroke="#f7f3e7" stroke-width="5"/>
+    <rect x="-80" y="-136" width="160" height="272" rx="24" fill="#f7f3e7"/>
+    <rect x="-26" y="-127" width="52" height="12" rx="6" fill="#0c2821"/>
+    <circle cy="-28" r="52" fill="#146343"/>
+    <path d="M-25 -27l17 18 34-39" fill="none" stroke="#bcf997" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <text y="74" font-size="38" fill="#103b30">Booked</text>
+    <rect x="-30" y="118" width="60" height="6" rx="3" fill="#103b30"/>
+  </g>`;
+}
+
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><style>
   @font-face { font-family: Literata; src: ${font('literata-600.woff2')}; font-weight: 600; }
   @font-face { font-family: Atkinson; src: ${font('atkinson-hyperlegible-next-var.woff2')}; font-weight: 200 800; }
   @font-face { font-family: Mono; src: ${font('jetbrains-mono-400.woff2')}; }
   * { box-sizing: border-box; margin: 0; }
   body { height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
-         padding: 48px 68px 60px; background: #f6f2e9; color: #205647; border-left: 18px solid;
-         font: 700 44px/1.2 Atkinson, sans-serif; }
-  header { display: flex; align-items: center; justify-content: space-between;
-           padding-bottom: 20px; border-bottom: 2px solid #b7c4b8; }
-  header span { font: 35px Mono, monospace; }
-  h1 { font: 600 98px/1.23 Literata, serif; letter-spacing: -.02em; color: #202b27; margin-bottom: 32px; }
-  h1 span { color: #205647; }
-  section { display: flex; align-items: center; justify-content: space-between; padding: 22px 50px 22px 28px;
-            border-radius: 22px; background: #233730; color: #fffcf6; }
-  svg { width: 100px; height: 100px; }
-  p, strong { display: flex; align-items: center; gap: 30px; }
-  strong { gap: 15px; color: #a7efba; font: 42px Mono, monospace; }
-  strong::before { content: ''; width: 28px; height: 14px; border: solid; border-width: 0 0 6px 6px;
-                   transform: translateY(-4px) rotate(-45deg); }
+         padding: 48px 66px 42px; background: #103b30; color: #f7f3e7; font: 800 44px/1.1 Atkinson; }
+  header { display: flex; align-items: center; gap: 25px; }
+  header::before { content: ""; width: 14px; height: 34px; transform: skew(-13deg); background: #bcf997;
+                   box-shadow: 20px 0 #81c887, 40px 0 #579876; margin-right: 40px; }
+  h1 { font: 600 95px/1.12 Literata; letter-spacing: -.038em; }
+  h1 span { color: #bcf997; }
+  p { font: 550 46px/1.1 Atkinson; }
+  footer { font: 30px Mono; color: #b6d8ca; }
+  svg { position: absolute; right: 24px; top: 0; width: 560px; height: 630px; }
 </style><body>
-  <header>Still Green <span>pachulski.dev</span></header>
-  <h1>Break the app.<br><span>Keep the tests green.</span></h1>
-  <section>
-    <svg viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="50" fill="#f6f2e9"/>
-      <g fill="none" stroke="#205647" stroke-width="6" stroke-linecap="round">
-        <circle cx="45" cy="45" r="20"/><path d="M60 60L75 75"/>
-      </g>
-    </svg>
-    <p>Screenshot <strong>PASS</strong></p>
-    <p>Tap <strong>PASS</strong></p>
-  </section>
+  <header>Still Green</header>
+  <h1>One spot.<br><span>Two drivers.</span></h1>
+  <p>Make both phones say<br>“Booked” in four taps.</p>
+  <footer>pachulski.dev</footer>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 630" text-anchor="middle" font-family="Atkinson" font-weight="800">
+    <defs>
+      <pattern id="stripes" patternUnits="userSpaceOnUse" width="34" height="34">
+        <path d="M0 0L34 34M-17 17L17 51M17 -17L51 17" stroke="#50856d" stroke-width="8"/>
+      </pattern>
+    </defs>
+    <rect x="34" y="62" width="492" height="497" fill="url(#stripes)" rx="16"/>
+    <rect x="135" y="62" width="290" height="498" fill="#185343"/>
+    <path d="M135 462V62H425V462" fill="none" stroke="#f7f3e7" stroke-width="9"/>
+    <text x="280" y="226" font-size="170" fill="#f7f3e7">P</text>
+    ${phone(168, -10)}${phone(392, 10)}
+  </svg>
 </body></html>`;
 
 (async () => {
