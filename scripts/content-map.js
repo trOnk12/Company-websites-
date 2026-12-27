@@ -92,6 +92,8 @@ function lab(route, title, summary, tags, links) {
   return { type: 'lab', href: 'labs/' + route, title, summary, tags, lessons: links.map(lesson) };
 }
 const labs = [
+  lab('still-green/', 'Still Green · Break the app, then catch the bug', 'Keep two tests passing while you break a search button or double a mileage report. Then choose the missing test.',
+    ['Android', 'Compose', 'accessibility', 'retry', 'mutation testing', 'test coverage'], ['testing/mutation-testing', semantics, retry]),
   lab('parking-design/', 'Reservation lab', 'Send two requests for the last parking space and inspect what the database saved.',
     ['system design', 'race', 'SQL', 'concurrency'], ['system-design/conditional-write', 'system-design/retry-identity']),
   lab('parking-design/cases.html', 'Three system design reviews', 'Work through a design prompt, then compare your decisions with the review.',

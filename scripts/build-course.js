@@ -607,6 +607,7 @@ function renderIndex(cs) {
       ${DS.render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}`,
   });
   const related = {
+    foundations: [{ href: '../labs/still-green/', text: 'Play Still Green · Break the app, then catch the bug' }],
     mobile: [{ href: 'sysdesign/', text: 'Mobile networking and offline sync' }],
     backend: [{ href: 'structures/', text: 'Data structures' }, { href: 'jvm/', text: 'JVM internals' }],
     'ai-mobile': [

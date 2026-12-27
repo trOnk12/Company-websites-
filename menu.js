@@ -20,3 +20,21 @@ if (siteMenu?.hidePopover) {
     if (wide.matches && trigger?.closest('.portal-nav')) siteMenu.hidePopover();
   });
 }
+
+// Offer the interactive challenge on the English homepage. The static lab directory
+// and testing lesson also link to the written version when scripting is disabled.
+if (location.pathname === '/' || location.pathname === '/index.html') {
+  const hero = document.querySelector('.home-hero-grid .hero-text');
+  if (hero && !hero.querySelector('a[href*="labs/still-green/"]')) {
+    const row = document.createElement('p');
+    row.className = 'small';
+    const play = document.createElement('a');
+    play.className = 'text-action';
+    play.dataset.ui = 'action';
+    play.dataset.variant = 'text';
+    play.href = '/labs/still-green/';
+    play.textContent = 'Play Still Green · Can you break the app while both tests pass?';
+    row.append(play);
+    hero.insertBefore(row, hero.querySelector(':scope > .small'));
+  }
+}

@@ -11,6 +11,8 @@ The previous puzzle showed a test can pass and still be wrong, because its expec
 
 The usual measure of a test suite (all of a project's tests together) is **coverage**: the share of your code's lines that ran at least once during the tests. 95% coverage sounds safe. But a line counts as covered the moment it runs. Puzzle 0 said a useful test compares the output with an expected value. Tests that skip the compare step are common: they call `nextPreRelease()` to see that nothing crashes and never look at the result. Such a test covers every line of the function and would pass with any bug in it. Coverage tells you which lines ran, not whether any test checked what they did.
 
+Try [Still Green](https://pachulski.dev/labs/still-green/). In this simulation you can break a search button while both tests pass. Then switch roles and choose a test that catches the change.
+
 ## See it
 
 ```diagram mutation

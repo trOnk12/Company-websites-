@@ -28,7 +28,7 @@ function homeCoursePaths() {
 
 function labDirectory(labs) {
   const groups = {
-    'Mobile apps & AI': ['offline-sync', 'missing-trip', 'trip-receipts', 'tls-pinning'],
+    'Mobile apps & AI': ['still-green', 'offline-sync', 'missing-trip', 'trip-receipts', 'tls-pinning'],
     'Backend & JVM': ['parking-design', 'backend-workbench', 'jvm-workbench'],
     'Kafka replay': ['kafka-replay'],
   };

@@ -96,7 +96,7 @@ test.describe('reading with scripts disabled', () => {
     await expect(page.getByText('Loading…')).toBeHidden();
     await page.getByRole('link', {name:'browse all courses'}).click();
     await expect(page.locator('#mobile .course-card').first()).toBeVisible();
-    await expect(page.locator('#labs a')).toHaveCount(11);
+    await expect(page.locator('#labs a')).toHaveCount(require('../scripts/content-map').labs.length);
     await page.locator('.primary-links .nav-articles a').click();
     await expect(page.locator('#articles .log-entry')).toHaveCount(10);
   });

@@ -364,6 +364,7 @@ function sitemap(cards) {
       'parking-design/',
       'parking-design/cases.html',
       'tls-pinning/',
+      'still-green/',
       'trip-receipts/',
       'missing-trip/',
     ].map(route => ({ loc: `${SITE}/labs/${route}`, freq: 'monthly', prio: '0.7' })),
@@ -441,6 +442,7 @@ function build() {
   out.set(path.join(ROOT, 'sitemap.xml'), sitemap(sorted));
   out.set(path.join(ROOT, 'labs/trip-receipts/lookup.py'),
     fs.readFileSync(path.join(SRC,'experiments/order-cache/lookup.py'), 'utf8'));
+  out.set(path.join(ROOT, 'labs/still-green/index.html'), require('./build-still-green')());
   const trips = require('./build-trip-receipts')().replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-trip-receipts.js. Edit the generator.');
   out.set(path.join(ROOT, 'labs/trip-receipts/index.html'), trips);
   const missing = require('./build-missing-trip')().replace('from _learning/. Edit the Markdown, not this file.', 'with scripts/build-missing-trip.js. Edit the generator.');
