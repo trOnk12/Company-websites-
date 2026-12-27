@@ -92,6 +92,9 @@ test('a direct workshop visit keeps the campaign on return to the review', async
   });
   await page.locator('#kontakt a').click();
   await expect(page).toHaveURL(/\/automatyzacja\/\?utm_content=F07&utm_source=linkedin#kontakt$/);
+  // The new URL can appear before the deferred event listener is registered.
+  // Wait for this page's visit pixel before testing its two contact clicks.
+  await expect.poll(() => hits.some(hit => hit.params.get('p') === 'b2b/visit-offer/F07')).toBe(true);
   const mail = page.locator('#kontakt a[href^="mailto:"]').first();
   await mail.click();
   await mail.click();
