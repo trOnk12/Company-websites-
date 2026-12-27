@@ -39,8 +39,8 @@ test.describe('Structure', () => {
 
   test('header and footer navigation link to the sections', async ({ page }) => {
     await page.goto('/');
-    for (const nav of ['nav[aria-label="Sections"]', 'nav[aria-label="Footer"]']) {
-      for (const href of ['#work', '#ai', '#contact']) {
+    for (const nav of ['nav[aria-label="Sections"] .primary-links', 'nav[aria-label="Footer"]']) {
+      for (const href of ['#work', '#services', 'course/', 'learning/', '#contact']) {
         await expect(page.locator(`${nav} a[href="${href}"]`)).toBeAttached();
       }
     }

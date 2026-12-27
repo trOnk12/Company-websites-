@@ -29,7 +29,7 @@ function labPage({file, course, title, intro, body, scripts, parent}) {
       <header class="lab-intro"><h1>${L.esc(title)}</h1><p class="lede">${L.esc(intro)}</p></header>
       ${body}
     </article>`,
-    footer: `      <p class="small"><a href="${courseUrl}">${courses[course]} course</a> · <a href="../../course/me.html">Your learning</a> · <a href="../../course/">All courses</a></p>`,
+    footer: `      <p class="small"><a href="${courseUrl}">${courses[course]} course</a> · <a href="../../course/me.html">My progress</a> · <a href="../../course/#labs">Practice labs</a> · <a href="../../course/">All courses</a></p>`,
   });
 }
 

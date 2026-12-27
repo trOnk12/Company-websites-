@@ -6,19 +6,20 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
+const STUDIES = fs.readdirSync(path.join(ROOT, 'measured')).filter(f => /^\d{3}-/.test(f)).sort();
 const CARDS = fs.readdirSync(path.join(ROOT, '_learning'))
   .filter(f => f.endsWith('.md') && f !== 'README.md')
   .map(f => f.replace(/\.md$/, ''));
 
-test.describe('Learning log', () => {
+test.describe('Articles', () => {
   test('generated pages match the Markdown cards', () => {
     // Throws, and fails the test, when someone edited _learning/ without rebuilding.
     execFileSync('node', ['scripts/build-learning.js', '--check'], { cwd: ROOT, stdio: 'pipe' });
   });
 
-  test('home page links to the learning log from the footer (the top menu waits for the blog launch)', async ({ page }) => {
+  test('home page links to Articles from both primary navigation and footer', async ({ page }) => {
     await page.goto('/');
-    for (const nav of ['nav[aria-label="Footer"]']) {
+    for (const nav of ['.primary-links', 'nav[aria-label="Footer"]']) {
       await expect(page.locator(`${nav} a[href="learning/"]`)).toBeAttached();
     }
   });
@@ -26,15 +27,87 @@ test.describe('Learning log', () => {
   test('index lists every card and each link works', async ({ page, request }) => {
     await page.goto('/learning/');
     await expect(page.locator('h1')).toHaveCount(1);
-    const hrefs = await page.locator('.log-entry h3 a').evaluateAll(as => as.map(a => a.getAttribute('href')));
+    const hrefs = await page.locator('#articles .log-entry h3 a').evaluateAll(as => as.map(a => a.getAttribute('href')));
     expect(hrefs.sort()).toEqual([...CARDS].sort());
     for (const h of hrefs) expect((await request.get(`/learning/${h}`)).ok()).toBeTruthy();
+  });
+
+  test('search finds both MCP examples and restores the filtered results on return', async ({ page }) => {
+    await page.goto('/learning/');
+    const results = page.locator('.article-index li.log-entry:visible h3 a');
+    const topic = page.getByRole('combobox', { name: 'Topic', exact: true });
+    const format = page.getByRole('combobox', { name: 'Format', exact: true });
+    const search = page.getByRole('searchbox');
+    await search.fill('BLE');
+    await expect(results).toHaveAttribute('href', 'ble-uuid-says-what-not-which');
+    await search.fill('AI MCP');
+    await expect(results).toHaveCount(2);
+    await search.fill('MCP');
+    await expect(search).toBeFocused();
+    await expect(results).toHaveText(['Why did the bot say my shoes had shipped?', 'My MCP tool made a fixed button look broken']);
+    await format.selectOption('article');
+    await expect(results).toHaveCount(1);
+    await results.first().click();
+    await expect(page.locator('.article-lessons a[href*="/llm/"]')).toHaveAttribute('href', /#lesson-1$/);
+    await page.goBack();
+    await expect(search).toHaveValue('MCP');
+    await expect(results).toHaveCount(1);
+    await topic.selectOption('accessibility');
+    await expect(page.locator('#article-status')).toContainText('No matches');
+    await expect(results).toHaveCount(0);
+    await format.selectOption('experiment');
+    await expect(results).toHaveAttribute('href', '../measured/006-mcp-preview/');
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(search).toBeFocused();
+    await expect(results).toHaveCount(CARDS.length + STUDIES.length);
+    await expect(page.locator('#article-status')).toHaveText((CARDS.length + STUDIES.length) + ' results');
+  });
+
+  test('archive links to every numbered experiment and the lab directory', async ({page, request}) => {
+    await page.goto('/learning/');
+    const hrefs = await page.locator('#experiments .log-entry h3 a').evaluateAll(as => as.map(a => a.getAttribute('href')));
+    expect(hrefs.sort()).toEqual(STUDIES.map(id => '../measured/' + id + '/'));
+    for (const id of STUDIES) expect((await request.get('/measured/' + id + '/')).ok()).toBeTruthy();
+    await expect(page.locator('.article-index a[href="../course/#labs"]')).toBeVisible();
+  });
+
+  test('each linked lesson has a direct route back to its article or experiment', () => {
+    const { articles, experiments } = require('../scripts/content-map');
+    for (const item of [...articles, ...experiments]) {
+      for (const href of item.lessons) {
+        const [route, fragment] = href.split('#');
+        const html = fs.readFileSync(path.join(ROOT, route + '.html'), 'utf8');
+        if (fragment) expect(html, href).toContain('id="' + fragment + '"');
+        expect(html, href).toContain('href="../../' + item.href + '"');
+      }
+    }
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('articles, experiments, breadcrumbs and lessons stay reachable', async ({ page }) => {
+      await page.goto('/learning/');
+      await expect(page.locator('#article-filters')).toBeHidden();
+      await expect(page.locator('#articles .log-entry:visible')).toHaveCount(CARDS.length);
+      await page.locator('a[href="#experiments"]').click();
+      await expect(page).toHaveURL(/#experiments$/);
+      await expect(page.locator('#experiments a').first()).toBeInViewport();
+      await page.locator('#articles a[href="android-talkback-selection"]').press('Enter');
+      await expect(page.locator('.article-lessons a')).toHaveAttribute('href', /compose\/chapter-.+#lesson-3$/);
+      await page.getByRole('navigation', { name: 'Breadcrumb' }).getByText('Articles').click();
+      await expect(page).toHaveURL(/\/learning\/$/);
+    });
   });
 
   for (const slug of CARDS) {
     test(`card "${slug}" keeps the playbook's promises`, async ({ page }) => {
       await page.goto(`/learning/${slug}.html`);
       await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('.primary-links [aria-current="page"]')).toHaveText('Articles');
+      await expect(page.locator('.lesson-context a[href="./"]')).toHaveText('Articles');
+      const lessons = await page.locator('.article-lessons a').evaluateAll(as => as.map(a => a.getAttribute('href')));
+      const entry = require('../scripts/content-map').articles.find(item => item.href === 'learning/' + slug);
+      expect(lessons).toEqual(entry.lessons.map(href => '../' + href));
       const opening = slug === 'ai-agent-mcp-queue'
         ? ['The line that never ran for the shoes', 'How the jacket’s status ended up on the shoes']
         : ['The gap', 'The click'];
@@ -63,6 +136,7 @@ test.describe('Learning log', () => {
       if (slug === 'ai-agent-mcp-queue') {
         expectedScripts.push({src: '../labs/trip-receipts/cache.js?v=5', defer: true, text: ''});
       }
+      expectedScripts.push({src: '/menu.js', defer: true, text: ''});
       expect(scripts.filter(s => s.src !== gate)).toEqual(expectedScripts);
       await expect(page.locator('img.gc')).toHaveCount(0);
       expect(await page.locator('noscript').textContent()).toContain('https://tronk12.goatcounter.com/count?p=' + encodeURIComponent('/learning/' + slug) + '"');

@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Hands-on engineering notes about AI coding tools, Android, Kotlin and mobile systems. Reproduce the failure, inspect the evidence and test the fix.">
+  <meta name="description" content="Engineering articles and experiments on Android, Kotlin, accessibility, AI tools and backend systems. Follow a bug, inspect the evidence and test the fix.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Learning – Mateusz Pachulski">
-  <meta property="og:description" content="Hands-on engineering notes about AI coding tools, Android, Kotlin and mobile systems. Reproduce the failure, inspect the evidence and test the fix.">
+  <meta property="og:title" content="Articles and experiments – Mateusz Pachulski">
+  <meta property="og:description" content="Engineering articles and experiments on Android, Kotlin, accessibility, AI tools and backend systems. Follow a bug, inspect the evidence and test the fix.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/learning/">
   <meta property="og:site_name" content="Mateusz Pachulski">
@@ -19,135 +19,196 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Learning – Mateusz Pachulski</title>
+  <title>Articles and experiments – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/">
-  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Articles" href="../learning/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=nav-1">
+  <script src="filter.js" defer></script>
+  <script src="/count-views.js" defer></script>
+  <script src="/menu.js" defer></script>
 </head>
-<body>
+<body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
     <div class="wrap header-inner">
       <a class="brand" href="../">Mateusz Pachulski</a>
-      <nav aria-label="Sections">
-        <ul class="nav-links">
-          <li><a href="../#work">Work</a></li>
-          <li><a href="../#ai">AI</a></li>
-          <li><a href="../course/">Courses</a></li>
-          <li><a href="../learning/" aria-current="page">Learning</a></li>
-          <li><a href="../#contact">Contact</a></li>
-        </ul>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../#work">Experience</a></li><li class="nav-services"><a href="../#services">Services</a></li><li class="nav-courses"><a href="../course/">Courses</a></li><li class="nav-articles"><a href="../learning/" aria-current="page">Articles</a></li><li class="nav-contact"><a href="../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../#work">Experience</a></li><li class="nav-services"><a href="../#services">Services</a></li><li class="nav-courses"><a href="../course/">Courses</a></li><li class="nav-articles"><a href="../learning/" aria-current="page">Articles</a></li><li class="nav-contact"><a href="../#contact">Contact</a></li></ul>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="learning-heading">
-      <div class="wrap narrow">
-        <p class="eyebrow">Learning log</p>
-        <h1 id="learning-heading">Things I didn’t understand, until I did</h1>
-        <p class="lede">I test what happens between a phone and a server when something goes wrong. Each note includes the question that tripped me up and a way to check the answer.</p>
-        <p>Follow new notes on mobile systems and AI tools. Add the <a href="feed.xml" type="application/atom+xml">Atom feed</a> to your reader or <a href="https://github.com/trOnk12">follow me on GitHub</a>.</p>
+    <div class="wrap article-index">
+      <h1>Articles</h1>
+      <p class="lede">Trace a bug from the first symptom to the fix. Compare AI tools in <a href="../measured/">Measured experiments</a> or try a <a href="../course/#labs">hands-on lab</a>.</p>
+      <noscript><nav class="section-links" aria-label="Browse by format" data-ui="section-nav" data-variant="links"><a href="#articles">Articles</a> <a href="#experiments">Experiments</a></nav></noscript>
+      <div id="article-filters" role="search" aria-label="Articles and experiments" hidden>
+        <div class="search-field" data-ui="search-field" data-variant="search"><label for="article-search">Search articles and experiments</label><input id="article-search" type="search" placeholder="Try MCP, TalkBack or Gradle" maxlength="100" autocomplete="off"></div>
+        <label>Topic<select id="article-topic">
+          <option value="">All topics</option>
+          <option value="ai">AI &amp; MCP</option>
+          <option value="android">Android</option>
+          <option value="accessibility">Accessibility</option>
+          <option value="kotlin">Kotlin &amp; Gradle</option>
+          <option value="backend">Backend</option>
+          <option value="testing">Testing</option>
+        </select></label>
+        <label>Format<select id="article-format">
+          <option value="">All formats</option>
+          <option value="article">Articles</option>
+          <option value="experiment">Experiments</option>
+        </select></label>
+        <button type="button" class="button" data-ui="action" data-variant="secondary">Clear filters</button>
       </div>
-    </section>
-    <section class="section" aria-labelledby="cards-heading">
-      <div class="wrap">
-        <h2 id="cards-heading">Cards, newest first</h2>
+      <p class="operation-status" data-ui="status" data-variant="idle" id="article-status" role="status" aria-atomic="true"></p>
+      <section id="articles" aria-labelledby="articles-heading">
+        <h2 id="articles-heading">Engineering articles</h2>
         <ol class="log">
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-12-21">2026-12-21</time></p>
+        <li class="log-entry" data-topics="ai backend" data-format="article">
+          <p class="log-date"><time datetime="2026-12-21">21 Dec 2026</time></p>
           <div class="log-body">
             <h3><a href="ai-agent-mcp-queue">Why did the bot say my shoes had shipped?</a></h3>
             <p>You ask about your jacket, then your shoes. The shop’s chatbot says both have shipped. The shoes are still in the warehouse.</p>
-            <p class="small"><span class="status status-budding">budding</span> · AI tools, Python, caching, MCP</p>
+            <p class="small">AI tools · Python · caching · MCP</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-12-21">2026-12-21</time></p>
+        <li class="log-entry" data-topics="android accessibility testing" data-format="article">
+          <p class="log-date"><time datetime="2026-12-21">21 Dec 2026</time></p>
           <div class="log-body">
             <h3><a href="android-talkback-selection">Your app looks correct. What does TalkBack know?</a></h3>
             <p>A delivery selector can work visually while hiding its selected state from accessibility services. Fix the semantics and test the state, not just the tap.</p>
-            <p class="small"><span class="status status-seedling">seedling</span> · Android, Compose, accessibility, testing</p>
+            <p class="small">Android · Compose · accessibility · testing · TalkBack</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-12-21">2026-12-21</time></p>
+        <li class="log-entry" data-topics="ai android backend testing" data-format="article">
+          <p class="log-date"><time datetime="2026-12-21">21 Dec 2026</time></p>
           <div class="log-body">
             <h3><a href="one-tap-two-trips">One tap, two trips and three passing tests</a></h3>
             <p>An AI agent read my Playwright traces. It spotted the changed retry key. The harder bug was hiding behind a key that stayed exactly the same.</p>
-            <p class="small"><span class="status status-budding">budding</span> · mobile, AI tools, Playwright</p>
+            <p class="small">mobile · AI tools · Playwright · retry · idempotency · SQLite</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-12-09">2026-12-09</time></p>
+        <li class="log-entry" data-topics="ai android" data-format="article">
+          <p class="log-date"><time datetime="2026-12-09">9 Dec 2026</time></p>
           <div class="log-body">
             <h3><a href="appfunctions-are-bound-services">An AppFunction is a bound service that an assistant finds through a search index</a></h3>
             <p>AppFunctions let an AI assistant call a Kotlin function in your app instead of tapping through your screens. Underneath, it is an ordinary bound service that only system_server may call, plus an XML description of your functions that Android indexes when the app is installed.</p>
-            <p class="small"><span class="status status-seedling">seedling</span> · android, ai, appfunctions</p>
+            <p class="small">android · ai · appfunctions</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-11-19">2026-11-19</time></p>
+        <li class="log-entry" data-topics="ai" data-format="article">
+          <p class="log-date"><time datetime="2026-11-19">19 Nov 2026</time></p>
           <div class="log-body">
             <h3><a href="word-matching-vs-embeddings">Twelve help questions, two ways to find the right article</a></h3>
             <p>A reproducible run compared TF-IDF and MiniLM on the same synthetic help articles. The difference showed up when questions used different words from their answers.</p>
-            <p class="small"><span class="status status-budding">budding</span> · ai, retrieval, experiments</p>
+            <p class="small">ai · retrieval · experiments</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-11-13">2026-11-13</time></p>
+        <li class="log-entry" data-topics="android" data-format="article">
+          <p class="log-date"><time datetime="2026-11-13">13 Nov 2026</time></p>
           <div class="log-body">
             <h3><a href="ble-uuid-says-what-not-which">A BLE UUID says what kind of data, not which device</a></h3>
             <p>In BLE, a UUID names a kind of service or characteristic and is the same on every device of that model. The device address is what tells two devices apart.</p>
-            <p class="small"><span class="status status-seedling">seedling</span> · ble, android</p>
+            <p class="small">ble · android</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-11-13">2026-11-13</time></p>
+        <li class="log-entry" data-topics="kotlin" data-format="article">
+          <p class="log-date"><time datetime="2026-11-13">13 Nov 2026</time></p>
           <div class="log-body">
             <h3><a href="gradle-api-vs-implementation">A green build doesn't prove implementation() is right</a></h3>
             <p>If a module's public API uses a type from another module, that dependency has to be api(). The modules that use it today can hide the mistake.</p>
-            <p class="small"><span class="status status-budding">budding</span> · gradle, modularisation</p>
+            <p class="small">gradle · modularisation</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-11-13">2026-11-13</time></p>
+        <li class="log-entry" data-topics="kotlin testing" data-format="article">
+          <p class="log-date"><time datetime="2026-11-13">13 Nov 2026</time></p>
           <div class="log-body">
             <h3><a href="gradle-test-fixtures">testFixtures share fakes between modules without shipping them</a></h3>
             <p>The java-test-fixtures plugin gives a module a third source set for fakes and builders. Other modules' tests can use it, and it stays out of the production jar.</p>
-            <p class="small"><span class="status status-budding">budding</span> · gradle, testing, modularisation</p>
+            <p class="small">gradle · testing · modularisation</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-11-13">2026-11-13</time></p>
+        <li class="log-entry" data-topics="android" data-format="article">
+          <p class="log-date"><time datetime="2026-11-13">13 Nov 2026</time></p>
           <div class="log-body">
             <h3><a href="objects-dont-run-threads-do">Objects don't run on threads. Whoever calls them does.</a></h3>
             <p>An object doesn't belong to a thread. Its method runs on whichever thread calls it, which is why &quot;run this on the main thread&quot; means putting a message in the main thread's queue.</p>
-            <p class="small"><span class="status status-budding">budding</span> · android, threading</p>
+            <p class="small">android · threading</p>
           </div>
         </li>
-        <li class="log-entry">
-          <p class="log-date"><time datetime="2026-11-13">2026-11-13</time></p>
+        <li class="log-entry" data-topics="kotlin" data-format="article">
+          <p class="log-date"><time datetime="2026-11-13">13 Nov 2026</time></p>
           <div class="log-body">
             <h3><a href="swift-loses-the-type-of-a-kotlin-flow">Swift loses the type of a Kotlin Flow, because Flow is an interface</a></h3>
             <p>Kotlin/Native talks to Swift through an Objective-C header, and Objective-C only puts generics on classes. Flow is an interface, so its element type doesn't survive the trip.</p>
-            <p class="small"><span class="status status-seedling">seedling</span> · kmp, ios</p>
+            <p class="small">kmp · ios</p>
           </div>
         </li>
         </ol>
-      </div>
-    </section>
+      </section>
+      <section id="experiments" aria-labelledby="experiments-heading">
+        <h2 id="experiments-heading">Measured experiments</h2>
+        <ol class="log">
+        <li class="log-entry" data-topics="ai android accessibility testing" data-format="experiment">
+          <p class="log-date"><time datetime="2026-12-21">21 Dec 2026</time></p>
+          <div class="log-body">
+            <h3><a href="../measured/005-compose-accessibility/">Two identical buttons. One accessibility bug.</a></h3>
+            <p>Can a code reviewer spot a missing button label from a screenshot? Compare 24 blind reviews with and without the Compose component tree.</p>
+            <p class="small">Android CLI · Compose · TalkBack · Codex · semantics</p>
+          </div>
+        </li>
+        <li class="log-entry" data-topics="ai android accessibility testing" data-format="experiment">
+          <p class="log-date"><time datetime="2026-12-21">21 Dec 2026</time></p>
+          <div class="log-body">
+            <h3><a href="../measured/006-mcp-preview/">My MCP tool made a fixed button look broken</a></h3>
+            <p>A smaller response hid the accessible name of a Compose button. See which part of the tree the tool needed to return.</p>
+            <p class="small">MCP · Python · Compose · TalkBack · semantics</p>
+          </div>
+        </li>
+        <li class="log-entry" data-topics="ai backend testing" data-format="experiment">
+          <p class="log-date"><time datetime="2026-12-21">21 Dec 2026</time></p>
+          <div class="log-body">
+            <h3><a href="../measured/007-rollback/">The rollback test passed. Then we ran without a Java compiler.</a></h3>
+            <p>A database migration passed three tests on a full JDK. See what happened when H2 tried to install the trigger in production-like conditions.</p>
+            <p class="small">Java · JVM · H2 · SQL · Codex · migration</p>
+          </div>
+        </li>
+        <li class="log-entry" data-topics="ai testing kotlin" data-format="experiment">
+          <p class="log-date"><time datetime="2026-12-06">6 Dec 2026</time></p>
+          <div class="log-body">
+            <h3><a href="../measured/004-ai-written-tests/">Your AI writes tests for the code, not for what the code should do</a></h3>
+            <p>In seven of eight runs an agent wrote a test that accepted a real bug. Inspect the assertion and see what changed with a written specification.</p>
+            <p class="small">Kotlin · mutation testing · property-based testing</p>
+          </div>
+        </li>
+        <li class="log-entry" data-topics="ai" data-format="experiment">
+          <p class="log-date"><time datetime="2026-12-06">6 Dec 2026</time></p>
+          <div class="log-body">
+            <h3><a href="../measured/001-caveman/">Does the caveman skill beat “Be concise.”?</a></h3>
+            <p>Compare the word count, billed tokens and correctness of 42 answers to the same seven coding tasks.</p>
+            <p class="small">Claude Code · skills · prompts · tokens</p>
+          </div>
+        </li>
+        </ol>
+      </section>
+      <p class="small">Follow new articles with the <a href="feed.xml" type="application/atom+xml">Atom feed</a> or <a href="https://github.com/trOnk12">follow me on GitHub</a>.</p>
+    </div>
   </main>
-  <script src="/count-views.js" defer></script><noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Flearning%2F" alt="" width="1" height="1"></noscript>
+  <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Flearning%2F" alt="" width="1" height="1"></noscript>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p class="small">Drafted with AI from my own learning sessions. Each card says what I checked myself.</p>
-      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
+      <p class="small">Drafted with AI from my own learning sessions. Each article says what I checked myself.</p>
+      <p class="small"><a href="./">All articles</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
     </div>
   </footer>
 </body>

@@ -116,17 +116,17 @@ const html=`<!doctype html>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'none'; object-src 'none'">
 <link rel="canonical" href="${url}">
-<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../style.css?v=nav-1">
 <link rel="stylesheet" href="lab.css">
-<script defer src="../../snippets.js"></script><script defer src="lab.js"></script>
+<script defer src="/menu.js"></script><script defer src="../../snippets.js"></script><script defer src="lab.js"></script>
 </head>
 <body class="portal-ui">
 <a class="skip-link" href="#main">Skip to content</a>
-${render('site-header','menu',{base:'../../'})}
+${render('site-header','menu',{base:'../../',current:'articles'})}
 <main id="main">
 <article class="experiment">
 <header class="wrap opening">
-<div class="intro"><p class="eyebrow"><a href="../">Measured</a> / 005 &nbsp;·&nbsp; Android CLI</p>
+<div class="intro"><p class="eyebrow"><a href="../../learning/">Articles</a> / <a href="../">Measured</a> / 005 &nbsp;·&nbsp; Android CLI</p>
 <h1>Two identical buttons.<br>One accessibility bug.</h1>
 <p class="question">Can an AI agent find it without an emulator?</p>
 <p>We removed one label from a search button. The magnifying glass stayed put. The click still worked.</p>
@@ -239,6 +239,7 @@ adb shell am start -S -n dev.pachulski.lab/.MainActivity --es case K2`,'bash')}
 <section id="run">
 <p class="eyebrow">06 &nbsp; / &nbsp; Reproduce it</p>
 <h2>Which check belongs in CI?</h2>
+<p>Explore <a href="../../course/compose/chapter-trace-identity-effects-and-accessible-output#lesson-3">which actions the semantics tree exposes</a>, then <a href="../../learning/android-talkback-selection">check a delivery choice with TalkBack</a>.</p>
 <p>For this known regression, keep the Compose assertion. Use screenshots to catch drawing changes. Give an agent the tree when you want it to investigate a control you haven’t written a test for yet.</p>
 ${render('action','primary',{text:'Download the project and evidence',href:'SearchLab.zip'}).replace('<a ','<a download ')}
 <p class="note">Kotlin app · Gradle wrapper · tests · PNGs · trees · prompts · responses · timings</p>

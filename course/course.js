@@ -482,24 +482,65 @@
   const search = document.querySelector('#puzzle-search');
   if (search) {
     const panel = search.closest('section');
-    const rows = [...panel.querySelectorAll('li')];
-    const status = panel.querySelector('[role="status"]');
     const list = panel.querySelector('ul');
-    function filterPuzzles() {
-      const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      let count = 0;
-      for (const row of rows) {
-        const words = (row.textContent + ' ' + row.dataset.summary).toLowerCase();
-        row.hidden = !terms.length || !terms.every(term => words.includes(term));
-        if (!row.hidden) count++;
+    const more = panel.querySelector('details');
+    const status = panel.querySelector('[role="status"]');
+    const limit = 8;
+    // Keep short terms whole. BLE should not match “composable” or “table”.
+    const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+    const rows = [...list.children].map(row => {
+      const { kind, tags, summary } = row.dataset;
+      const title = words(row.querySelector('a').textContent);
+      const keywords = words(tags);
+      return {
+        row, kind, title,
+        primary: kind === 'Lesson' ? title : title.concat(keywords),
+        all: words([row.textContent, tags, summary].join(' ')),
+      };
+    });
+    function filterResults() {
+      const terms = words(search.value);
+      const matches = tokens => terms.every(term =>
+        tokens.some(token => token === term || (term.length > 3 && token.startsWith(term))));
+      // Course names and aliases lead, followed by titled or tagged matches.
+      // A reference buried in a lesson summary should never outrank either.
+      const ranked = [[], [], [], []];
+      if (terms.length) {
+        for (const { row, kind, title, primary, all } of rows) {
+          if (matches(primary)) ranked[kind === 'Course' ? 0 : matches(title) ? 1 : 2].push(row);
+          else if (matches(all)) ranked[3].push(row);
+        }
       }
+      const results = ranked.flat();
+      const count = results.length;
+      list.replaceChildren(...results.slice(0, limit));
       list.hidden = !count;
-      status.textContent = !terms.length ? '' : count ? `${count} matching lesson${count === 1 ? '' : 's'}` : 'No lessons found. Try a shorter term or browse the courses below.';
+      more.open = false;
+      more.hidden = count <= limit;
+      more.querySelector('ul').replaceChildren(...results.slice(limit));
+      if (!more.hidden) {
+        const extra = count - limit;
+        more.querySelector('summary').textContent = `Show ${extra} more result${extra === 1 ? '' : 's'}`;
+      }
+      status.textContent = !terms.length ? '' : count
+        ? `${count} result${count === 1 ? '' : 's'}`
+        : 'No results. Try a different term or browse the courses below.';
       status.dataset.variant = count ? 'success' : 'idle';
     }
-    filterPuzzles();
+    // Keep searches in this history entry, out of URLs and persistent storage.
+    function restoreSearch() {
+      if (history.state?.catalogQuery != null) search.value = history.state.catalogQuery;
+      filterResults();
+      if (history.state?.catalogMore && !more.hidden) more.open = true;
+    }
+    function rememberSearch() {
+      history.replaceState({ ...history.state, catalogQuery: search.value, catalogMore: more.open }, '');
+    }
+    restoreSearch();
     panel.hidden = false;
-    search.addEventListener('input', filterPuzzles);
+    search.addEventListener('input', () => { filterResults(); rememberSearch(); });
+    more.addEventListener('toggle', rememberSearch);
+    window.addEventListener('pageshow', event => { if (!event.persisted) restoreSearch(); });
   }
 
   // ── Course cards on the catalog: resume an unfinished course ──

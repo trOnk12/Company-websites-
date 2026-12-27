@@ -298,6 +298,18 @@ ${picker}${L.renderBlocks([{ ...block, lang: 'sql' }], ctx)}
 <p class="small" role="status"></p><div data-output></div></div>`;
 }
 
+// A lesson links back to the same articles that refer to it in the archive.
+function relatedReading(route, overview = false) {
+  const { relatedTo, labs } = require('./content-map');
+  const links = relatedTo(route);
+  if (overview) links.push(...labs.filter(lab => lab.lessons.some(href => href.startsWith(route))));
+  if (!links.length) return '';
+  const labels = { article: 'Article', experiment: 'Measured', lab: 'Lab' };
+  const rows = links.map(item =>
+    `<li><span class="small">${labels[item.type]}</span><a href="../../${L.esc(item.href)}">${L.esc(item.title)}</a></li>`);
+  return `\n      <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul>${rows.join('')}</ul></aside>`;
+}
+
 function renderPuzzle(course, p, terms) {
   const ctx = { file: p.file, cards: new Map(course.puzzles.map(q => [q.slug, q])), links: new Set() };
   const sections = L.parseBody(p.body, ctx);
@@ -362,7 +374,7 @@ ${html}
     base: '../../', current: 'courses', feed: false, script: ['../progress-index.js', '../course.js', ...(sqlSection ? ['../../labs/sql/lesson.js'] : []),
       ...(modelSection ? ['../../labs/read-path/experiments.js', '../../labs/read-path/lesson.js'] : [])],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page.</p>
-      <p class="small"><a href="./">Course overview</a> · <a href="../">All courses</a> · <a href="../../learning/">Learning log</a> · <a href="../../">pachulski.dev</a></p>`,
+      <p class="small"><a href="./">Course overview</a> · <a href="../">All courses</a> · <a href="../me">My progress</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>`,
     body: `    <article class="puzzle course-top wrap narrow" data-support="${L.esc((course.meta.support || {}).url || '')}" data-course="${course.id}" data-n="${p.n}">
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">${L.esc(course.meta.title)}</a></p>
       <div class="lesson-header">
@@ -391,7 +403,7 @@ ${next ? '' : `      <section class="finish" aria-labelledby="finish-heading">
         <h2 id="finish-heading">Apply what you learned</h2>
         <p>${firstChapter ? 'Continue with worked examples and practice cases. When you reach the final project, make your own decisions before comparing your evidence with the worked review.' : 'Apply the lessons to an independent case, then compare your evidence with the worked review.'}</p>
         <p class="actions">${firstChapter ? `<a class="button primary" href="${firstChapter.slug}.html">Continue to ${L.esc(firstChapter.title)} →</a> ` : ''}<a class="button" href="final-project.html">Start the final project →</a></p>
-      </section>`}
+      </section>`}${relatedReading(`course/${course.id}/${p.slug}`)}
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>
     </article>`,
   });
@@ -453,7 +465,8 @@ function renderOverview(c) {
     </details></li>`;
   }).join('\n');
   const soon = (c.meta.upcoming || []).map((m, k) => `<li class="soon"><h3>${L.esc(m.title)} <span class="small">(${k === 0 ? 'next' : 'later'})</span></h3><p class="small">${L.esc(m.topics)}</p></li>`).join('\n');
-  const related = (c.meta.relatedCourses || []).map(id => {
+  const also = { android: ['jvm', 'sysdesign', 'ble'], jvm: ['android', 'backend-ops'], testing: ['structures'] };
+  const related = [...new Set([...(c.meta.relatedCourses || []), ...(also[c.id] || [])])].map(id => {
     const target = loadCourse(id);
     return `          <li><a href="../${target.id}/">${L.esc(target.meta.title)}</a></li>`;
   }).join('\n');
@@ -463,7 +476,7 @@ function renderOverview(c) {
         <h1 id="course-heading">${L.esc(c.meta.title)}</h1>
         <p class="lede">${L.esc(c.meta.intro)}</p>
 ${c.meta.assumes ? `        <p class="small">Builds on <a href="${L.esc(c.meta.assumes.href)}">${L.esc(c.meta.assumes.title)}</a>.</p>\n` : ''}
-        <p class="actions"><a class="button primary" href="${c.puzzles[0].slug}.html" data-resume="${c.id}">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a></p>
+        <p class="actions"><a class="button primary" href="${c.puzzles[0].slug}.html" data-resume="${c.id}">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a> <a class="text-action" href="../me">My progress</a></p>
       </div>
     </section>
     <section class="section curriculum" aria-labelledby="modules-heading">
@@ -478,11 +491,11 @@ ${modules}
         <p>Try the problems above on your phone. On a computer, use the <a href="${L.esc(c.meta.lab)}">starter code and tests on GitHub</a> to check your own implementation before opening the reference code. The <a href="#take-heading">offline download</a> includes the Kotlin files.</p>
         ` : ''}<h3>Final project</h3>
         <p><a href="final-project.html">${L.esc(c.project.title)}</a> · ${L.esc(c.project.brief)} <span class="small" data-project-status></span></p>
-${soon ? `        <details class="course-extras"><summary>Planned modules</summary><ul class="modules">${soon}</ul></details>\n` : ''}${related ? `        <nav aria-label="Related courses"><h3>Continue with</h3><ul>\n${related}\n        </ul></nav>\n` : ''}
+${soon ? `        <details class="course-extras"><summary>Planned modules</summary><ul class="modules">${soon}</ul></details>\n` : ''}${related ? `        <nav aria-label="Related courses"><h3>Related courses</h3><ul>\n${related}\n        </ul></nav>\n` : ''}${relatedReading('course/' + c.id + '/', true)}
         <details class="course-extras"><summary>How the course works</summary>
           <p>${L.esc(c.meta.how)}</p>
           <p>Every puzzle is open from this outline. The check at the end of a puzzle unlocks its next button and saves your progress in this browser.</p>
-          <p><a href="../how-its-made.html">How lessons are written and checked</a> · <a href="../me.html">Your learning</a></p>
+          <p><a href="../how-its-made.html">How lessons are written and checked</a></p>
 ${support(c, 'overview')}        </details>
       </div>
     </section>
@@ -512,7 +525,7 @@ ${support(c, 'overview')}        </details>
     canonical: `${L.SITE}/course/${c.id}/`,
     base: '../../', current: 'courses', feed: false, script: ['../progress-index.js', '../course.js'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page. Your progress is saved only in this browser.</p>
-      <p class="small"><a href="../">All courses</a> · <a href="../../learning/">Learning log</a> · <a href="../../">pachulski.dev</a></p>`,
+      <p class="small"><a href="../">All courses</a> · <a href="../me">My progress</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>`,
     body,
   });
 }
@@ -526,7 +539,7 @@ function renderMethod(file) {
   return L.page({
     title: `${meta.title} – Mateusz Pachulski`, description: meta.summary, canonical: `${L.SITE}/course/how-its-made`,
     base: '../', current: 'courses', feed: false,
-    footer: `      <p class="small"><a href="./">All courses</a> · <a href="../learning/">Learning log</a> · <a href="../">pachulski.dev</a></p>`,
+    footer: `      <p class="small"><a href="./">All courses</a> · <a href="../learning/">Articles</a> · <a href="../">pachulski.dev</a></p>`,
     body: `    <article class="course-top wrap narrow">\n      <p class="eyebrow"><a href="./">Free courses</a></p>\n      <h1>${L.esc(meta.title)}</h1>\n      <p class="lede">${L.esc(meta.summary)}</p>\n${html}\n    </article>`,
   });
 }
@@ -540,15 +553,16 @@ function renderMe(cs) {
     puzzles: c.puzzles.map(p => ({ n: p.n, slug: p.slug, title: p.meta.title, short: p.meta.short || '', blocks: blocks(c.id)[p.n] || [] })),
   }));
   return L.page({
-    title: 'Your learning – Mateusz Pachulski',
+    title: 'My progress – Mateusz Pachulski',
     description: 'Your progress across every course, what to learn next, and the questions you slipped on. Saved only in your browser.',
     canonical: `${L.SITE}/course/me`,
     base: '../', current: 'courses', feed: false, script: ['progress-index.js', 'course.js'],
     footer: `      <p class="small"><a href="./">All courses</a> · <a href="../">pachulski.dev</a></p>`,
     body: `    <article class="me course-top wrap narrow">
-      <p class="eyebrow"><a href="./">Free courses</a> · your learning</p>
-      <h1>Your learning</h1>
-      <p class="lede">Where you are in every course, what to learn next, and what to go back to. It's built from your progress in this browser: no account, nothing sent anywhere.</p>
+      <p class="eyebrow"><a href="./">Free courses</a> · My progress</p>
+      <h1>My progress</h1>
+      <p class="lede">Where you are in every course, what to learn next, and what to go back to. Your progress stays in this browser. You don’t need an account.</p>
+      <noscript><p>Turn on JavaScript to see your progress on this device. You can still <a href="./">browse all courses</a> and read the lessons.</p></noscript>
       <section aria-labelledby="next-heading"><h2 id="next-heading">Learn next</h2><ol class="me-next"><li class="small">Loading…</li></ol></section>
       <section aria-labelledby="where-heading"><h2 id="where-heading">Where you are</h2><ul class="me-courses"></ul></section>
       <section aria-labelledby="weak-heading"><h2 id="weak-heading">Go back to</h2><p class="small">Questions you got wrong at first. Re-read the puzzle; it's the fastest way to make it stick.</p><ul class="me-weak"></ul></section>
@@ -566,36 +580,21 @@ function catalogCard(c, intro, base = '') {
 }
 
 function renderIndex(cs) {
-  const cat = fs.existsSync(path.join(SRC, 'catalog.json')) ? JSON.parse(fs.readFileSync(path.join(SRC, 'catalog.json'), 'utf8')) : null;
-  const live = new Set(cs.map(c => c.id));
-  const byId = Object.fromEntries(cs.map(c => [c.id, c]));
-  const groups = cat?.groups || [];
-  const grouped = new Set(groups.flatMap(g => g.courses));
-  const others = cs.filter(c => !grouped.has(c.id)).map(c => c.id);
-  const card = c => DS.render('course-card', 'new', { ...catalogCard(c, cat?.descriptions?.[c.id] || c.meta.intro), id: c.id });
-  const visibleGroups = [...groups, ...(others.length ? [{ title: 'More courses', courses: others }] : [])]
-    .map((g, i) => ({ ...g, id: g.id || `group-${i}` }))
-    .filter(g => g.courses.some(id => live.has(id)));
-  const sections = visibleGroups.map(g => {
-      const anchor = g.id;
-      const cards = g.courses.filter(id => byId[id]).map(id => card(byId[id])).join('\n');
-      return cards ? `<section class="catalog-group" id="${anchor}" aria-labelledby="${anchor}-heading">
-        <h2 id="${anchor}-heading">${L.esc(g.title)}</h2>
-        ${g.intro ? `<p>${L.esc(g.intro)}</p>` : ''}
-        <ul class="courses">${cards}</ul>
-      </section>` : '';
-    }).join('\n');
-  const soon = cat ? cat.upcoming.filter(m => !live.has(m.id)).map(m => `<li class="soon"><h3>${L.esc(m.title)}</h3><p class="small">${L.esc(m.topics)}</p></li>`).join('\n') : '';
-  const searchResults = cs.flatMap(c => {
-    const entries = c.puzzles.map(p => ({ title: p.meta.title, href: p.slug + '.html', summary: p.meta.summary }));
-    for (const chapter of c.chapters) {
-      chapter.lessons.forEach((lesson, i) => entries.push({
-        title: lesson.title, href: `${chapter.slug}.html#lesson-${i + 1}`, summary: chapter.title + ' ' + lesson.explanation
-      }));
-    }
-    return entries.map(e => `<li data-summary="${L.esc(e.summary)}"><a href="${c.id}/${e.href}">${L.esc(e.title)}</a> · ${L.esc(c.meta.title)}</li>`);
-  }).join('');
-  const coursePaths = visibleGroups.map(g => ({ href: `#${g.id}`, text: g.title }));
+  const cat = require('../_course/catalog.json');
+  const { courseGroups, labDirectory, searchRows } = require('./catalogue');
+  const { articles, experiments, labs } = require('./content-map');
+  const byId = new Map(cs.map(c => [c.id, c]));
+  const groups = courseGroups(byId.keys());
+  const coursePaths = groups.map(g => ({ href: `#${g.id}`, text: g.title }));
+  const card = id => {
+    const c = byId.get(id);
+    const prerequisite = c.meta.assumes && { title: c.meta.assumes.title, href: c.meta.assumes.href.replace(/^\.\.\//, '') };
+    return DS.render('course-card', 'new', {
+      prerequisite, ...catalogCard(c, cat.descriptions[id] || c.meta.intro), id, anchor: cat.legacyAnchors[id],
+    });
+  };
+  const soon = cat.upcoming.filter(m => !byId.has(m.id)).map(m => `<li class="soon"><h3>${L.esc(m.title)}</h3><p class="small">${L.esc(m.topics)}</p></li>`).join('\n');
+  const searchResults = searchRows(cs, [...articles, ...experiments, ...labs]);
   const reservation = DS.render('feature-panel', 'dark', {
     title: 'Two requests. One space.', titleId: 'reservation-preview-title',
     bodyHtml: `<p>Ada and Ben ask for the last parking space. Choose whose request reaches the database first.</p>
@@ -607,28 +606,51 @@ function renderIndex(cs) {
       ${DS.render('status', 'idle', { id: 'reservation-result' })}
       ${DS.render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}`,
   });
+  const related = {
+    mobile: [{ href: 'sysdesign/', text: 'Mobile networking and offline sync' }],
+    backend: [{ href: 'structures/', text: 'Data structures' }, { href: 'jvm/', text: 'JVM internals' }],
+    'ai-mobile': [
+      { href: '../learning/word-matching-vs-embeddings', text: 'Article · Keyword matching and embeddings' },
+      { href: '../measured/006-mcp-preview/', text: 'Experiment · What an MCP preview missed' },
+    ],
+  };
+  const sections = groups.map(g => {
+    const links = (related[g.id] || []).map(link => DS.render('action', 'text', link));
+    return `<section class="catalog-group" id="${L.esc(g.id)}" aria-labelledby="${L.esc(g.id)}-heading">
+        <h2 id="${L.esc(g.id)}-heading">${L.esc(g.title)}</h2>
+        ${g.intro ? `<p>${L.esc(g.intro)}</p>` : ''}
+        <ul class="courses">${g.courses.map(card).join('\n')}</ul>${links.length ? `\n        <p class="actions">${links.join(' ')}</p>` : ''}${g.id === 'backend' ? `\n        <div class="reservation-preview">${reservation}</div>` : ''}
+      </section>`;
+  }).join('\n');
   const body = `    <div class="wrap catalog-opening" aria-labelledby="courses-heading">
-      <h1 id="courses-heading">Engineering courses</h1>
-      <section hidden aria-label="Find a lesson" class="catalog-search">
-        ${DS.render('search-field', 'search', { id: 'puzzle-search', label: 'Find a lesson', placeholder: 'Try TLS, Flow or state' })}
+      <div class="catalog-heading">
+        <h1 id="courses-heading">Engineering courses</h1>
+        <div class="catalog-tools">
+          ${DS.render('action', 'text', { text: 'My progress', href: 'me' })}
+          ${DS.render('action', 'text', { text: 'Practice labs', href: '#labs' })}
+        </div>
+      </div>
+      <section hidden aria-label="Search" class="catalog-search">
+        ${DS.render('search-field', 'search', { id: 'puzzle-search', label: 'Search courses, articles and labs', placeholder: 'Try KMP, BLE, MCP or TalkBack' })}
         ${DS.render('status', 'idle', {})}
         <ul hidden>${searchResults}</ul>
+        ${DS.render('disclosure', 'plain', { labelHtml: 'More results', bodyHtml: '<ul></ul>' })}
       </section>
       ${DS.render('section-nav', 'links', { label: 'Course paths', links: coursePaths })}
     </div>
     <div class="wrap catalog-body" id="browse-courses">
       ${sections}
-      <div class="reservation-preview">${reservation}</div>
+      ${labDirectory(labs)}
 ${soon ? `      ${DS.render('disclosure', 'plain', { labelHtml: L.esc(cat.title), bodyHtml: `<ul class="modules">${soon}</ul>` })}\n` : ''}      <p class="catalog-method"><a href="how-its-made.html">How the puzzles are written and checked</a></p>
     </div>`;
   return L.page({
     title: 'Free courses – Mateusz Pachulski',
-    description: 'Learn backend engineering, system design, Android, networking and device integrations through short lessons and practical experiments.',
+    description: 'Learn Android, Kotlin Multiplatform, backend systems, networking, AI and testing through short lessons and hands-on labs.',
     canonical: `${L.SITE}/course/`,
-    base: '../', feed: false, styleVersion: 'portal-4', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
-    script: ['progress-index.js', 'course.js?v=portal-2', '../labs/parking-design/reservations.js', 'reservation-preview.js?v=portal-2'],
+    base: '../', feed: false, styleVersion: 'portal-10', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
+    script: ['progress-index.js', 'course.js?v=portal-3', '../labs/parking-design/reservations.js', 'reservation-preview.js?v=portal-2'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against primary sources. Your progress is saved only in this browser.</p>
-      <p class="small"><a href="../learning/">Learning log</a> · <a href="../design-system/">Design system</a> · <a href="../">pachulski.dev</a></p>`,
+      <p class="small"><a href="../learning/">Articles</a> · <a href="../design-system/">Design system</a> · <a href="../">pachulski.dev</a></p>`,
     body,
   });
 }
@@ -656,7 +678,7 @@ function renderChapter(c, chapter, index) {
       <h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx, lesson.queries) : ''}
       <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
       <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}${lesson.kotlin ? require('./code-snippet').renderSnippet(lesson.kotlin, 'kotlin') : ''}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>${relatedReading(`course/${c.id}/${chapter.slug}#lesson-${i + 1}`)}
       <p class="small">Source · <a href="${L.esc(lesson.source)}">${L.esc(lesson.sourceTitle)}</a></p>
     </section>`).join('\n');
   return L.page({
@@ -731,7 +753,33 @@ function build() {
   const source = fs.readFileSync(home, 'utf8');
   const header = /<!-- Design system header -->[\s\S]*?<!-- End design system header -->/g;
   if ([...source.matchAll(header)].length !== 1) throw new Error('The homepage needs one design system header section.');
-  out.set(home, source.replace(header, () => `<!-- Design system header -->\n  ${DS.render('site-header', 'menu', { base: '', home: true })}\n  <!-- End design system header -->`));
+  const paths = /<!-- Course paths -->[\s\S]*?<!-- End course paths -->/g;
+  if ([...source.matchAll(paths)].length !== 1) throw new Error('Missing course paths in homepage.');
+  const { html, count } = require('./catalogue').homeCoursePaths();
+  const panel = `<!-- Course paths -->
+          <nav aria-label="Course paths">
+            <ul class="home-course-paths">
+              ${html}
+            </ul>
+          </nav>
+          <a class="home-course-all" href="course/">All ${count} courses</a>
+          <!-- End course paths -->`;
+  out.set(home, source.replace(paths, () => panel).replace(header, () => `<!-- Design system header -->\n  ${DS.render('site-header', 'menu', { base: '', home: true })}\n  <!-- End design system header -->`));
+  // Static studies and lab pages share the header without rewriting their evidence or scripts.
+  for (const route of [
+    'measured/index.html', 'measured/findings/index.html', 'measured/001-caveman/index.html',
+    'measured/004-ai-written-tests/index.html', 'measured/004-ai-written-tests/trace-spec.html',
+    'measured/004-ai-written-tests/trace-mutation.html', 'labs/tls-pinning/index.html',
+    'labs/kafka-replay/handoff.html', 'labs/kafka-replay/rebuild.html', 'labs/kafka-replay/receipt.html',
+  ]) {
+    const file = path.join(L.ROOT, route);
+    const original = fs.readFileSync(file, 'utf8');
+    const base = '../'.repeat(route.split('/').length - 1);
+    const current = route.startsWith('measured/') ? 'articles' : 'courses';
+    const match = /<header class="site-header[^>]*>[\s\S]*?<\/header>/g;
+    if ([...original.matchAll(match)].length !== 1) throw new Error('Missing or repeated header in ' + route);
+    out.set(file, original.replace(match, () => DS.render('site-header', 'menu', { base, current })));
+  }
   // Every course page loads this first: each course's puzzle slugs in order, so progress is saved by slug and
   // survives puzzles being inserted; plus the old orders, to migrate progress saved by number.
   const legacyFile = path.join(L.ROOT, '_course', 'progress-legacy.json');

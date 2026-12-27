@@ -2,36 +2,48 @@
 
 const { esc } = require('./build-learning');
 
+// Render both layouts from the same destinations. Native popovers still work without JavaScript.
+function portalNavigation(base, current) {
+  const links = [
+    ['experience', 'Experience', '#work'], ['services', 'Services', '#services'],
+    ['courses', 'Courses', 'course/'], ['articles', 'Articles', 'learning/'], ['contact', 'Contact', '#contact'],
+  ];
+  const active = current === true ? 'courses' : current === 'learning' ? 'articles' : current;
+  const items = links.map(([key, title, route]) =>
+    `<li class="nav-${key}"><a href="${esc(base + route)}"${active === key ? ' aria-current="page"' : ''}>${title}</a></li>`
+  ).join('');
+  return `<nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover>${items}</ul>
+        <ul class="primary-links">${items}</ul>
+      </nav>`;
+}
+
 const components = {
   'site-header': {
     title: 'Site header',
-    use: 'Use once per page. Keep the main route action visible and put the other destinations under Menu.',
+    use: 'Use once per page. Keep Courses and Articles visible on small screens. Local service pages keep their own contact action.',
     variants: ['menu'],
     html: (_, { base, home = false, current = false, services = false, servicePage = 'automatyzacja', brandLink = false, lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
     <div class="wrap header-inner">
       <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
-      <nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : lang === 'nl' ? 'Navigatie' : 'Sections'}">
-        ${services ? `<a class="button primary" href="#kontakt">${lang === 'nl' ? 'Contact' : 'Kontakt'}</a>` : `<a class="button home-nav-courses" href="${esc(base)}course/"${current ? ' aria-current="page"' : ''}>Courses</a>`}
+      ${!services ? portalNavigation(base, current) : `<nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : lang === 'nl' ? 'Navigatie' : 'Sections'}">
+        <a class="button primary" href="#kontakt">${lang === 'nl' ? 'Contact' : 'Kontakt'}</a>
         <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
           <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
         </button>
-        <ul class="home-menu" id="home-menu" popover>${services ? `
+        <ul class="home-menu" id="home-menu" popover>
           <li><a href="${servicePage === 'automatyzacja' ? '#main' : esc(base) + 'automatyzacja/'}"${servicePage === 'automatyzacja' ? ' aria-current="page"' : ''}>${lang === 'nl' ? 'App-check' : 'Przegląd aplikacji'}</a></li>
           <li><a href="${servicePage === 'automatyzacja' ? '' : esc(base) + 'automatyzacja/'}#przyklad">${lang === 'nl' ? 'Voorbeeld van een boeking' : 'Przykład z rezerwacją'}</a></li>
           <li><a href="${servicePage === 'automatyzacja' ? '' : esc(base) + 'automatyzacja/'}#zakres">${lang === 'nl' ? 'Werkwijze en prijs' : 'Zakres i cena'}</a></li>
 ${brandLink ? `
           <li><a href="${esc(base)}automatyzacja/marka/"${servicePage === 'marka' ? ' aria-current="page"' : ''}>Marka i strona www</a></li>` : ''}
           <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
-          <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>` : `
-          <li><a href="${esc(base)}#work">Portfolio</a></li>
-          <li><a href="${esc(base)}course/me" lang="en">Your learning</a></li>
-          <li><a href="${esc(base)}automatyzacja/" hreflang="pl">App review (PL)</a></li>
-          <li><a href="${esc(base)}automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
-          <li><a href="${esc(base)}measured/">Measured: AI tools tested</a></li>
-          <li><a href="${esc(base)}#ai" lang="en">How I use AI</a></li>
-          <li><a href="${esc(base)}#contact">Contact</a></li>`}
+          <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>
         </ul>
-      </nav>
+      </nav>`}
     </div>
   </header>`,
   },
@@ -61,12 +73,12 @@ ${brandLink ? `
     title: 'Course card',
     use: 'Start with the course title as the main link. Show the secondary continuation action when a learner has started.',
     variants: ['new', 'started'],
-    html: (variant, { title, href, intro, contents, id, slugs, completed = 0, nextSlug = slugs[0] }, attrs) => {
+    html: (variant, { title, href, intro, contents, id, slugs, anchor, prerequisite, completed = 0, nextSlug = slugs[0] }, attrs) => {
       if (!href.endsWith('/') || !slugs.includes(nextSlug)) throw new Error('A course card needs a course directory and a valid puzzle destination.');
       const hidden = variant === 'new' ? ' hidden' : '';
-      return `<li class="course-card" ${attrs}${id ? ` data-progress="${esc(id)}" data-total="${slugs.length}"` : ''}>
+      return `<li class="course-card"${anchor ? ` id="${esc(anchor)}"` : ''} ${attrs}${id ? ` data-progress="${esc(id)}" data-total="${slugs.length}"` : ''}>
         <h3><a href="${esc(href)}">${esc(title)}</a></h3>
-        <p>${esc(intro)}</p>
+        <p>${esc(intro)}</p>${prerequisite ? `\n        <p class="small">Builds on <a href="${esc(prerequisite.href)}">${esc(prerequisite.title)}</a></p>` : ''}
         <p class="small card-status"><span>${esc(contents)}</span><span class="mine"${hidden}>${completed}/${slugs.length} puzzles passed</span></p>
         <progress class="card-progress" value="${completed}" max="${slugs.length}" aria-label="${esc(title)} progress"${hidden}></progress>
         <a class="text-action" href="${esc(href + nextSlug)}.html" aria-label="Continue learning: ${esc(title)}" data-puzzles="${esc(slugs.join(' '))}"${hidden}>Continue learning</a>
@@ -107,7 +119,7 @@ function render(name, variant, fields) {
 
 function guide(catalogSample) {
   const examples = {
-    'site-header': 'Use the header at the top of this page. Open Menu and press Escape.',
+    'site-header': 'Resize the page to see the compact menu. Open it and press Escape.',
     action: `<div class="actions">${render('action', 'primary', { text: 'Browse courses', href: '../course/' })} ${render('action', 'secondary', { text: 'Your learning', href: '../course/me' })} ${render('action', 'text', { text: 'Open the reservation lab', href: '../labs/parking-design/#race' })}</div>`,
     'section-nav': render('section-nav', 'links', { label: 'Example sections', links: [{ text: 'Course card', href: '#course-card' }, { text: 'Status', href: '#status' }] }),
     'course-card': `<ul class="courses">${render('course-card', 'new', catalogSample)}${render('course-card', 'started', { ...catalogSample, completed: 1, nextSlug: catalogSample.slugs[1] })}</ul>`,

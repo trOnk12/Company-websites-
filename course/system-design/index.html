@@ -24,24 +24,23 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="/menu.js" defer></script>
 </head>
-<body>
+<body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
     <div class="wrap header-inner">
       <a class="brand" href="../../">Mateusz Pachulski</a>
-      <nav aria-label="Sections">
-        <ul class="nav-links">
-          <li><a href="../../#work">Work</a></li>
-          <li><a href="../../#ai">AI</a></li>
-          <li><a href="../../course/" aria-current="page">Courses</a></li>
-          <li><a href="../../learning/">Learning</a></li>
-          <li><a href="../../#contact">Contact</a></li>
-        </ul>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
       </nav>
     </div>
   </header>
@@ -53,7 +52,7 @@
         <h1 id="course-heading">System design from first principles to design review</h1>
         <p class="lede">Design a parking service that can refuse the last space, survive a lost reply and recover its booking history. Trace each decision in a diagram, then inspect the rows or timings that would prove it wrong.</p>
 
-        <p class="actions"><a class="button primary" href="00-promise" data-resume="system-design">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a></p>
+        <p class="actions"><a class="button primary" href="00-promise" data-resume="system-design">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a> <a class="text-action" href="../me">My progress</a></p>
       </div>
     </section>
     <section class="section curriculum" aria-labelledby="modules-heading">
@@ -90,7 +89,7 @@
         <ol><li><a href="chapter-guarantees-under-load-and-partial-failure">Guarantees under load and partial failure</a> <span class="small" data-chapter-status="chapter-guarantees-under-load-and-partial-failure"></span></li><li><a href="chapter-choosing-boundaries-that-hold-during-overload">Choosing boundaries that hold during overload</a> <span class="small" data-chapter-status="chapter-choosing-boundaries-that-hold-during-overload"></span></li><li><a href="chapter-rebuild-a-concert-seating-map-from-reservation-events">Rebuild a concert seating map from reservation events</a> <span class="small" data-chapter-status="chapter-rebuild-a-concert-seating-map-from-reservation-events"></span></li><li><a href="chapter-follow-a-record-through-apache-kafka">Follow a record through Apache Kafka</a> <span class="small" data-chapter-status="chapter-follow-a-record-through-apache-kafka"></span></li><li><a href="chapter-design-a-search-across-independent-shards">Design a search across independent shards</a> <span class="small" data-chapter-status="chapter-design-a-search-across-independent-shards"></span></li></ol>
         <h3>Final project</h3>
         <p><a href="final-project">Defend the last seat under peak load</a> · Design the admission and reservation paths for assigned concert seats. The reviewer will interrupt the most awkward transaction and ask which promises still hold. <span class="small" data-project-status></span></p>
-        <nav aria-label="Related courses"><h3>Continue with</h3><ul>
+        <nav aria-label="Related courses"><h3>Related courses</h3><ul>
           <li><a href="../backend-ops/">Backend engineering from first request to production</a></li>
           <li><a href="../jvm/">JVM internals for Kotlin and Android developers</a></li>
           <li><a href="../sysdesign/">Mobile system design, from a packet to an app</a></li>
@@ -98,10 +97,11 @@
           <li><a href="../security/">Encryption, from the ground up</a></li>
         </ul></nav>
 
+      <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Lab</span><a href="../../labs/parking-design/">Reservation lab</a></li><li><span class="small">Lab</span><a href="../../labs/parking-design/cases.html">Three system design reviews</a></li><li><span class="small">Lab</span><a href="../../labs/kafka-replay/receipt.html">Did we add the charge twice?</a></li><li><span class="small">Lab</span><a href="../../labs/kafka-replay/handoff.html">What does a replacement Kafka consumer read?</a></li><li><span class="small">Lab</span><a href="../../labs/kafka-replay/rebuild.html">Which price did we show at noon?</a></li></ul></aside>
         <details class="course-extras"><summary>How the course works</summary>
           <p>Start with two drivers and one parking space. Follow what each driver sees and what the service saves. The first two lessons can be done by hand. Their optional SQL examples show how to check the same answers in your browser.</p>
           <p>Every puzzle is open from this outline. The check at the end of a puzzle unlocks its next button and saves your progress in this browser.</p>
-          <p><a href="../how-its-made">How lessons are written and checked</a> · <a href="../me">Your learning</a></p>
+          <p><a href="../how-its-made">How lessons are written and checked</a></p>
         </details>
       </div>
     </section>
@@ -131,7 +131,7 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page. Your progress is saved only in this browser.</p>
-      <p class="small"><a href="../">All courses</a> · <a href="../../learning/">Learning log</a> · <a href="../../">pachulski.dev</a></p>
+      <p class="small"><a href="../">All courses</a> · <a href="../me">My progress</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>
     </div>
   </footer>
 </body>

@@ -34,7 +34,7 @@ const intro = home.match(/<section id="top"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(intro && intro.includes('id="home-courses-heading"'), 'Keep the courses in the portfolio intro');
 assert.doesNotMatch(intro, /href="automatyzacja\//, 'Keep the service in navigation only');
 for (const [area, block] of [
-  ['menu', /<header\b[^>]*>([\s\S]*?)<\/header>/],
+  ['services', /<section id="app-review"[^>]*>([\s\S]*?)<\/section>/],
   ['footer', /<footer\b[^>]*>([\s\S]*?)<\/footer>/],
 ]) {
   const section = home.match(block)?.[1];
@@ -45,3 +45,14 @@ for (const [area, block] of [
 }
 
 console.log(`Checked ${Object.keys(components).length} components, their live variants and ${files.length} pages.`);
+
+// Require the same destinations and relative order even on legacy pages.
+for (const dir of ['course', 'learning', 'measured', 'labs']) {
+  const folder = path.join(root, dir);
+  for (const file of fs.readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(folder, file), 'utf8');
+    const base = '../'.repeat(file.split(path.sep).length);
+    const current = dir === 'course' || dir === 'labs' ? 'courses' : 'articles';
+    assert.ok(html.includes(render('site-header', 'menu', { base, current })), `Inconsistent navigation on ${dir}/${file}`);
+  }
+}

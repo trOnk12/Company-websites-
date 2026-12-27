@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="You ask about your jacket, then your shoes. The shop’s chatbot says both have shipped. The shoes are still in the warehouse.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Why did the bot say my shoes had shipped? – Learning – Mateusz Pachulski">
+  <meta property="og:title" content="Why did the bot say my shoes had shipped? – Articles – Mateusz Pachulski">
   <meta property="og:description" content="You ask about your jacket, then your shoes. The shop’s chatbot says both have shipped. The shoes are still in the warehouse.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/learning/ai-agent-mcp-queue">
@@ -19,17 +19,18 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Why did the bot say my shoes had shipped? – Learning – Mateusz Pachulski</title>
+  <title>Why did the bot say my shoes had shipped? – Articles – Mateusz Pachulski</title>
   <link rel="canonical" href="https://pachulski.dev/learning/ai-agent-mcp-queue">
-  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Learning" href="../learning/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Mateusz Pachulski – Articles" href="../learning/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=nav-1">
   <link rel="stylesheet" href="../labs/trip-receipts/story.css?v=4">
   <link rel="stylesheet" href="../labs/trip-receipts/lookup.css?v=5">
   <script src="../snippets.js" defer></script>
   <script src="../labs/trip-receipts/cache.js?v=5" defer></script>
+  <script src="/menu.js" defer></script>
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,26 +38,19 @@
   <header class="site-header home-header" data-ui="site-header" data-variant="menu">
     <div class="wrap header-inner">
       <a class="brand" href="../">Mateusz Pachulski</a>
-      <nav class="home-nav" aria-label="Sections">
-        <a class="button home-nav-courses" href="../course/">Courses</a>
-        <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
-          <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
         </button>
-        <ul class="home-menu" id="home-menu" popover>
-          <li><a href="../#work">Portfolio</a></li>
-          <li><a href="../course/me" lang="en">Your learning</a></li>
-          <li><a href="../automatyzacja/" hreflang="pl">App review (PL)</a></li>
-          <li><a href="../automatyzacja/nl/" hreflang="nl">App review (NL)</a></li>
-          <li><a href="../measured/">Measured: AI tools tested</a></li>
-          <li><a href="../#ai" lang="en">How I use AI</a></li>
-          <li><a href="../#contact">Contact</a></li>
-        </ul>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../#work">Experience</a></li><li class="nav-services"><a href="../#services">Services</a></li><li class="nav-courses"><a href="../course/">Courses</a></li><li class="nav-articles"><a href="../learning/" aria-current="page">Articles</a></li><li class="nav-contact"><a href="../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../#work">Experience</a></li><li class="nav-services"><a href="../#services">Services</a></li><li class="nav-courses"><a href="../course/">Courses</a></li><li class="nav-articles"><a href="../learning/" aria-current="page">Articles</a></li><li class="nav-contact"><a href="../#contact">Contact</a></li></ul>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <article class="card wrap example-note">
+    <article class="card wrap engineering-article example-note">
+      <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>
       <header class="trip-story">
     <div class="trip-intro">
       <p class="trip-kind">Debugging an AI assistant</p>
@@ -150,7 +144,6 @@
   </section>
       <p class="eyebrow"><time datetime="2026-12-21">2026-12-21</time> · <span class="status status-budding">budding</span> · AI tools, Python, caching, MCP</p>
 
-      
       <section aria-labelledby="the-gap">
         <h2 id="the-gap">The line that never ran for the shoes</h2>
 <p>A developer checking the conversation would see the bot ask for the right order. I wanted to know what happened between that request and the answer. I used Python to record each database read and the exact information the bot would receive.</p>
@@ -228,9 +221,13 @@ result = cache[key]</code></pre>
         <h2 id="sources">Sources</h2>
 <ul><li><a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/order-cache">Runnable example, recorded output and tests</a></li><li><a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_trace_callback">SQLite trace callback in Python</a></li><li><a href="https://github.com/trOnk12/Company-websites-/tree/main/_learning/experiments/queue-mcp">Original Python client and MCP experiment</a></li><li><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP tools and structured content</a></li></ul>
       </section>
+      <section class="article-lessons" aria-labelledby="related-lessons">
+        <h2 id="related-lessons">Related lessons</h2>
+        <ul><li><a href="../course/backend-ops/11-cache">When does a reader see yesterday’s list?</a> <span class="small">· Backend engineering from first request to production</span></li><li><a href="../course/llm/chapter-tools-reusable-teaching-routines-and-production-behavior#lesson-1">Connect a read-only lookup under an explicit permission</a> <span class="small">· LLMs for mobile engineers, from tokens to your app</span></li></ul>
+      </section>
       <section aria-labelledby="more-notes">
-        <h2 id="more-notes">Follow the experiments</h2>
-        <p>Get new <a href="./">engineering notes</a> in your reader with the <a href="feed.xml" type="application/atom+xml">Atom feed</a>, or <a href="https://github.com/trOnk12">follow Mateusz on GitHub</a>.</p>
+        <h2 id="more-notes">Follow new articles</h2>
+        <p>Get new <a href="./">articles</a> in your reader with the <a href="feed.xml" type="application/atom+xml">Atom feed</a>, or <a href="https://github.com/trOnk12">follow Mateusz on GitHub</a>.</p>
         <p>Need a second pair of eyes on one flow in your app? <a href="../#contact">Describe the failing step in English</a> or see the review in <a hreflang="pl" href="../automatyzacja/?utm_content=F76">Polish</a> or <a hreflang="nl" href="../automatyzacja/nl/?utm_content=F76">Dutch</a>.</p>
       </section>
     </article>
@@ -239,8 +236,8 @@ result = cache[key]</code></pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p class="small">Drafted with AI from my own learning sessions. Each card says what I checked myself.</p>
-      <p class="small"><a href="./">All learning cards</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
+      <p class="small">Drafted with AI from my own learning sessions. Each article says what I checked myself.</p>
+      <p class="small"><a href="./">All articles</a> · <a href="feed.xml">Feed</a> · <a href="../">pachulski.dev</a></p>
     </div>
   </footer>
 </body>

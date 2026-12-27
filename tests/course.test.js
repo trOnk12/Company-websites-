@@ -23,7 +23,7 @@ test.describe('Course', () => {
 
   test('home page links to the course from both navs', async ({ page }) => {
     await page.goto('/');
-    for (const nav of ['nav[aria-label="Sections"]', 'nav[aria-label="Footer"]']) {
+    for (const nav of ['nav[aria-label="Sections"] .primary-links', 'nav[aria-label="Footer"]']) {
       await expect(page.locator(`${nav} a[href="course/"]`)).toBeAttached();
     }
   });
@@ -35,23 +35,102 @@ test.describe('Course', () => {
     const trigger = header.getByRole('button', { name: 'Menu' });
     const menu = header.locator('#home-menu');
     await expect(courses).toBeInViewport();
-    await expect(menu).toBeHidden();
-    await trigger.press('Enter');
-    await expect(menu.getByRole('link', { name: 'Portfolio' })).toBeVisible();
-    await trigger.press('Escape');
-    await expect(menu).toBeHidden();
+    await expect(header.getByRole('link', {name:'Articles', exact:true})).toBeInViewport();
+    if (page.viewportSize().width < 832) {
+      await expect(menu).toBeHidden();
+      await trigger.press('Enter');
+      await expect(menu.getByRole('link')).toHaveText(['Experience', 'Services', 'Courses', 'Articles', 'Contact']);
+      await page.keyboard.press('Tab');
+      await expect(menu.getByRole('link', { name: 'Experience' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+      await expect(trigger).toBeFocused();
+    } else {
+      await expect(trigger).toBeHidden();
+      await expect(header.getByRole('link')).toHaveText(['Experience', 'Services', 'Courses', 'Articles', 'Contact']);
+    }
 
     const paths = page.getByRole('navigation', { name: 'Course paths' });
-    await expect(paths.getByRole('link')).toHaveCount(4);
+    const homePaths = await paths.getByRole('link').evaluateAll(as => as.map(a => [a.hash, a.querySelector('strong').textContent]));
+    expect(homePaths).toHaveLength(5);
     await paths.getByRole('link', { name: /Backend & system design/ }).click();
     await expect(page).toHaveURL(/\/course\/#backend$/);
-    await expect(page.getByRole('heading', { name: 'Backend and system design' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Backend & system design' })).toBeVisible();
+    const catalogPaths = await paths.getByRole('link').evaluateAll(as => as.map(a => [a.hash, a.textContent]));
+    expect(catalogPaths).toEqual(homePaths);
   });
 
   test('the catalog links every live course', async ({ page }) => {
     await page.goto('/course/');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('.course-card a[href="android/"]').first()).toBeVisible();
+    const allCards = page.locator('.course-card h3 a');
+    await expect(allCards.first()).toBeVisible();
+    const links = await allCards.evaluateAll(as => as.map(a => a.getAttribute('href')).sort());
+    expect(links).toEqual(COURSES.map(c => c.id + '/').sort());
+    const inPath = id => page.locator(`#${id} .course-card`).evaluateAll(cards => cards.map(c => c.dataset.progress));
+    expect(await inPath('mobile')).toEqual(['android', 'ios', 'kmp', 'compose', 'perf', 'ble']);
+    expect(await inPath('backend')).toEqual(['backend-ops', 'docker', 'system-design']);
+    expect(await inPath('networks')).toEqual(['security', 'sysdesign', 'transport']);
+    expect(await inPath('ai-mobile')).toEqual(['llm']);
+    expect(await inPath('foundations')).toEqual(['structures', 'jvm', 'testing']);
+    await expect(page.locator('#device a[href="ble/"]')).toBeVisible();
+    await expect(page.locator('#group-4 a[href="testing/"]')).toBeVisible();
+    await expect(page.locator('#backend .reservation-preview')).toBeVisible();
+    await expect(page.locator('#backend a[href="structures/"]')).toBeVisible();
+    await expect(page.locator('#backend a[href="jvm/"]')).toBeVisible();
+    await expect(page.locator('#ai-mobile a[href="../learning/word-matching-vs-embeddings"]')).toBeVisible();
+    await expect(page.locator('#ai-mobile a[href="../measured/006-mcp-preview/"]')).toBeVisible();
+    await expect(page.locator('[data-progress="sysdesign"] a[href="security/"]')).toBeVisible();
+    await expect(page.locator('[data-progress="transport"] a[href="sysdesign/"]')).toBeVisible();
+    await expect(page.locator('.catalog-tools a[href="me"]')).toHaveText('My progress');
+    await page.locator('.catalog-tools a[href="#labs"]').click();
+    await expect(page.locator('#labs h2')).toBeInViewport();
+    const labLinks = await page.locator('#labs a').evaluateAll(as => as.map(a => a.getAttribute('href')).sort());
+    expect(labLinks).toEqual(require('../scripts/content-map').labs.map(lab => '../' + lab.href).sort());
+  });
+
+  test('catalog search ranks course aliases and respects word boundaries', async ({ page }) => {
+    await page.goto('/course/');
+    const field = page.getByRole('searchbox');
+    const hits = page.locator('.catalog-search a');
+    for (const [term, target] of [['kMp', 'kmp/'], ['Kotlin Multiplatform', 'kmp/'], ['BLE', 'ble/']]) {
+      await field.fill(term);
+      await expect(hits.first()).toHaveAttribute('href', target);
+      await expect(field).toBeFocused();
+    }
+    const more = page.locator('.catalog-search details');
+    await expect(more).not.toHaveAttribute('open');
+    await more.locator('summary').press('Enter');
+    await expect(more.locator('a').first()).toBeVisible();
+    await expect(page.locator('.catalog-search a[href^="compose/"]')).toHaveCount(0);
+    await expect(page.locator('.catalog-search a[href^="ble/chapter-"]').first()).toBeVisible();
+    await field.fill('KMP Swift');
+    await expect(page.locator('.catalog-search a[href^="kmp/05-"]').first()).toBeVisible();
+    await field.fill('xyznohits');
+    await expect(page.locator('.catalog-search [role="status"]')).toContainText('No results');
+    await expect(more).toBeHidden();
+    await field.clear();
+    await expect(page.locator('.catalog-search [role="status"]')).toBeEmpty();
+    await expect(hits).toHaveCount(0);
+  });
+
+  test('catalog search separates MCP articles, experiments and labs and finds TalkBack', async ({ page }) => {
+    await page.goto('/course/');
+    const search = page.locator('.catalog-search');
+    await search.getByRole('searchbox').fill('MCP');
+    for (const [kind, href] of [
+      ['Article', '../learning/ai-agent-mcp-queue'],
+      ['Experiment', '../measured/006-mcp-preview/'],
+      ['Lab', '../labs/trip-receipts/'],
+    ]) {
+      const row = search.locator('li').filter({ has: page.locator(`a[href="${href}"]`) });
+      await expect(row).toBeVisible();
+      await expect(row.locator('.small')).toHaveText(kind);
+    }
+    await search.getByRole('searchbox').fill('TalkBack');
+    await expect(search.locator('a[href="../learning/android-talkback-selection"]')).toBeVisible();
+    await expect(search.locator('a[href="../measured/005-compose-accessibility/"]')).toBeVisible();
+    await expect(search.locator('a[href="../learning/ai-agent-mcp-queue"]')).toHaveCount(0);
   });
 
   test('the catalog demo reads the saved reservation after either arrival order', async ({ page }) => {
@@ -69,7 +148,7 @@ test.describe('Course', () => {
   test('the phone catalog opens with search and course choices', async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 760 });
     await page.goto('/course/');
-    await expect(page.getByRole('searchbox', { name: 'Find a lesson' })).toBeInViewport();
+    await expect(page.getByRole('searchbox', { name: 'Search courses, articles and labs' })).toBeInViewport();
     await expect(page.locator('.course-card h3 a').first()).toBeInViewport();
     await expect(page.getByRole('region', { name: 'Two requests. One space.' })).not.toBeInViewport();
   });
@@ -122,6 +201,7 @@ test.describe('Course', () => {
       if (await page.locator('[data-sql-exercise]').count()) expectedScripts.push('../../labs/sql/lesson.js');
       if (await page.locator('[data-read-path]').count()) expectedScripts.push('../../labs/read-path/experiments.js', '../../labs/read-path/lesson.js');
       if (await page.locator('[data-code-snippet]').count()) expectedScripts.push('../../snippets.js');
+      expectedScripts.push('/menu.js');
       expect(await page.locator('script').evaluateAll(tags => tags.map(tag => tag.getAttribute('src'))))
         .toEqual(expectedScripts);
       // One main diagram. Extra diagrams live inside optional explanations.

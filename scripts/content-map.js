@@ -1,0 +1,124 @@
+'use strict';
+
+// One set of links for the article archive, course search and related reading.
+// All hrefs are relative to the project root and use the public URL spelling.
+const fs = require('node:fs');
+const path = require('node:path');
+const { ROOT, SRC, parseFrontmatter } = require('./build-learning');
+
+const topics = {
+  ai: 'AI & MCP', android: 'Android', accessibility: 'Accessibility',
+  kotlin: 'Kotlin & Gradle', backend: 'Backend', testing: 'Testing',
+};
+
+const tools = 'llm/chapter-tools-reusable-teaching-routines-and-production-behavior';
+const semantics = 'compose/chapter-trace-identity-effects-and-accessible-output#lesson-3';
+const retry = 'sysdesign/retry-without-charging-twice';
+const kafka = 'system-design/chapter-follow-a-record-through-apache-kafka';
+
+// Preserve the puzzles named in Markdown. Other related lessons are optional
+// reading, not prerequisites. Resolve puzzle numbers from their stable slugs.
+const connections = {
+  'ai-agent-mcp-queue': ['backend-ops/cache', tools + '#lesson-1'],
+  'android-talkback-selection': [semantics],
+  'appfunctions-are-bound-services': ['android/inside-a-binder-call'],
+  'gradle-test-fixtures': ['kmp/dependencies-per-source-set'],
+};
+const details = new Map();
+function lesson(ref) {
+  const [course, slug] = ref.split('/');
+  const dir = path.join(ROOT, '_course', course);
+  let title, route;
+  if (slug.startsWith('chapter-')) {
+    const [name, fragment] = slug.split('#lesson-');
+    const chapters = JSON.parse(fs.readFileSync(path.join(dir, 'topics.json'), 'utf8'));
+    const chapter = chapters.find(c =>
+      'chapter-' + c.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === name);
+    title = chapter?.lessons[Number(fragment) - 1]?.title;
+    route = slug;
+  } else {
+    const file = fs.readdirSync(dir).find(f => f.replace(/^\d+-/, '') === slug + '.md');
+    if (file) {
+      title = fs.readFileSync(path.join(dir, file), 'utf8').match(/^title:\s*(.+)$/m)?.[1];
+      route = file.slice(0, -3);
+    }
+  }
+  if (!title) throw new Error('Unresolved lesson in article or lab links: ' + ref);
+  const href = 'course/' + course + '/' + route;
+  details.set(href, { title, course: JSON.parse(fs.readFileSync(path.join(dir, 'course.json'), 'utf8')).title });
+  return href;
+}
+
+const articles = fs.readdirSync(SRC).filter(f => f.endsWith('.md') && f !== 'README.md').map(file => {
+  const slug = file.slice(0, -3);
+  const { meta } = parseFrontmatter(fs.readFileSync(path.join(SRC, file), 'utf8'), file);
+  const tags = [...meta.tags];
+  if (slug === 'android-talkback-selection') tags.push('TalkBack');
+  if (slug === 'one-tap-two-trips') tags.push('retry', 'idempotency', 'SQLite');
+  const categories = {
+    ai: ['ai', 'ai tools', 'mcp'], android: ['android', 'mobile'], accessibility: ['accessibility'],
+    kotlin: ['kmp', 'kotlin', 'gradle'], backend: ['backend', 'caching', 'sqlite'], testing: ['testing', 'playwright'],
+  };
+  return {
+    type: 'article', href: 'learning/' + slug, title: meta.title, summary: meta.summary, date: meta.date, tags,
+    topics: Object.keys(categories).filter(k => tags.some(t => categories[k].includes(t.toLowerCase()))),
+    lessons: [...(meta.blocks || []), ...(connections[slug] || [])].map(lesson),
+  };
+}).sort((a, b) => b.date.localeCompare(a.date) || a.href.localeCompare(b.href));
+
+function experiment(id, date, title, summary, groups, tags, links) {
+  return { type: 'experiment', href: 'measured/' + id + '/', date, title, summary, topics: groups, tags, lessons: links.map(lesson) };
+}
+const experiments = [
+  experiment('005-compose-accessibility', '2026-12-21', 'Two identical buttons. One accessibility bug.',
+    'Can a code reviewer spot a missing button label from a screenshot? Compare 24 blind reviews with and without the Compose component tree.',
+    ['ai', 'android', 'accessibility', 'testing'], ['Android CLI', 'Compose', 'TalkBack', 'Codex', 'semantics'], [semantics]),
+  experiment('006-mcp-preview', '2026-12-21', 'My MCP tool made a fixed button look broken',
+    'A smaller response hid the accessible name of a Compose button. See which part of the tree the tool needed to return.',
+    ['ai', 'android', 'accessibility', 'testing'], ['MCP', 'Python', 'Compose', 'TalkBack', 'semantics'], [tools + '#lesson-1', semantics]),
+  experiment('007-rollback', '2026-12-21', 'The rollback test passed. Then we ran without a Java compiler.',
+    'A database migration passed three tests on a full JDK. See what happened when H2 tried to install the trigger in production-like conditions.',
+    ['ai', 'backend', 'testing'], ['Java', 'JVM', 'H2', 'SQL', 'Codex', 'migration'], ['backend-ops/migrate', 'jvm/classpath-modulepath']),
+  experiment('004-ai-written-tests', '2026-12-06', 'Your AI writes tests for the code, not for what the code should do',
+    'In seven of eight runs an agent wrote a test that accepted a real bug. Inspect the assertion and see what changed with a written specification.',
+    ['ai', 'testing', 'kotlin'], ['Kotlin', 'mutation testing', 'property-based testing'],
+    ['testing/where-the-right-answer-comes-from', 'testing/mutation-testing', 'testing/property-based-testing']),
+  experiment('001-caveman', '2026-12-06', 'Does the caveman skill beat “Be concise.”?',
+    'Compare the word count, billed tokens and correctness of 42 answers to the same seven coding tasks.',
+    ['ai'], ['Claude Code', 'skills', 'prompts', 'tokens'], [tools + '#lesson-2']),
+];
+
+function lab(route, title, summary, tags, links) {
+  return { type: 'lab', href: 'labs/' + route, title, summary, tags, lessons: links.map(lesson) };
+}
+const labs = [
+  lab('parking-design/', 'Reservation lab', 'Send two requests for the last parking space and inspect what the database saved.',
+    ['system design', 'race', 'SQL', 'concurrency'], ['system-design/conditional-write', 'system-design/retry-identity']),
+  lab('parking-design/cases.html', 'Three system design reviews', 'Work through a design prompt, then compare your decisions with the review.',
+    ['interview', 'scaling', 'tradeoffs'], ['system-design/design-review']),
+  lab('offline-sync/', 'Two offline edits', 'Change the same record on two phones, reconnect them and compare the results.',
+    ['offline', 'sync', 'conflicts'], ['sysdesign/the-database-is-the-truth']),
+  lab('missing-trip/', '14 km. One trip is missing.', 'The distance is correct but one drive is missing. Change the retry key and check the saved rows.',
+    ['SQLite', 'retry', 'idempotency', 'mileage'], [retry]),
+  lab('trip-receipts/', 'Why did the AI miss a duplicate?', 'A 7 km drive appears twice. Check six replies against the mileage log to find the mix-up.',
+    ['MCP', 'AI', 'Python', 'cache', 'SQLite', 'mileage'], [tools + '#lesson-1', retry]),
+  lab('tls-pinning/', 'Why would a valid certificate fail?', 'Predict which HTTPS connections succeed when a certificate changes.',
+    ['TLS', 'certificate pinning', 'OpenSSL', 'security'], ['security/tls-the-blocks-together']),
+  lab('backend-workbench/', 'Backend operations workbench', 'Change one condition in a service and compare the outcome with your prediction.',
+    ['backend', 'HTTP', 'retries', 'cache'], ['backend-ops/request']),
+  lab('jvm-workbench/', 'JVM fundamentals workbench', 'Trace a Java request that stops responding and check what the thread is waiting for.',
+    ['JVM', 'Java', 'JDBC', 'locks'], ['jvm/class-file']),
+  lab('kafka-replay/receipt.html', 'Did we add the charge twice?', 'Repeat a shipment event and compare three ways of handling it in PostgreSQL.',
+    ['Kafka', 'replay', 'SQL', 'idempotency'], [kafka + '#lesson-3']),
+  lab('kafka-replay/handoff.html', 'What does a replacement Kafka consumer read?', 'Stop a consumer before or after it saves its offset, then inspect the next delivery.',
+    ['Kafka', 'replay', 'handoff', 'offset'], [kafka + '#lesson-5']),
+  lab('kafka-replay/rebuild.html', 'Which price did we show at noon?', 'Rebuild a price list from Kafka and catch a wrong price that passes a row count.',
+    ['Kafka', 'replay', 'partitions', 'offset'], [kafka + '#lesson-4']),
+];
+
+function relatedTo(route) {
+  const key = route.replace(/^\//, '').replace(/\.html(?=#|$)/, '');
+  return [...articles, ...experiments].filter(item => item.lessons.some(href =>
+    key.endsWith('/') ? href.startsWith(key) : href === key || href.startsWith(key + '#')));
+}
+module.exports = { articles, experiments, labs, topics, relatedTo, lessonDetails: href => details.get(href) };

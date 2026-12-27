@@ -46,7 +46,9 @@ for (const [slug,zip,tag,description] of config){
  const [lead,...sections]=parseBody('## Introduction\n'+lines.join('\n'),ctx);
  const show=blocks=>renderBlocks(blocks,ctx).replaceAll('<div class="table-wrap">','<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0">');
  const number=slug.slice(0,3);
- const nav=render('site-header','menu',{base:'../../'});
+ const study=require('./content-map').experiments.find(item=>item.href===`measured/${slug}/`);
+ const related=study.lessons.map(route=>`<a href="../../${route}">${esc(require('./content-map').lessonDetails(route).title)}</a>`).join(' · ');
+ const nav=render('site-header','menu',{base:'../../',current:'articles'});
  const download=render('action','primary',{text:'Download the lab',href:zip}).replace('<a ','<a download ');
  const content=sections.map((s,i)=>`<section><h2>${esc(s.title)}</h2>${show(s.blocks)}${i===(number==='006'?0:2)?compare(dir,number==='006'):''}</section>`).join('\n');
  const html=`<!doctype html>
@@ -64,18 +66,19 @@ for (const [slug,zip,tag,description] of config){
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'none'; object-src 'none'">
 <link rel="canonical" href="https://pachulski.dev/measured/${slug}/">
-<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../style.css?v=nav-1">
 <link rel="stylesheet" href="../005-compose-accessibility/lab.css">
-<script defer src="../../snippets.js"></script><script defer src="../005-compose-accessibility/lab.js"></script>
+<script defer src="/menu.js"></script><script defer src="../../snippets.js"></script><script defer src="../005-compose-accessibility/lab.js"></script>
 </head><body class="portal-ui"><a class="skip-link" href="#main">Skip to content</a>
 ${nav}
 <main id="main"><article class="experiment"><div class="reading">
-<header class="paper-intro"><p class="eyebrow"><a href="../">Measured</a> / ${number} &nbsp;·&nbsp; ${tag}</p>
+<header class="paper-intro"><p class="eyebrow"><a href="../../learning/">Articles</a> / <a href="../">Measured</a> / ${number} &nbsp;·&nbsp; ${tag}</p>
 <h1>${title}</h1>
 <p class="byline">Mateusz Pachulski &nbsp;·&nbsp; 21 December 2026</p>
 ${show(lead.blocks)}</header>
 ${content}
 <section><h2>Code and recorded runs</h2>${download}<p class="note">Check the README before running. The archive includes the source, setup instructions and captured results.</p>
+<p>Related lessons · ${related}</p>
 <p><a href="../005-compose-accessibility/">Two identical buttons. One accessibility bug.</a> · <a href="../${config[number==='006'?1:0][0]}/">${number==='006'?'The Java rollback test':'What the MCP client missed'}</a></p></section>
 </div></article></main>
 <footer class="site-footer"><div class="wrap footer-inner"><a href="../">All experiments</a><a href="../../">Mateusz Pachulski</a></div></footer>

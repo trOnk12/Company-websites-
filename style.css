@@ -1240,3 +1240,144 @@ pre.code code, .report pre.code code { background: none; color: inherit; white-s
   .code-snippet pre.code { font-size: .85rem; padding: .8rem; }
   .snippet-toolbar { padding-inline: .65rem; }
 }
+
+/* The main destinations fit in one row on wide screens. On a phone the two
+   reading paths stay in view when the native disclosure is closed. */
+.portal-nav .home-menu-trigger { display: none; }
+.primary-links {
+  display: flex; align-items: center; gap: .35rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.primary-links li { margin: 0; }
+.primary-links a, .portal-nav .home-menu-trigger {
+  align-items: center; justify-content: center;
+  font: 700 1rem/1.3 var(--sans); min-height: var(--ui-target);
+  color: var(--ui-ink); padding: .5rem .85rem;
+  border-radius: var(--ui-radius-control); text-decoration: none;
+}
+.primary-links a { display: flex; }
+.primary-links a:hover, .portal-nav .home-menu-trigger:hover { background: var(--ui-tint); }
+.primary-links a[aria-current] {
+  color: var(--ui-primary-hover); background: var(--ui-tint);
+  text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px;
+}
+.primary-links .nav-contact a { color: white; background: var(--ui-primary); padding-inline: 1.15rem; }
+.primary-links .nav-contact a:hover { background: var(--ui-primary-hover); }
+.portal-nav .home-menu { max-height: calc(100dvh - 5.5rem); overflow-y: auto; }
+@media (max-width: 51.99rem) {
+  .home-header .header-inner:has(.portal-nav) { flex-wrap: wrap; }
+  .portal-nav { max-width: 100%; }
+  .primary-links { flex-wrap: wrap; }
+  @supports selector(:popover-open) {
+    .portal-nav .home-menu-trigger {
+      display: inline-flex; cursor: pointer; border: 1px solid var(--ui-border);
+      background-color: var(--ui-surface); padding-inline: .75rem;
+    }
+    .portal-nav .primary-links > li:not(.nav-courses, .nav-articles) { display: none; }
+    .portal-nav .home-menu { top: 3.75rem; }
+    .primary-links a { padding-inline: 1rem; color: var(--ui-primary); }
+  }
+}
+@media (max-width: 34rem) {
+  @supports selector(:popover-open) {
+    .home-header .header-inner:has(.portal-nav) { position: relative; gap: .25rem; padding-bottom: .28rem; }
+    .home-header:has(.portal-nav) .brand { display: flex; align-items: center; min-height: var(--ui-target); max-width: calc(100% - 6.5rem); }
+    .portal-nav, .primary-links { width: 100%; }
+    .portal-nav .home-menu-trigger { position: absolute; right: 1rem; top: .5rem; }
+    .primary-links { border-top: 1px solid var(--ui-border); padding-top: .25rem; }
+    .primary-links li { flex: 1 1 0; }
+    .primary-links a { padding-inline: .4rem; }
+  }
+}
+@supports not selector(:popover-open) {
+  .portal-nav .home-menu { display: none; }
+}
+.home-course-all {
+  display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-target);
+  color: white; border-top: 1px solid var(--ui-panel-border); font-weight: 700;
+}
+.home-course-all::after { content: "→"; }
+#services .home-hero-grid { align-items: start; }
+.service-choices { margin-block: 0 1.5rem; }
+.related-reading { margin-block: 1.5rem; padding: 1rem 1.25rem; background: var(--ui-tint); border-radius: var(--ui-radius-control); }
+.related-reading ul { margin: .25rem 0 0; padding: 0; list-style: none; }
+.related-reading li + li { margin-top: .45rem; }
+.related-reading a { color: var(--ui-primary-hover); font-weight: 650; }
+.related-reading .small { display: inline-block; margin-right: .4rem; }
+
+/* Article archive and the return path from an individual article. */
+.article-index { max-width: 62rem; padding-block: clamp(1.25rem, 3vw, 2.5rem) 2.5rem; }
+.article-index .lede { max-width: 42rem; margin-block: .65rem 1.15rem; }
+.article-index [hidden] { display: none; }
+#article-filters:not([hidden]) {
+  display: grid; align-items: end; gap: var(--ui-gap); grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#article-filters .search-field { grid-column: 1 / -1; max-width: none; min-width: 0; }
+#article-filters > label { display: grid; gap: .3rem; min-width: 0; font-weight: 700; }
+#article-filters input, #article-filters select {
+  min-width: 0; width: 100%; min-height: var(--ui-target); padding: .5rem;
+  color: var(--ui-ink); background: var(--ui-surface); font: 400 1rem/1.45 var(--sans);
+  border: 1px solid var(--ui-muted); border-radius: var(--ui-radius-control);
+}
+#article-filters .button { min-height: var(--ui-target); padding: .5rem .75rem; }
+#article-status:not(:empty) {
+  padding: .5rem 0 0; border: 0; margin: 0; font-size: .95rem; color: var(--ui-muted); background: none;
+}
+.article-index section { margin-block: 1.25rem; }
+.article-index section h2 { font-size: clamp(1.4rem, 2.5vw, 1.8rem); margin-bottom: .45rem; }
+.article-index .log-entry { padding-block: 1rem; gap: .4rem 1.5rem; }
+.article-index .log-body p { margin: 0 0 .4rem; line-height: 1.45; }
+.article-index .log-body h3 { line-height: 1.35; }
+.article-index .log-body h3 a { text-decoration-color: var(--ui-border); }
+.article-index .log-body h3 a:hover { color: var(--ui-primary); text-decoration-color: currentColor; }
+.article-index .log-body .small { color: var(--ui-primary); margin: 0; }
+.engineering-article.narrow { max-width: 48rem; padding-top: 1rem; }
+.engineering-article .lesson-context { align-items: center; margin-bottom: .65rem; }
+.engineering-article .lesson-context a, .article-lessons a { display: inline-flex; align-items: center; min-height: var(--ui-target); }
+.engineering-article .article-lessons { border-top: 1px solid var(--ui-border); padding-top: 1.25rem; }
+.article-lessons li { line-height: 1.4; }
+@media (max-width: 22rem) {
+  #article-filters select { padding-inline: .2rem; }
+}
+@media (min-width: 38rem) {
+  #article-filters:not([hidden]) { grid-template-columns: 1fr 1fr auto; }
+}
+@media (min-width: 48rem) {
+  .article-index .log-entry { grid-template-columns: 8rem 1fr; }
+}
+@media (min-width: 54rem) {
+  #article-filters:not([hidden]) { grid-template-columns: 1fr 11rem 10rem auto; }
+  #article-filters .search-field { grid-column: auto; }
+}
+/* Course catalogue and local search */
+.catalog-heading, .catalog-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+.catalog-heading { justify-content: space-between; }
+.catalog-opening > *, .catalog-search .search-field { min-width: 0; }
+.catalog-search, .catalog-group > p { max-width: 46rem; }
+.catalog-search li { padding-block: .35rem; overflow-wrap: anywhere; }
+.catalog-search li a { font-weight: 700; line-height: 1.35; }
+.catalog-search li .small { display: block; margin-top: -.25rem; }
+.catalog-search .course-extras > summary { color: var(--ui-primary); }
+.catalog-group, .catalog-labs, .catalog-group .course-card[id] { scroll-margin-block-start: 1.25rem; }
+.catalog-group > .actions { margin-top: .5rem; gap: .25rem 1.25rem; }
+.catalog-labs { margin-top: 2.75rem; border-top: 1px solid var(--ui-border); padding-top: 2rem; }
+.catalog-labs .lab-groups { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.catalog-labs ul { list-style: none; padding: 0; margin: .55rem 0 0; }
+.catalog-labs li { border-bottom: 1px solid var(--ui-border); }
+.catalog-labs a { display: flex; align-items: center; min-height: var(--ui-target); padding-block: .5rem; line-height: 1.35; }
+@media (max-width: 34rem) {
+  .catalog-heading h1 { font-size: clamp(1.6rem, 7.5vw, 2rem); }
+  .catalog-opening { gap: .65rem; }
+}
+
+/* With scripting disabled, expose the complete set of links inline. */
+.static-menu .portal-nav .home-menu-trigger { display: none; }
+.static-menu .portal-nav .primary-links > li { display: list-item; flex: auto; }
+@media (scripting: none) {
+  .me.course-top > section { display: none; }
+  .portal-nav .home-menu-trigger { display: none; }
+  .portal-nav .primary-links > li:nth-child(n) { display: list-item; flex: auto; }
+}
+
+.rides .lesson-context, .trip-lab .lesson-context { margin-bottom: 1rem; align-items: center; }
+.rides .lesson-context a, .trip-lab .lesson-context a { display: inline-flex; align-items: center; min-height: var(--ui-target); }

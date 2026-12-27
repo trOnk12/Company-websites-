@@ -24,24 +24,23 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
+  <script src="/menu.js" defer></script>
 </head>
-<body>
+<body class="portal-ui">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
     <div class="wrap header-inner">
       <a class="brand" href="../../">Mateusz Pachulski</a>
-      <nav aria-label="Sections">
-        <ul class="nav-links">
-          <li><a href="../../#work">Work</a></li>
-          <li><a href="../../#ai">AI</a></li>
-          <li><a href="../../course/" aria-current="page">Courses</a></li>
-          <li><a href="../../learning/">Learning</a></li>
-          <li><a href="../../#contact">Contact</a></li>
-        </ul>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
       </nav>
     </div>
   </header>
@@ -53,7 +52,7 @@
         <h1 id="course-heading">Android from the foundation</h1>
         <p class="lede">Lifecycle, process death, ANRs, frozen screens: most of Android's hard parts come from a handful of ideas. This course builds them from the ground up, one small puzzle at a time, with pictures that move, until the rules stop being rules and start making sense.</p>
 
-        <p class="actions"><a class="button primary" href="00-a-running-app-is-a-process" data-resume="android">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a></p>
+        <p class="actions"><a class="button primary" href="00-a-running-app-is-a-process" data-resume="android">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a> <a class="text-action" href="../me">My progress</a></p>
       </div>
     </section>
     <section class="section curriculum" aria-labelledby="modules-heading">
@@ -85,11 +84,17 @@
         <ol><li><a href="chapter-screens-windows-and-ownership">Screens, windows and ownership</a> <span class="small" data-chapter-status="chapter-screens-windows-and-ownership"></span></li><li><a href="chapter-work-without-a-screen">Work without a screen</a> <span class="small" data-chapter-status="chapter-work-without-a-screen"></span></li><li><a href="chapter-threads-coroutines-and-flow">Threads, coroutines and Flow</a> <span class="small" data-chapter-status="chapter-threads-coroutines-and-flow"></span></li><li><a href="chapter-pixels-collection-and-retained-objects">Pixels, collection and retained objects</a> <span class="small" data-chapter-status="chapter-pixels-collection-and-retained-objects"></span></li><li><a href="chapter-libraries-under-the-hood">Libraries under the hood</a> <span class="small" data-chapter-status="chapter-libraries-under-the-hood"></span></li><li><a href="chapter-inside-aosp-follow-a-platform-service">Inside AOSP: follow a platform service</a> <span class="small" data-chapter-status="chapter-inside-aosp-follow-a-platform-service"></span></li><li><a href="chapter-read-linux-resource-evidence">Read Linux resource evidence</a> <span class="small" data-chapter-status="chapter-read-linux-resource-evidence"></span></li></ol>
         <h3>Final project</h3>
         <p><a href="final-project">Recover a half-written trail note</a> · A walker opens trail 41, types a draft and rotates the phone. Later, Android reclaims the stopped app process. Design the restoration path and explain why rotating the device exercises only half of it. <span class="small" data-project-status></span></p>
+        <nav aria-label="Related courses"><h3>Related courses</h3><ul>
+          <li><a href="../jvm/">JVM internals for Kotlin and Android developers</a></li>
+          <li><a href="../sysdesign/">Mobile system design, from a packet to an app</a></li>
+          <li><a href="../ble/">Bluetooth Low Energy, from the radio up</a></li>
+        </ul></nav>
 
+      <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/appfunctions-are-bound-services">An AppFunction is a bound service that an assistant finds through a search index</a></li><li><span class="small">Article</span><a href="../../learning/objects-dont-run-threads-do">Objects don't run on threads. Whoever calls them does.</a></li></ul></aside>
         <details class="course-extras"><summary>How the course works</summary>
           <p>Each puzzle starts with a problem Android had to solve, then gives you one building block, a picture to remember it by, and a diagram that plays itself (or step through it yourself). It ends with three questions: answer them all correctly to unlock the next puzzle, so no gap carries forward. Code names with a dotted underline open the real Android or Linux source: hover or tap them.</p>
           <p>Every puzzle is open from this outline. The check at the end of a puzzle unlocks its next button and saves your progress in this browser.</p>
-          <p><a href="../how-its-made">How lessons are written and checked</a> · <a href="../me">Your learning</a></p>
+          <p><a href="../how-its-made">How lessons are written and checked</a></p>
         </details>
       </div>
     </section>
@@ -119,7 +124,7 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page. Your progress is saved only in this browser.</p>
-      <p class="small"><a href="../">All courses</a> · <a href="../../learning/">Learning log</a> · <a href="../../">pachulski.dev</a></p>
+      <p class="small"><a href="../">All courses</a> · <a href="../me">My progress</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>
     </div>
   </footer>
 </body>
