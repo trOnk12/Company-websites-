@@ -190,3 +190,41 @@ test('the phones themselves are playable at 320px and undo restores the exact pr
   await expect(sg(page, 'message')).toHaveAttribute('data-variant','success');
   await expect(sg(page, 'share')).toBeInViewport({ratio:0.99});
 });
+
+test('the explanation follows each decision, undo and restart', async ({page}) => {
+  await page.goto(lab);
+  const story = sg(page, 'story');
+  await expect(story).toContainText('last parking spot');
+  await play(page, 'B');
+  await expect(story).toContainText('Ben saw a free spot');
+  await play(page, 'A');
+  await expect(story).toContainText('spot is still empty');
+  await play(page, 'A');
+  await expect(story).toContainText('Ada got the spot. Ben still sees');
+  await sg(page, 'undo').click();
+  await expect(story).toContainText('spot is still empty');
+  await play(page, 'BA');
+  await expect(story).toContainText('one name on it, Ben');
+  await expect(sg(page, 'message')).toContainText('couldn’t add Ada');
+  await sg(page, 'restart').click();
+  await expect(story).toContainText('last parking spot');
+  await play(page, 'AA');
+  await expect(story).toContainText('Ben hasn’t checked yet');
+  await play(page, 'B');
+  await expect(story).toContainText('Ben checked after the booking');
+});
+
+test('switching phones keeps the next tap in the same place', async ({page}) => {
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({width, height:800});
+    await page.goto(lab);
+    await page.evaluate(() => document.fonts.ready);
+    const phone = sg(page, 'handset-a');
+    const before = await phone.boundingBox();
+    for (const id of ['a','b','b']) {
+      await sg(page, 'handset-' + id).click();
+      const after = await phone.boundingBox();
+      expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+    }
+  }
+});

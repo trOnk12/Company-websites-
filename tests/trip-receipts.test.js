@@ -23,6 +23,7 @@ test('reversing the requests changes the false status, separate keys restore bot
   for (const route of [article, lab]) {
     const shop = route === article;
     await page.goto(route);
+    await page.locator('.lookup-more > details > summary').click();
     const panel = page.locator('.cache-demo [data-run]:visible');
     const buttons = page.locator('.cache-demo .switches button');
     for (const [action,mode,order,trip] of [
@@ -107,6 +108,7 @@ for (const [kind, route] of [['orders', article], ['trips', lab]]) {
     await page.setViewportSize({width:320, height:680});
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
+    await page.locator('.lookup-more > details > summary').click();
     const demo = page.locator('.cache-demo');
     const buttons = demo.locator('.switches button');
     const panel = demo.locator('[data-run]:visible');
@@ -154,3 +156,42 @@ for (const [kind, route] of [['orders', article], ['trips', lab]]) {
     }
   });
 }
+
+test('one choice changes the second answer before any SQL controls appear', async ({page}) => {
+  await page.setViewportSize({width:320, height:568});
+  for (const [route, unit, first, wrong, fixed] of [
+    [article, 'order', 'Jacket · Shipped', 'Shoes · Shipped', 'Shoes · Packing'],
+    [lab, 'trip', 'Tuesday · 1 entry', 'Monday · 1 entry', 'Monday · 2 entries']
+  ]) {
+    await page.goto(route + '#try');
+    await page.evaluate(() => document.fonts.ready);
+    const proof = page.locator('.lookup-proof');
+    const toggle = proof.getByRole('button');
+    const result = proof.locator('[data-saving]:visible strong');
+    await expect(page.locator('.cache-demo')).toBeHidden();
+    await expect(result).toContainText([first, wrong + ' Wrong']);
+    await expect(toggle).toHaveText('Save one answer per ' + unit);
+    await expect(toggle).toBeInViewport({ratio: 1});
+    await toggle.press('Enter');
+    await expect(result).toContainText([first, fixed + ' Correct']);
+    await expect(toggle).toHaveText('Save one answer per account');
+    await toggle.press('Space');
+    await expect(result).toContainText([first, wrong + ' Wrong']);
+    await expect(toggle).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test.describe('reading without a script', () => {
+  test.use({javaScriptEnabled:false});
+  test('both versions remain readable without controls', async ({page}) => {
+    for (const route of [article, lab]) {
+      await page.goto(route);
+      const proof = page.locator('.lookup-proof');
+      await expect(proof.locator('[data-saving]:visible')).toHaveCount(2);
+      await expect(proof.locator('strong span')).toHaveText(['Wrong', 'Correct']);
+      await expect(proof.locator('button')).toBeHidden();
+      await expect(page.locator('.trace-story .walk li')).toHaveCount(3);
+    }
+  });
+});

@@ -10,7 +10,9 @@ summary: You ask about your jacket, then your shoes. The shop’s chatbot says b
 
 ## The gap
 
-The two taps share one Python dictionary. It starts empty **before** the loop. Each pass through the loop represents one tap. Here’s the order example stripped down to the decision that matters.
+The saved answers live in a **cache**, a temporary store. The label used to find an answer is the **key**. Here the key is just the customer number.
+
+In this shorter version of the Python experiment, `cache = {}` creates an empty dictionary. The loop runs twice, once for each tap. The dictionary survives between taps because the program creates it outside the loop.
 
 ```python
 customer = 7
@@ -54,7 +56,7 @@ return {
 
 That produces `{"id": "42", "value": "Shipped"}`. The chat receives the very same message it would get if the shoes had really shipped. A check comparing the question with **this final message** would pass. The program itself put 42 there.
 
-### Catch the lie or get the right answer?
+### What can the ID check actually tell us?
 
 Try the ID check first. Put it immediately after reading the saved record, while both IDs still exist.
 

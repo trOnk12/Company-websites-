@@ -1,6 +1,19 @@
 // Display the recorded SQLite calls. The browser never queries a shop or a model.
 (() => {
   'use strict';
+  for (const proof of document.querySelectorAll('.lookup-proof')) {
+    const shared = proof.querySelector('[data-saving="shared"]');
+    const separate = proof.querySelector('[data-saving="separate"]');
+    const toggle = proof.querySelector('button');
+    const fix = toggle.textContent;
+    separate.hidden = true;
+    toggle.parentElement.hidden = false;
+    toggle.addEventListener('click', () => {
+      shared.hidden = !shared.hidden;
+      separate.hidden = !shared.hidden;
+      toggle.textContent = shared.hidden ? 'Save one answer per account' : fix;
+    });
+  }
   for (const root of document.querySelectorAll('[data-cache-replay]')) {
     const controls = root.querySelector('.switches');
     const [order, key, repeat, guard] = controls.querySelectorAll('button');

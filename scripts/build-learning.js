@@ -164,7 +164,7 @@ const FAVICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' view
 function page({ alternates = {}, archive = false, title, description, canonical, body, imageWidth = 1200, imageHeight = 630, image = `${SITE}/og-image.png`, imageAlt = 'Mateusz Pachulski – Senior Android &amp; KMP Engineer', base = '../', current = 'learning', feed = true, footer, script, styles = [], styleVersion, portalHeader, lang = 'en', analyticsImage = true }) {
   const snippets = body.includes('data-code-snippet');
   const scripts = [...(script ? [].concat(script) : []), ...(snippets ? [base + 'snippets.js'] : [])];
-  if (body.includes('data-cache-replay=')) scripts.push(base + 'labs/trip-receipts/cache.js?v=6');
+  if (body.includes('data-cache-replay=')) scripts.push(base + 'labs/trip-receipts/cache.js?v=7');
   if (lang === 'en') scripts.push('/menu.js');
   const header = portalHeader || require('./design-system').render('site-header', 'menu', { base, current });
   return `<!DOCTYPE html>
@@ -257,7 +257,7 @@ ${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
     canonical: `${SITE}/learning/${card.slug}`,
     image: `${SITE}/learning/og/${card.slug}.png`,
     imageAlt: esc(meta.title),
-    styles: orders ? ['../labs/trip-receipts/story.css?v=4','../labs/trip-receipts/lookup.css?v=6'] : [],
+    styles: orders ? ['../labs/trip-receipts/story.css?v=4','../labs/trip-receipts/lookup.css?v=7'] : [],
     body: `    <article class="card wrap engineering-article ${orders ? 'example-note' : 'narrow'}">
       <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>${orders ? '\n      ' + require('./shop-example')(meta) : ''}
       <p class="eyebrow"><time datetime="${meta.date}">${meta.date}</time> · <span class="status status-${meta.status}">${meta.status}</span> · ${meta.tags.map(esc).join(', ')}</p>

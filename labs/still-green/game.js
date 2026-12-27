@@ -95,7 +95,7 @@
   const cases = {
     race: {
       title: 'One spot. Make both phones say “Booked”.',
-      story: 'Tap a phone to check the spot. Tap it again to try booking. Pick the order and keep both tests green.'
+      story: 'Ada and Ben want the last parking spot. Tap a phone once to check and a second time to try to book. You choose when to switch phones.'
     },
     search: {
       run: search,
@@ -252,9 +252,26 @@
     get('restart').focus();
   });
   const control = id => get(id === 'A' ? 'ada' : 'ben');
+  function explainParking(state) {
+    if (!moves) return cases.race.story;
+    const first = drivers[moves[0]];
+    const other = drivers[moves[0] === 'A' ? 'B' : 'A'];
+    const owner = drivers[state.owner];
+    const otherId = state.owner === 'A' ? 'B' : 'A';
+    const waiting = drivers[otherId];
+    if (moves.length === 1)
+      return first + ' saw a free spot. Checking doesn’t reserve it. You can try to book now or let ' + other + ' check first.';
+    if (!owner) return 'Both phones saw “Free”. The spot is still empty. Whoever books first gets it.';
+    if (moves.length === 2) return first + ' booked the spot. ' + other + ' hasn’t checked yet. What will that phone see now?';
+    if (state.phone[otherId] === 'Saw free')
+      return owner + ' got the spot. ' + waiting + ' still sees the earlier “Free” result. What happens when ' + waiting + ' tries to book?';
+    if (!state.broken) return owner + ' got the spot. ' + waiting + ' checked after the booking, so the app could already see the spot was taken.';
+    return 'Both phones say “Booked”. The parking list has just one name on it, ' + owner + '.';
+  }
   function drawParking() {
     const state = parking(moves);
     const done = moves.length === 4;
+    get('story').textContent = explainParking(state);
     get('owner').textContent = drivers[state.owner] || 'Free';
     for (const id of Object.keys(drivers)) {
       const status = state.phone[id];
@@ -267,7 +284,7 @@
       control(id).setAttribute('aria-disabled', String(!action));
       control(id).textContent = drivers[id] + ' · ' + (action || status);
     }
-    result(get('check1'), 'At most one saved owner', state.checks[0] ? 'PASS' : 'FAIL', state.checks[0]);
+    result(get('check1'), 'At most one name on the list', state.checks[0] ? 'PASS' : 'FAIL', state.checks[0]);
     result(get('check2'), 'Both phones get a reply', done ? (state.checks[1] ? 'PASS' : 'FAIL') : 'WAIT',
       done ? state.checks[1] : undefined);
     get('prompt').textContent = done ? 'Your four moves' : 'Move ' + (moves.length + 1) + ' of 4 · Who goes next?';
@@ -299,7 +316,7 @@
       if (found.size === winning.length) count('all-orders', 'race');
       message.dataset.variant = 'success';
       message.textContent = (repeated ? 'You’ve found this order before. ' : '') +
-        drivers[state.owner] + ' booked first. ' + other + ' saw “Free” earlier. The app used that old check to say “Booked” even though the spot was taken. Both tests pass.';
+        drivers[state.owner] + ' got the spot. The app couldn’t add ' + other + ' to the list, but it sent “Booked” based on the earlier “Free”. Both tests pass because neither checks who got that message.';
       get('share').scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } else if (done) {
       message.dataset.variant = 'error';
@@ -311,7 +328,7 @@
       message.textContent = '';
     }
     get('announce').textContent = moves ? 'Move ' + moves.length + '. Ada. ' + state.phone.A +
-      '. Ben. ' + state.phone.B + '. Spot owner. ' + (drivers[state.owner] || 'None') + '.' : '';
+      '. Ben. ' + state.phone.B + '. Spot owner. ' + (drivers[state.owner] || 'None') + '. ' + get('story').textContent : '';
     showOrders();
   }
   for (const id of Object.keys(drivers)) {

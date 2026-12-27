@@ -10,6 +10,7 @@ const trips=Object.keys(days).map(id=>{
 });
 const opening=meta=>{
   const {render}=require('./design-system');
+  const replay=require('./lookup-replay');
   const shortcut=render('action','text',{text:'Try six examples ↓',href:'#practice'});
   const {esc}=require('./build-learning');
   const [mon,tue]=trips;
@@ -35,17 +36,20 @@ const opening=meta=>{
       <div class="trip-shortcut">${shortcut}</div>
     </header>
     <section class="trace-story" aria-labelledby="origin">
-      <h2 id="origin">How Tuesday’s count can land on Monday</h2>
-      <p>Monday’s drive has two saved rows with the same trip ID, <code>cedar</code>. Tuesday’s drive has one row with ID <code>ash</code>. Each row adds 7 km to the report. The assistant can’t see the report. It gets a trip ID from the selected drive and asks the app to count its rows.</p>
-      <p>Why would Monday’s question get Tuesday’s count? This Python example starts with an empty store of recent answers, called a cache. Saving a count avoids doing the same work if you ask twice. The bug is deciding what counts as “the same”.</p>
+      <h2 id="origin">How could the app mix up two days?</h2>
+      <p>Tuesday’s trip appears once. The app keeps that count so it can answer faster if you ask again. But it only checks “Is this the same driver?” You’re the same driver on both days, so Monday’s question gets Tuesday’s answer.</p>
+      <p>The report counts the actual rows. The assistant sees only the answer the app gives it. That’s how you can see two entries while the assistant reports one.</p>
+      <h3 id="try">Try saving one answer per trip</h3>
+      <p>Tuesday has one entry. Monday has two. Check Tuesday, then Monday. Change how the app saves the first count.</p>
+      ${replay.preview('trips')}
+      <h3>Follow the two trip numbers</h3>
+      <p>In this example, the signed-in driver has number <b>7</b>. Selecting a drive gives the app its unique trip ID. Tuesday’s is <code>ash</code> and Monday’s is <code>cedar</code>.</p>
       <ol class="walk">
-        <li><b>Check Tuesday first.</b> The app looks under your driver number, 7. Nothing is saved yet, so it counts rows matching driver 7 and trip <code>ash</code>. One row matches. It saves the result under the driver number alone.<span class="trace-value">7 → ash · 1 entry</span></li>
-        <li><b>Check Monday.</b> The request changes to <code>(7, cedar)</code>. The label used to find the copy, called a key, is still <code>7</code>. A saved answer exists under 7. The code only counts rows if the key is missing. It never counts Monday’s two rows.<span class="trace-value">7 → ash · 1 entry</span></li>
-        <li><b>The app builds a reply.</b> It takes <code>cedar</code> from your question and 1 from the saved result. That removes the only sign that the count came from Tuesday. The assistant gets <b>“Monday · 1 entry”</b>.<span class="trace-value">cedar from the tap + 1 from ash</span></li>
+        <li><b>Tuesday.</b> The app has no answer saved for driver 7. It counts one row for trip <code>ash</code> and saves that result under 7.<span class="trace-value">Saved for driver 7 → ash · 1 entry</span></li>
+        <li><b>Monday.</b> The app asks for <code>cedar</code>. It finds a saved count for 7, so the code that counts Monday’s rows never runs.<span class="trace-value">Asked for cedar → found ash · 1 entry</span></li>
+        <li><b>The reply.</b> The app pairs Monday’s ID with Tuesday’s count. The assistant sees <b>“Monday · 1 entry”</b>.<span class="trace-value">Sent to the assistant → cedar · 1 entry</span></li>
       </ol>
-      <h3 id="try">What if only the first trip changes?</h3>
-      <p>Each replay starts with an empty cache. Try <b>Check Monday twice</b>. The second lookup still uses a saved answer. Which trip supplied it this time? Then ask about both trips and try <b>Use both IDs</b> to give each trip its own key.</p>
-      ${require('./lookup-replay')('trips')}
+      ${replay.more('trips')}
       <h3>Who can still catch the mistake?</h3>
       <p>The app can, just before it prepares the answer for the assistant. It still has both IDs. It asked for Monday (<code>cedar</code>) and got Tuesday (<code>ash</code>). It can stop there and tell the assistant “I couldn’t verify Monday’s count.” Once the app replaces Tuesday’s ID with Monday’s, the assistant can no longer see the mismatch.</p>
       <p>A fresh count of Monday’s records found <b>two entries</b>. One drive was listed twice.</p>

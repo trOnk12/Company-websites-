@@ -71,3 +71,44 @@ module.exports = function replay(kind) {
     <p class="without-controls">With separate keys, each request looks up its own record. Reverse the questions with a shared key and the second answer still comes from the first record.</p>
   </div>`;
 };
+
+// Give the first comparison a single variable. No script is needed to read both outcomes.
+module.exports.preview = function preview(kind) {
+  const {render} = require('./design-system');
+  const orders = kind === 'orders';
+  const unit = orders ? 'order' : 'trip';
+  const first = orders ? 'Jacket' : 'Tuesday';
+  const second = orders ? 'Shoes' : 'Monday';
+  const value = v => orders ? v : v + (v === 1 ? ' entry' : ' entries');
+  const panels = ['shared','separate'].map(mode => {
+    const [a,b] = recording[kind]['forward_' + mode];
+    const split = mode === 'separate';
+    if (a.asked !== (orders ? '41' : 'ash') || b.asked !== (orders ? '42' : 'cedar') ||
+        a.reads !== 1 || b.reads !== Number(split) || b.result.id !== (split ? b.asked : a.asked))
+      throw Error('Review the first example for ' + kind);
+    const saved = split ? (orders ? 'the jacket' : 'Tuesday’s trip') : 'your account';
+    const reason = orders
+      ? split ? 'Nothing is saved for the shoes yet, so the shop checks their order.'
+              : 'Your account already has an answer. The shop skips the shoes and repeats the jacket’s status.'
+      : split ? 'Nothing is saved for Monday yet, so the app counts Monday’s entries.'
+              : 'Your account already has an answer. The app skips Monday and repeats Tuesday’s count.';
+    return `<div data-saving="${mode}">
+      <b>One answer per ${split ? unit : 'account'}</b>
+      <p><strong>1. ${first} · ${value(a.sent.value)}</strong>Checked and saved for ${saved}.</p>
+      <p><strong>2. ${second} · ${value(b.sent.value)} <span>${split ? 'Correct' : 'Wrong'}</span></strong>${reason}</p>
+    </div>`;
+  });
+  return `<div class="lookup-proof">
+    <div role="status" aria-atomic="true">${panels.join('')}</div>
+    <div hidden>${render('action','primary',{text:'Save one answer per ' + unit})}</div>
+  </div>`;
+};
+
+module.exports.more = function more(kind) {
+  const {render} = require('./design-system');
+  const unit = kind === 'orders' ? 'order' : 'trip';
+  return `<div class="lookup-more">${render('disclosure','plain',{
+    labelHtml:'Reverse the questions and inspect the SQL',
+    bodyHtml:`<p>This separate experiment starts with no saved answers each time. The key is the label the app uses to find a saved answer. Try adding the ${unit} ID to that label, or ask about the same ${unit} twice. The SQL trace shows exactly when the app reads the database.</p>` + module.exports(kind)
+  })}</div>`;
+};

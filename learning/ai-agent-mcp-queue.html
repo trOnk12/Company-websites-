@@ -27,9 +27,9 @@
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=nav-1">
   <link rel="stylesheet" href="../labs/trip-receipts/story.css?v=4">
-  <link rel="stylesheet" href="../labs/trip-receipts/lookup.css?v=6">
+  <link rel="stylesheet" href="../labs/trip-receipts/lookup.css?v=7">
   <script src="../snippets.js" defer></script>
-  <script src="../labs/trip-receipts/cache.js?v=6" defer></script>
+  <script src="../labs/trip-receipts/cache.js?v=7" defer></script>
   <script src="/menu.js" defer></script>
 </head>
 <body class="portal-ui">
@@ -53,34 +53,50 @@
       <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>
       <header class="trip-story">
     <div class="trip-intro">
-      <p class="trip-kind">A Python experiment · Fictional shop</p>
       <h1>Why did the bot say my shoes had shipped?</h1>
-      <p>Ask about the shoes first and the answer is right. Ask the same question after checking your jacket and the answer changes. Neither order’s status has changed.</p>
+      <p>You placed two orders. The jacket was on its way. The shoes were still being packed.</p>
+      <p>You asked about the jacket first. The shop saved “Shipped” under <b>your account</b>. When you asked about the shoes, it found that answer and used it again without checking the shoes.</p>
     </div>
-    <figure class="mileage">
-      <figcaption>What the shop has on file</figcaption>
-      <div class="paper">
-        <div><span>41 · Jacket</span><strong>Shipped</strong></div>
-        <div><span>42 · Shoes</span><strong>Packing</strong></div>
-      </div>
-      <p class="ask"><b>1. Jacket</b> “Has it shipped?”<br>“Yes, your jacket has shipped.”</p>
-      <p class="says"><b>2. Shoes</b> “Have they shipped?”<br>“Yes, your shoes have shipped.”</p>
+    <figure class="mileage order-story">
+      <figcaption>Two questions to the shop’s bot</figcaption>
+      <table class="paper">
+        <thead><tr><th scope="col">You ask about</th><th scope="col">Actual status</th><th scope="col">Bot says</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Jacket</th><td><strong>Shipped</strong></td><td>Shipped</td></tr>
+          <tr><th scope="row">2. Shoes</th><td><strong>Packing</strong></td><td class="mixup">Shipped</td></tr>
+        </tbody>
+      </table>
+      <p class="says">“Yes, your shoes have shipped.”</p>
+      <p class="order-source">“Shoes” came from your question. “Shipped” came from the jacket.</p>
     </figure>
   </header>
   <section class="trace-story" aria-labelledby="origin">
-    <h2 id="origin">What the first question leaves behind</h2>
-    <p>Imagine tapping “Ask about this order” next to each purchase. The shop knows you’re customer <b>7</b> because you signed in. The button supplies <b>41</b> or <b>42</b> from the row you tapped. The tracking code gets <em>both</em> numbers each time. In this example, the chat gets its shipping information from that code alone.</p>
-    <p>Suppose you tap the jacket twice a second apart. To avoid looking up the same order twice, the code keeps a copy of the first answer. This short-lived store is a <b>cache</b>. The label it uses to find a copy is the <b>key</b>.</p>
-    <p>Here’s the mistake. The code asks “Have I answered customer 7?” A yes tells it nothing about <em>which purchase</em> you tapped.</p>
+    <h2 id="origin">Why did the shop skip the second check?</h2>
+    <p>If you ask twice about your jacket, the shop can answer faster the second time by keeping a copy of the first answer. The problem is how it decides you’ve asked the same question twice.</p>
+    <p>It checks <b>“Have I answered this customer?”</b> It needs to check <b>“Have I answered this customer about this order?”</b></p>
+    <h3 id="try">Try the same two questions again</h3>
+    <p>The jacket has shipped. The shoes are still being packed. Change how the shop saves the first answer and watch what it says about the shoes.</p>
+    <div class="lookup-proof">
+    <div role="status" aria-atomic="true"><div data-saving="shared">
+      <b>One answer per account</b>
+      <p><strong>1. Jacket · Shipped</strong>Checked and saved for your account.</p>
+      <p><strong>2. Shoes · Shipped <span>Wrong</span></strong>Your account already has an answer. The shop skips the shoes and repeats the jacket’s status.</p>
+    </div><div data-saving="separate">
+      <b>One answer per order</b>
+      <p><strong>1. Jacket · Shipped</strong>Checked and saved for the jacket.</p>
+      <p><strong>2. Shoes · Packing <span>Correct</span></strong>Nothing is saved for the shoes yet, so the shop checks their order.</p>
+    </div></div>
+    <div hidden><button type="button" class="button primary" data-ui="action" data-variant="primary">Save one answer per order</button></div>
+  </div>
+    <h3>Where the order number gets lost</h3>
+    <p>In this fictional shop, signing in tells the app you’re customer <b>7</b>. Tapping “Ask about this order” supplies the number of the purchase you tapped. The jacket is order <b>41</b> and the shoes are order <b>42</b>.</p>
     <ol class="walk">
-      <li><b>Jacket. Nothing saved yet.</b> The code looks for key <code>7</code>. It’s missing, so the database has to answer. Only the jacket row matches customer 7 <em>and</em> order 41. The code saves the whole row under 7.<span class="trace-value">7 → 41 · Shipped</span></li>
-      <li><b>Shoes. Same customer, different order.</b> The request is now <code>(7, 42)</code>. The key is still just <code>7</code>. There’s a copy under 7, so the code uses it immediately. It never asks the database for 42.<span class="trace-value">7 → 41 · Shipped</span></li>
-      <li><b>The reply hides the mix-up.</b> To tell the chat which question it answered, the code repeats the number you asked for. It assumes the lookup was right and takes only the status from the saved row.<span class="trace-value">42 from the tap + Shipped from 41<br>→ 42 · Shipped</span></li>
+      <li><b>You tap the jacket.</b> The app receives customer 7 and order 41. It has no answer saved for 7, so it reads order 41 from the database. It saves the result under the customer number alone.<span class="trace-value">Saved for customer 7 → 41 · Shipped</span></li>
+      <li><b>You tap the shoes.</b> The app receives customer 7 and order 42. It finds an answer under 7. The code only reads the database when it finds nothing, so it uses the copy it already has.<span class="trace-value">Asked for 42 → found 41 · Shipped</span></li>
+      <li><b>The app prepares the bot’s reply.</b> It copies the order number from the question and the status from the saved answer. The bot never sees the jacket’s number.<span class="trace-value">Sent to the bot → 42 · Shipped</span></li>
     </ol>
-    <p>Only the last step turns a visibly wrong record into a convincing answer about the shoes. The dialogue above illustrates that answer. The experiment measures what reaches the chat, without running a language model.</p>
-    <h3 id="try">What if only the first tap changes?</h3>
-    <p>Each run starts with an empty cache. Before reversing anything, try <b>Ask about shoes twice</b>. Only the first tap changes. Will the second tap read the database? The SQL trace shows each database query that ran.</p>
-    <div class="cache-demo" data-cache-replay="orders">
+    <p><b>Why does the first question matter?</b> It fills the only space for customer 7. Start over and ask about the shoes first. Now the shop saves “Packing” and repeats it for the jacket, even though the jacket has shipped.</p>
+    <div class="lookup-more"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Reverse the questions and inspect the SQL</summary><p>This separate experiment starts with no saved answers each time. The key is the label the app uses to find a saved answer. Try adding the order ID to that label, or ask about the same order twice. The SQL trace shows exactly when the app reads the database.</p><div class="cache-demo" data-cache-replay="orders">
     <div class="switches" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Reverse questions</button><button type="button" class="button" data-ui="action" data-variant="secondary">Use both IDs</button><button type="button" class="button" data-ui="action" data-variant="secondary">Ask about shoes twice</button><button type="button" class="button" data-ui="action" data-variant="secondary">Check returned ID</button></div>
     <div class="trace-announce" role="status" aria-atomic="true"></div>
     <div data-run="forward_shared" data-valid="false">
@@ -260,15 +276,16 @@
       <b>No SQL</b> · The key already exists.<span>Result · 41 · Shipped</span></div><p>Before building the reply, compare requested ID <b>41</b> with returned ID <b>41</b>.</p></details>
      </div>
     <p class="without-controls">With separate keys, each request looks up its own record. Reverse the questions with a shared key and the second answer still comes from the first record.</p>
-  </div>
-    <p>Now try two different orders again. <b>Check returned ID</b> can catch the mismatch. <b>Use both IDs</b> changes which record the program finds in the first place. Watch what happens to the number of reads.</p>
-    <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#the-gap">Follow the exact branch in Python ↓</a></div>
+  </div></details></div>
+    <p class="small">The chat is illustrative. The replay uses recorded results from Python and a SQLite database. The experiment ends at the message a bot would receive.</p>
+    <div class="trip-shortcut"><a class="text-action" data-ui="action" data-variant="text" href="#the-gap">See the decision in Python ↓</a></div>
   </section>
       <p class="eyebrow"><time datetime="2026-12-21">2026-12-21</time> · <span class="status status-budding">budding</span> · AI tools, Python, caching, MCP</p>
 
       <section aria-labelledby="the-gap">
         <h2 id="the-gap">The line that never ran for the shoes</h2>
-<p>The two taps share one Python dictionary. It starts empty <b>before</b> the loop. Each pass through the loop represents one tap. Here’s the order example stripped down to the decision that matters.</p>
+<p>The saved answers live in a <b>cache</b>, a temporary store. The label used to find an answer is the <b>key</b>. Here the key is just the customer number.</p>
+<p>In this shorter version of the Python experiment, <code>cache = {}</code> creates an empty dictionary. The loop runs twice, once for each tap. The dictionary survives between taps because the program creates it outside the loop.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
 <pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python">customer = <span class="hljs-number">7</span>
@@ -303,7 +320,7 @@ cache = {}
 }</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <p>That produces <code>{&quot;id&quot;: &quot;42&quot;, &quot;value&quot;: &quot;Shipped&quot;}</code>. The chat receives the very same message it would get if the shoes had really shipped. A check comparing the question with <b>this final message</b> would pass. The program itself put 42 there.</p>
-<h3>Catch the lie or get the right answer?</h3>
+<h3>What can the ID check actually tell us?</h3>
 <p>Try the ID check first. Put it immediately after reading the saved record, while both IDs still exist.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>

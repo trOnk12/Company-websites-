@@ -5,7 +5,7 @@ module.exports = function tripPage() {
   const {page, esc, SITE} = require('./build-learning');
   const {opening,trips} = require('./trip-example');
   const meta = {title:'Why did the AI miss a duplicate?',
-    summary:'You drove 7 km on Monday. Your phone never confirmed the save. Later, the mileage report shows 14 km. You ask the app’s assistant to check.'};
+    summary:'You drove 7 km once on Monday. The report lists it twice. You’d checked Tuesday first. The app saved Tuesday’s count under your account and used it again for Monday without counting.'};
   // Tuesday is the positive control for the same response rejected on Monday.
   const data = [...trips.slice(1,3),trips[0],...trips.slice(3)];
   const matrix = trips.map(d => {
@@ -20,7 +20,7 @@ module.exports = function tripPage() {
     title:meta.title+' A mileage app in six examples · Mateusz Pachulski',
     description:'You drove 7 km once. Your expense report shows 14 km. The AI says it found one entry. Trace the mistake, then try the same check on six trips.',
     image:SITE+'/labs/trip-receipts/og.png?v=4',imageAlt:'The mileage report lists Monday’s 7 km drive twice. The AI assistant says it found one entry for Monday.',
-    portalHeader:render('site-header','menu',{base:'../../',current:'courses'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=6'],script:'receipts.js?v=5',
+    portalHeader:render('site-header','menu',{base:'../../',current:'courses'}),styles:['story.css?v=4','tickets.css?v=4','lookup.css?v=7'],script:'receipts.js?v=5',
     body:`    <article class="wrap trip-lab">
     <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a><span aria-hidden="true">/</span><a href="../../course/#labs">Practice labs</a></nav>
   ${opening(meta)}

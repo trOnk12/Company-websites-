@@ -23,7 +23,7 @@ module.exports = function stillGreen() {
   const fallback = render('disclosure', 'plain', {
     labelHtml: 'Read the three cases without JavaScript',
     bodyHtml: `<h2>One parking spot</h2>
-      <p>Ada checks the spot, then Ben checks it. Both see a free spot. Ada books it first. Ben’s attempt changes nothing, yet his phone also says “Booked”. One owner is saved and both requests have replies. The missing test checks that only the saved owner gets a confirmation.</p>
+      <p>Ada checks the spot, then Ben checks it. Both see a free spot. Ada books it first. The app can’t add Ben to the parking list because Ada took the spot. It uses Ben’s earlier “Free” result to decide what to tell him. His phone says “Booked” too. One owner is saved and both requests have replies. The missing test checks that only the saved owner gets a confirmation.</p>
       <p>Now repeat the same moves and confirm only a booking that actually changed the record. Ada sees “Booked” and Ben sees “Full”. <a href="../parking-design/#confirmations">Check all six orders in the parking lab</a>.</p>
       <h2>Search</h2>
       <p>A button shows a magnifying glass and opens Search. Its icon supplies the name “Search”. Remove that name and both the screenshot and tap tests still pass. A test of the merged button name catches the change. It also accepts a button that provides the same name itself.</p>
@@ -36,7 +36,7 @@ module.exports = function stillGreen() {
     description: 'One parking spot. Can you make both phones say “Booked” in four moves while the tests pass? Then catch the bug or send it to a teammate.',
     image: url + 'og.png?v=2', imageAlt: 'Still Green. One spot. Two drivers. Make both phones say “Booked” in four taps. Both screens show green check marks over one parking space.',
     portalHeader: render('site-header', 'menu', { base, current: 'courses' }),
-    styles: ['game.css?v=2'], script: 'game.js?v=2',
+    styles: ['game.css?v=3'], script: 'game.js?v=3',
     body: `    <article class="wrap sg">
       <div class="sg-head">
         <h1>Still Green</h1>
