@@ -1,0 +1,66 @@
+Apache Kafka 4.1.1, release archive matched the published SHA-512.
+
+$ python3 -u labs/kafka-replay/durable_restart.py --port 39192
+confluent-kafka 2.12.2, SQLite 3.55.0
+Case before: p0 has A=17, A=19. p1 has D=8, remove D.
+Before A changes: next [1, 1], prices {'A': 17, 'D': 8}
+Produced p1:2 C=6 while the consumer was down.
+Reopened: next [1, 1], prices {'A': 17, 'D': 8}
+Applied on restart: p0:1 p1:1 p1:2
+Final: next [2, 3], prices {'A': 19, 'C': 6}
+PASS
+Case after: p0 has A=17, A=19. p1 has D=8, remove D.
+Before A changes: next [1, 1], prices {'A': 17, 'D': 8}
+Produced p1:2 C=6 while the consumer was down.
+Reopened: next [2, 1], prices {'A': 19, 'D': 8}
+p0: saved position 2 equals replay end 2. No fetch.
+Applied on restart: p1:1 p1:2
+Final: next [2, 3], prices {'A': 19, 'C': 6}
+PASS
+Exit status 0
+
+$ python3 -u labs/kafka-replay/durable_restart.py --port 39192 --split-commit
+confluent-kafka 2.12.2, SQLite 3.55.0
+Case split: p0 has A=17, A=19. p1 has D=8, remove D.
+Before A changes: next [1, 1], prices {'A': 17, 'D': 8}
+Produced p1:2 C=6 while the consumer was down.
+Reopened: next [2, 1], prices {'A': 17, 'D': 8}
+p0: saved position 2 equals replay end 2. No fetch.
+Applied on restart: p1:1 p1:2
+Final: next [2, 3], prices {'A': 17, 'C': 6}
+FAIL final prices: expected {'A': 19, 'C': 6}, got {'A': 17, 'C': 6}
+Exit status 1
+
+$ python3 -u labs/kafka-replay/durable_restart.py --port 39192 --append-c7
+confluent-kafka 2.12.2, SQLite 3.55.0
+Case before: p0 has A=17, A=19. p1 has D=8, remove D.
+Before A changes: next [1, 1], prices {'A': 17, 'D': 8}
+Produced p1:2 C=6 while the consumer was down.
+Produced p1:3 C=7 while the consumer was down.
+Reopened: next [1, 1], prices {'A': 17, 'D': 8}
+Applied on restart: p0:1 p1:1 p1:2 p1:3
+Final: next [2, 4], prices {'A': 19, 'C': 7}
+PASS
+Case after: p0 has A=17, A=19. p1 has D=8, remove D.
+Before A changes: next [1, 1], prices {'A': 17, 'D': 8}
+Produced p1:2 C=6 while the consumer was down.
+Produced p1:3 C=7 while the consumer was down.
+Reopened: next [2, 1], prices {'A': 19, 'D': 8}
+p0: saved position 2 equals replay end 2. No fetch.
+Applied on restart: p1:1 p1:2 p1:3
+Final: next [2, 4], prices {'A': 19, 'C': 7}
+PASS
+Exit status 0
+
+$ python3 -u labs/kafka-replay/durable_restart.py --port 39192 --append-c7 --split-commit
+confluent-kafka 2.12.2, SQLite 3.55.0
+Case split: p0 has A=17, A=19. p1 has D=8, remove D.
+Before A changes: next [1, 1], prices {'A': 17, 'D': 8}
+Produced p1:2 C=6 while the consumer was down.
+Produced p1:3 C=7 while the consumer was down.
+Reopened: next [2, 1], prices {'A': 17, 'D': 8}
+p0: saved position 2 equals replay end 2. No fetch.
+Applied on restart: p1:1 p1:2 p1:3
+Final: next [2, 4], prices {'A': 17, 'C': 7}
+FAIL final prices: expected {'A': 19, 'C': 7}, got {'A': 17, 'C': 7}
+Exit status 1

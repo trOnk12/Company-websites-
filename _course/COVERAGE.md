@@ -1,5 +1,7 @@
 # What can a learner independently demonstrate?
 
+**27 December 2026.** The catalog has 175 practice lessons. The [Kafka restart exercise](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-11) checks the next position and prices after an actual process exit. The [recorded two-partition run](../labs/kafka-replay/durable-restart-output.txt) explains how every case can finish at [2, 3] while the bad save leaves A at 17. The transfer run appends another live record after the reader exits. Rebalances during recovery still need a separate check.
+
 **26 December 2026.** [Data structures](structures/REVIEW.md) adds nine puzzles and seven practice lessons for 16 courses and 174 practice lessons in total. The [Kotlin pack](../labs/structures-kotlin/) includes 57 checks. Use the Android restart project to assess the boundaries between a local data structure and durable state.
 
 Editorial review, 21 November 2026. The scope is the 13 catalog courses, their practice chapters and final projects, and the executable fixtures under `labs/`. Each row selects one professional task small enough for a second engineer to reproduce. The final column names the evidence still needed to assess that task. A worked solution establishes what the author can explain. An independent run establishes what a learner can reproduce, diagnose and defend.

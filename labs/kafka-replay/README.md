@@ -278,7 +278,7 @@ this Java object.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, first edition,
   chapter 11, stream processing.
 
-Now [stop the writer between the position and price saves](checkpoint.md).
+Now [stop the writer between the position and price saves](checkpoint.md). Then [restart against a live two-partition broker](durable-restart.md) and check which offsets the new process actually applies.
 Reopen the SQLite file and predict why two of six runs reach position 9 with the wrong prices.
 
 ## Refuse a stale owner at the networked database

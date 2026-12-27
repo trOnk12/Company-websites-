@@ -39,3 +39,27 @@ test('checkpoint and price recover together before or after a completed save', a
   await expect(done).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
+
+test('after restart two matching Kafka positions can still hide a stale price', async ({page}) => {
+  await page.setViewportSize({width:320,height:780});
+  await page.goto('/course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-11');
+  const section = page.locator('section[aria-labelledby="lesson-11"]');
+  const sql = section.locator('[data-sql-exercise]');
+  const tail = ['1','1','Remove D','17','1','2','C=6','17'];
+  for (const [label, rows] of [
+    ['Original report', tail],
+    ['Exit before one commit', ['0','1','A=19','17',...tail]],
+    ['Exit after one commit', ['1','1','Remove D','19','1','2','C=6','19']]
+  ]) {
+    await sql.getByRole('combobox').selectOption({label});
+    await sql.getByRole('button',{name:'Run SQL'}).click();
+    await expect(sql.getByRole('cell')).toHaveText(rows,{timeout:16000});
+  }
+  await expect(section.getByRole('link',{name:'broker lab'})).toBeHidden();
+  await section.getByText('Compare your answer',{exact:true}).click();
+  await expect(section.getByRole('link',{name:'broker lab'})).toHaveAttribute('href','/labs/kafka-replay/durable-restart.md');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await section.getByRole('checkbox').check();
+  await page.reload();
+  await expect(section.getByRole('checkbox')).toBeChecked();
+});

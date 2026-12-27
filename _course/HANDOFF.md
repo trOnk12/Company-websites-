@@ -1,5 +1,11 @@
 # Course engineering handoff
 
+## 27 December 2026 · Restore a price cache from real Kafka records
+
+Starting at `51f8874`, [one appended lesson](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-11) and [the lab](../labs/kafka-replay/durable-restart.md) fill the gap between the model in practice 9 and a real broker. Run the fixed command and the one with `--split-commit`. Compare the checkpoints and exact prices in [the transcript](../labs/kafka-replay/durable-restart-output.txt). Add `--append-c7` to change only the end of partition 1. Three complete repetitions on Apache Kafka 4.1.1 and Python client 2.12.2 matched byte for byte. All 18 cases reached their expected exit status, and no disposable topics remained. One new progress key was added. Every earlier key and reference matches the starting main.
+
+Next test durable recovery while a different group member is assigned the partition. Decide which stored checkpoint belongs to its current assignment, show why an old writer cannot mutate the recovered state, and keep both the exact Kafka offsets and the exact database outcomes.
+
 ## 26 December 2026 · Restart a download when its file expires
 
 Starting at `4024d2f`, [two appended practice lessons](../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html#lesson-8) extend the bookmark download. The [recorded run](../labs/sql/export-expiry-output.txt) contains a truncated response, an expiry at test time 100, a replacement and a complete old page held until after the replacement starts. Run `python3 -u labs/sql/export_expiry.py`. The two deliberate faults, `--mutate reuse-position` and `--mutate accept-late`, return status 1 and show different wrong sequences.

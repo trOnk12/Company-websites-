@@ -271,6 +271,38 @@
         },
         "source": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#storingoffsets",
         "sourceTitle": "KafkaConsumer · Storing offsets outside Kafka"
+      },
+      {
+        "title": "Why does a restarted Kafka reader skip the price it lost?",
+        "explanation": "A checkout should show A=19 and C=6, with D removed. Its Kafka reader dies while saving the new price of A. The replacement eventually finishes both partitions, but the checkout still shows A=17. Find out which position led it past the missing change.",
+        "example": "In partition 0, offset 0 sets A=17 and offset 1 sets A=19. In partition 1, offset 0 sets D=8, offset 1 removes D and offset 2 adds C=6 while the consumer is down. An offset numbers a record within one partition.\n\nThe reader saves both records at offset 0. Its prices are A=17 and D=8. It stores position 1 for each partition. A saved position is the offset to ask for next. The reader stores the prices and positions in a SQLite file. The replacement opens that same file.\n\nNow the reader starts saving A=19. In the broken run it saves position 2 for partition 0 in a separate commit. A commit makes a transaction's writes visible to the next reader. The process exits before it writes the price. It leaves A=17 beside position 2.\n\nThe repair saves A=19 and position 2 in one transaction. Predict the records to replay for all three choices below. The query lists the records. Work out the final prices by applying those changes to the prices loaded from disk.",
+        "sql": "WITH\n saved(part,next,saved_a) AS (\n  VALUES (0,2,17),(1,1,17)\n ),\n log(part,off,change) AS (\n  VALUES (0,1,'A=19'),\n         (1,1,'Remove D'),\n         (1,2,'C=6')\n )\nSELECT log.part,log.off,change,saved_a\nFROM log JOIN saved USING(part)\nWHERE log.off >= saved.next\nORDER BY log.part,log.off;",
+        "sqlVariants": {
+          "Exit before one commit": [
+            [
+              "(0,2,17),(1,1,17)",
+              "(0,1,17),(1,1,17)"
+            ]
+          ],
+          "Exit after one commit": [
+            [
+              "(0,2,17),(1,1,17)",
+              "(0,2,19),(1,1,19)"
+            ]
+          ]
+        },
+        "exercise": "The SQL models the replacement asking for records at or after the saved position of each partition. The last column shows A's price at restart. Predict the selected records and the final prices for the broken save. Then predict and run **Exit before one commit** and **Exit after one commit**. Which repaired run reads A=19 from Kafka? Which already has it in SQLite?",
+        "hints": [
+          "In the broken run, compare partition 0's record at offset 1 with its saved position 2.",
+          "Partition 1 removes D and adds C independently. Neither action updates A."
+        ],
+        "answer": "The split save skips A=19. The replacement finds position 2 for partition 0 in SQLite. The replay stops at position 2, the broker's end for that partition in this test, so it has nothing to fetch. Offset 1 lies before the range it would read. Partition 1 starts at 1, removes D and adds C=6. The final state is A=17, C=6.\n\nPut the price change and partition 0's position in one transaction. Exit before commit and the replacement again sees position 1 with A=17, so it reads offset 1 and saves A=19. Exit after commit and it sees position 2 with A=19 already stored, so skipping offset 1 is correct. Both repaired runs finish with A=19 and C=6. The final positions are [2, 3] in every case.\n\nIn the [broker lab](https://pachulski.dev/labs/kafka-replay/durable-restart.md), two processes do this against Kafka 4.1.1 and a temporary SQLite file. The browser query shows the replay decision using fixed rows.",
+        "transfer": {
+          "prompt": "Add another record C=7 at the end of partition 1. Predict its offset, the new pair of final positions, and the final prices if the original split-save failure is left in place.",
+          "answer": "The new record is at offset 3 in partition 1. Its next position becomes 4. Partition 0 stays at 2, so the final positions are [2, 4]. C is now 7. A is still 17 because nothing put partition 0's missing record back into the replay."
+        },
+        "source": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+        "sourceTitle": "Kafka 4.1 · Storing offsets outside Kafka"
       }
     ]
   },

@@ -52,7 +52,7 @@
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">System design from first principles to design review</a></p>
       <p class="eyebrow">Practice chapter 4 of 5</p><h1>Follow a record through Apache Kafka</h1>
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Where does a record live?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:where-does-a-record-live"></span></li><li><a href="#lesson-2">Who owns the next offset?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:who-owns-the-next-offset"></span></li><li><a href="#lesson-3">What survives a crash between SQL and Kafka?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:what-survives-a-crash-between-sql-and-kafka"></span></li><li><a href="#lesson-4">Can a compacted topic rebuild yesterday?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:can-a-compacted-topic-rebuild-yesterday"></span></li><li><a href="#lesson-5">Watch a replacement consumer resume after a crash</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:watch-a-replacement-consumer-resume-after-a-crash"></span></li><li><a href="#lesson-6">Can every receipt exist and the bill still be wrong?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:can-every-receipt-exist-and-the-bill-still-be-wrong"></span></li><li><a href="#lesson-7">Why does a deleted product return after a long outage?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:why-does-a-deleted-product-return-after-a-long-outage"></span></li><li><a href="#lesson-8">How do you replace a cache while new prices arrive?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:how-do-you-replace-a-cache-while-new-prices-arrive"></span></li><li><a href="#lesson-9">Can an old consumer still write after losing its partition?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:can-an-old-consumer-still-write-after-losing-its-partition"></span></li><li><a href="#lesson-10">Why is the price wrong when the reader is caught up?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:why-is-the-price-wrong-when-the-reader-is-caught-up"></span></li></ol></nav>
+      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Where does a record live?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:where-does-a-record-live"></span></li><li><a href="#lesson-2">Who owns the next offset?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:who-owns-the-next-offset"></span></li><li><a href="#lesson-3">What survives a crash between SQL and Kafka?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:what-survives-a-crash-between-sql-and-kafka"></span></li><li><a href="#lesson-4">Can a compacted topic rebuild yesterday?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:can-a-compacted-topic-rebuild-yesterday"></span></li><li><a href="#lesson-5">Watch a replacement consumer resume after a crash</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:watch-a-replacement-consumer-resume-after-a-crash"></span></li><li><a href="#lesson-6">Can every receipt exist and the bill still be wrong?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:can-every-receipt-exist-and-the-bill-still-be-wrong"></span></li><li><a href="#lesson-7">Why does a deleted product return after a long outage?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:why-does-a-deleted-product-return-after-a-long-outage"></span></li><li><a href="#lesson-8">How do you replace a cache while new prices arrive?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:how-do-you-replace-a-cache-while-new-prices-arrive"></span></li><li><a href="#lesson-9">Can an old consumer still write after losing its partition?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:can-an-old-consumer-still-write-after-losing-its-partition"></span></li><li><a href="#lesson-10">Why is the price wrong when the reader is caught up?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:why-is-the-price-wrong-when-the-reader-is-caught-up"></span></li><li><a href="#lesson-11">Why does a restarted Kafka reader skip the price it lost?</a> <span class="small" data-practice-nav="chapter-follow-a-record-through-apache-kafka:why-does-a-restarted-kafka-reader-skip-the-price-it-lost"></span></li></ol></nav>
       <section aria-labelledby="lesson-1">
       <h2 id="lesson-1" data-practice-heading="chapter-follow-a-record-through-apache-kafka:where-does-a-record-live">Where does a record live?</h2>
       <p>A warehouse marks shipment S as packed. Billing reads that message. Can the tracking page still read it? Yes. Apache Kafka stores messages so programs can read them independently. A stored message is a record. The program sending it is a producer. A program reading it is a consumer.</p>
@@ -240,6 +240,76 @@
 <p>In the second failure, D is still on sale for 8. There is no record left to read at 9. A trusted rebuild or an earlier known-good copy and retained records are needed. Changing the new price to 21 changes the correct final price, while the stale A is still 17.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-follow-a-record-through-apache-kafka:why-is-the-price-wrong-when-the-reader-is-caught-up"> I attempted the exercise and compared my answer</label>
       <p class="small">Source · <a href="https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#storingoffsets">KafkaConsumer · Storing offsets outside Kafka</a></p>
+    </section>
+<section aria-labelledby="lesson-11" data-coached>
+      <h2 id="lesson-11" data-practice-heading="chapter-follow-a-record-through-apache-kafka:why-does-a-restarted-kafka-reader-skip-the-price-it-lost">Why does a restarted Kafka reader skip the price it lost?</h2>
+      <p>A checkout should show A=19 and C=6, with D removed. Its Kafka reader dies while saving the new price of A. The replacement eventually finishes both partitions, but the checkout still shows A=17. Find out which position led it past the missing change.</p>
+      <h3>Worked example</h3><p>In partition 0, offset 0 sets A=17 and offset 1 sets A=19. In partition 1, offset 0 sets D=8, offset 1 removes D and offset 2 adds C=6 while the consumer is down. An offset numbers a record within one partition.</p>
+<p>The reader saves both records at offset 0. Its prices are A=17 and D=8. It stores position 1 for each partition. A saved position is the offset to ask for next. The reader stores the prices and positions in a SQLite file. The replacement opens that same file.</p>
+<p>Now the reader starts saving A=19. In the broken run it saves position 2 for partition 0 in a separate commit. A commit makes a transaction's writes visible to the next reader. The process exits before it writes the price. It leaves A=17 beside position 2.</p>
+<p>The repair saves A=19 and position 2 in one transaction. Predict the records to replay for all three choices below. The query lists the records. Work out the final prices by applying those changes to the prices loaded from disk.</p><div class="lesson-sql" data-sql-exercise>
+<div class="diagram-choice" data-sql-picker hidden>
+<label>Query to try <select autocomplete="off">
+<option>Original report</option>
+<option data-query="WITH
+ saved(part,next,saved_a) AS (
+  VALUES (0,1,17),(1,1,17)
+ ),
+ log(part,off,change) AS (
+  VALUES (0,1,'A=19'),
+         (1,1,'Remove D'),
+         (1,2,'C=6')
+ )
+SELECT log.part,log.off,change,saved_a
+FROM log JOIN saved USING(part)
+WHERE log.off &gt;= saved.next
+ORDER BY log.part,log.off;">Exit before one commit</option>
+<option data-query="WITH
+ saved(part,next,saved_a) AS (
+  VALUES (0,2,19),(1,1,19)
+ ),
+ log(part,off,change) AS (
+  VALUES (0,1,'A=19'),
+         (1,1,'Remove D'),
+         (1,2,'C=6')
+ )
+SELECT log.part,log.off,change,saved_a
+FROM log JOIN saved USING(part)
+WHERE log.off &gt;= saved.next
+ORDER BY log.part,log.off;">Exit after one commit</option>
+</select></label></div>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">WITH</span>
+ saved(part,next,saved_a) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">0</span>,<span class="hljs-number">2</span>,<span class="hljs-number">17</span>),(<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">17</span>)
+ ),
+ <span class="hljs-built_in">log</span>(part,off,change) <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-string">&#x27;A=19&#x27;</span>),
+         (<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-string">&#x27;Remove D&#x27;</span>),
+         (<span class="hljs-number">1</span>,<span class="hljs-number">2</span>,<span class="hljs-string">&#x27;C=6&#x27;</span>)
+ )
+<span class="hljs-keyword">SELECT</span> log.part,log.off,change,saved_a
+<span class="hljs-keyword">FROM</span> log <span class="hljs-keyword">JOIN</span> saved <span class="hljs-keyword">USING</span>(part)
+<span class="hljs-keyword">WHERE</span> log.off <span class="hljs-operator">&gt;=</span> saved.next
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> log.part,log.off;</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="actions" data-sql-controls hidden>
+<button type="button" class="button" data-run>Run SQL</button>
+<button type="button" class="button" data-edit>Edit SQL</button>
+<button type="button" class="button" data-reset hidden>Restore original SQL</button>
+</div>
+<p class="small" role="status"></p><div data-output></div></div>
+      <h3>Try it</h3><p>The SQL models the replacement asking for records at or after the saved position of each partition. The last column shows A's price at restart. Predict the selected records and the final prices for the broken save. Then predict and run <b>Exit before one commit</b> and <b>Exit after one commit</b>. Which repaired run reads A=19 from Kafka? Which already has it in SQLite?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>In the broken run, compare partition 0's record at offset 1 with its saved position 2.</p></details>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 2</summary><p>Partition 1 removes D and adds C independently. Neither action updates A.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>The split save skips A=19. The replacement finds position 2 for partition 0 in SQLite. The replay stops at position 2, the broker's end for that partition in this test, so it has nothing to fetch. Offset 1 lies before the range it would read. Partition 1 starts at 1, removes D and adds C=6. The final state is A=17, C=6.</p>
+<p>Put the price change and partition 0's position in one transaction. Exit before commit and the replacement again sees position 1 with A=17, so it reads offset 1 and saves A=19. Exit after commit and it sees position 2 with A=19 already stored, so skipping offset 1 is correct. Both repaired runs finish with A=19 and C=6. The final positions are [2, 3] in every case.</p>
+<p>In the <a href="/labs/kafka-replay/durable-restart.md">broker lab</a>, two processes do this against Kafka 4.1.1 and a temporary SQLite file. The browser query shows the replay decision using fixed rows.</p></details>
+      <h3>Change one thing</h3><p>Add another record C=7 at the end of partition 1. Predict its offset, the new pair of final positions, and the final prices if the original split-save failure is left in place.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The new record is at offset 3 in partition 1. Its next position becomes 4. Partition 0 stays at 2, so the final positions are [2, 4]. C is now 7. A is still 17 because nothing put partition 0's missing record back into the replay.</p></details>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-follow-a-record-through-apache-kafka:why-does-a-restarted-kafka-reader-skip-the-price-it-lost"> I attempted the exercise and compared my answer</label>
+      <p class="small">Source · <a href="https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">Kafka 4.1 · Storing offsets outside Kafka</a></p>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="chapter-design-a-search-across-independent-shards">Design a search across independent shards →</a></nav>

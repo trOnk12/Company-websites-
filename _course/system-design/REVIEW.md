@@ -1,5 +1,11 @@
 # Distributed system design review
 
+## 27 December 2026 · A stale price after a real Kafka restart
+
+[Practice 11](../../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-11) starts with a checkout showing A=17 where 19 is expected. The independent reader scored the draft 8/10 and derived all three selected record sets in SQLite. The revision locates the durable price and position in the same file, and establishes the repaired transaction boundary before the query. The learner's direct-link recheck scored 9/10. The technical reviewer caught an overstatement about the empty range. The runner now checks the broker's bounds, and the text explains the decision to skip a partition already at the fixed end.
+
+The [lab transcript](../../labs/kafka-replay/durable-restart-output.txt) captures the actual child exit before and after the SQLite commit. Partition 1 receives a new record while the reader is down. The deliberately split save preserves the advances to [2, 3] and [2, 4], yet fails the exact price check with A=17. The broker and SQLite are local and the reader uses explicit assignment. These schedules cover process restarts with a two-partition broker. Group rebalances during durable cache recovery and replication failures remain separate.
+
 ## 26 December 2026 · From cursor position to a repeatable download
 
 [History](05-history.md) now distinguishes an unchanged ordering key from a promise to export the original content. Follow the [bookmark exercise](../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html) to compare a live cursor, a frozen view, a persisted copy, an HTTP retry and a client restart. The two existing SQL programs, diagram, quiz and progress slug remain in place. The reviewer asked for a clear distinction between the browser replay and actually closing both database connections. The link now identifies the Python experiment. See [the review and evidence](../backend-ops/REVIEW.md).
