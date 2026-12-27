@@ -112,18 +112,26 @@ const experiments = [
       const accepted = sessions.has('Ada') && now < sessions.get('Ada');
       return [`Now: ${now}\nSession record: ${sessions.has('Ada') ? 'present' : 'absent'}\nRead → ${accepted ? 200 : 401}`, 'Expiry is exclusive in this contract. A revoked record fails even before its original expiration time.'];
     }),
-  makeExperiment('11-cache', 'Read after a cached write',
-    'At tick 0 Ada caches [river] until tick 10. At tick 1 she adds hill to storage. Ben has a separate cache key.',
-    'Choose the next read.', ['Ada at 9', 'Ada at 10', 'Invalidate Ada on write; read at 9', 'Ben at 9'], choice => {
-      const entries = new Map([['Ada', {until:10, names:['river']}]]);
-      const database = {Ada:['hill','river'],Ben:[]};
+  makeExperiment('11-cache', 'Ada’s missing bookmark',
+    'Ada opens her list at 0 seconds. The app saves a copy with just “river” for ten seconds. At 1 second Ada adds “hill” to the database. Ben’s list is empty.',
+    'Who refreshes the list, and when?', ['Ada at 9 seconds', 'Ada at 10 seconds', 'Ada at 9 · clear on save', 'Ben at 9 seconds'], choice => {
+      const database = {Ada:['river'], Ben:[]};
+      const entries = new Map([['Ada', {until:10, names:[...database.Ada]}]]);
+      database.Ada.unshift('hill');
       if (choice === 2) entries.delete('Ada');
       const owner = choice === 3 ? 'Ben' : 'Ada';
       const now = choice === 1 ? 10 : 9;
       const entry = entries.get(owner);
       const hit = entry && now < entry.until;
-      return [`Read from: ${hit ? 'cache' : 'storage'}\n${owner} sees: [${hit ? entry.names : database[owner]}]`,
-        'Separate owner keys preserve visibility boundaries. Expiry or explicit invalidation sends this read back to storage.'];
+      const copy = entry ? '[' + entry.names + ']' : 'none';
+      const trace = [owner + ' at ' + now + ' seconds', 'Database: [' + database[owner] + ']', 'Saved copy: ' + copy,
+        'Read from: ' + (hit ? 'cache' : 'storage'), owner + ' sees: [' + (hit ? entry.names : database[owner]) + ']'];
+      let why;
+      if (hit) why = '9 < 10 is true. The app reuses Ada’s copy and skips the database. The save added hill to the database, leaving the copy unchanged.';
+      else if (entry) why = '10 < 10 is false. The copy has expired, so the app reads both names from the database. The ten seconds started when Ada opened her list.';
+      else if (owner === 'Ada') why = 'Saving “hill” also deleted Ada’s copy. This is called invalidation. Even at 9 seconds there is nothing to reuse, so the app reads both names from the database.';
+      else why = 'The app looks for Ben’s copy. Only Ada has one. The database has no rows for Ben, so he sees an empty list.';
+      return [trace.join('\n'), why];
     }),
   makeExperiment('12-migrate', 'Backfill while an old writer lives',
     'A migration adds a nullable label and copies each existing name into it. An old client then inserts hill with only a name.',

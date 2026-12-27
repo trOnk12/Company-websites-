@@ -92,7 +92,120 @@
     };
   }
 
+  // Each pair comes from a fresh run of lookup.py. The first turn is identical
+  // for both possible second questions, so a player can decide after seeing it.
+  const shop = JSON.parse(get('shop').dataset.runs);
+  const items = { '41': 'Jacket', '42': 'Shoes' };
+  const statuses = Object.keys(items).map(id => shop[id + '-' + id][0].result.value);
+  const product = id => items[id].toLowerCase();
+  const reply = event => items[event.sent.id] + ' · ' + event.sent.value;
+  let questions = [];
+  function showShop() {
+    const done = questions.length === 2;
+    const [one, two = one] = questions;
+    const events = one ? shop[one + '-' + two].slice(0, questions.length) : [];
+    for (const [id, name] of Object.entries(items)) {
+      const turn = events.find(e => e.asked === id);
+      const cell = get('status-' + id);
+      cell.textContent = turn ? turn.sent.value : '—';
+      cell.classList.toggle('bad', Boolean(turn && turn.sent.value !== shop[id + '-' + id][0].result.value));
+      get(name.toLowerCase()).setAttribute('aria-disabled', String(done));
+    }
+    const checks = [
+      ['Item name matches', events.every(e => e.sent.id === e.asked)],
+      ['Status is Packing or Shipped', events.every(e => statuses.includes(e.sent.value))]
+    ];
+    checks.forEach(([label, pass], i) => result(get('check' + (i + 1)), label,
+      events.length ? (pass ? 'PASS' : 'FAIL') : 'WAIT', events.length ? pass : undefined));
+    get('prompt').textContent = done ? questions.map(id => items[id]).join(' → ') : events.length ? 'Ask again. Which order?' : 'Which order will you check first?';
+    get('shop-answer').textContent = '';
+    get('shop-reason').textContent = '';
+    if (!events.length) return;
+    const [first, second] = events;
+    const name = product(first.asked);
+    get('shop-answer').textContent = 'Bot · ' + reply(second || first);
+    if (!second) {
+      get('shop-reason').textContent = 'No saved answer yet. The shop checks the ' + name +
+        ' and saves “Order ' + first.result.id + ' · ' + first.result.value + '” under your account to answer faster next time.';
+      get('shop-turn').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      return;
+    }
+    const source = product(second.result.id);
+    const wrong = second.sent.value !== shop[questions.join('-') + '-fixed'][1].sent.value;
+    const won = wrong && checks.every(([, pass]) => pass);
+    get('shop-reason').textContent = 'You asked for order ' + second.asked + '. The shop found order ' +
+      second.result.id + ' saved under your account, so it skipped the warehouse check.';
+    get('message').dataset.variant = won ? 'success' : 'error';
+    get('message').textContent = won
+      ? '“' + items[second.asked] + '” came from your question. “' + second.sent.value +
+        '” came from the ' + source + '. Neither test checks where the status came from.'
+      : 'You asked about the ' + name + ' twice. The saved answer still fits. What if you ask about the other order next time?';
+    get('success').hidden = !won;
+    get('retry').hidden = won;
+    if (won) count('break', 'orders');
+    get(won ? 'next' : 'retry').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+  for (const id of Object.keys(items)) {
+    get(product(id)).addEventListener('click', () => {
+      if (questions.length === 2) return;
+      clearCopy();
+      count('start', 'orders');
+      questions.push(id);
+      showShop();
+    });
+  }
+  function reviewShop(selected) {
+    const personal = selected === '42-41' || selected === '41-42';
+    const pair = personal ? selected : '41-42';
+    const [first, second] = shop[pair];
+    const b = items[second.asked];
+    const repeat = shop[second.asked + '-' + second.asked];
+    const fixed = shop[pair + '-fixed'];
+    const examples = [repeat, fixed, shop[pair]];
+    return {
+      review: 'Which test catches the wrong status?',
+      brief: (personal ? 'You' : 'A shopper') + ' asked about the ' + product(first.asked) +
+        ' and then the ' + product(second.asked) + '. The reply says “' + reply(second) +
+        '”. The warehouse says “' + fixed[1].sent.value + '”. Which test catches only the bad reply?',
+      fixtures: examples.map(([start, end]) => ({
+        ...end, title: items[start.asked] + ' → ' + items[end.asked],
+        source: end.reads ? 'Checked the ' + product(end.asked) + ' at the warehouse' :
+          'Used the saved status of the ' + product(end.result.id)
+      })),
+      tests: [
+        ['Check the item name in the final reply', row => row.sent.id === row.asked,
+          'Missed it. The shop copies “' + b + '” from the question. That name still matches even with the wrong status.'],
+        ['Require a new warehouse check every time', row => row.reads === 1,
+          'False alarm. If you ask about the ' + product(second.asked) + ' twice in a row, the saved answer is correct here.'],
+        ['Check that the status came from the requested order', row => row.result.id === row.asked,
+          'Caught it. The ' + product(second.asked) + (second.asked === '41' ? ' is' : ' are') + ' order ' + second.asked +
+          '. The saved status belongs to the ' + product(first.asked) + ', order ' + first.asked +
+          '. That tells us to stop before the bot replies.']
+      ],
+      fixed: fixed[1], pair
+    };
+  }
+  function compareShop({fixed: event, pair}) {
+    get('shop-change').textContent = 'Save each answer under the account and order number. There’s no copy for order ' +
+      event.asked + ' yet, so the shop checks the warehouse.';
+    get('shop-after').textContent = 'Bot · ' + reply(event);
+    get('shop-test').textContent = [
+      'from lookup import run', '',
+      'orders = ' + JSON.stringify(pair.split('-')), '_, second = run(',
+      '    "orders", orders,', '    fixed=False', ')',
+      'row = second["result"]', 'wanted = second["asked"]',
+      'assert row["id"] == wanted'
+    ].join('\n');
+    get('shop-fix').querySelector('details').open = false;
+    get('shop-fix').hidden = false;
+  }
+
+
   const cases = {
+    orders: {
+      title: 'Make the shop bot give a wrong answer.',
+      story: 'Two orders, one account. Only the jacket has shipped. Ask twice and keep both tests passing.'
+    },
     race: {
       title: 'One spot. Make both phones say “Booked”.',
       story: 'Ada and Ben want the last parking spot. Tap a phone once to check and a second time to try to book. You choose when to switch phones.'
@@ -212,6 +325,12 @@
         const correct = valid === accepted;
         success = success && correct;
         result(row, sample.title, correct ? (valid ? 'Allowed' : 'Caught') : (valid ? 'False alarm' : 'Missed'), correct);
+      }
+      if (sample.source) {
+        const source = document.createElement('span');
+        source.className = 'sg-source';
+        source.textContent = sample.source;
+        row.append(source);
       }
       get('builds').append(row);
     });
@@ -364,23 +483,31 @@
   function draw(moveFocus) {
     clearCopy();
     const playing = key === 'race' && !review;
+    const shopping = key === 'orders' && !review;
     const item = cases[key];
+    if (key === 'orders' && review) {
+      const pair = history.state?.pair;
+      Object.assign(item, reviewShop(pair));
+    }
     if (key === 'race' && review) Object.assign(item, reviewParking());
     for (const link of links) {
       if (link.hash === '#' + key) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
-    get('phase').textContent = review ? 'Round 2 of 2 · Review the change' : playing ? 'Round 1 of 2 · Trigger the bug' : 'Round 1 of 2 · Introduce a bug';
+    get('phase').textContent = review ? 'Round 2 of 2 · Review the change' : playing || shopping ? 'Round 1 of 2 · Trigger the bug' : 'Round 1 of 2 · Introduce a bug';
     get('title').textContent = review ? item.review : item.title;
     get('story').textContent = review ? item.brief : item.story;
     get('prompt').textContent = review ? 'Choose one extra test' : 'Choose one change';
     get('builds').hidden = !review;
     get('checks').hidden = review;
-    get('preview').hidden = review || playing;
+    get('preview').hidden = review || playing || shopping;
+    get('ask').hidden = get('shop').hidden = !shopping;
+    get('shop-fix').hidden = true;
+    get('retry-button').textContent = shopping ? 'Ask two more questions' : 'Try a different order';
     get('search').hidden = key !== 'search';
     get('receipt').hidden = key !== 'trip';
     get('parking').hidden = get('moves').hidden = !playing;
-    get('choices').hidden = playing;
+    get('choices').hidden = playing || shopping;
     get('message').textContent = get('announce').textContent = '';
     get('message').dataset.variant = 'idle';
     get('success').hidden = get('retry').hidden = get('replay').hidden = true;
@@ -389,10 +516,14 @@
     get('share').textContent = review ? 'Copy the four-move challenge' : 'Copy a challenge link for a teammate';
     get('debrief').hidden = !review;
     for (const name of Object.keys(cases)) get(name + '-links').hidden = key !== name;
-    get('next').textContent = !review ? 'Switch roles and catch it →' :
-      key === 'race' ? 'Next case · Search →' : key === 'search' ? 'Next case · Mileage →' : 'Play Parking →';
+    get('next').textContent = shopping ? 'Choose a test to catch it →' : !review ? 'Switch roles and catch it →' :
+      key === 'race' ? 'Next case · Search →' : key === 'search' ? 'Next case · Mileage →' :
+      key === 'trip' ? 'Next case · Orders →' : 'Play Parking →';
     showOrders();
-    if (playing) {
+    if (shopping) {
+      questions = [];
+      showShop();
+    } else if (playing) {
       moves = '';
       drawParking();
     } else {
@@ -416,7 +547,8 @@
     draw(moveFocus);
   }
   function go(hash) {
-    const state = hash === '#review-race' && winning.includes(moves) ? { order: moves } : null;
+    const state = hash === '#review-orders' ? { pair: questions.join('-') } :
+      hash === '#review-race' && winning.includes(moves) ? { order: moves } : null;
     history.pushState(state, '', hash);
     route(true);
   }
@@ -431,6 +563,8 @@
       (review ? cases[key].tests[index][2] : cases[key].feedback[index]);
     get('success').hidden = !solved;
     get('replay').hidden = true;
+    get('shop-fix').hidden = true;
+    if (solved && key === 'orders') compareShop(cases.orders);
     if (solved && key === 'race') compare();
     if (solved) count(review ? 'finish' : 'break', key);
     const end = solved ? get(review && (key !== 'race' || innerHeight < 640) ? 'next' : 'share') : message;
@@ -439,7 +573,7 @@
     }
   }));
   get('next').addEventListener('click', () => {
-    const next = { race: 'search', search: 'trip', trip: 'race' };
+    const next = { race: 'search', search: 'trip', trip: 'orders', orders: 'race' };
     go(review ? '#' + next[key] : '#review-' + key);
   });
   get('retry-button').addEventListener('click', () => draw(true));

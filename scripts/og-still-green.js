@@ -40,8 +40,8 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><style>
   svg { position: absolute; right: 24px; top: 0; width: 560px; height: 630px; }
 </style><body>
   <header>Still Green</header>
-  <h1>One spot.<br><span>Two drivers.</span></h1>
-  <p>Make both phones say<br>“Booked” in four taps.</p>
+  <h1>Tests pass.<br><span>App fails.</span></h1>
+  <p>Four puzzles. Can you<br>find the missing test?</p>
   <footer>pachulski.dev</footer>
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 630" text-anchor="middle" font-family="Atkinson" font-weight="800">
     <defs>

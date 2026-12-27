@@ -86,6 +86,12 @@ test('both multiple-choice cases distinguish failing checks, false alarms and mi
     await next.click();
     await expect(page.locator('#sg-title')).toBeFocused();
   }
+  await expect(page).toHaveURL(lab + '#orders');
+  await page.locator('#sg-jacket').click();
+  await page.locator('#sg-shoes').click();
+  await next.click();
+  await page.locator('#sg-choices button').nth(2).click();
+  await next.click();
   await expect(page.locator('#sg-title')).toContainText(/one spot/i);
   await expect(page.locator('#sg-message')).toBeEmpty();
   await expect(page.locator('#sg-next')).toBeHidden();

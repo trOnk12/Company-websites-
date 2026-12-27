@@ -88,12 +88,17 @@ const experiments = [
     ['ai'], ['Claude Code', 'skills', 'prompts', 'tokens'], [tools + '#lesson-2']),
 ];
 
-function lab(route, title, summary, tags, links) {
-  return { type: 'lab', href: 'labs/' + route, title, summary, tags, lessons: links.map(lesson) };
+function lab(route, title, summary, tags, links, challenges = []) {
+  return { type: 'lab', href: 'labs/' + route, title, summary, tags, challenges, lessons: links.map(lesson) };
 }
 const labs = [
-  lab('still-green/', 'Still Green · Break the app, then catch the bug', 'Make two phones claim the last parking spot in four moves. Then catch the bug. Also try Search and Mileage.',
-    ['race condition', 'parking', 'concurrency', 'Android', 'Compose', 'accessibility', 'retry', 'mutation testing', 'test coverage'], ['testing/mutation-testing', semantics, retry, 'system-design/conditional-write']),
+  lab('still-green/', 'Still Green · Break the app, then catch the bug', 'Make two phones claim the last parking spot in four moves. Then catch the bug.',
+    ['race condition', 'parking', 'concurrency', 'mutation testing', 'test coverage'],
+    ['testing/mutation-testing', semantics, retry, 'system-design/conditional-write', 'backend-ops/cache'], [
+      { id: 'orders', title: 'Orders', summary: 'Make the shop bot mix up a jacket and shoes.', tags: 'cache key order status' },
+      { id: 'search', title: 'Search', summary: 'Break the button for a screen reader.', tags: 'Android Compose TalkBack accessibility' },
+      { id: 'trip', title: 'Mileage', summary: 'Turn one drive into two entries.', tags: 'trip retry idempotency' },
+    ]),
   lab('parking-design/', 'Reservation lab', 'Send two requests for the last parking space and inspect what the database saved.',
     ['system design', 'race', 'SQL', 'concurrency'], ['system-design/conditional-write', 'system-design/retry-identity']),
   lab('parking-design/cases.html', 'Three system design reviews', 'Work through a design prompt, then compare your decisions with the review.',

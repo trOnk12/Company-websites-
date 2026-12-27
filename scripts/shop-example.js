@@ -37,6 +37,7 @@ module.exports = function opening(meta) {
     <h3 id="try">Try the same two questions again</h3>
     <p>The jacket has shipped. The shoes are still being packed. Change how the shop saves the first answer and watch what it says about the shoes.</p>
     ${replay.preview('orders')}
+    <div class="trip-shortcut">${render('action','text',{text:'Play Still Green · Can you catch this bug with a test?',href:'../labs/still-green/#orders'})}</div>
     <h3>Where the order number gets lost</h3>
     <p>In this fictional shop, signing in tells the app you’re customer <b>7</b>. Tapping “Ask about this order” supplies the number of the purchase you tapped. The jacket is order <b>41</b> and the shoes are order <b>42</b>.</p>
     <ol class="walk">

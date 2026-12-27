@@ -63,6 +63,10 @@ function searchRows(courses, related) {
   for (const item of related) {
     const kind = item.type[0].toUpperCase() + item.type.slice(1);
     rows.push(row(kind, '../' + item.href, item.title, item.summary, item.tags.join(' ')));
+    for (const challenge of item.challenges || []) {
+      rows.push(row(kind, '../' + item.href + '#' + challenge.id, 'Still Green · ' + challenge.title,
+        challenge.summary, challenge.tags));
+    }
   }
   return rows.join('');
 }

@@ -31,5 +31,8 @@ document.querySelector('form').addEventListener('submit', event => {
   const note = document.createElement('p');
   note.textContent = explanation;
   result.replaceChildren(heading, output, note);
+  if (result.getBoundingClientRect().bottom > innerHeight) {
+    result.scrollIntoView({ block: result.offsetHeight > innerHeight ? 'start' : 'nearest', behavior: 'instant' });
+  }
 });
 loadExperiment();

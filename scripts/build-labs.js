@@ -36,8 +36,8 @@ function labPage({file, course, title, intro, body, scripts, parent}) {
 function workbench(course, directory) {
   return {
     file: directory + '/index.html', course, title: courses[course] + ' workbench',
-    intro: 'Change one condition, predict the outcome, then run the model. Each run starts from the stated fixture.',
-    scripts: ['experiments.js', '../workbench.js'],
+    intro: 'Predict what will happen, then run the experiment. Each run starts from the same example.',
+    scripts: [course === 'backend-ops' ? 'experiments.js?v=2' : 'experiments.js', '../workbench.js?v=2'],
     body: `<noscript>Enable JavaScript to run this model, or <a href="../../course/${course}/">read the course lessons</a>.</noscript>
       <section class="lab-card" aria-label="Experiment">
         <div class="lab-field"><label for="experiment">Experiment</label><select id="experiment"></select></div>

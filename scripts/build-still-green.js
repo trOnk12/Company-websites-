@@ -1,6 +1,6 @@
 'use strict';
 
-const { page, SITE } = require('./build-learning');
+const { page, SITE, esc } = require('./build-learning');
 const { render } = require('./design-system');
 
 function action(id, text, variant = 'secondary') {
@@ -13,34 +13,60 @@ function phone(id, name) {
     .replace('>' + name + '</button>', '><span>' + name + '</span><strong id="sg-phone-' + id + '">Ready</strong><span class="sg-announce"></span></button>');
 }
 
+// Share the article’s Python runs with the game. Keep both the original row
+// and the reply so the player's test can run on either side of the handoff.
+function shopRuns() {
+  const { orders } = require('../_learning/experiments/order-cache/observed.json');
+  const runs = {};
+  for (const events of Object.values(orders)) {
+    const key = events.map(e => e.asked).join('-') + (Array.isArray(events[0].key) ? '-fixed' : '');
+    if (runs[key] || events.length !== 2) throw Error('Unexpected order run ' + key);
+    runs[key] = events.map(({ asked, result, sent, reads }) => ({ asked, result, sent, reads }));
+  }
+  for (const [id, status] of [['41', 'Shipped'], ['42', 'Packing']]) {
+    for (const next of ['41', '42']) {
+      const pair = id + '-' + next;
+      const [a, b] = runs[pair];
+      const fixed = runs[pair + '-fixed'][1];
+      if (a.result.value !== status || a.reads !== 1 || b.reads !== 0 || b.result.id !== id ||
+          fixed.result.id !== next || fixed.reads !== Number(id !== next))
+        throw Error('Review the shop game against the new recording.');
+    }
+  }
+  return esc(JSON.stringify(runs));
+}
+
 module.exports = function stillGreen() {
   const base = '../../';
   const url = SITE + '/labs/still-green/';
   const links = render('section-nav', 'links', {
     label: 'Choose a case',
-    links: [{ href: '#race', text: 'Parking' }, { href: '#search', text: 'Search' }, { href: '#trip', text: 'Mileage' }],
+    links: [{ href: '#race', text: 'Parking' }, { href: '#search', text: 'Search' }, { href: '#trip', text: 'Mileage' }, { href: '#orders', text: 'Orders' }],
   });
   const fallback = render('disclosure', 'plain', {
-    labelHtml: 'Read the three cases without JavaScript',
+    labelHtml: 'Read the four cases without JavaScript',
     bodyHtml: `<h2>One parking spot</h2>
       <p>Ada checks the spot, then Ben checks it. Both see a free spot. Ada books it first. The app can’t add Ben to the parking list because Ada took the spot. It uses Ben’s earlier “Free” result to decide what to tell him. His phone says “Booked” too. One owner is saved and both requests have replies. The missing test checks that only the saved owner gets a confirmation.</p>
       <p>Now repeat the same moves and confirm only a booking that actually changed the record. Ada sees “Booked” and Ben sees “Full”. <a href="../parking-design/#confirmations">Check all six orders in the parking lab</a>.</p>
       <h2>Search</h2>
       <p>A button shows a magnifying glass and opens Search. Its icon supplies the name “Search”. Remove that name and both the screenshot and tap tests still pass. A test of the merged button name catches the change. It also accepts a button that provides the same name itself.</p>
       <h2>Mileage</h2>
-      <p>You save a 7 km drive. The server stores it, but the reply gets lost. Your phone retries with a fresh request ID. If the server checks only request IDs, it saves the same trip again. Both attempts ran and the last reply says “saved”, yet the report shows 14 km. Compare the rows against the intended trips. Two different drives of 7 km should still count twice.</p>`,
+      <p>You save a 7 km drive. The server stores it, but the reply gets lost. Your phone retries with a fresh request ID. If the server checks only request IDs, it saves the same trip again. Both attempts ran and the last reply says “saved”, yet the report shows 14 km. Compare the rows against the intended trips. Two different drives of 7 km should still count twice.</p>
+      <h2>Orders</h2>
+      <p>In this shop simulation the jacket has shipped. The shoes are still being packed. Ask about the jacket first. The shop saves “Shipped” under your account so it can answer faster next time. Ask about the shoes. Your account already has an answer, so the shop skips the second lookup.</p>
+      <p>The bot gets “Shoes” from your question and “Shipped” from the jacket. The name matches and the status is a real one. A better test checks which order supplied the status before the reply gets its name. Saving each order separately makes the shop look up the shoes. <a href="../../learning/ai-agent-mcp-queue#try">Compare both runs</a>.</p>`,
   });
   return page({
     base, canonical: url, feed: false, analyticsImage: false,
     title: 'Still Green – Break the app, then catch the bug · Mateusz Pachulski',
-    description: 'One parking spot. Can you make both phones say “Booked” in four moves while the tests pass? Then catch the bug or send it to a teammate.',
-    image: url + 'og.png?v=2', imageAlt: 'Still Green. One spot. Two drivers. Make both phones say “Booked” in four taps. Both screens show green check marks over one parking space.',
+    description: 'Can you break the app while both tests pass? Try Parking, Search, Mileage or Orders. Find the missing test or challenge a teammate.',
+    image: url + 'og.png?v=3', imageAlt: 'Still Green. Tests pass. App fails. In the parking puzzle, two phones show “Booked” for a single spot.',
     portalHeader: render('site-header', 'menu', { base, current: 'courses' }),
-    styles: ['game.css?v=3'], script: 'game.js?v=3',
+    styles: ['game.css?v=4'], script: 'game.js?v=4',
     body: `    <article class="wrap sg">
       <div class="sg-head">
         <h1>Still Green</h1>
-        <div id="sg-nav" hidden><span id="race"></span><span id="search"></span><span id="trip"></span>${links}</div>
+        <div id="sg-nav" hidden><span id="race"></span><span id="search"></span><span id="trip"></span><span id="orders"></span>${links}</div>
       </div>
       <div id="sg-fallback">
         <p>Break the app while both tests pass. Then switch roles and catch the bug. Enable JavaScript to play or read the worked examples here.</p>
@@ -64,6 +90,15 @@ module.exports = function stillGreen() {
                 <span>Spot owner</span><strong id="sg-owner">Free</strong>
               </div>
               ${phone('b', 'Ben')}
+            </div>
+            <div id="sg-shop" hidden data-runs="${shopRuns()}">
+              <table aria-label="Compare the bot’s replies with the warehouse">
+                <thead><tr><th scope="col">Order</th><th scope="col">Warehouse</th><th scope="col">Bot says</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Jacket</th><td>Shipped</td><td id="sg-status-41">—</td></tr>
+                  <tr><th scope="row">Shoes</th><td>Packing</td><td id="sg-status-42">—</td></tr>
+                </tbody>
+              </table>
             </div>
             <div id="sg-preview">
               <div id="sg-search" role="img" aria-label="Round search button with a magnifying glass">
@@ -93,6 +128,16 @@ module.exports = function stillGreen() {
                 ${action('sg-undo', 'Undo')}
               </div>
             </div>
+            <div id="sg-ask" hidden>
+              <div class="sg-drivers" role="group" aria-labelledby="sg-prompt">
+                ${action('sg-jacket','Jacket')}
+                ${action('sg-shoes','Shoes')}
+              </div>
+              <div id="sg-shop-turn" role="status" aria-atomic="true">
+                <strong id="sg-shop-answer"></strong>
+                <p id="sg-shop-reason"></p>
+              </div>
+            </div>
             <div id="sg-choices" role="group" aria-labelledby="sg-prompt">
               ${[1,2,3].map(() => render('action','secondary',{ text: '' })).join('\n              ')}
             </div>
@@ -110,6 +155,18 @@ module.exports = function stillGreen() {
               </table>
               <p id="sg-fix"></p>
             </div>
+            <div id="sg-shop-fix" hidden>
+              <h3>Same questions, separate answers</h3>
+              <p id="sg-shop-change"></p>
+              <strong id="sg-shop-after"></strong>
+              ${render('disclosure', 'plain', {
+                labelHtml: 'Run this test in Python',
+                bodyHtml: `<p>Save <a href="../trip-receipts/lookup.py">lookup.py</a> and put this code in a file called <code>test_orders.py</code> beside it. Run <code>python3 test_orders.py</code> with Python 3.10 or later.</p>
+                  <pre><code id="sg-shop-test"></code></pre>
+                  <p>The first run should fail with <code>AssertionError</code>. It compares the original order number with the one requested. Change <code>fixed=False</code> to <code>fixed=True</code> and run it again. A pass prints nothing.</p>
+                  <p>This test can still pass with an outdated status for the right order. <a href="../../course/backend-ops/11-cache">Try a stale copy</a>.</p>`
+              })}
+            </div>
             <div id="sg-success" hidden>
               ${action('sg-next','Switch roles','primary')}
               ${action('sg-again','Try another order')}
@@ -126,6 +183,10 @@ module.exports = function stillGreen() {
                 <div id="sg-search-links">
                   <a href="../../measured/005-compose-accessibility/">See the Kotlin fix and the test results</a>
                   <a href="../../course/compose/chapter-trace-identity-effects-and-accessible-output#lesson-3">Practise reading Compose semantics</a>
+                </div>
+                <div id="sg-orders-links">
+                  <a href="../../learning/ai-agent-mcp-queue#the-gap">See exactly which line skipped the lookup</a>
+                  <a href="../../course/backend-ops/11-cache">Why is Ada’s new bookmark missing?</a>
                 </div>
                 <div id="sg-trip-links">
                   <a href="../../learning/one-tap-two-trips">Inspect the request traces and database rows</a>
@@ -145,7 +206,7 @@ module.exports = function stillGreen() {
       </div>
       ${render('disclosure','plain',{
         labelHtml:'How these challenges work',
-        bodyHtml:`<p>In Parking, you decide when each driver checks and tries to book. See how many different move orders expose a false confirmation. Winning orders stay in this browser when storage is available. You can clear them at any time.</p><p>In Search and Mileage, change one thing that breaks the app without failing either test. Each choice starts from the original example. In all three cases, pick a test that catches the bug and accepts both correct versions.</p>
+        bodyHtml:`<p>In Parking, you decide when each driver checks and tries to book. See how many different move orders expose a false confirmation. Winning orders stay in this browser when storage is available. You can clear them at any time.</p><p>In Search and Mileage, change one thing that breaks the app without failing either test. Each choice starts from the original example. In Orders, ask twice and compare the bot’s answers with the warehouse. Each pair of taps replays a recorded Python and SQLite experiment from <a href="../../learning/ai-agent-mcp-queue">the shop article</a>. In each case, pick a test that catches the bug and accepts both correct versions.</p>
         <p>After you break the app, copy a link for a teammate. They get the symptom and three tests to choose from. Your answer stays on this device.</p>
         <p>These are small simulations. The browser does not run Android, TalkBack or a real server. See the <a href="../../measured/005-compose-accessibility/">Compose experiment</a> and the <a href="../../learning/one-tap-two-trips">mileage investigation</a> for the original evidence.</p>
         <p><a href="../../course/testing/01-mutation-testing">Learn how mutation testing finds gaps in your tests</a></p>`,
