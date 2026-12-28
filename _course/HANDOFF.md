@@ -1,5 +1,11 @@
 # Course engineering handoff
 
+## 28 December 2026 · Export two pages while bookmarks move
+
+Started from `b9ac5be`. Appended [lesson 6 of Reading production evidence](../course/backend-ops/chapter-reading-production-evidence.html#lesson-6) and its [PostgreSQL lab](../labs/sql/bookmark-feed-snapshot.html). A fresh learner rated the revised explanation and lab 9/10. The review confirmed both predicted failure variants and prompted a stronger paced test. A commit must be observed to change the actual rows below the cursor for both owners, with the original snapshot still returning the exact expected rows. Updated course search, the Backend & JVM lab directory and coverage. All 193 previous practice entries, foundation progress and legacy IDs remain identical. One practice entry added. Release checks passed on 51 targeted browser cases across desktop, iPhone and Android Chromium profiles. They covered SQL, saved progress, catalog navigation and direct 320px lab use without scripts. Course and learning outputs, clarity lint, design and links on 376 pages passed. The full portal suite was outside this release check.
+
+[PostgreSQL 17.12 run](../labs/sql/bookmark-feed-snapshot-output.txt): two repaired forced cases, two expected failures, 1,440 commits across four paced tests, 3,212 verified two-page exports and 1,085 instances where the live second page differed. Each commit includes one insert, update and delete. The checkpoint then warm-read setup was repeated for 99/1 and 50/50 seed rows at 120 and 600 commits. The server was a disposable loopback instance with 64 MB shared buffers, fsync on, and autovacuum off for the short test. All schemas cleaned up. The lesson compares a bounded export against a changing feed. Longer representative traffic and performance under other cache, checkpoint and maintenance conditions remain open. See [the six-area map](PROFESSIONAL-SKILLS.md).
+
 ## 27 December 2026 · Close three clarity gaps across the Kafka chapter
 
 Starting at `82efcaa`, the prior release (lesson 13) deployed via Pages run 52148725211. All nine changed public files and the extensionless direct chapter URL matched the committed bytes. A real-production response was opened at 320px and all nine report cells, both query variants and saved progress verified. Final targeted release check 42/42.

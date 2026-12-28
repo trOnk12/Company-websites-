@@ -359,6 +359,7 @@ function sitemap(cards) {
       'jvm-workbench/',
       'kafka-replay/handoff.html',
       'kafka-replay/rebuild.html',
+      'sql/bookmark-feed-snapshot.html',
       'kafka-replay/receipt.html',
       'offline-sync/',
       'parking-design/',

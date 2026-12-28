@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 28 December 2026 · A stable bookmark export during writes
+
+Added [the backend exercise](course/backend-ops/chapter-reading-production-evidence.html#lesson-6) and [the PostgreSQL lab](labs/sql/bookmark-feed-snapshot.html). The same cursor can return different records when the second SELECT uses a newer snapshot. Keep the two page reads under one bounded read-only Repeatable Read transaction. The native run verifies exact results during inserts, updates and deletes. See the [course handoff](_course/HANDOFF.md) for measurements and remaining production coverage.
+
 ## 27 December 2026 · Does the store drop a real second tap?
 
 After solving the [Mileage review](labs/still-green/#review-trip), expand the optional cart exercise. Keep the two cases in this order. A lost reply leads to a second send from the **same** tap. Two deliberate taps each need a separate addition. Each row starts empty. The browser uses a Set. A separate SQLite check matched each addition and final count.

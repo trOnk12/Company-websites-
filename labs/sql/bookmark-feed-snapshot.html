@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Export bookmarks over two pages on PostgreSQL while another connection edits the feed.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Can a fast second page repeat a bookmark? · PostgreSQL lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/sql/bookmark-feed-snapshot.html">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body class="portal-ui static-menu">
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/backend-ops/chapter-reading-production-evidence#lesson-6">Reading production evidence</a></nav>
+    <header class="lab-intro">
+      <h1>Can a fast second page repeat a bookmark?</h1>
+      <p class="lede">Export four bookmarks as they stood on the first read. Two pages can both be full while the export repeats a bookmark and omits original rows.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">Predict both pages</h2>
+      <p>Each letter is a bookmark ID. The number sets its order. Read the largest numbers first. After sending D=40 and C=30, the reader uses (30, C) as its cursor and asks for two smaller pairs. Larger IDs win ties. The pair must be strictly smaller, so C itself is excluded. The query compares the ID only when the two numbers tie.</p>
+      <pre><code>Before             D=40 C=30 B=20 A=10
+Commit between     D → 5, B → 35
+the page reads     delete A, insert E=15</code></pre>
+      <p>The writer groups the edits into one transaction and commits it, making all four changes visible together. Write the complete export if the second query sees the edits. Then predict the export if both queries use the first snapshot, the same set of visible row versions. Change only B's new key to 25. Does the broken case still repeat an ID?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the four exports</summary>
+        <p>With B=35, the current list is B, C, E, D. B falls above the cursor and never reaches the export. A is deleted. E and D are below the cursor and fill the two slots. The export is D=40, C=30, E=15, D=5.</p>
+        <p>With B=25, The current list is C, B, E, D. B now passes the filter, followed by E. D=5 also passes, but it is third and the limit keeps only two. The export is D=40, C=30, B=25, E=15. Four distinct IDs still hide a changed B and a missing A. Both repaired runs return D=40, C=30, B=20, A=10. The broken pages use versions 0 and 1. The repaired pages both use version 0. A fresh reader on version 1 starts with B=35, C=30 in the first case, or C=30, B=25 in the second.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">Run the failure and repair</h2>
+      <p>Use a disposable PostgreSQL 17 database and Python 3.10 or later. Set <code>LAB_DSN</code> to that database. The database role needs permission to create a schema. The lab creates and removes its own uniquely named schema. Download <a href="bookmark-feed-snapshot.py" download>the Python fixture</a>.</p>
+      <pre><code>export LAB_DSN='host=127.0.0.1 dbname=export_lab user=lab'
+python -m pip install 'psycopg[binary]==3.2.10'
+python bookmark-feed-snapshot.py
+python bookmark-feed-snapshot.py --broken
+python bookmark-feed-snapshot.py --keep-b-below
+python bookmark-feed-snapshot.py --broken --keep-b-below</code></pre>
+      <p>The writer commits after the first page and before the second. Both broken invocations fail the same export assertion on purpose. Both modes use a single read-only transaction. Only the isolation level changes. The repaired transaction is:</p>
+      <pre><code>BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+-- Read the first page and keep its last pair.
+-- Read the next page using that pair.
+COMMIT;</code></pre>
+      <p>The query matches the owner and applies <code>(sort_key, id) &lt; (last_key, last_id)</code> before sorting and limiting. The cursor says where to continue. The transaction says which committed rows it can see. The fixture checks the initial row values and the fresh first page after the export.</p>
+    </section>
+    <section class="lab-card" aria-labelledby="paced">
+      <h2 id="paced">Check the rule during repeated changes</h2>
+      <p>Two readers export two pages each while one writer alternates owners. Each transaction inserts one bookmark, updates one sort key and deletes one bookmark. It also advances a version number. Each reader has a separate connection that checks for a newer commit after page one and before page two. The observer reads page two with the same cursor against the latest committed data. It counts when that page has different row values from page two inside the export. An update to the third row keeps it below the cursor and changes the value the fresh query returns. A commit to the other owner can still advance the version without changing those rows. The export's own two reads must still return exactly the ordered rows expected for its observed version.</p>
+      <pre><code>python bookmark-feed-snapshot.py --paced skewed
+python bookmark-feed-snapshot.py --paced balanced
+python bookmark-feed-snapshot.py --paced skewed --rounds 600</code></pre>
+      <p>The seed has 50,000 older bookmarks, split 99/1 or 50/50 between the owners, plus eight newer test rows that fill the first two pages. Everything runs on one database and the writer aims for one commit every 50 ms. The two page queries for each owner are warmed before each run. Add <code>--checkpoint</code> on a disposable server if your role can run CHECKPOINT. A checkpoint writes modified pages and does not empty caches.</p>
+      <p>The <a href="bookmark-feed-snapshot-output.txt">recorded PostgreSQL runs</a> used the checkpoint option and tested 120 and 600 commits for each distribution. This checks ordered results under one repeated local write pattern. The sample duration and load do not qualify production capacity. Use a bounded transaction for one export job. To serve a file across requests, keep a stable copy or define how each request addresses the same version.</p>
+      <p>Sources: <a href="https://www.postgresql.org/docs/17/transaction-iso.html#XACT-REPEATABLE-READ">PostgreSQL 17 transaction isolation</a>, <a href="https://www.postgresql.org/docs/17/functions-comparisons.html#ROW-WISE-COMPARISON">row comparisons</a>, and <a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/ch07.html">Martin Kleppmann, Designing Data-Intensive Applications, chapter 7</a>.</p>
+      <p><a href="../../course/backend-ops/chapter-reading-production-evidence#lesson-6">Return to the bookmark export lesson</a></p>
+    </section>
+  </article>
+  <p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p>
+</main>
+</body>
+</html>

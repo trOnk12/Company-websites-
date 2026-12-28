@@ -1,0 +1,35 @@
+28 December 2026 · PostgreSQL 17.12 · psycopg 3.2.10
+
+Case base
+{"mode": "REPEATABLE READ", "b_sort_key": 35, "page_versions": [0, 0], "page_1": [[40, 4], [30, 3]], "page_2": [[20, 2], [10, 1]], "fresh_page": [[35, 2], [30, 3]]}
+PASS: exact bookmarked rows and order
+
+Case transfer
+{"mode": "REPEATABLE READ", "b_sort_key": 25, "page_versions": [0, 0], "page_1": [[40, 4], [30, 3]], "page_2": [[20, 2], [10, 1]], "fresh_page": [[30, 3], [25, 2]]}
+PASS: exact bookmarked rows and order
+
+Case broken
+{"mode": "READ COMMITTED", "b_sort_key": 35, "page_versions": [0, 1], "page_1": [[40, 4], [30, 3]], "page_2": [[15, 5], [5, 4]], "fresh_page": [[35, 2], [30, 3]]}
+AssertionError: export changed: expected [4, 3, 2, 1], got [4, 3, 5, 4]
+
+Case broken-transfer
+{"mode": "READ COMMITTED", "b_sort_key": 25, "page_versions": [0, 1], "page_1": [[40, 4], [30, 3]], "page_2": [[25, 2], [15, 5]], "fresh_page": [[30, 3], [25, 2]]}
+AssertionError: export changed: expected [4, 3, 2, 1], got [4, 3, 2, 5]
+
+Paced skewed, commits 120
+{"distribution": "skewed", "server": "17.12", "shared_buffers": "64MB", "fsync": "on", "checkpoint_before_warming": true, "seconds": 6.1, "commits": 120, "inserts": 120, "updates": 120, "deletes": 120, "readers": {"1": {"exact_exports": 149, "versions_seen": 113, "newer_commit_seen_between_pages": 92, "live_second_page_differed": 43}, "99": {"exact_exports": 150, "versions_seen": 114, "newer_commit_seen_between_pages": 102, "live_second_page_differed": 53}}, "end_rows": 50008}
+PASS: exact bookmarked rows and order
+
+Paced skewed, commits 600
+{"distribution": "skewed", "server": "17.12", "shared_buffers": "64MB", "fsync": "on", "checkpoint_before_warming": true, "seconds": 30.07, "commits": 600, "inserts": 600, "updates": 600, "deletes": 600, "readers": {"1": {"exact_exports": 726, "versions_seen": 517, "newer_commit_seen_between_pages": 448, "live_second_page_differed": 227}, "99": {"exact_exports": 716, "versions_seen": 519, "newer_commit_seen_between_pages": 448, "live_second_page_differed": 236}}, "end_rows": 50008}
+PASS: exact bookmarked rows and order
+
+Paced balanced, commits 120
+{"distribution": "balanced", "server": "17.12", "shared_buffers": "64MB", "fsync": "on", "checkpoint_before_warming": true, "seconds": 6.5, "commits": 120, "inserts": 120, "updates": 120, "deletes": 120, "readers": {"1": {"exact_exports": 118, "versions_seen": 88, "newer_commit_seen_between_pages": 72, "live_second_page_differed": 37}, "99": {"exact_exports": 116, "versions_seen": 88, "newer_commit_seen_between_pages": 69, "live_second_page_differed": 42}}, "end_rows": 50008}
+PASS: exact bookmarked rows and order
+
+Paced balanced, commits 600
+{"distribution": "balanced", "server": "17.12", "shared_buffers": "64MB", "fsync": "on", "checkpoint_before_warming": true, "seconds": 30.23, "commits": 600, "inserts": 600, "updates": 600, "deletes": 600, "readers": {"1": {"exact_exports": 611, "versions_seen": 482, "newer_commit_seen_between_pages": 407, "live_second_page_differed": 226}, "99": {"exact_exports": 626, "versions_seen": 486, "newer_commit_seen_between_pages": 410, "live_second_page_differed": 221}}, "end_rows": 50008}
+PASS: exact bookmarked rows and order
+
+Disposable lab schemas remaining: 0

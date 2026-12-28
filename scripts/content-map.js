@@ -115,6 +115,8 @@ const labs = [
     ['backend', 'HTTP', 'retries', 'cache'], ['backend-ops/request']),
   lab('jvm-workbench/', 'JVM fundamentals workbench', 'Trace a Java request that stops responding and check what the thread is waiting for.',
     ['JVM', 'Java', 'JDBC', 'locks'], ['jvm/class-file']),
+  lab('sql/bookmark-feed-snapshot.html', 'Can a fast second page repeat a bookmark?', 'Export bookmarks from two PostgreSQL pages during inserts, updates and deletes. Compare the exact rows.',
+    ['SQL', 'PostgreSQL', 'pagination', 'snapshot isolation'], ['backend-ops/chapter-reading-production-evidence#lesson-6']),
   lab('kafka-replay/receipt.html', 'Did we add the charge twice?', 'Repeat a shipment event and compare three ways of handling it in PostgreSQL.',
     ['Kafka', 'replay', 'SQL', 'idempotency'], [kafka + '#lesson-3']),
   lab('kafka-replay/handoff.html', 'What does a replacement Kafka consumer read?', 'Stop a consumer before or after it saves its offset, then inspect the next delivery.',

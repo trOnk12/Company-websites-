@@ -175,3 +175,10 @@ new Docker practice navigation/progress cases passed. A comparison of
 the original and final progress indexes confirmed that all old main,
 practice and legacy keys remain in order. The full portal suite
 remains open; see the linked system-design review for its partial run.
+
+
+## 28 December 2026 · Follow a bookmark across a page boundary
+
+A fresh reader predicted both export modes for B=35 and B=25 and the new reader's first page. Initial clarity 8/10. Clarified the strict composite cursor, both modes' read-only transaction, the third eligible row excluded by LIMIT in the transfer, and the difference between a global commit and a changed page for this owner. Revised lesson and lab scored 9/10. The reviewer caught a workload that updated only page-one membership. The final script modifies the row immediately below the cursor and requires a separate latest-snapshot read to disagree with the export at least once per owner, using that very cursor. Both the export and the latest observation are checked against the exact tuple order for their respective observed versions.
+
+[Native evidence](../../labs/sql/bookmark-feed-snapshot-output.txt) uses a disposable, loopback PostgreSQL 17.12 server with 64 MB of shared buffers and fsync on. The recorded cluster used autovacuum off, a 15-minute checkpoint interval, an explicit initial checkpoint and warm-up reads, and start-to-finish scheduled writes of one commit every 50 ms. The two forced failure runs return the wrong ordered IDs, even with four distinct IDs in the transfer. Four paced runs use 120 and 600 commits for each distribution and check one insert, sort-key update and delete per commit. The tests deliberately vary owner distributions; the active workload still uses two owners and short in-process exports. Production throughput, latency, buffer and WAL costs, longer snapshots and storage retention remain open.
