@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Verify the top three from independent shards when a late reply could change the ranking.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Can the top three be exact when a shard is late? · HTTP lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/read-path/top-three.html">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body class="portal-ui static-menu">
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/system-design/chapter-design-a-search-across-independent-shards#lesson-3">Search across shards</a></nav>
+    <header class="lab-intro">
+      <h1>Can the top three be exact when a shard is late?</h1>
+      <p class="lede">Rank the three best matches before the reply deadline. Check when a missing shard can still change third place.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">Predict the ranking and coverage</h2>
+      <p>A shard stores part of the list. West and East reply with their best matches for dataset version <code>map-v2</code>. Higher scores rank first. If scores tie, the ID that comes first alphabetically wins.</p>
+      <pre><code>West: ash=98, elm=89, pine=85
+East: maple=97, willow=92, birch=80</code></pre>
+      <p>The current third score, 92, is the cutoff. An exact ranking matches the list you would get from every shard. A score bound is a guaranteed ceiling for the query and dataset version. It can sit above the best actual match. Predict the three IDs, the exactness claim and the missing shard list at the deadline.</p>
+      <ol>
+        <li>North replies on time. Its best match is oak=92.</li>
+        <li>North is late. Its verified bound is 91 for <code>map-v2</code>.</li>
+        <li>Keep the West and East replies. In a separate dataset, North's best score and verified bound both rise to 92. North is still late. Can the bound alone break the tie?</li>
+        <li>North is late. The only bound on hand is 91 from <code>map-v1</code>. Can you certify the top three for <code>map-v2</code>?</li>
+      </ol>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the four ranking promises</summary>
+        <p>With all replies, ash, maple, oak is exact. North is covered. With North late and a current bound of 91, ash, maple, willow is exact. North stays on the missing list because no reply arrived.</p>
+        <p>With North late and a current bound of 92, ash, maple, willow is the best received list. Oak=92 can still replace willow on the alphabetical tie rule. The ranking is uncertified. With North late and an old bound, the ranking is also uncertified. The test's North data in <code>map-v2</code> contains oak=99.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">Run the HTTP experiment</h2>
+      <p>Download <a href="top_three.py" download>the Python fixture</a>. It uses Python 3.10+ and three loopback HTTP listeners on ephemeral ports. Each listener serves a fixed dataset. The coordinator sends all three requests. The lab triggers a deadline event once the intended on-time HTTP replies have arrived. In the late cases North is still holding its reply and sends it only after the decision. This controlled order makes the exercise reproducible even when the machine is busy.</p>
+      <pre><code>python top_three.py all
+python top_three.py below
+python top_three.py tie
+python top_three.py tie-broken
+python top_three.py stale
+python top_three.py stale-broken</code></pre>
+      <p>The <code>tie-broken</code> variant accepts equality. The <code>stale-broken</code> variant accepts a bound from an earlier version. Both intentionally fail the same assertion when the promised exact list differs from the list computed from every shard's rows.</p>
+      <p>Check <code>exact_top_three</code> and <code>missing_shards</code> separately in the <a href="top-three-output.txt">recorded runs</a>. When North replies late, its absence from received results and its actual rows are both checked. The lab uses pre-supplied bounds with a single score formula and fixed rows. In a live index, you would need to prove how a bound stays valid for each query, scoring rule and data version. The deadline only schedules the experiment. No production latency or cancellation behavior is measured.</p>
+    </section>
+    <section class="lab-card" aria-labelledby="transfer">
+      <h2 id="transfer">Transfer the rule</h2>
+      <p>Suppose North can score at most 92. Every North ID scoring 92 sorts at yew or later. This does not tell you whether yew exists. Would that bound certify willow's place? Replace yew with oak and answer again.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check the stronger bound</summary>
+        <p>At score 92, yew ranks below willow while oak ranks above it. A guaranteed bound on the full ranking pair can certify willow in the yew case. The score-only check in the code still cannot use equality.</p>
+      </details>
+      <p>Sources: <a href="https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-search">Elasticsearch search API</a> for partial results and shard coverage, <a href="https://www.oreilly.com/library/view/designing-distributed-systems/9781098156343/ch08.html">Brendan Burns, Designing Distributed Systems, Scatter/Gather</a> for coordinator structure, and <a href="https://www.sciencedirect.com/science/article/pii/S0022000003000266">Fagin, Lotem and Naor, Optimal Aggregation Algorithms for Middleware</a> for ranking with bounds. The fixture demonstrates a separate, fixed-shard ranking contract.</p>
+      <p><a href="../../course/system-design/chapter-design-a-search-across-independent-shards#lesson-3">Return to the search lesson</a></p>
+    </section>
+  </article>
+  <p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p>
+</main>
+</body>
+</html>

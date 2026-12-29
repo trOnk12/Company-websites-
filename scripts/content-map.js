@@ -115,6 +115,8 @@ const labs = [
     ['backend', 'HTTP', 'retries', 'cache'], ['backend-ops/request']),
   lab('jvm-workbench/', 'JVM fundamentals workbench', 'Trace a Java request that stops responding and check what the thread is waiting for.',
     ['JVM', 'Java', 'JDBC', 'locks'], ['jvm/class-file']),
+  lab('read-path/top-three.html', 'Can the top three be exact when a shard is late?', 'Check the reported ranking against all shard rows and test two faulty score bounds.',
+    ['System design', 'scatter/gather', 'ranking', 'HTTP'], ['system-design/chapter-design-a-search-across-independent-shards#lesson-3']),
   lab('sql/bookmark-feed-snapshot.html', 'Can a fast second page repeat a bookmark?', 'Export bookmarks from two PostgreSQL pages during inserts, updates and deletes. Compare the exact rows.',
     ['SQL', 'PostgreSQL', 'pagination', 'snapshot isolation'], ['backend-ops/chapter-reading-production-evidence#lesson-6']),
   lab('kafka-replay/receipt.html', 'Did we add the charge twice?', 'Repeat a shipment event and compare three ways of handling it in PostgreSQL.',

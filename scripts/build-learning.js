@@ -360,6 +360,7 @@ function sitemap(cards) {
       'kafka-replay/handoff.html',
       'kafka-replay/rebuild.html',
       'sql/bookmark-feed-snapshot.html',
+      'read-path/top-three.html',
       'kafka-replay/receipt.html',
       'offline-sync/',
       'parking-design/',

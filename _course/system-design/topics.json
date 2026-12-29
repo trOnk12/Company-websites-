@@ -410,6 +410,23 @@
         "answer": "All ten must finish, so the probability under the assumption is 0.99 raised to 10, about 90.4%. A shared queue, network path or overloaded coordinator makes delays dependent. Measure end-to-end completion and partial-result rates together with per-shard timings under the same workload.",
         "source": "https://www.oreilly.com/library/view/designing-distributed-systems/9781098156343/ch08.html",
         "sourceTitle": "Brendan Burns · Designing Distributed Systems, Scatter/Gather"
+      },
+      {
+        "title": "Can the top three be exact when a shard is late?",
+        "explanation": "A shopper asks for the three best matches. A shard stores part of the list. The coordinator asks each shard for its local top three. The scores use one scale and every item has a unique ID. Each row left out by a shard already has three rows ahead of it under that same order. An exact ranking is the same ordered list you would get if every shard replied. Higher scores win. At the same score, the ID that comes first alphabetically wins. A dataset version names a fixed set of rows for the query. A score bound is a guaranteed upper limit for every match on a shard for this query and version.",
+        "example": "West returns ash=98, elm=89, pine=85. East returns maple=97, willow=92, birch=80. At the deadline the coordinator has received no reply from North. Its best three so far are ash, maple, willow. The score of the third item, 92, is the cutoff. The confirmed North bound for map-v2 is 91. Every North match must score 91 or less, so no North item can reach third place. The response can say the top three is exact and still report North as missing. Ranking and coverage are two separate facts.\n\nChange just North's best score and its bound from 91 to 92. A bound on the score alone does not say which ID wins a tie. A rule that accepts a bound equal to the cutoff can promise too much. When North eventually replies, oak=92 sorts before willow=92. The actual third item is oak. If the bound belongs to map-v1 and this search uses map-v2, the coordinator also cannot use that bound to certify the ranking.",
+        "exercise": "Predict the exactness claim, the three IDs the coordinator returns by the deadline, and the missing shard list in each variant of the [HTTP ranking lab](https://pachulski.dev/labs/read-path/top-three.html). Then compare the claim with the actual top three from the full dataset. Which variant can truthfully promise an exact ranking even with a missing shard?",
+        "hints": [
+          "At 92, a missing item can beat willow without scoring more than willow.",
+          "A score bound can only constrain the rows and score formula it was built for."
+        ],
+        "answer": "If North replies on time with oak=92, the exact top three is ash, maple, oak and coverage is complete. If North is late and its valid bound is 91, ash, maple, willow is exact, with North still listed as missing. If North is late and its bound is 92 or from a different version, return ash, maple, willow as the best received items, mark the ranking uncertified and list North as missing. If the API requires exact results, it can return unavailable in the uncertified cases instead.\n\nA safe score-only check requires three received items and a valid bound strictly below the third score for every missing shard. Fix the query and scoring rules, choose one immutable version and include those facts in how you maintain the bounds. A bound computed with a different scoring rule or for an older version does not prove anything about this result.",
+        "transfer": {
+          "prompt": "The missing shard's bound is exactly 92. What changes if the coordinator also knows that every North ID at score 92 sorts at yew or later? Repeat with oak as the earliest allowed ID. The bound does not say that the named item exists.",
+          "answer": "The stronger bound on score and ID, if proven for this same query and version, shows that yew at 92 still ranks after willow. Oak at 92 ranks before willow, so that bound cannot certify third place. The script uses a score-only bound and rejects equality in both cases."
+        },
+        "source": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-search",
+        "sourceTitle": "Elasticsearch search API · partial results and shard reporting"
       }
     ]
   }

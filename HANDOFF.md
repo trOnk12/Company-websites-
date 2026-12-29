@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 29 December 2026 · Exact search results with a late shard
+
+The [independent search exercise](course/system-design/chapter-design-a-search-across-independent-shards.html#lesson-3) compares a current score bound with an equal cutoff and an old version. The [standalone HTTP lab](labs/read-path/top-three.html) preserves two independent outcomes: exact ordering and reply coverage. Keep the existing guided-practice assignments and the new exercise accessible from its own chapter. [Recorded outcomes and remaining work](_course/HANDOFF.md).
+
 ## 29 December 2026 · Exercises in the course outline
 
 The optional diagnostic now precedes each module. Use [_course/practice-plan.json](_course/practice-plan.json) to attach a task to the last puzzle it needs, by slug and stable exercise ID. The same mapping drives the outline, puzzle, return links, progress index and offline course map. Leave independent cases in their chapters. The JVM project belongs to module 1 and keeps the original URL and progress key.
