@@ -2,6 +2,12 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 29 December 2026 · Exercises in the course outline
+
+The optional diagnostic now precedes each module. Use [_course/practice-plan.json](_course/practice-plan.json) to attach a task to the last puzzle it needs, by slug and stable exercise ID. The same mapping drives the outline, puzzle, return links, progress index and offline course map. Leave independent cases in their chapters. The JVM project belongs to module 1 and keeps the original URL and progress key.
+
+Check both ways of learning. After passing puzzles 0–2 in Data structures, check the renewed ticket exercise. The next lesson is puzzle 3. The exercise comparing routes follows puzzle 4. Starting from the chapter list instead keeps the next exercise in the collection. See [guided practice](tests/guided-practice.test.js) and [progress transfer](tests/practice-progress.test.js). A learner observation session is still open.
+
 ## 28 December 2026 · A stable bookmark export during writes
 
 Added [the backend exercise](course/backend-ops/chapter-reading-production-evidence.html#lesson-6) and [the PostgreSQL lab](labs/sql/bookmark-feed-snapshot.html). The same cursor can return different records when the second SELECT uses a newer snapshot. Keep the two page reads under one bounded read-only Repeatable Read transaction. The native run verifies exact results during inserts, updates and deletes. See the [course handoff](_course/HANDOFF.md) for measurements and remaining production coverage.

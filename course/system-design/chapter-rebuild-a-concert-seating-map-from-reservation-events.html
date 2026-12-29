@@ -58,7 +58,8 @@
       <h3>Try it</h3><p>The relay publishes E7, crashes before marking the row sent and later publishes E7 again. What should be counted once and what may legitimately be counted twice?</p>
       <details class="recall"><summary>Compare your answer</summary><p>Count one logical event identity and one acquired right. Two delivered messages and two processing attempts are possible. Carry E7 unchanged across publication retries so the consumer can recognize the repetition.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-rebuild-a-concert-seating-map-from-reservation-events:commit-a-reservation-fact-before-announcing-it"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS · Transactional outbox</a></p>
+      <p class="small">Source · <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS · Transactional outbox</a></p><div class="practice-return actions" data-after="7"><a class="button primary" data-ui="action" data-variant="primary" href="08-overload">Continue to puzzle 8 · Why can retries prolong an outage? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="07-outbox#practice-heading">Back to puzzle 7</a></div>
     </section>
 <section aria-labelledby="lesson-2">
       <h2 id="lesson-2" data-practice-heading="chapter-rebuild-a-concert-seating-map-from-reservation-events:make-a-repeated-delivery-harmless-at-the-receiver">Make a repeated delivery harmless at the receiver</h2>
@@ -67,7 +68,8 @@
       <h3>Try it</h3><p>Why is a marker written first in its own transaction unsafe?</p>
       <details class="recall"><summary>Compare your answer</summary><p>If the process stops after saving the marker but before subtracting one, replay skips E7 forever and the display says 100. Run both crash schedules and inspect the count, marker and checkpoint. A harmless SQL rollback protects only changes made inside that transaction.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-rebuild-a-concert-seating-map-from-reservation-events:make-a-repeated-delivery-harmless-at-the-receiver"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://kafka.apache.org/41/design/design/">Apache Kafka · Message delivery semantics</a></p>
+      <p class="small">Source · <a href="https://kafka.apache.org/41/design/design/">Apache Kafka · Message delivery semantics</a></p><div class="practice-return actions" data-after="7"><a class="button primary" data-ui="action" data-variant="primary" href="08-overload">Continue to puzzle 8 · Why can retries prolong an outage? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="07-outbox#practice-heading">Back to puzzle 7</a></div>
     </section>
 <section aria-labelledby="lesson-3">
       <h2 id="lesson-3" data-practice-heading="chapter-rebuild-a-concert-seating-map-from-reservation-events:detect-a-version-gap-without-blocking-unrelated-seats">Detect a version gap without blocking unrelated seats</h2>
@@ -94,7 +96,8 @@
       <h3>Try it</h3><p>Your oldest retained message begins at position 900; the only trusted snapshot for that partition covers through 850. Can replay certify the repaired map?</p>
       <details class="recall"><summary>Compare your answer</summary><p>Positions 851 through 899 are unaccounted for. Obtain a newer consistent source snapshot with a matching resume position or recover the missing archive. Record what the rebuild can actually verify. A quiet consumer and zero current lag establish catch-up only from the chosen start, not completeness of earlier history.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-rebuild-a-concert-seating-map-from-reservation-events:repair-the-map-while-bookings-continue"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing">Azure Architecture Center · Event sourcing and projection rebuilds</a></p>
+      <p class="small">Source · <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing">Azure Architecture Center · Event sourcing and projection rebuilds</a></p><div class="practice-return actions" data-after="13"><a class="button primary" data-ui="action" data-variant="primary" href="14-design-review">Continue to puzzle 14 · Can two tickets claim the same chair? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="13-recovery#practice-heading">Back to puzzle 13</a></div>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="chapter-follow-a-record-through-apache-kafka">Follow a record through Apache Kafka →</a></nav>

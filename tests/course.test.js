@@ -55,7 +55,7 @@ test.describe('Course', () => {
     expect(homePaths).toHaveLength(5);
     await paths.getByRole('link', { name: /Backend & system design/ }).click();
     await expect(page).toHaveURL(/\/course\/#backend$/);
-    await expect(page.getByRole('heading', { name: 'Backend & system design' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Backend & system design', level: 2 })).toBeVisible();
     const catalogPaths = await paths.getByRole('link').evaluateAll(as => as.map(a => [a.hash, a.textContent]));
     expect(catalogPaths).toEqual(homePaths);
   });

@@ -91,7 +91,8 @@
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details>
       <h3>Change one thing</h3><p>Two receipts at minute 12 now straddle a page boundary. How can you avoid skipping one?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Order keys by (minute, receipt ID). With nonnegative IDs, seek (12, 0) and stop before (20, 0). A separator for (12, 7) now keeps the search left of that receipt.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-rebuild-offline-history-and-favourites:read-a-range-across-leaf-pages"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://www.postgresql.org/docs/current/btree.html">PostgreSQL · B-tree index structure</a></p>
+      <p class="small">Source · <a href="https://www.postgresql.org/docs/current/btree.html">PostgreSQL · B-tree index structure</a></p><div class="practice-return actions" data-after="5"><a class="button primary" data-ui="action" data-variant="primary" href="06-deleted-tickets">Continue to puzzle 6 · Why did a deleted receipt come back? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="05-linked-pages#practice-heading">Back to puzzle 5</a></div>
     </section>
 <section aria-labelledby="lesson-2" data-coached>
       <h2 id="lesson-2" data-practice-heading="chapter-rebuild-offline-history-and-favourites:keep-a-deleted-receipt-out-of-history">Keep a deleted receipt out of history</h2>
@@ -134,7 +135,8 @@
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details>
       <h3>Change one thing</h3><p>Now all older versions of 5 participate in the merge. Can the deletion disappear?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>In this local model, yes, if you also discard every older value for 5 and no retained snapshot needs them. A snapshot is an earlier view a reader can still request. A replica that can replay old writes needs a separate safety argument.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-rebuild-offline-history-and-favourites:keep-a-deleted-receipt-out-of-history"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://github.com/google/leveldb/blob/main/doc/impl.md">LevelDB · Sorted tables and compaction</a></p>
+      <p class="small">Source · <a href="https://github.com/google/leveldb/blob/main/doc/impl.md">LevelDB · Sorted tables and compaction</a></p><div class="practice-return actions" data-after="6"><a class="button primary" data-ui="action" data-variant="primary" href="07-cheap-misses">Continue to puzzle 7 · Can the app skip this file? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="06-deleted-tickets#practice-heading">Back to puzzle 6</a></div>
     </section>
 <section aria-labelledby="lesson-3" data-coached>
       <h2 id="lesson-3" data-practice-heading="chapter-rebuild-offline-history-and-favourites:avoid-an-unnecessary-disk-read">Avoid an unnecessary disk read</h2>
@@ -167,7 +169,8 @@
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details>
       <h3>Change one thing</h3><p>The file now contains a deletion for 17. Can you reuse the old filter to skip this file when looking up 17?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>No. Missing the deletion could expose an older receipt. Build the new filter over every key including deletions, publish it with the matching file, and bypass filtering whenever coverage is uncertain.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-rebuild-offline-history-and-favourites:avoid-an-unnecessary-disk-read"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter">RocksDB · Bloom filters</a></p>
+      <p class="small">Source · <a href="https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter">RocksDB · Bloom filters</a></p><div class="practice-return actions" data-after="7"><a class="button primary" data-ui="action" data-variant="primary" href="08-offline-stars">Continue to puzzle 8 · Two phones disagree about a favourite →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="07-cheap-misses#practice-heading">Back to puzzle 7</a></div>
     </section>
 <section aria-labelledby="lesson-4" data-coached>
       <h2 id="lesson-4" data-practice-heading="chapter-rebuild-offline-history-and-favourites:merge-favourites-after-two-offline-edits">Merge favourites after two offline edits</h2>
@@ -203,7 +206,8 @@
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details>
       <h3>Change one thing</h3><p>After reinstalling, phone B reuses tag B1 for a fresh star. What happens after the last removal?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The old removal still covers B1. Allocate a fresh replica identity after losing the counter, or use a fresh unique operation ID. Persist the tag with the edit and reuse it for retries of that same edit only.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-rebuild-offline-history-and-favourites:merge-favourites-after-two-offline-edits"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://arxiv.org/abs/1210.3368">Bieniusa et al. · An optimized conflict-free replicated set</a></p>
+      <p class="small">Source · <a href="https://arxiv.org/abs/1210.3368">Bieniusa et al. · An optimized conflict-free replicated set</a></p><div class="practice-return actions" data-after="8"><a class="button primary" data-ui="action" data-variant="primary" href="final-project">Continue to the project · Recover a parking session after a process restart →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="08-offline-stars#practice-heading">Back to puzzle 8</a></div>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="final-project">Start the final project →</a></nav>

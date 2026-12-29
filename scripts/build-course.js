@@ -104,7 +104,10 @@ function loadCourse(id) {
   const gf = path.join(dir, 'glossary.json');
   const glossary = fs.existsSync(gf) ? JSON.parse(fs.readFileSync(gf, 'utf8')) : { terms: {} };
   const project = JSON.parse(fs.readFileSync(path.join(dir, 'practicum.json'), 'utf8'));
-  return { id, dir, meta, puzzles, glossary, project, chapters: loadChapters(dir) };
+  const c = { id, dir, meta, puzzles, glossary, project, chapters: loadChapters(dir) };
+  c.projectLabel = project.module ? `Module ${project.module} project` : 'Final project';
+  c.practice = practiceItems(c);
+  return c;
 }
 
 function courses() {
@@ -366,7 +369,7 @@ ${html}
   const prev = all[p.n - 1], next = all[p.n + 1];
   const progress = all.map(q => `<li><a href="${q.slug}.html"${q === p ? ' aria-current="page"' : ''} title="${L.esc(q.meta.title)}">${q.n}</a></li>`).join('');
   const label = `Puzzle ${p.n} · ${p.n + 1} of ${all.length}`;
-  const firstChapter = course.chapters[0];
+  const practice = course.practice.filter(item => item.after === p.n);
   return L.page({
     title: `${p.meta.title} – ${course.meta.title} – Mateusz Pachulski`,
     description: p.meta.summary,
@@ -394,16 +397,16 @@ ${codeSection ? `        <a href="#${sectionId(codeSection.title)}">${modelSecti
 ${buildsOn(course, p)}
 ${linked}
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>${L.inline(p.meta.takeaway, ctx)}</p></div></section>
-${support(course, 'puzzle')}      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+${practice.length && (next || course.id !== 'android') ? renderPracticeStep(course, practice) : ''}${support(course, 'puzzle')}      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
 ${p.prediction ? `      <p class="puzzle-bridge">${L.esc(p.prediction.bridge)}</p>\n` : ''}      <nav class="pager" aria-label="Previous and next puzzle">
         ${prev ? `<a class="button" href="${prev.slug}.html">← ${prev.n === 0 ? 'Start' : `Puzzle ${prev.n}`}</a>` : '<a class="button" href="./">← Overview</a>'}
         ${next ? `<a class="button primary" href="${next.slug}.html">Puzzle ${next.n}: ${L.esc(next.meta.short || next.meta.title)} →</a>` : '<a class="button" href="./">Back to the overview →</a>'}
       </nav>
 ${next ? '' : `      <section class="finish" aria-labelledby="finish-heading">
         <h2 id="finish-heading">Apply what you learned</h2>
-        <p>${firstChapter ? 'Continue with worked examples and practice cases. When you reach the final project, make your own decisions before comparing your evidence with the worked review.' : 'Apply the lessons to an independent case, then compare your evidence with the worked review.'}</p>
-        <p class="actions">${firstChapter ? `<a class="button primary" href="${firstChapter.slug}.html">Continue to ${L.esc(firstChapter.title)} →</a> ` : ''}<a class="button" href="final-project.html">Start the final project →</a></p>
-      </section>`}${relatedReading(`course/${course.id}/${p.slug}`)}
+        <p>${course.project.module ? 'Revisit the first module’s investigation or finish any exercises you skipped.' : L.esc(course.project.brief)}</p>
+        <p class="actions">${DS.render('action', practice.length && course.id !== 'android' ? 'secondary' : 'primary', { href: 'final-project', text: course.project.module ? `Review the ${course.projectLabel} →` : 'Start the final project →' })}${course.chapters.length ? ' ' + DS.render('action', 'text', { href: './#practice', text: 'All exercises' }) : ''}</p>
+      </section>${course.id === 'android' && practice.length ? renderPracticeStep(course, practice) : ''}`}${relatedReading(`course/${course.id}/${p.slug}`)}
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>
     </article>`,
   });
@@ -413,13 +416,59 @@ function practiceItems(c) {
   const lessons = c.chapters.flatMap(ch => ch.lessons.map((lesson, i) => ({
     id: lesson.key, title: lesson.title, href: `${ch.slug}#lesson-${i + 1}`
   })));
-  return [...lessons, { id: 'final-project', title: c.project.title, href: 'final-project' }];
+  const plan = require('../_course/practice-plan.json')[c.id] || {};
+  const exercises = new Map(lessons.map(item => [item.id, item]));
+  // Match by stable progress keys so inserting a lesson cannot silently move an exercise.
+  for (const [slug, ids] of Object.entries(plan)) {
+    const puzzle = c.puzzles.find(p => p.slug.replace(/^\d+-/, '') === slug);
+    if (!puzzle) throw new Error(`${c.id}: no puzzle for ${slug}`);
+    for (const id of ids) {
+      const item = exercises.get(id);
+      if (!item || item.after !== undefined) throw new Error(`${c.id}: missing or repeated exercise ${id}`);
+      item.after = puzzle.n;
+    }
+  }
+  const project = { id: 'final-project', title: c.project.title, href: 'final-project' };
+  if (c.project.module) {
+    const module = c.meta.modules[c.project.module - 1];
+    if (!module) throw new Error(`${c.id}: invalid project module`);
+    project.after = c.puzzles.find(p => path.basename(p.file) === module.puzzles.at(-1)).n;
+  }
+  return [...lessons, project];
+}
+
+function practiceTitle(c, item) {
+  const kind = item.id === 'final-project' ? c.projectLabel : c.meta.lab ? 'Kotlin exercise' : 'Exercise';
+  return `${kind} · ${item.title}`;
+}
+
+function renderPracticeStep(c, items) {
+  const projectFirst = c.id === 'android' && items[0].after === c.puzzles.length - 1;
+  const links = items.map((item, i) => {
+    const action = DS.render('action', i === 0 && !projectFirst ? 'primary' : 'text',
+      { href: item.href, text: practiceTitle(c, item) });
+    return `<div data-activity="${item.id}">${action}<span class="small" data-self-check></span></div>`;
+  });
+  return `      <section class="lesson-practice" aria-labelledby="practice-heading">
+        <h2 id="practice-heading">${projectFirst ? 'More practice' : 'Put it to work'}</h2>
+        ${links.join('\n        ')}
+      </section>\n`;
+}
+
+function returnToLesson(c, id) {
+  const item = c.practice.find(entry => entry.id === id);
+  if (item.after === undefined) return '';
+  const from = c.puzzles[item.after], next = c.puzzles[item.after + 1];
+  const target = next ? { href: next.slug, text: `Continue to puzzle ${next.n} · ${next.meta.title} →` }
+    : { href: 'final-project', text: `Continue to the project · ${c.project.title} →` };
+  return `<div class="practice-return actions" data-after="${from.n}">${DS.render('action', 'primary', target)}
+        ${DS.render('action', 'text', { href: from.slug + '#practice-heading', text: `Back to puzzle ${from.n}` })}</div>`;
 }
 
 const courseContents = c => [
   `${c.puzzles.length} puzzles`,
   ...(c.chapters.length ? [`${c.chapters.length} practice chapter${c.chapters.length === 1 ? '' : 's'}`] : []),
-  'Final project'
+  c.projectLabel
 ].join(' · ');
 
 // "Know this already?": one question per puzzle of a module. A right answer marks that puzzle passed;
@@ -442,7 +491,7 @@ function renderCheck(c, k) {
     footer: `      <p class="small"><a href="./">Course overview</a> · <a href="../">All courses</a> · <a href="../../">pachulski.dev</a></p>`,
     body: `    <article class="module-check course-top wrap narrow" data-course="${c.id}">
       <p class="eyebrow"><a href="./">${L.esc(c.meta.title)}</a> · check</p>
-      <h1>Know ${L.esc(m.title.replace(/^Module \d+:\s*/, ''))} already?</h1>
+      <h1>Quick check · ${L.esc(m.title.replace(/^Module \d+:\s*/, ''))}</h1>
       <p class="lede">One question for each of the ${ps.length} puzzles in this module. A right answer marks that puzzle as passed, so you can jump ahead. A wrong one tells you which puzzle to start with. Nothing is sent anywhere: it's saved in this browser.</p>
 ${qs}
       <p class="check-result" aria-live="polite"></p>
@@ -456,13 +505,26 @@ function renderOverview(c) {
   let i = 0;
   const modules = c.meta.modules.map((m, k) => {
     const first = i;
-    const items = m.puzzles.map(() => c.puzzles[i++]).map(p =>
-      `<li data-course="${c.id}" data-n="${p.n}"><a href="${p.slug}.html">${L.esc(p.meta.title)}</a> <span class="puzzle-state"></span><span class="small puzzle-summary">${L.esc(p.meta.summary)}</span></li>`).join('');
-    return `<li><details class="course-module"${k === 0 ? ' open' : ''}>
-      <summary><span class="module-title">${L.esc(m.title)}</span><span class="module-count small">${m.puzzles.length} ${m.puzzles.length === 1 ? 'puzzle' : 'puzzles'}</span></summary>
-      <div class="module-body"><p>${L.esc(m.blurb || '')}</p><ol start="${first}">${items}</ol>
-      <a class="module-check-link" href="check-${k + 1}.html">Check what you already know</a></div>
-    </details></li>`;
+    const tasks = c.practice.filter(item => item.after >= first && item.after < first + m.puzzles.length);
+    const count = tasks.filter(t => t.id !== 'final-project').length;
+    const totals = [`${m.puzzles.length} ${m.puzzles.length === 1 ? 'puzzle' : 'puzzles'}`];
+    if (count) totals.push(`${count} ${count === 1 ? 'exercise' : 'exercises'}`);
+    if (c.project.module === k + 1) totals.push('1 project');
+    const items = m.puzzles.map(() => c.puzzles[i++]).map(p => {
+      const links = tasks.filter(t => t.after === p.n).map(t =>
+        `<span class="outline-task" data-activity="${t.id}"><a href="${t.href}">${L.esc(practiceTitle(c, t))}</a><span class="small" data-self-check></span></span>`);
+      if (c.id === 'testing' && p.slug === '01-mutation-testing') {
+        links.push('<span class="outline-task"><a href="../../labs/still-green/#search">Lab · Still Green · Search</a></span>');
+      }
+      return `<li data-course="${c.id}" data-n="${p.n}"><a href="${p.slug}.html">${L.esc(p.meta.title)}</a> <span class="puzzle-state"></span><span class="small puzzle-summary">${L.esc(p.meta.summary)}</span>${links.join('')}</li>`;
+    }).join('');
+    return `<li>${DS.render('disclosure', 'module', {
+      open: k === 0,
+      labelHtml: `<span class="module-title">${L.esc(m.title)}</span><span class="module-count small">${totals.join(' · ')}</span>`,
+      bodyHtml: `<div class="module-body"><p>${L.esc(m.blurb || '')}</p>
+        <p class="module-test"><a class="module-check-link" href="check-${k + 1}">Check what you already know</a> <span class="small">Optional. Skip the puzzles you pass.</span></p>
+        <ol start="${first}">${items}</ol></div>`
+    })}</li>`;
   }).join('\n');
   const soon = (c.meta.upcoming || []).map((m, k) => `<li class="soon"><h3>${L.esc(m.title)} <span class="small">(${k === 0 ? 'next' : 'later'})</span></h3><p class="small">${L.esc(m.topics)}</p></li>`).join('\n');
   const also = { android: ['jvm', 'sysdesign', 'ble'], jvm: ['android', 'backend-ops'], testing: ['structures'] };
@@ -482,15 +544,19 @@ ${c.meta.assumes ? `        <p class="small">Builds on <a href="${L.esc(c.meta.a
     <section class="section curriculum" aria-labelledby="modules-heading">
       <div class="wrap narrow">
         <h2 id="modules-heading">Course outline</h2>
+        <p class="small">To finish, pass all ${c.puzzles.length} puzzles${c.chapters.length ? `, check your work on ${c.practice.length - 1} exercises,` : ''} and complete the ${c.projectLabel.toLowerCase()}. ${c.chapters.length ? '<a href="#practice">Browse the exercise collection</a>' : ''}</p>
         <ul class="modules">
 ${modules}
         </ul>
+        <section id="practice" aria-label="Course exercises and project">
         ${c.chapters.length ? `<h3 id="practice-chapters">Practice chapters</h3>
         <ol>${c.chapters.map(ch => `<li><a href="${ch.slug}.html">${L.esc(ch.title)}</a> <span class="small" data-chapter-status="${ch.slug}"></span></li>`).join('')}</ol>` : ''}
+        ${c.chapters.length ? '<p class="small">Open a chapter to work through its exercises in order. From a puzzle, the exercise takes you back to the course. Both routes save the same progress.</p>' : ''}
         ${c.meta.lab ? `<h3>Run the Kotlin exercises</h3>
         <p>Try the problems above on your phone. On a computer, use the <a href="${L.esc(c.meta.lab)}">starter code and tests on GitHub</a> to check your own implementation before opening the reference code. The <a href="#take-heading">offline download</a> includes the Kotlin files.</p>
-        ` : ''}<h3>Final project</h3>
+        ` : ''}<h3>${c.projectLabel}</h3>
         <p><a href="final-project.html">${L.esc(c.project.title)}</a> · ${L.esc(c.project.brief)} <span class="small" data-project-status></span></p>
+        </section>
 ${soon ? `        <details class="course-extras"><summary>Planned modules</summary><ul class="modules">${soon}</ul></details>\n` : ''}${related ? `        <nav aria-label="Related courses"><h3>Related courses</h3><ul>\n${related}\n        </ul></nav>\n` : ''}${relatedReading('course/' + c.id + '/', true)}
         <details class="course-extras"><summary>How the course works</summary>
           <p>${L.esc(c.meta.how)}</p>
@@ -512,7 +578,7 @@ ${support(c, 'overview')}        </details>
           </div>
           <div>
             <h3>Download for Obsidian</h3>
-            <p class="small">The whole course as an Obsidian vault: a note per puzzle linked to the puzzles it builds on (open the graph view to see the building blocks), practice chapters with worked cases, a final project, a glossary, and puzzle flashcards for the Spaced Repetition plugin.</p>
+            <p class="small">The Obsidian vault includes a course map, one note per puzzle, ${c.chapters.length ? 'practice chapters with worked cases, ' : ''}the ${c.projectLabel.toLowerCase()}, a glossary and flashcards for the Spaced Repetition plugin.</p>
             <p><a class="button" href="${c.id}-obsidian.zip" download>Download the vault (.zip) ↓</a></p>
           </div>
         </div>
@@ -581,7 +647,7 @@ function catalogCard(c, intro, base = '') {
 
 function renderIndex(cs) {
   const cat = require('../_course/catalog.json');
-  const { courseGroups, labDirectory, searchRows } = require('./catalogue');
+  const { courseGroups, exerciseDirectory, labDirectory, searchRows } = require('./catalogue');
   const { articles, experiments, labs } = require('./content-map');
   const byId = new Map(cs.map(c => [c.id, c]));
   const groups = courseGroups(byId.keys());
@@ -631,8 +697,9 @@ function renderIndex(cs) {
           ${DS.render('action', 'text', { text: 'Practice labs', href: '#labs' })}
         </div>
       </div>
+      ${exerciseDirectory(cs)}
       <section hidden aria-label="Search" class="catalog-search">
-        ${DS.render('search-field', 'search', { id: 'puzzle-search', label: 'Search courses, articles and labs', placeholder: 'Try KMP, BLE, MCP or TalkBack' })}
+        ${DS.render('search-field', 'search', { id: 'puzzle-search', label: 'Search courses, articles and labs', placeholder: 'Try KMP exercises or TalkBack' })}
         ${DS.render('status', 'idle', {})}
         <ul hidden>${searchResults}</ul>
         ${DS.render('disclosure', 'plain', { labelHtml: 'More results', bodyHtml: '<ul></ul>' })}
@@ -680,7 +747,7 @@ function renderChapter(c, chapter, index) {
       <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
       <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}${lesson.kotlin ? require('./code-snippet').renderSnippet(lesson.kotlin, 'kotlin') : ''}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>${relatedReading(`course/${c.id}/${chapter.slug}#lesson-${i + 1}`)}
-      <p class="small">Source · <a href="${L.esc(lesson.source)}">${L.esc(lesson.sourceTitle)}</a></p>
+      <p class="small">Source · <a href="${L.esc(lesson.source)}">${L.esc(lesson.sourceTitle)}</a></p>${returnToLesson(c, lesson.key)}
     </section>`).join('\n');
   return L.page({
     title: `${chapter.title} · ${c.meta.title}`, description: chapter.intro || chapter.lessons[0].explanation.split('\n')[0],
@@ -694,7 +761,7 @@ function renderChapter(c, chapter, index) {
       <nav aria-label="In this chapter"><ol>${nav}</ol></nav>
       ${lessons}
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
-        <a class="button primary" href="${next ? next.slug + '.html' : 'final-project.html'}">${next ? L.esc(next.title) : 'Start the final project'} →</a></nav>
+        <a class="button primary" href="${next ? next.slug + '.html' : 'final-project.html'}">${next ? L.esc(next.title) : c.project.module ? 'Review the ' + c.projectLabel : 'Start the final project'} →</a></nav>
     </article>`
   });
 }
@@ -703,11 +770,11 @@ function renderProject(c) {
   const p = c.project;
   const list = items => items.map(item => `<li>${L.esc(item)}</li>`).join('\n');
   return L.page({
-    title: `${p.title} · Final project · ${c.meta.title}`, description: p.brief,
+    title: `${p.title} · ${c.projectLabel} · ${c.meta.title}`, description: p.brief,
     canonical: `${L.SITE}/course/${c.id}/final-project`, base: '../../', current: 'courses', feed: false, script: ['../progress-index.js', '../course.js'],
     footer: '<p class="small"><a href="./">Course outline</a> · <a href="../">All courses</a></p>',
     body: `<article class="wrap narrow section" data-practice-course="${c.id}">
-      <p class="eyebrow"><a href="./">${L.esc(c.meta.title)}</a> · Final project</p>
+      <p class="eyebrow"><a href="./">${L.esc(c.meta.title)}</a> · ${c.projectLabel}</p>
       <h1>${L.esc(p.title)}</h1>
       <p class="lede">${L.esc(p.brief)}</p>
       <h2>Before you start</h2><p>${L.esc(p.prerequisites)}</p><p>${L.esc(p.setup)}</p>
@@ -720,7 +787,7 @@ function renderProject(c) {
       <details class="course-extras"><summary>Check your reasoning</summary><p>${L.esc(p.solution)}</p></details>
       <label hidden data-practice-control><input type="checkbox" data-practice-item="final-project"> I completed the project and compared my evidence with the worked review</label>
       <p class="small" role="status" data-practice-status></p>
-      <p class="actions"><a class="button" href="./">Return to course outline</a></p>
+      ${returnToLesson(c, 'final-project')}<p class="actions"><a class="button" href="./">Return to course outline</a></p>
     </article>`
   });
 }
@@ -785,7 +852,7 @@ function build() {
   // survives puzzles being inserted; plus the old orders, to migrate progress saved by number.
   const legacyFile = path.join(L.ROOT, '_course', 'progress-legacy.json');
   const legacy = fs.existsSync(legacyFile) ? JSON.parse(fs.readFileSync(legacyFile, 'utf8')).courses : {};
-  if (cs.length) out.set(path.join(OUT, 'progress-index.js'), `// Generated by scripts/build-course.js.\nwindow.COURSE_INDEX = ${JSON.stringify({ cur: Object.fromEntries(cs.map(c => [c.id, c.puzzles.map(p => p.slug.replace(/^\d+-/, ''))])), practice: Object.fromEntries(cs.map(c => [c.id, practiceItems(c)])), legacy })};\n`);
+  if (cs.length) out.set(path.join(OUT, 'progress-index.js'), `// Generated by scripts/build-course.js.\nwindow.COURSE_INDEX = ${JSON.stringify({ cur: Object.fromEntries(cs.map(c => [c.id, c.puzzles.map(p => p.slug.replace(/^\d+-/, ''))])), practice: Object.fromEntries(cs.map(c => [c.id, c.practice])), legacy })};\n`);
   return require('./canonical-links').normalizePages(out, L.SITE);
 }
 

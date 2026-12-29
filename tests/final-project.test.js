@@ -18,6 +18,7 @@ for (const id of fs.readdirSync(source)) {
     await page.getByText('Compare with a worked review', { exact: true }).click();
     await expect(page.getByText(project.worked[0], { exact: true })).toBeVisible();
     await page.goto('/course/' + id + '/' + lessons.at(-1).replace('.md', '.html'));
-    await expect(page.getByRole('link', { name: 'Start the final project' })).toHaveAttribute('href', 'final-project');
+    const label = project.module ? `Review the Module ${project.module} project` : 'Start the final project';
+    await expect(page.getByRole('link', { name: label })).toHaveAttribute('href', 'final-project');
   });
 }

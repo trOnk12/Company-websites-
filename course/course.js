@@ -274,8 +274,21 @@
     const lastId = read(`course:${course}:last`);
     const last = items.find(item => item.id === lastId);
     const remaining = items.filter(item => !checked.has(item.id));
-    const next = last ? items.slice(items.indexOf(last)).find(item => !checked.has(item.id)) || remaining[0] : remaining[0];
-    const resume = (last || have.size === slugs(course).length) ? next : null;
+    // A chapter opened from the collection is a queue. A targeted exercise is
+    // a detour from a puzzle. Resume unfinished work in either case, but never
+    // advance to an unrelated exercise while the learner is following lessons.
+    const collection = last && (read(`course:${course}:collection`) === last.id ||
+      (last.after === undefined && last.id !== 'final-project'));
+    const passedPuzzle = slugs(course).indexOf(lastId);
+    const followUp = have.has(passedPuzzle) && remaining.find(item => item.after === passedPuzzle);
+    let resume = null;
+    if (last && !checked.has(last.id)) resume = last;
+    else if (collection) resume = items.slice(items.indexOf(last) + 1).find(item => !checked.has(item.id)) || remaining[0];
+    else if (have.size === slugs(course).length) {
+      const finalPractice = remaining.find(item => item.after === slugs(course).length - 1);
+      const project = remaining.find(item => item.id === 'final-project');
+      resume = course === 'android' && project ? project : finalPractice || remaining[0];
+    } else if (followUp) resume = followUp;
     const started = have.size > 0 || checked.size > 0 || !!last || unfinishedVisit(course, have) >= 0;
     return { items, checked, resume, started, complete: have.size === slugs(course).length && !remaining.length };
   }
@@ -283,7 +296,19 @@
     const exercises = state.items.filter(item => item.id !== 'final-project');
     const completed = exercises.filter(item => state.checked.has(item.id)).length;
     const project = state.checked.has('final-project') ? 'project self-checked' : 'project pending';
-    return `${completed}/${exercises.length} exercises self-checked · ${project}`;
+    return exercises.length ? `${completed}/${exercises.length} exercises self-checked · ${project}` : project;
+  }
+
+  for (const entry of document.querySelectorAll('[data-activity]')) {
+    const course = entry.closest('[data-course]').dataset.course;
+    if (read(practiceKey(course, entry.dataset.activity)) === true) {
+      entry.querySelector('[data-self-check]').textContent = 'Self-checked';
+      const link = entry.querySelector('a');
+      if (link.classList.contains('primary')) {
+        link.classList.remove('primary');
+        link.dataset.variant = 'secondary';
+      }
+    }
   }
 
   const practicePage = document.querySelector('[data-practice-course]');
@@ -292,7 +317,31 @@
     const controls = [...practicePage.querySelectorAll('[data-practice-item]')];
     const headings = [...practicePage.querySelectorAll('[data-practice-heading]')];
     const lastKey = `course:${course}:last`;
-    const visit = id => write(lastKey, id);
+    const collectionKey = `course:${course}:collection`;
+    const target = headings.find(h => '#' + h.id === location.hash);
+    const passed = new Set(store.get(course));
+    const state = practiceState(course, passed);
+    const current = state.items.find(item => item.id === target?.dataset.practiceHeading);
+    const previous = read(collectionKey);
+    const inCollection = headings.length > 0 && (current?.after === undefined ||
+      (previous && previous === read(lastKey) && (current.id === previous || current.id === state.resume?.id)));
+    const visit = id => {
+      write(lastKey, id);
+      write(collectionKey, inCollection ? id : null);
+    };
+    for (const actions of practicePage.querySelectorAll('.practice-return')) {
+      const onward = actions.querySelector('a.primary');
+      if (inCollection) {
+        onward.classList.remove('primary');
+        onward.dataset.variant = 'secondary';
+      }
+      else if (!passed.has(Number(actions.dataset.after))) {
+        const back = actions.querySelector('a.text-action');
+        onward.href = back.getAttribute('href').split('#')[0] + '#check-yourself';
+        onward.textContent = `Finish puzzle ${actions.dataset.after} →`;
+        back.hidden = true;
+      }
+    }
     function refresh() {
       controls.forEach(input => { input.checked = read(practiceKey(course, input.dataset.practiceItem)) === true; });
       for (const label of practicePage.querySelectorAll('[data-practice-nav]')) {
@@ -367,6 +416,7 @@
   if (puzzle) {
     const course = puzzle.dataset.course;
     const n = Number(puzzle.dataset.n);
+    write(`course:${course}:collection`, null);
     if (!store.get(course).includes(n)) write(`course:${course}:last`, slugs(course)[n]);
     const quizzes = [...puzzle.querySelectorAll('fieldset.quiz')];
     const next = puzzle.querySelector('.pager a.primary');
@@ -575,14 +625,14 @@
     const course = items[0].dataset.course;
     const have = new Set(store.get(course));
     const last = unfinishedVisit(course, have);
-    const next = items.find(li => Number(li.dataset.n) === last && !have.has(last)) || items.find(li => !have.has(Number(li.dataset.n)));
+    const practice = practiceState(course, have);
+    const next = !practice.resume && (items.find(li => Number(li.dataset.n) === last && !have.has(last)) || items.find(li => !have.has(Number(li.dataset.n))));
     items.forEach(li => {
       const passed = have.has(Number(li.dataset.n));
       li.dataset.state = passed ? 'done' : li === next ? 'next' : 'upcoming';
       li.querySelector('.puzzle-state').textContent = passed ? 'Passed' : li === next && have.size ? 'Up next' : '';
     });
     const resume = document.querySelector(`[data-resume="${course}"]`);
-    const practice = practiceState(course, have);
     for (const label of document.querySelectorAll('[data-chapter-status]')) {
       const exercises = practice.items.filter(item => item.id.startsWith(label.dataset.chapterStatus + ':'));
       label.textContent = ` · ${exercises.filter(item => practice.checked.has(item.id)).length}/${exercises.length} self-checked`;
@@ -593,6 +643,12 @@
       if (practice.resume) {
         resume.textContent = `Continue: ${practice.resume.title}`;
         resume.href = practice.resume.href;
+        const activity = items.flatMap(li => [...li.querySelectorAll('[data-activity]')])
+          .find(entry => entry.dataset.activity === practice.resume.id);
+        if (activity) {
+          activity.querySelector('[data-self-check]').textContent = 'Up next';
+          activity.closest('.course-module').open = true;
+        }
       } else if (next) {
         const lesson = next.querySelector('a');
         resume.textContent = `Continue: ${lesson.textContent}`;
@@ -642,7 +698,7 @@
         ...d.puzzles.map(p => `${have.has(p.n) ? '✓' : '·'} ${p.n}. ${p.title}: ${p.takeaway}`),
         ...(d.chapters?.length ? ['', 'Practice chapters with worked examples and exercises:',
           ...d.chapters.map(ch => `- ${ch.title}: ${ch.lessons.join('; ')} — ${ch.url}`)] : []),
-        ...(d.project ? [`Final project: ${d.project.title} — ${d.project.url}`, `Self-assessed progress: ${practiceLabel(practice)}.`] : []),
+        ...(d.project ? [`${d.project.label || 'Final project'}: ${d.project.title} — ${d.project.url}`, `Self-assessed progress: ${practiceLabel(practice)}.`] : []),
         ...(d.upcoming.length ? ['', 'Not written yet (good places to go next):', ...d.upcoming.map(u => `- ${u}`)] : []),
         ...(d.assumes ? ['', `The course assumes I know: ${d.assumes}.`] : []),
         '',

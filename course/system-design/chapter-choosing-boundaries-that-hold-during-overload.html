@@ -58,7 +58,8 @@
       <h3>Try it</h3><p>The business wants to delete whole months quickly and handle one hot concert. What two measurements should determine your next design?</p>
       <details class="recall"><summary>Compare your answer</summary><p>Measure pruning and retention maintenance for the time-based layout, then measure lock contention and write throughput for the hot event. If proposing independent shards, identify the routing key and which reservations must still share a transaction. Prove the invariant during a shard move.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-choosing-boundaries-that-hold-during-overload:does-splitting-a-table-distribute-its-writes-across-machines"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://www.postgresql.org/docs/17/ddl-partitioning.html">PostgreSQL · Table partitioning</a></p>
+      <p class="small">Source · <a href="https://www.postgresql.org/docs/17/ddl-partitioning.html">PostgreSQL · Table partitioning</a></p><div class="practice-return actions" data-after="9"><a class="button primary" data-ui="action" data-variant="primary" href="10-consensus">Continue to puzzle 10 · Who can confirm a write when regions cannot talk? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="09-partitioning#practice-heading">Back to puzzle 9</a></div>
     </section>
 <section aria-labelledby="lesson-2">
       <h2 id="lesson-2" data-practice-heading="chapter-choosing-boundaries-that-hold-during-overload:which-requests-should-an-overloaded-service-admit">Which requests should an overloaded service admit?</h2>
@@ -67,7 +68,8 @@
       <h3>Try it</h3><p>Would raising the queue limit from 500 to 1,000 improve throughput when the processor is already saturated?</p>
       <details class="recall"><summary>Compare your answer</summary><p>Under the stated constant capacity it adds waiting space, not service rate. A short burst may be absorbed if callers can wait and spare capacity follows. Compare useful completions before deadline, rejected work and recovery time under the same arrival trace.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-choosing-boundaries-that-hold-during-overload:which-requests-should-an-overloaded-service-admit"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">AWS Builders’ Library · Load shedding</a></p>
+      <p class="small">Source · <a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">AWS Builders’ Library · Load shedding</a></p><div class="practice-return actions" data-after="8"><a class="button primary" data-ui="action" data-variant="primary" href="09-partitioning">Continue to puzzle 9 · Why can sixteen owners still leave one owner overloaded? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="08-overload#practice-heading">Back to puzzle 8</a></div>
     </section>
 <section aria-labelledby="lesson-3">
       <h2 id="lesson-3" data-practice-heading="chapter-choosing-boundaries-that-hold-during-overload:how-can-losing-a-single-replica-take-down-its-neighbors">How can losing a single replica take down its neighbors?</h2>
@@ -76,7 +78,8 @@
       <h3>Try it</h3><p>One replica comes back. Is 300 requests per second of nominal capacity sufficient to declare recovery?</p>
       <details class="recall"><summary>Compare your answer</summary><p>Observe its readiness and actual useful throughput as caches warm. With an existing backlog, sustainable service must exceed arrivals long enough to drain it. Limit retries, protect critical requests and verify client-side latency until the backlog falls.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-choosing-boundaries-that-hold-during-overload:how-can-losing-a-single-replica-take-down-its-neighbors"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE · Addressing cascading failures</a></p>
+      <p class="small">Source · <a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE · Addressing cascading failures</a></p><div class="practice-return actions" data-after="15"><a class="button primary" data-ui="action" data-variant="primary" href="16-coalescing">Continue to puzzle 16 · Can two cache misses share one read? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="15-routing#practice-heading">Back to puzzle 15</a></div>
     </section>
 <section aria-labelledby="lesson-4" data-coached>
       <h2 id="lesson-4" data-practice-heading="chapter-choosing-boundaries-that-hold-during-overload:why-do-new-reads-time-out-after-an-old-sql-query-is-cancelled">Why do new reads time out after an old SQL query is cancelled?</h2>
@@ -88,7 +91,8 @@
       <details class="recall"><summary>Compare your answer</summary><p>Zero connections are free after either cancellation or rollback, because A and B are both still borrowed. In the failing run, C and D each get PoolTimeout from the pool; their SQL never starts. In the repaired run, wait for A's cancelled command to finish, roll back its failed transaction, then return A's connection. C and D should both read east using that same database session while B remains blocked. Check the original session ID, the pool's waiting count and the two successful results rather than assuming a cancelled query has released capacity.</p></details>
       <h3>Change one thing</h3><p>Repeat with four waiting readers and the same two connections. Predict the free count just after A's rollback and the number of timeouts under the broken variant that keeps the borrowed connection. Why is doubling the pool size not a repair for a missing return?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The count is still zero after rollback. With both connections still borrowed, all four readers time out without starting SQL in the broken variant. In the repaired controlled burst, all four can proceed through A's returned session while B remains blocked. Extra connections could temporarily serve new requests; if more checkouts are never returned, the larger pool can also become exhausted. For production, measure queue wait, query time, acquisition failures and the number of usable connections after cancellation.</p></details>
       <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-choosing-boundaries-that-hold-during-overload:why-do-new-reads-time-out-after-an-old-sql-query-is-cancelled"> I attempted the exercise and compared my answer</label>
-      <p class="small">Source · <a href="https://www.psycopg.org/psycopg3/docs/api/pool.html">Psycopg · Connection pool API</a></p>
+      <p class="small">Source · <a href="https://www.psycopg.org/psycopg3/docs/api/pool.html">Psycopg · Connection pool API</a></p><div class="practice-return actions" data-after="12"><a class="button primary" data-ui="action" data-variant="primary" href="13-recovery">Continue to puzzle 13 · Can you recover the right history after a bad release? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="12-diagnosis#practice-heading">Back to puzzle 12</a></div>
     </section>
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
         <a class="button primary" href="chapter-rebuild-a-concert-seating-map-from-reservation-events">Rebuild a concert seating map from reservation events →</a></nav>

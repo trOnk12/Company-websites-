@@ -23,6 +23,10 @@ test('exercise and project self-checks resume, survive reload and transfer indep
   await expect(card.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', 'android/' + chapter + '#lesson-2');
   await page.goto('/course/me.html');
   await expect(page.locator('.me-next a').first()).toHaveAttribute('href', 'android/' + chapter + '#lesson-2');
+  await page.locator('.me-next a').first().click();
+  await exercises.nth(1).check();
+  await page.goto(course);
+  await expect(resume).toHaveAttribute('href', chapter + '#lesson-3');
 
   await page.goto(course + 'final-project.html');
   const project = page.locator('[data-practice-item="final-project"]');

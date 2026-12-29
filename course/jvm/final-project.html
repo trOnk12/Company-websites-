@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Trace a small program before running it. Defend which values belong to method frames, which objects remain reachable and which concurrent schedules lose an increment.">
   <meta name="author" content="Mateusz Pachulski">
-  <meta property="og:title" content="Explain one run from class file to shared counter · Final project · JVM internals for Kotlin and Android developers">
+  <meta property="og:title" content="Explain one run from class file to shared counter · Module 1 project · JVM internals for Kotlin and Android developers">
   <meta property="og:description" content="Trace a small program before running it. Defend which values belong to method frames, which objects remain reachable and which concurrent schedules lose an increment.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://pachulski.dev/course/jvm/final-project">
@@ -19,7 +19,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tronk12.goatcounter.com; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'">
-  <title>Explain one run from class file to shared counter · Final project · JVM internals for Kotlin and Android developers</title>
+  <title>Explain one run from class file to shared counter · Module 1 project · JVM internals for Kotlin and Android developers</title>
   <link rel="canonical" href="https://pachulski.dev/course/jvm/final-project">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1F24'/><text x='16' y='21.5' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23F6F3EC' text-anchor='middle'>MP</text></svg>">
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
@@ -47,10 +47,10 @@
 
   <main id="main">
 <article class="wrap narrow section" data-practice-course="jvm">
-      <p class="eyebrow"><a href="./">JVM internals for Kotlin and Android developers</a> · Final project</p>
+      <p class="eyebrow"><a href="./">JVM internals for Kotlin and Android developers</a> · Module 1 project</p>
       <h1>Explain one run from class file to shared counter</h1>
       <p class="lede">Trace a small program before running it. Defend which values belong to method frames, which objects remain reachable and which concurrent schedules lose an increment.</p>
-      <h2>Before you start</h2><p>Complete all five JVM puzzles. Know the difference between a primitive value, a reference value, a frame and an object.</p><p>Use the JVM workbench or labs/jvm/Bookmark.java. The program makes a Counter(7), assigns first and second to it, calls edit(second), then clears second. The edit method writes 8 through its argument and rebinds the argument to a new Counter(99).</p>
+      <h2>Before you start</h2><p>Complete puzzles 0–4 in the first JVM module. Know the difference between a primitive value, a reference value, a frame and an object.</p><p>Use the JVM workbench or labs/jvm/Bookmark.java. The program makes a Counter(7), assigns first and second to it, calls edit(second), then clears second. The edit method writes 8 through its argument and rebinds the argument to a new Counter(99).</p>
       <h2>Run the investigation</h2><ol><li>Sketch the caller’s slots before and after edit. Give each heap object its own label. Predict every line printed by Bookmark before running it.</li>
 <li>Trace increment(7) as a separate frame. Explain which operation puts eight back in the caller, and why original still prints seven.</li>
 <li>Identify the earliest point where the Counter(99) can become unreachable in this example. Explain what clearing second changes while first still exists.</li>
@@ -67,7 +67,8 @@
       <details class="course-extras"><summary>Check your reasoning</summary><p>The write now changes C2. Neither caller reference was redirected, so C1 stays at 7. The three lines become “7 8”, “7 7” and “7”. Reassigning the local argument never modified first or second.</p></details>
       <label hidden data-practice-control><input type="checkbox" data-practice-item="final-project"> I completed the project and compared my evidence with the worked review</label>
       <p class="small" role="status" data-practice-status></p>
-      <p class="actions"><a class="button" href="./">Return to course outline</a></p>
+      <div class="practice-return actions" data-after="4"><a class="button primary" data-ui="action" data-variant="primary" href="05-operand-stack">Continue to puzzle 5 · Where does the arithmetic happen? →</a>
+        <a class="text-action" data-ui="action" data-variant="text" href="04-shared-counter#practice-heading">Back to puzzle 4</a></div><p class="actions"><a class="button" href="./">Return to course outline</a></p>
     </article>
   </main>
   <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fcourse%2Fjvm%2Ffinal-project" alt="" width="1" height="1"></noscript>

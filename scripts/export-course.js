@@ -83,7 +83,19 @@ function vault(c, blocks) {
   const files = new Map();
   const g = c.glossary || { terms: {} };
   let i = 0;
-  const modules = c.meta.modules.map(m => [`## ${m.title}`, '', m.blurb || '', '', ...m.puzzles.map(() => c.puzzles[i++]).map(p => `- [[${noteName(p)}]]: ${p.meta.summary}`), ''].join('\n'));
+  const projectLink = c.project.module ? `[[Final project|${c.projectLabel}]]` : '[[Final project]]';
+  const modules = c.meta.modules.map(m => [
+    `## ${m.title}`, '', m.blurb || '', '',
+    ...m.puzzles.flatMap(() => {
+      const puzzle = c.puzzles[i++];
+      const tasks = c.practice.filter(item => item.after === puzzle.n).map(item => {
+        if (item.id === 'final-project') return '  - ' + projectLink;
+        const chapter = c.chapters.findIndex(ch => item.id.startsWith(ch.slug + ':')) + 1;
+        return `  - [[Practice chapter ${chapter}#${item.title}|Exercise · ${item.title}]]`;
+      });
+      return [`- [[${noteName(puzzle)}]]: ${puzzle.meta.summary}`, ...tasks];
+    }), ''
+  ].join('\n'));
   const soon = (c.meta.upcoming || []).map(m => `- ${m.title} (coming): ${m.topics}`).join('\n');
   const chapters = c.chapters || [];
   const chapterLinks = chapters.map((ch, i) => `[[Practice chapter ${i + 1}|${ch.title}]]`);
@@ -108,14 +120,14 @@ function vault(c, blocks) {
       `[Source · ${lesson.sourceTitle}](${lesson.source})`
     ]);
     files.set(`${dir}/Practice chapter ${i + 1}.md`, [
-      `# ${ch.title}`, ...(ch.intro ? [ch.intro] : []), ...lessons, chapterLinks[i + 1] || '[[Final project]]', '[[Course map]]'
+      `# ${ch.title}`, ...(ch.intro ? [ch.intro] : []), ...lessons, chapterLinks[i + 1] || projectLink, '[[Course map]]'
     ].join('\n\n'));
   });
   files.set(`${dir}/Course map.md`, [
     '---', `source: ${url(c)}`, `tags: [course/${c.id}]`, '---', '',
     `# ${c.meta.title}`, '', c.meta.intro, '',
     `From [pachulski.dev](${url(c)}), free. Each note builds on the ones it links to: open the graph view to see the building blocks. The "Check yourself" lines are flashcards for the Spaced Repetition plugin.`, '',
-    ...modules, ...(chapterLinks.length ? ['## Practice chapters', '', ...chapterLinks.map(l => '- ' + l), ''] : []), '[[Final project]]', '', soon ? `## Coming next\n\n${soon}\n` : '', '[[Glossary]]', '',
+    ...modules, ...(chapterLinks.length ? ['## Practice chapters', '', ...chapterLinks.map(l => '- ' + l), ''] : []), ...(c.project.module ? [] : [projectLink, '']), soon ? `## Coming next\n\n${soon}\n` : '', '[[Glossary]]', '',
   ].join('\n'));
   const project = c.project;
   files.set(`${dir}/Final project.md`, [
@@ -181,7 +193,7 @@ function tutor(c) {
     chapters: (c.chapters || []).map(ch => ({
       title: ch.title, url: `${url(c)}${ch.slug}.html`, lessons: ch.lessons.map(lesson => lesson.title)
     })),
-    project: { title: c.project.title, url: `${url(c)}final-project.html` },
+    project: { title: c.project.title, url: `${url(c)}final-project.html`, ...(c.project.module ? { label: c.projectLabel } : {}) },
     terms: Object.entries(g.terms).map(([t, v]) => ({ t, in: Number(v.in), def: v.def })),
     upcoming: (c.meta.upcoming || []).map(m => `${m.title}: ${m.topics}`),
     assumes: c.meta.assumes ? c.meta.assumes.title : '',
