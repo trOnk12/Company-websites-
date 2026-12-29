@@ -62,11 +62,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-15">
-        <p id="builds-on-15"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="8"><details><summary>Puzzle 8: Letters between apps</summary><p>An Intent is a letter to the town hall: &quot;open this screen&quot;. system_server checks the sender's permissions, then delivers it, or doesn't.</p><p><a href="08-letters-between-apps">Review puzzle 8</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 8 puzzles: <a href="00-a-running-app-is-a-process">0</a> → <a href="01-the-kernel-is-in-charge">1</a> → <a href="02-threads-are-the-workers">2</a> → <a href="03-threads-share-one-house">3</a> → <a href="04-the-town-hall-decides">4</a> → <a href="05-the-post-office-carries-letters">5</a> → <a href="07-each-app-is-its-own-user">7</a> → <a href="08-letters-between-apps">8</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-15"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-15">Building blocks</span></summary><ul><li data-block="8"><details><summary>Puzzle 8: Letters between apps</summary><p>An Intent is a letter to the town hall: &quot;open this screen&quot;. system_server checks the sender's permissions, then delivers it, or doesn't.</p><p><a href="08-letters-between-apps">Review puzzle 8</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-a-running-app-is-a-process" aria-label="Puzzle 0">0</a> → <a href="01-the-kernel-is-in-charge" aria-label="Puzzle 1">1</a> → <a href="02-threads-are-the-workers" aria-label="Puzzle 2">2</a> → <a href="03-threads-share-one-house" aria-label="Puzzle 3">3</a> → <a href="04-the-town-hall-decides" aria-label="Puzzle 4">4</a> → <a href="05-the-post-office-carries-letters" aria-label="Puzzle 5">5</a> → <a href="07-each-app-is-its-own-user" aria-label="Puzzle 7">7</a> → <a href="08-letters-between-apps" aria-label="Puzzle 8">8</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>When your app calls <code>startActivity()</code>, the method that sends an Intent, it looks like an ordinary method call. But the object that does the work lives in system_server's memory, another process. And an object is data in a process's memory, so it can't leave that process. So how does a call cross from your app to the town hall and back? The answer: each &quot;message&quot; from puzzle 5 is really a method call on an object in another process. Your app has such objects too, which system_server calls: that's how the &quot;resume&quot; message from puzzle 5 arrives.</p>
@@ -148,10 +146,11 @@
         <h2 id="practice-heading">Put it to work</h2>
         <div data-activity="chapter-screens-windows-and-ownership:send-a-value-across-a-process-boundary"><a class="button primary" data-ui="action" data-variant="primary" href="chapter-screens-windows-and-ownership#lesson-1">Exercise · Send a value across a process boundary</a><span class="small" data-self-check></span></div>
       </section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="14-starting-an-app">← Puzzle 14</a>
-        <a class="button primary" href="16-the-main-threads-queue">Puzzle 16: The queue →</a>
+        <span class="next-puzzle"><a class="button" data-ui="action" data-variant="secondary" href="16-the-main-threads-queue">Puzzle 16: The queue →</a></span>
       </nav>
 
       <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/appfunctions-are-bound-services">An AppFunction is a bound service that an assistant finds through a search index</a></li></ul></aside>

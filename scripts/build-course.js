@@ -159,6 +159,9 @@ function diagram(course, name, file, prediction) {
   const caps = [...src.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1].trim());
   const label = (src.match(/<!--\s*label:\s*(.*?)\s*-->/) || [])[1] || name;
   if (!svg || !caps.length || caps.length > 8) { fail(f, 'needs one <svg> and 1–8 <li> captions'); return ''; }
+  // A portrait drawing uses the same radios, checkpoints and captions as the wide one.
+  const portraitPath = path.join(course.dir, 'diagrams', name + '.mobile.svg');
+  const portrait = fs.existsSync(portraitPath) ? fs.readFileSync(portraitPath, 'utf8').trim() : '';
   const id = `st-${name}`;
   const n = caps.length;
   if (prediction && (!Number.isInteger(prediction.step) || prediction.step < 1 || prediction.step >= n ||
@@ -171,7 +174,7 @@ function diagram(course, name, file, prediction) {
   const items = caps.map((c, i) => `<li>${c}${prediction?.step === i + 1 ? diagramPrediction(prediction) : ''}<div class="stepnav">${i > 0 ? `<label for="${id}-${i}">← Back</label>` : '<span class="spacer"></span>'}<span class="count">Step ${i + 1} of ${n}</span>${i < n - 1 ? `<label class="next" for="${id}-${i + 2}">Next →</label>` : `<label for="${id}-1">↺ Again</label>`}</div></li>`).join('\n');
   const dots = caps.map((_, i) => `<label for="${id}-${i + 1}" title="Step ${i + 1}"></label>`).join('');
   return `<figure class="stepper" aria-label="${L.esc(label)}">${radios}${choice}
-<div class="stage" tabindex="0" aria-label="Diagram">${svg[0]}</div>
+<div class="stage" tabindex="0" aria-label="Diagram">${svg[0]}${portrait}</div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
 ${items}
@@ -254,11 +257,13 @@ function buildsOnHere(course, p) {
   const ordered = [...path].sort((x, y) => x - y);
   const q = n => course.puzzles[n];
   const items = need.map(n => `<li data-block="${n}"><details><summary>Puzzle ${n}: ${L.esc(q(n).meta.title)}</summary><p>${L.esc(q(n).meta.takeaway)}</p><p><a href="${q(n).slug}.html">Review puzzle ${n}</a></p></details></li>`).join('');
-  return `      <aside class="builds-on" aria-labelledby="builds-on-${p.n}">
-        <p id="builds-on-${p.n}"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul>${items}</ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are ${ordered.length} puzzle${ordered.length === 1 ? '' : 's'}: ${ordered.map(n => `<a href="${q(n).slug}.html">${n}</a>`).join(' → ')}. Know them already? Start here.</p>
-      </aside>`;
+  const review = DS.render('disclosure', 'plain', {
+    labelHtml: `<span id="builds-on-${p.n}">Building blocks</span>`,
+    bodyHtml: `<ul>${items}</ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path">${ordered.map(n => `<a href="${q(n).slug}.html" aria-label="Puzzle ${n}">${n}</a>`).join(' → ')}</p>`,
+  });
+  return `      <aside class="builds-on" aria-labelledby="builds-on-${p.n}">${review}</aside>`;
 }
 
 const sectionId = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -370,6 +375,9 @@ ${html}
   const progress = all.map(q => `<li><a href="${q.slug}.html"${q === p ? ' aria-current="page"' : ''} title="${L.esc(q.meta.title)}">${q.n}</a></li>`).join('');
   const label = `Puzzle ${p.n} · ${p.n + 1} of ${all.length}`;
   const practice = course.practice.filter(item => item.after === p.n);
+  const onward = next && DS.render('action', practice.length ? 'secondary' : 'primary', {
+    href: next.slug + '.html', text: `Puzzle ${next.n}: ${next.meta.short || next.meta.title} →`,
+  });
   return L.page({
     title: `${p.meta.title} – ${course.meta.title} – Mateusz Pachulski`,
     description: p.meta.summary,
@@ -397,10 +405,11 @@ ${codeSection ? `        <a href="#${sectionId(codeSection.title)}">${modelSecti
 ${buildsOn(course, p)}
 ${linked}
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>${L.inline(p.meta.takeaway, ctx)}</p></div></section>
-${practice.length && (next || course.id !== 'android') ? renderPracticeStep(course, practice) : ''}${support(course, 'puzzle')}      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+${practice.length && (next || course.id !== 'android') ? renderPracticeStep(course, practice) : ''}${support(course, 'puzzle')}      <template data-lesson-action>${DS.render('action', 'secondary', { text: '' })}</template>
+      <p class="gate-msg" role="status" hidden></p>
 ${p.prediction ? `      <p class="puzzle-bridge">${L.esc(p.prediction.bridge)}</p>\n` : ''}      <nav class="pager" aria-label="Previous and next puzzle">
         ${prev ? `<a class="button" href="${prev.slug}.html">← ${prev.n === 0 ? 'Start' : `Puzzle ${prev.n}`}</a>` : '<a class="button" href="./">← Overview</a>'}
-        ${next ? `<a class="button primary" href="${next.slug}.html">Puzzle ${next.n}: ${L.esc(next.meta.short || next.meta.title)} →</a>` : '<a class="button" href="./">Back to the overview →</a>'}
+        ${next ? `<span class="next-puzzle">${onward}</span>` : '<a class="button" href="./">Back to the overview →</a>'}
       </nav>
 ${next ? '' : `      <section class="finish" aria-labelledby="finish-heading">
         <h2 id="finish-heading">Apply what you learned</h2>
@@ -502,6 +511,12 @@ ${qs}
 
 // One course's overview: course/<id>/index.html.
 function renderOverview(c) {
+  const plan = c.meta.modules.length > 1 ? DS.render('section-nav', 'links', {
+    label: 'Jump to a module',
+    links: c.meta.modules.map((m, k) => ({
+      href: `#module-${k + 1}`, text: `${k + 1}. ${m.title.replace(/^Module \d+: /, '')}`,
+    })),
+  }) : '';
   let i = 0;
   const modules = c.meta.modules.map((m, k) => {
     const first = i;
@@ -521,7 +536,7 @@ function renderOverview(c) {
     return `<li>${DS.render('disclosure', 'module', {
       open: k === 0,
       labelHtml: `<span class="module-title">${L.esc(m.title)}</span><span class="module-count small">${totals.join(' · ')}</span>`,
-      bodyHtml: `<div class="module-body"><p>${L.esc(m.blurb || '')}</p>
+      bodyHtml: `<div class="module-body" id="module-${k + 1}" tabindex="-1"><p>${L.esc(m.blurb || '')}</p>
         <p class="module-test"><a class="module-check-link" href="check-${k + 1}">Check what you already know</a> <span class="small">Optional. Skip the puzzles you pass.</span></p>
         <ol start="${first}">${items}</ol></div>`
     })}</li>`;
@@ -538,19 +553,22 @@ function renderOverview(c) {
         <h1 id="course-heading">${L.esc(c.meta.title)}</h1>
         <p class="lede">${L.esc(c.meta.intro)}</p>
 ${c.meta.assumes ? `        <p class="small">Builds on <a href="${L.esc(c.meta.assumes.href)}">${L.esc(c.meta.assumes.title)}</a>.</p>\n` : ''}
-        <p class="actions"><a class="button primary" href="${c.puzzles[0].slug}.html" data-resume="${c.id}">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a> <a class="text-action" href="../me">My progress</a></p>
+        <p class="actions"><a class="button primary" href="${c.puzzles[0].slug}.html" data-resume="${c.id}">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a></p>
+        <p class="course-links">${DS.render('action', 'text', { href: '#practice', text: c.chapters.length ? 'Exercises' : 'Final project' })} <a class="text-action" href="../me">My progress</a></p>
       </div>
     </section>
     <section class="section curriculum" aria-labelledby="modules-heading">
-      <div class="wrap narrow">
+      <div class="wrap narrow${plan ? ' has-module-plan' : ''}">
         <h2 id="modules-heading">Course outline</h2>
-        <p class="small">To finish, pass all ${c.puzzles.length} puzzles${c.chapters.length ? `, check your work on ${c.practice.length - 1} exercises,` : ''} and complete the ${c.projectLabel.toLowerCase()}. ${c.chapters.length ? '<a href="#practice">Browse the exercise collection</a>' : ''}</p>
+        <p class="small">To finish, pass all ${c.puzzles.length} puzzles${c.chapters.length ? `, check your work on ${c.practice.length - 1} exercises,` : ''} and complete the ${c.projectLabel.toLowerCase()}.</p>
+        ${plan ? `<div class="module-plan"><h3>Jump to a module</h3>${plan}</div>` : ''}
         <ul class="modules">
 ${modules}
         </ul>
         <section id="practice" aria-label="Course exercises and project">
+        <p class="small"><a href="#modules-heading">${L.esc(c.meta.title)} · Course outline</a></p>
         ${c.chapters.length ? `<h3 id="practice-chapters">Practice chapters</h3>
-        <ol>${c.chapters.map(ch => `<li><a href="${ch.slug}.html">${L.esc(ch.title)}</a> <span class="small" data-chapter-status="${ch.slug}"></span></li>`).join('')}</ol>` : ''}
+        <ol>${c.chapters.map(ch => `<li><a href="${ch.slug}.html"><span>${L.esc(ch.title)}</span> <span class="small" data-chapter-status="${ch.slug}"></span></a></li>`).join('')}</ol>` : ''}
         ${c.chapters.length ? '<p class="small">Open a chapter to work through its exercises in order. From a puzzle, the exercise takes you back to the course. Both routes save the same progress.</p>' : ''}
         ${c.meta.lab ? `<h3>Run the Kotlin exercises</h3>
         <p>Try the problems above on your phone. On a computer, use the <a href="${L.esc(c.meta.lab)}">starter code and tests on GitHub</a> to check your own implementation before opening the reference code. The <a href="#take-heading">offline download</a> includes the Kotlin files.</p>
@@ -589,7 +607,7 @@ ${support(c, 'overview')}        </details>
     title: `${c.meta.title}: a free course – Mateusz Pachulski`,
     description: c.meta.intro,
     canonical: `${L.SITE}/course/${c.id}/`,
-    base: '../../', current: 'courses', feed: false, script: ['../progress-index.js', '../course.js'],
+    base: '../../', current: 'courses', feed: false, styleVersion: 'portal-11', script: ['../progress-index.js', '../course.js?v=portal-4'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page. Your progress is saved only in this browser.</p>
       <p class="small"><a href="../">All courses</a> · <a href="../me">My progress</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>`,
     body,
@@ -697,13 +715,13 @@ function renderIndex(cs) {
           ${DS.render('action', 'text', { text: 'Practice labs', href: '#labs' })}
         </div>
       </div>
-      ${exerciseDirectory(cs)}
       <section hidden aria-label="Search" class="catalog-search">
         ${DS.render('search-field', 'search', { id: 'puzzle-search', label: 'Search courses, articles and labs', placeholder: 'Try KMP exercises or TalkBack' })}
         ${DS.render('status', 'idle', {})}
         <ul hidden>${searchResults}</ul>
         ${DS.render('disclosure', 'plain', { labelHtml: 'More results', bodyHtml: '<ul></ul>' })}
       </section>
+      ${exerciseDirectory(cs)}
       ${DS.render('section-nav', 'links', { label: 'Course paths', links: coursePaths })}
     </div>
     <div class="wrap catalog-body" id="browse-courses">
@@ -715,8 +733,8 @@ ${soon ? `      ${DS.render('disclosure', 'plain', { labelHtml: L.esc(cat.title)
     title: 'Free courses – Mateusz Pachulski',
     description: 'Learn Android, Kotlin Multiplatform, backend systems, networking, AI and testing through short lessons and hands-on labs.',
     canonical: `${L.SITE}/course/`,
-    base: '../', feed: false, styleVersion: 'portal-10', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
-    script: ['progress-index.js', 'course.js?v=portal-3', '../labs/parking-design/reservations.js', 'reservation-preview.js?v=portal-2'],
+    base: '../', feed: false, styleVersion: 'portal-11', portalHeader: DS.render('site-header', 'menu', { base: '../', current: true }),
+    script: ['progress-index.js', 'course.js?v=portal-4', '../labs/parking-design/reservations.js', 'reservation-preview.js?v=portal-2'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against primary sources. Your progress is saved only in this browser.</p>
       <p class="small"><a href="../learning/">Articles</a> · <a href="../design-system/">Design system</a> · <a href="../">pachulski.dev</a></p>`,
     body,

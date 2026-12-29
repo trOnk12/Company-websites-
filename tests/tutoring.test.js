@@ -329,3 +329,17 @@ test('analytics distinguishes tagged sources, invalid attempts and edits without
     expect(p.toString()).not.toContain('SECRET');
   }
 });
+
+test('the day picker fits weekdays and dates with enlarged text', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 740});
+  await page.goto('/korepetycje/');
+  await page.locator('#propose').click();
+  await page.evaluate(() => document.fonts.ready);
+  const days = page.locator('#days button');
+  await expect(days).toHaveCount(7);
+  for (const size of ['100%', '150%', '200%']) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, size);
+    expect(await days.evaluateAll(list => list.every(day => day.clientWidth >= 42 &&
+      day.scrollWidth <= day.clientWidth && day.getBoundingClientRect().right <= innerWidth))).toBe(true);
+  }
+});

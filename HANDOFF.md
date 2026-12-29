@@ -2,6 +2,14 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 29 December 2026 · Reading a lesson on a phone
+
+The catalogue keeps the query, expanded exercise list and focused result in the current history entry. Course outlines link to the current module and show each practice chapter with its self-check count. After a quiz, the assigned task is primary until it has been checked. The lesson then promotes the next puzzle. The stored keys and published lesson paths are unchanged.
+
+For a compact diagram, add an optional sibling <code>name.mobile.svg</code> in the course diagrams directory. It uses the same step classes as its wide drawing and distinct SVG IDs. See Android puzzles 0 and 19. Other diagrams start with an overview and support an enlarged, keyboard-scrollable view. Small labels on complex overviews still need individual drawing reviews. Preserve the radio and label fallback when scripts are unavailable.
+
+See [responsive lessons](tests/responsive-lessons.test.js), [quiz review](tests/lesson-review.test.js), [catalogue](tests/catalogue-paths.test.js) and [lab controls](tests/lab-accessibility.test.js). Check Android TalkBack and Safari VoiceOver on hardware in the next usability session. The automated browser projects use Chromium. Keep the Latin Extended files and their licenses together under [fonts](fonts/README.md).
+
 ## 29 December 2026 · Exact search results with a late shard
 
 The [independent search exercise](course/system-design/chapter-design-a-search-across-independent-shards.html#lesson-3) compares a current score bound with an equal cutoff and an old version. The [standalone HTTP lab](labs/read-path/top-three.html) preserves two independent outcomes: exact ordering and reply coverage. Keep the existing guided-practice assignments and the new exercise accessible from its own chapter. [Recorded outcomes and remaining work](_course/HANDOFF.md).

@@ -65,14 +65,21 @@ function labDirectory(labs) {
 }
 
 function searchRows(courses, related) {
-  function row(kind, href, title, summary, tags = '', context = '') {
+  function row(kind, href, title, summary, tags = '', context = '', scope = '') {
     const label = context ? `${kind} · ${context}` : kind;
-    return `<li data-kind="${kind}" data-tags="${esc(tags)}" data-summary="${esc(summary)}"><a href="${esc(href)}">${esc(title)}</a> <span class="small">${esc(label)}</span></li>`;
+    const topics = scope ? ` data-scope="${esc(scope)}"` : '';
+    return `<li data-kind="${kind}"${topics} data-tags="${esc(tags)}" data-summary="${esc(summary)}"><a href="${esc(href)}">${esc(title)}</a> <span class="small">${esc(label)}</span></li>`;
   }
+  // Only an explicit format query should match the entire course or path.
+  const courseScope = id => `${id} ${catalog.aliases[id] || ''}`.trim();
+  const labScope = item => [...new Set(item.lessons.map(link => link.split('/')[1]))].map(id => {
+    const group = catalog.groups.find(group => group.courses.includes(id));
+    return `${courseScope(id)} ${group?.title || ''}`;
+  }).join(' ');
   const rows = [];
   for (const { id, meta, puzzles, chapters, project } of courses) {
     const aliases = catalog.aliases[id] || '';
-    rows.push(row('Course', id + '/', meta.title, catalog.descriptions[id] || meta.intro, aliases));
+    rows.push(row('Course', id + '/', meta.title, catalog.descriptions[id] || meta.intro, aliases, '', courseScope(id)));
     for (const p of puzzles) {
       rows.push(row('Lesson', id + '/' + p.slug, p.meta.title, p.meta.summary, aliases, meta.title));
     }
@@ -81,14 +88,15 @@ function searchRows(courses, related) {
     for (const chapter of chapters) {
       chapter.lessons.forEach((entry, i) =>
         rows.push(row('Exercise', `${id}/${chapter.slug}#lesson-${i + 1}`, entry.title,
-          `${aliases} ${chapter.title} ${entry.explanation}`, 'practice exercises', meta.title)));
+          `${aliases} ${chapter.title} ${entry.explanation}`, 'practice exercises', meta.title, courseScope(id))));
     }
     rows.push(row('Project', id + '/final-project', project.title, `${aliases} ${project.brief}`,
       'final projects', meta.title));
   }
   for (const item of related) {
     const kind = item.type[0].toUpperCase() + item.type.slice(1);
-    rows.push(row(kind, '../' + item.href, item.title, item.summary, item.tags.join(' ')));
+    rows.push(row(kind, '../' + item.href, item.title, item.summary, item.tags.join(' '), '',
+      kind === 'Lab' ? labScope(item) : ''));
     for (const challenge of item.challenges || []) {
       rows.push(row(kind, '../' + item.href + '#' + challenge.id, 'Still Green · ' + challenge.title,
         challenge.summary, challenge.tags));

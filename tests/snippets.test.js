@@ -33,7 +33,14 @@ for (const url of [course, learning]) {
     expect(await page.evaluate(() => window.copiedSnippet)).toBe(original);
     const fits = await snippet.evaluate(el => el.getBoundingClientRect().right <= document.documentElement.clientWidth + 1);
     expect(fits).toBe(true);
-    expect(await code.evaluate(el => getComputedStyle(el).whiteSpace)).toBe('pre');
+    const wrap = snippet.getByRole('checkbox', { name: 'Wrap lines' });
+    await expect(wrap).toBeChecked();
+    await expect(code).toHaveCSS('white-space', 'pre-wrap');
+    await wrap.uncheck();
+    await expect(code).toHaveCSS('white-space', 'pre');
+    await wrap.check();
+    await expect(code).toHaveCSS('white-space', 'pre-wrap');
+    expect(await code.textContent()).toBe(original);
   });
 }
 

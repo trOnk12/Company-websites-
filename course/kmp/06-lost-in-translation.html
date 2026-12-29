@@ -62,11 +62,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-6">
-        <p id="builds-on-6"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="3"><details><summary>Puzzle 3: A promise and its keepers</summary><p>An expect declaration in common code is a promise; every platform's source set keeps it with an actual declaration. The compiler checks that every target has one. For anything bigger, an interface implemented per platform does the same job and is easier to test.</p><p><a href="03-a-promise-and-its-keepers">Review puzzle 3</a></p></details></li><li data-block="5"><details><summary>Puzzle 5: How Swift sees your Kotlin</summary><p>In the Objective-C framework export path, Swift imports the Objective-C declarations and calls the Kotlin/Native implementation. Swift export is a separate integration option.</p><p><a href="05-how-swift-sees-your-kotlin">Review puzzle 5</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 6 puzzles: <a href="00-one-kotlin-many-machines">0</a> → <a href="01-what-every-target-has">1</a> → <a href="02-how-kotlin-calls-apple">2</a> → <a href="03-a-promise-and-its-keepers">3</a> → <a href="04-an-ios-app-in-one-puzzle">4</a> → <a href="05-how-swift-sees-your-kotlin">5</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-6"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-6">Building blocks</span></summary><ul><li data-block="3"><details><summary>Puzzle 3: A promise and its keepers</summary><p>An expect declaration in common code is a promise; every platform's source set keeps it with an actual declaration. The compiler checks that every target has one. For anything bigger, an interface implemented per platform does the same job and is easier to test.</p><p><a href="03-a-promise-and-its-keepers">Review puzzle 3</a></p></details></li><li data-block="5"><details><summary>Puzzle 5: How Swift sees your Kotlin</summary><p>In the Objective-C framework export path, Swift imports the Objective-C declarations and calls the Kotlin/Native implementation. Swift export is a separate integration option.</p><p><a href="05-how-swift-sees-your-kotlin">Review puzzle 5</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-one-kotlin-many-machines" aria-label="Puzzle 0">0</a> → <a href="01-what-every-target-has" aria-label="Puzzle 1">1</a> → <a href="02-how-kotlin-calls-apple" aria-label="Puzzle 2">2</a> → <a href="03-a-promise-and-its-keepers" aria-label="Puzzle 3">3</a> → <a href="04-an-ios-app-in-one-puzzle" aria-label="Puzzle 4">4</a> → <a href="05-how-swift-sees-your-kotlin" aria-label="Puzzle 5">5</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>In puzzle 5, Swift reached your Kotlin through an Objective-C header. Your shared code returns a <code>Flow&lt;User&gt;</code>, has <code>suspend</code> functions, and throws an <code>IOException</code> when the login fails. The generated header has to describe all three using Objective-C. What can it express at that boundary?</p>
@@ -138,10 +136,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://kotlinlang.org/docs/native-objc-interop.html">Kotlin docs: Interoperability with Swift/Objective-C</a> (&quot;Generics can only be defined on classes, not on interfaces (protocols in Objective-C and Swift) or functions&quot;; mapping table: &quot;suspend → completionHandler: / async&quot;; &quot;All Kotlin exceptions are unchecked… Swift has only checked errors&quot;; &quot;Other Kotlin exceptions reaching Swift/Objective-C are considered unhandled and cause program termination&quot;)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Through the Objective-C header, generics on interfaces are lost (a Flow&lt;User&gt; arrives without its User), suspend functions become completion handlers (async in Swift), and an unexpected Kotlin exception escaping the bridge can terminate the app.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="05-how-swift-sees-your-kotlin">← Puzzle 5</a>
-        <a class="button primary" href="07-counting-or-tracing">Puzzle 7: Two ways to free memory →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="07-counting-or-tracing">Puzzle 7: Two ways to free memory →</a></span>
       </nav>
 
       <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/swift-loses-the-type-of-a-kotlin-flow">Swift loses the type of a Kotlin Flow, because Flow is an interface</a></li></ul></aside>

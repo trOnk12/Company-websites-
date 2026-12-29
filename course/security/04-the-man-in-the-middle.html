@@ -62,11 +62,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-4">
-        <p id="builds-on-4"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="3"><details><summary>Puzzle 3: A secret agreed in public</summary><p>In a key exchange, each side keeps a private value and sends a public value made from it. Each combines its own private value with the other's public value, and both get the same shared secret. The listener sees only the public values and can't compute it. But it doesn't tell you who you agreed with.</p><p><a href="03-a-secret-agreed-in-public">Review puzzle 3</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 4 puzzles: <a href="00-anyone-on-the-line">0</a> → <a href="01-bits-xor-and-a-toy-cipher">1</a> → <a href="02-one-key-for-both">2</a> → <a href="03-a-secret-agreed-in-public">3</a>. Know them already? Start here.</p>
-      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../sysdesign/04-what-https-adds"><b>HTTPS</b></a> <span class="small">Mobile system design, from a packet to an app, puzzle 4: What HTTPS adds</span></li></ul></aside>
+      <aside class="builds-on" aria-labelledby="builds-on-4"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-4">Building blocks</span></summary><ul><li data-block="3"><details><summary>Puzzle 3: A secret agreed in public</summary><p>In a key exchange, each side keeps a private value and sends a public value made from it. Each combines its own private value with the other's public value, and both get the same shared secret. The listener sees only the public values and can't compute it. But it doesn't tell you who you agreed with.</p><p><a href="03-a-secret-agreed-in-public">Review puzzle 3</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-anyone-on-the-line" aria-label="Puzzle 0">0</a> → <a href="01-bits-xor-and-a-toy-cipher" aria-label="Puzzle 1">1</a> → <a href="02-one-key-for-both" aria-label="Puzzle 2">2</a> → <a href="03-a-secret-agreed-in-public" aria-label="Puzzle 3">3</a></p></details></aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../sysdesign/04-what-https-adds"><b>HTTPS</b></a> <span class="small">Mobile system design, from a packet to an app, puzzle 4: What HTTPS adds</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 3's key exchange gives your app and &quot;the server&quot; a secret nobody else can compute from the public values. But who sent the public value your app received? The phone can't see a server; it only sees bytes arriving. What can someone in the middle do with that?</p>
@@ -136,10 +134,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.rfc-editor.org/rfc/rfc4949">RFC 4949, Internet Security Glossary</a> (&quot;man-in-the-middle attack: A form of active wiretapping attack in which the attacker intercepts and selectively modifies communicated data to masquerade as one or more of the entities&quot;; with an unauthenticated Diffie-Hellman exchange, the attacker could &quot;establish separate session keys with each of them, and … function as a clandestine proxy server between them&quot;)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A man in the middle intercepts the key exchange and runs two: one with your app, pretending to be the server, and one with the server, pretending to be your app. Each side ends with a shared secret, but shares it with the attacker, who decrypts, reads or changes everything, and re-encrypts it. Encryption doesn't help. What stops it is proof of who sent the public values: a signature, puzzle 7.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="03-a-secret-agreed-in-public">← Puzzle 3</a>
-        <a class="button primary" href="05-a-fingerprint-for-data">Puzzle 5: Hashes →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="05-a-fingerprint-for-data">Puzzle 5: Hashes →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

@@ -79,7 +79,7 @@ module.exports = function stillGreen() {
     description: 'Can you break the app while both tests pass? Try Parking, Search, Mileage or Orders. Find the missing test or challenge a teammate.',
     image: url + 'og.png?v=3', imageAlt: 'Still Green. Tests pass. App fails. In the parking puzzle, two phones show “Booked” for a single spot.',
     portalHeader: render('site-header', 'menu', { base, current: 'courses' }),
-    styles: ['game.css?v=7'], script: 'game.js?v=8',
+    styles: ['game.css?v=7'], script: 'game.js?v=9',
     body: `    <article class="wrap sg">
       <div class="sg-head">
         <h1>Still Green</h1>

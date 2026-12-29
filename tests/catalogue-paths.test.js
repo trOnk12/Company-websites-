@@ -56,3 +56,84 @@ test('labs use the same paths as their primary lessons', async ({ page }) => {
   const local = page.locator('#labs li').filter({ hasText: 'fast second page' });
   await expect(local).toContainText('PostgreSQL 17 and Python 3.10+');
 });
+
+test('search understands the practice directory and course names', async ({ page }) => {
+  await page.goto('/course/');
+  const search = page.getByRole('searchbox');
+  const results = page.locator('.catalog-search');
+  await search.fill('Practice labs');
+  await expect(results.locator('li')).toHaveCount(require('../scripts/content-map').labs.length);
+  for (const [query, href] of [
+    ['backend labs', '../labs/backend-workbench/'],
+    ['testing labs', '../labs/still-green/'],
+    ['testing exercises', 'testing/'],
+  ]) {
+    await search.fill(query);
+    await expect(results.locator(`a[href="${href}"]`)).toBeVisible();
+  }
+  await search.fill('Android exercises');
+  const count = require('../_course/android/topics.json').flatMap(ch => ch.lessons).length;
+  await expect(results.locator('li')).toHaveCount(count);
+  await expect(results.locator('a[href^="android/chapter-"]')).toHaveCount(count);
+});
+
+test('Back restores the expanded exercise directory and keyboard position', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/course/');
+  const search = page.getByRole('searchbox');
+  const top = (await search.boundingBox()).y;
+  const summary = page.locator('.catalog-exercises summary');
+  await summary.press('Enter');
+  expect((await search.boundingBox()).y).toBe(top);
+  const testing = page.locator('.catalog-exercises a[href="testing/#practice"]');
+  await testing.click();
+  await expect(page.locator('#practice')).toBeInViewport();
+  await page.goBack();
+  await expect(testing).toBeFocused();
+  await expect(testing).toBeInViewport();
+  await summary.press('Enter');
+  await search.fill('KMP');
+  await page.locator('.catalog-search summary').click();
+  const extra = page.locator('.catalog-search details a').first();
+  await extra.click();
+  await page.goBack();
+  await expect(extra).toBeFocused();
+  await expect(extra).toBeInViewport();
+});
+
+test('module links reveal closed lessons and the whole chapter row is a target', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/course/android/');
+  const exercises = page.locator('.course-intro a[href="#practice"]');
+  await expect(exercises).toHaveText('Exercises');
+  await expect(exercises).toBeInViewport({ratio: 1});
+  const plan = page.getByRole('navigation', { name: 'Jump to a module' });
+  await expect(plan.locator('a[aria-current="step"]')).toHaveAttribute('href', '#module-1');
+  await plan.locator('a[href="#module-3"]').click();
+  await expect(page.locator('#module-3 .module-check-link')).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('#module-3 .module-check-link')).toBeInViewport();
+  const heights = await page.locator('#practice-chapters + ol a').evaluateAll(links => links.map(a => a.offsetHeight));
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  await page.locator('[data-chapter-status]').first().click();
+  await expect(page).toHaveURL(/\/course\/android\/chapter-/);
+});
+
+test('returning from a lab preserves the query and lets the learner retry after a reload', async ({page}) => {
+  await page.setViewportSize({width: 360, height: 800});
+  await page.goto('/course/');
+  const search = page.getByRole('searchbox');
+  const lab = page.locator('.catalog-search [data-kind="Lab"] a').first();
+  await search.fill('Practice labs');
+  const target = await lab.getAttribute('href');
+  expect(target).toMatch(/^\.\.\/labs\//);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await lab.press('Enter');
+    await expect(page).toHaveURL(url => url.pathname === new URL(target, url.origin + '/course/').pathname);
+    await page.goBack();
+    await expect(search).toHaveValue('Practice labs');
+    await expect(lab).toBeFocused();
+    await expect(lab).toBeInViewport();
+    if (!attempt) await page.reload();
+  }
+});

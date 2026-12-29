@@ -63,11 +63,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-2">
-        <p id="builds-on-2"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="1"><details><summary>Puzzle 1: What every target has</summary><p>Code lives in source sets. commonMain is compiled for every target, so it may only use what every target has; androidMain and iosMain are compiled for one platform each and can use that platform's own APIs.</p><p><a href="01-what-every-target-has">Review puzzle 1</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="00-one-kotlin-many-machines">0</a> → <a href="01-what-every-target-has">1</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-2"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-2">Building blocks</span></summary><ul><li data-block="1"><details><summary>Puzzle 1: What every target has</summary><p>Code lives in source sets. commonMain is compiled for every target, so it may only use what every target has; androidMain and iosMain are compiled for one platform each and can use that platform's own APIs.</p><p><a href="01-what-every-target-has">Review puzzle 1</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-one-kotlin-many-machines" aria-label="Puzzle 0">0</a> → <a href="01-what-every-target-has" aria-label="Puzzle 1">1</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 1 said iosMain can use what only iOS has. On iOS, the operating system's name and version come from an Apple class called <code>UIDevice</code>. Apple wrote it for its own languages, not for Kotlin. So how can a Kotlin file in iosMain call it?</p>
@@ -142,10 +140,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://kotlinlang.org/docs/native-platform-libs.html">Kotlin docs: Platform libraries</a> (&quot;To provide access to native services of operating systems, the Kotlin/Native distribution includes a set of prebuilt libraries specific to each target. These are called platform libraries. The packages from platform libraries are available by default&quot;; &quot;The Kotlin/Native compiler automatically detects which platform libraries are accessed and links the necessary ones&quot;)</li><li><a href="https://kotlinlang.org/docs/multiplatform/multiplatform-connect-to-apis.html">Kotlin docs: Use platform-specific APIs</a> (the iOS example calls <code>UIDevice.currentDevice.systemName()</code>)</li><li><a href="https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html">Kotlin docs: The basics of a Multiplatform project</a> (an Apple source set using <code>import platform.Foundation.NSUUID</code>)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Kotlin/Native ships platform libraries: prebuilt Kotlin bindings for each target's native libraries. On Apple targets they cover Apple's frameworks, such as Foundation and UIKit, so code in iosMain can import platform.UIKit.UIDevice and call it like Kotlin. They exist only on Apple targets, which is why such calls live in iosMain, never in commonMain.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="01-what-every-target-has">← Puzzle 1</a>
-        <a class="button primary" href="03-a-promise-and-its-keepers">Puzzle 3: expect and actual →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="03-a-promise-and-its-keepers">Puzzle 3: expect and actual →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

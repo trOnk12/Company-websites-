@@ -62,11 +62,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-6">
-        <p id="builds-on-6"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="3"><details><summary>Puzzle 3: Round trips, not bandwidth</summary><p>Latency is how long a packet takes to arrive; bandwidth is how much data fits through per second. Small requests are bound by latency, so the wait is the number of round trips times the round-trip time. Requests that wait for each other add their round trips together; cut the round trips, and the screen gets faster on every network.</p><p><a href="03-round-trips-not-bandwidth">Review puzzle 3</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="00-what-actually-travels">0</a> → <a href="03-round-trips-not-bandwidth">3</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-6"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-6">Building blocks</span></summary><ul><li data-block="3"><details><summary>Puzzle 3: Round trips, not bandwidth</summary><p>Latency is how long a packet takes to arrive; bandwidth is how much data fits through per second. Small requests are bound by latency, so the wait is the number of round trips times the round-trip time. Requests that wait for each other add their round trips together; cut the round trips, and the screen gets faster on every network.</p><p><a href="03-round-trips-not-bandwidth">Review puzzle 3</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-what-actually-travels" aria-label="Puzzle 0">0</a> → <a href="03-round-trips-not-bandwidth" aria-label="Puzzle 3">3</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Your app sends an analytics event the moment something happens, about every 20 seconds: a screen view, a tap, a scroll. Each is 300 bytes. An hour has 180 sends. At 300 bytes each, that's 54,000 bytes before network overhead. Yet the battery stats blame your app. How can so little data cost so much?</p>
@@ -137,10 +135,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://hpbn.co/mobile-networks/">High Performance Browser Networking: Mobile networks</a> (&quot;RRC Idle: Device radio is in a low-power state (&lt;15 mW) and only listening to control traffic&quot;; &quot;RRC Connected: Device radio is in a high-power state (1000–3500 mW) while it either transmits data or waits for data&quot;)</li><li><a href="https://hpbn.co/optimizing-for-mobile-networks/">High Performance Browser Networking: Optimizing for mobile networks</a> (&quot;the mobile radio incurs a fixed power cost to cycle into the full power state, regardless of the amount of data to be transferred… there is no such thing as a 'small request' as far as the battery is concerned&quot;)</li><li><a href="https://developer.android.com/develop/connectivity/network-ops/network-access-optimization">Android Developers: Optimize network access</a> (&quot;for a typical 3G device, every data transfer session will cause the radio to draw energy for at least 18 seconds&quot;; &quot;if the same app bundled its data transfers… This would allow the radio to be on standby for 40 seconds of every minute&quot;)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>The phone's radio sleeps at low power and must wake to a high-power state to send anything, then stays there for a tail time waiting for more. So every network burst costs a fixed chunk of energy, whatever its size. Batching small transfers into fewer bursts lets the radio sleep; frequent tiny requests keep it awake.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="05-one-connection-many-requests">← Puzzle 5</a>
-        <a class="button primary" href="07-ask-before-you-download">Puzzle 7: HTTP caching →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="07-ask-before-you-download">Puzzle 7: HTTP caching →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

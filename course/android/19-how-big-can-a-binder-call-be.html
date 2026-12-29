@@ -62,11 +62,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-19">
-        <p id="builds-on-19"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="15"><details><summary>Puzzle 15: Inside a Binder call</summary><p>A synchronous remote Binder call packs values into a Parcel, carries caller identity to the receiver and waits for a reply. One-way remote calls have different completion semantics.</p><p><a href="15-inside-a-binder-call">Review puzzle 15</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 9 puzzles: <a href="00-a-running-app-is-a-process">0</a> → <a href="01-the-kernel-is-in-charge">1</a> → <a href="02-threads-are-the-workers">2</a> → <a href="03-threads-share-one-house">3</a> → <a href="04-the-town-hall-decides">4</a> → <a href="05-the-post-office-carries-letters">5</a> → <a href="07-each-app-is-its-own-user">7</a> → <a href="08-letters-between-apps">8</a> → <a href="15-inside-a-binder-call">15</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-19"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-19">Building blocks</span></summary><ul><li data-block="15"><details><summary>Puzzle 15: Inside a Binder call</summary><p>A synchronous remote Binder call packs values into a Parcel, carries caller identity to the receiver and waits for a reply. One-way remote calls have different completion semantics.</p><p><a href="15-inside-a-binder-call">Review puzzle 15</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-a-running-app-is-a-process" aria-label="Puzzle 0">0</a> → <a href="01-the-kernel-is-in-charge" aria-label="Puzzle 1">1</a> → <a href="02-threads-are-the-workers" aria-label="Puzzle 2">2</a> → <a href="03-threads-share-one-house" aria-label="Puzzle 3">3</a> → <a href="04-the-town-hall-decides" aria-label="Puzzle 4">4</a> → <a href="05-the-post-office-carries-letters" aria-label="Puzzle 5">5</a> → <a href="07-each-app-is-its-own-user" aria-label="Puzzle 7">7</a> → <a href="08-letters-between-apps" aria-label="Puzzle 8">8</a> → <a href="15-inside-a-binder-call" aria-label="Puzzle 15">15</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>In puzzle 15, your call crossed into system_server packed into a Parcel. An Intent (puzzle 8) can carry data along with it, like a photo, and even an Intent that opens one of your own screens goes into system_server and comes back out. But the Parcel has to wait somewhere in system_server until one of its Binder threads is free. How much room is there?</p>
@@ -90,6 +88,26 @@
 <path class="step only-4 d-arr-path" d="M100,214 C150,300 220,330 262,332" marker-end="url(#ah-buffer-path)"/>
 <path class="step only-4 d-arr-path" d="M398,330 C460,330 520,300 536,236" marker-end="url(#ah-buffer-path)"/>
 <g class="step s4" data-move="3:120,200 4:504,200"><rect class="d-paper" x="0" y="0" width="52" height="28" rx="3"/><polyline class="d-line" points="0,0 26,10 52,0"/><text class="d-tiny" x="26" y="22" text-anchor="middle">name</text></g>
+</svg><svg class="phone-figure" viewBox="0 0 280 250" role="img" aria-labelledby="bf-phone">
+<title id="bf-phone">Your app sends a Binder call to the shared buffer in system_server</title>
+<rect class="d-box" x="4" y="5" width="272" height="70" rx="10"/>
+<text class="d-b" x="16" y="32">Your app</text>
+<g class="step only-1"><text class="d-t" x="16" y="60">Starts a call</text></g>
+<g class="step s2 hide-4"><text class="d-r" x="16" y="60">3 MB photo</text></g>
+<g class="step only-4"><text class="d-a" x="16" y="60">File name · a few bytes</text></g>
+<path class="d-acc" d="M37 76V135m-7-8 7 8 7-8"/>
+<text class="d-t" x="62" y="113">Binder</text>
+<g class="step only-3">
+  <circle class="d-bad" cx="37" cy="106" r="15"/><path class="d-red" d="m30 99 14 14m-14 0 14-14"/>
+  <rect class="d-bad" x="59" y="86" width="207" height="39" rx="6"/>
+  <text class="d-r" x="69" y="112">Call rejected</text>
+</g>
+<g class="step only-4"><text class="d-a" x="131" y="113">delivers name</text></g>
+<rect class="d-band" x="4" y="141" width="272" height="104" rx="10"/>
+<text class="d-b" x="16" y="169">system_server</text>
+<text class="d-t" x="16" y="198">Shared buffer</text>
+<text class="step s2 d-a" x="16" y="226">About 1 MB in total</text>
+<g class="step only-1"><text class="d-t" x="16" y="226">Calls wait here</text></g>
 </svg></div>
 <p class="diagram-scroll-hint small">Scroll sideways to see the full diagram.</p>
 <ol class="caps">
@@ -148,10 +166,11 @@
         <h2 id="practice-heading">Put it to work</h2>
         <div data-activity="chapter-screens-windows-and-ownership:pass-an-identity-through-an-intent"><a class="button primary" data-ui="action" data-variant="primary" href="chapter-screens-windows-and-ownership#lesson-2">Exercise · Pass an identity through an Intent</a><span class="small" data-self-check></span></div>
       </section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="18-slow-work-and-back">← Puzzle 18</a>
-        <a class="button primary" href="20-turn-the-phone-lose-the-screen">Puzzle 20: Configuration changes →</a>
+        <span class="next-puzzle"><a class="button" data-ui="action" data-variant="secondary" href="20-turn-the-phone-lose-the-screen">Puzzle 20: Configuration changes →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

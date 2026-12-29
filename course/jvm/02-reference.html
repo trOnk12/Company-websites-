@@ -63,11 +63,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-2">
-        <p id="builds-on-2"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="1"><details><summary>Puzzle 1: What does a method receive?</summary><p>Each method call gets its own frame, with numbered local slots and an operand stack. Arguments arrive as copies in the new frame's slots, instructions work on the stack, and the frame is thrown away when the method returns, leaving only the returned value behind.</p><p><a href="01-frame">Review puzzle 1</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="00-class-file">0</a> → <a href="01-frame">1</a>. Know them already? Start here.</p>
-      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../kmp/00-one-kotlin-many-machines"><b>JVM</b></a> <span class="small">Kotlin Multiplatform, from the compiler up, puzzle 0: One Kotlin function, two ways to run it</span></li></ul></aside>
+      <aside class="builds-on" aria-labelledby="builds-on-2"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-2">Building blocks</span></summary><ul><li data-block="1"><details><summary>Puzzle 1: What does a method receive?</summary><p>Each method call gets its own frame, with numbered local slots and an operand stack. Arguments arrive as copies in the new frame's slots, instructions work on the stack, and the frame is thrown away when the method returns, leaving only the returned value behind.</p><p><a href="01-frame">Review puzzle 1</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-class-file" aria-label="Puzzle 0">0</a> → <a href="01-frame" aria-label="Puzzle 1">1</a></p></details></aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../kmp/00-one-kotlin-many-machines"><b>JVM</b></a> <span class="small">Kotlin Multiplatform, from the compiler up, puzzle 0: One Kotlin function, two ways to run it</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 1 showed that a call copies its argument, so increment couldn't change main's 7. Now the argument is an object. main makes one Counter, gives it a second name, and passes it to edit:</p>
@@ -173,10 +171,11 @@ javap -classpath out -c Bookmark</code></pre>
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4.5">Java language specification, 15.12.4.5 Create Frame, Synchronize, Transfer Control</a> (&quot;assign the argument values to corresponding freshly created parameter variables of the method&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3.1">Java language specification, 4.3.1 Objects</a> (&quot;The reference values (often just references ) are pointers to these objects&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html#jvms-6.5.putfield">JVM specification, 6.5 putfield</a> (&quot;Set field in object&quot;)</li><li>The output 8 8, the swapped version's 7 7 and the javap listing of edit were produced in this session with OpenJDK 21.0.12.</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A variable of a class type holds a reference to an object, and a call copies that reference, not the object. Writing a field through the copy changes the one shared object; assigning the parameter a new object changes only the helper's own slot.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="01-frame">← Puzzle 1</a>
-        <a class="button primary" href="03-reachability">Puzzle 3: Reachable from a root →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="03-reachability">Puzzle 3: Reachable from a root →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

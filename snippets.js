@@ -6,6 +6,16 @@ for (const snippet of document.querySelectorAll('[data-code-snippet]')) {
   const button = control.querySelector('button');
   const code = snippet.querySelector('pre > code');
   const status = snippet.querySelector('[role="status"]');
+  // The unwrapped view preserves columns in traces and terminal output.
+  if (CSS.supports('selector(:has(*))')) {
+    const wrap = document.createElement('label');
+    wrap.className = 'snippet-wrap';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.defaultChecked = true;
+    wrap.append(checkbox, 'Wrap lines');
+    control.before(wrap);
+  }
   if (!navigator.clipboard?.writeText) continue;
   control.hidden = false;
   let timer;

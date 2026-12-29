@@ -63,11 +63,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-8">
-        <p id="builds-on-8"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="7"><details><summary>Puzzle 7: Counting or tracing</summary><p>A tracing garbage collector starts from the roots, the references a program always has (local and global variables), follows every reference, and frees whatever it couldn't reach, even objects that point at each other. Reference counting keeps a count of strong references on every object and frees it the moment the count hits zero, but two objects holding each other never reach zero: a cycle it can't free.</p><p><a href="07-counting-or-tracing">Review puzzle 7</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 5 puzzles: <a href="00-one-kotlin-many-machines">0</a> → <a href="01-what-every-target-has">1</a> → <a href="02-how-kotlin-calls-apple">2</a> → <a href="04-an-ios-app-in-one-puzzle">4</a> → <a href="07-counting-or-tracing">7</a>. Know them already? Start here.</p>
-      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../perf/07-what-garbage-is"><b>reference</b></a> <span class="small">Performance, under the hood, puzzle 7: What garbage is</span></li></ul></aside>
+      <aside class="builds-on" aria-labelledby="builds-on-8"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-8">Building blocks</span></summary><ul><li data-block="7"><details><summary>Puzzle 7: Counting or tracing</summary><p>A tracing garbage collector starts from the roots, the references a program always has (local and global variables), follows every reference, and frees whatever it couldn't reach, even objects that point at each other. Reference counting keeps a count of strong references on every object and frees it the moment the count hits zero, but two objects holding each other never reach zero: a cycle it can't free.</p><p><a href="07-counting-or-tracing">Review puzzle 7</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-one-kotlin-many-machines" aria-label="Puzzle 0">0</a> → <a href="01-what-every-target-has" aria-label="Puzzle 1">1</a> → <a href="02-how-kotlin-calls-apple" aria-label="Puzzle 2">2</a> → <a href="04-an-ios-app-in-one-puzzle" aria-label="Puzzle 4">4</a> → <a href="07-counting-or-tracing" aria-label="Puzzle 7">7</a></p></details></aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../perf/07-what-garbage-is"><b>reference</b></a> <span class="small">Performance, under the hood, puzzle 7: What garbage is</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>A screen holds a timer helper; the helper keeps a lambda, Swift calls it a <b>closure</b>, to update the screen every second; the closure uses the screen. The user leaves the screen, and it's never freed: its <code>deinit</code> never runs. From puzzle 7 you know why: a cycle. How do Swift developers break it?</p>
@@ -153,10 +151,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/">The Swift Programming Language: Automatic Reference Counting</a> (&quot;Weak and unowned references enable one instance in a reference cycle to refer to the other instance without keeping a strong hold on it&quot;; &quot;Use a weak reference when the other instance has a shorter lifetime&quot;; strong reference cycles for closures are resolved with &quot;a closure capture list&quot;; the <code>weak var tenant: Person?</code> example)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>A weak reference points at an object without adding to its count, so it can't keep it alive; it becomes nil when the object is freed. Make one link in a cycle weak and the cycle can be freed. Closures, Swift's lambdas, hold strong references to what they use, including self, so a closure stored by the object it captures is a cycle; [weak self] makes that capture weak. deinit runs when an object is freed.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="07-counting-or-tracing">← Puzzle 7</a>
-        <a class="button primary" href="09-two-ways-to-free-memory">Puzzle 9: GC meets ARC →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="09-two-ways-to-free-memory">Puzzle 9: GC meets ARC →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

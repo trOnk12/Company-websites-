@@ -63,11 +63,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-12">
-        <p id="builds-on-12"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="7"><details><summary>Puzzle 7: Counting or tracing</summary><p>A tracing garbage collector starts from the roots, the references a program always has (local and global variables), follows every reference, and frees whatever it couldn't reach, even objects that point at each other. Reference counting keeps a count of strong references on every object and frees it the moment the count hits zero, but two objects holding each other never reach zero: a cycle it can't free.</p><p><a href="07-counting-or-tracing">Review puzzle 7</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 5 puzzles: <a href="00-one-kotlin-many-machines">0</a> → <a href="01-what-every-target-has">1</a> → <a href="02-how-kotlin-calls-apple">2</a> → <a href="04-an-ios-app-in-one-puzzle">4</a> → <a href="07-counting-or-tracing">7</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-12"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-12">Building blocks</span></summary><ul><li data-block="7"><details><summary>Puzzle 7: Counting or tracing</summary><p>A tracing garbage collector starts from the roots, the references a program always has (local and global variables), follows every reference, and frees whatever it couldn't reach, even objects that point at each other. Reference counting keeps a count of strong references on every object and frees it the moment the count hits zero, but two objects holding each other never reach zero: a cycle it can't free.</p><p><a href="07-counting-or-tracing">Review puzzle 7</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-one-kotlin-many-machines" aria-label="Puzzle 0">0</a> → <a href="01-what-every-target-has" aria-label="Puzzle 1">1</a> → <a href="02-how-kotlin-calls-apple" aria-label="Puzzle 2">2</a> → <a href="04-an-ios-app-in-one-puzzle" aria-label="Puzzle 4">4</a> → <a href="07-counting-or-tracing" aria-label="Puzzle 7">7</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>In puzzle 5, your shared code became a framework that Swift imports. Your project has grown: a network module, a database module, a features module. The obvious move is one framework per module, so the iOS app imports three. Why does that go wrong?</p>
@@ -143,10 +141,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html">Kotlin docs: Build final native binaries</a> (&quot;Usage of several Kotlin/Native frameworks in a Swift application is limited, but you can create an umbrella framework and export all these modules to it&quot;; &quot;When you export a dependency, it includes all of its API to the framework API. The compiler adds the code from this dependency to the framework, even if you use a small fraction of it. This disables dead code elimination&quot;; &quot;XCFrameworks… gather logic for all the target platforms and architectures in a single bundle&quot;)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Each Kotlin framework carries its own copy of the Kotlin runtime, and using several in one Swift app is limited. So ship one umbrella framework that exports the modules Swift needs. Every exported module comes in whole, which turns off dead code elimination for it: export only what Swift calls.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="11-whose-thread-is-it">← Puzzle 11</a>
-        <a class="button primary" href="13-compose-in-one-puzzle">Puzzle 13: Composables and recomposition →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="13-compose-in-one-puzzle">Puzzle 13: Composables and recomposition →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

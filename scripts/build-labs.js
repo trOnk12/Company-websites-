@@ -37,7 +37,7 @@ function workbench(course, directory) {
   return {
     file: directory + '/index.html', course, title: courses[course] + ' workbench',
     intro: 'Predict what will happen, then run the experiment. Each run starts from the same example.',
-    scripts: [course === 'backend-ops' ? 'experiments.js?v=2' : 'experiments.js', '../workbench.js?v=2'],
+    scripts: [course === 'backend-ops' ? 'experiments.js?v=2' : 'experiments.js', '../workbench.js?v=2', '../select-text.js'],
     body: `<noscript>Enable JavaScript to run this model, or <a href="../../course/${course}/">read the course lessons</a>.</noscript>
       <section class="lab-card" aria-label="Experiment">
         <div class="lab-field"><label for="experiment">Experiment</label><select id="experiment"></select></div>
@@ -77,7 +77,7 @@ function labPages() {
   const reservation = {
     file: 'parking-design/index.html', course: 'system-design', title: 'Reservation lab',
     intro: 'One parking space. Two phones. Ada and Ben have different request IDs. Choose who sends first, then inspect what committed.',
-    scripts: ['reservations.js', 'lab.js?v=2'],
+    scripts: ['reservations.js', 'lab.js?v=3', '../select-text.js'],
     body: `<nav class="lesson-jumps" aria-label="Experiments"><a href="#race">Last space</a><a href="#confirmations">Two confirmations</a><a href="#retry">Lost reply</a><a href="#concurrent-resale">Concurrent resale</a><a href="#isolation">Isolation</a><a href="#queue">Overload</a><a href="#delivery">Event delivery</a><a href="cases.html">Design review</a></nav>
       ${fs.readFileSync(path.join(__dirname, 'lab-templates/reservation.html'), 'utf8')}`,
   };

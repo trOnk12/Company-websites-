@@ -41,7 +41,11 @@ test('the quiz, targeted exercise and next lesson form a round trip', async ({pa
   for (const id of await page.locator('fieldset.quiz input[data-ok]').evaluateAll(nodes => nodes.map(n => n.id))) {
     await page.locator('label[for="' + id + '"]').click();
   }
-  await expect(page.locator('.pager a.primary')).toHaveAttribute('aria-disabled', 'false');
+  const skip = page.locator('.pager .next-puzzle a');
+  await expect(skip).toHaveAttribute('aria-disabled', 'false');
+  await expect(skip).toHaveAttribute('data-variant', 'secondary');
+  await expect(skip).toContainText('Skip practice');
+  await expect(launch).toHaveAttribute('data-variant', 'primary');
   await launch.click();
   await expect(back).toHaveAttribute('href', next);
   await back.click();

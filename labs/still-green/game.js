@@ -404,16 +404,18 @@
     for (const rule of rules) get(rule).setAttribute('aria-pressed', 'false');
   }
   // A short viewport may not fit the result below the active keyboard control.
-  function revealCartResult(control, end) {
+  function revealResult(control, end, explanation) {
     const span = end.getBoundingClientRect().bottom - control.getBoundingClientRect().top;
     if (control.matches(':focus-visible') && span > innerHeight - 32) {
       control.scrollIntoView({ block: 'start', behavior: 'instant' });
+    } else if (explanation && end.getBoundingClientRect().bottom - explanation.getBoundingClientRect().top > innerHeight - 24) {
+      explanation.scrollIntoView({ block: 'start', behavior: 'instant' });
     } else {
       end.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
   }
   cart.addEventListener('toggle', () => {
-    if (cart.open) revealCartResult(cart.querySelector('summary'), cart);
+    if (cart.open) revealResult(cart.querySelector('summary'), cart);
   });
   for (const rule of rules) get(rule).addEventListener('click', () => {
     count('cart-start', 'trip');
@@ -442,7 +444,7 @@
     cartResult.dataset.variant = passed ? 'success' : 'error';
     cartResult.textContent = cartFeedback[rule];
     if (passed) count('cart-solved', 'trip');
-    revealCartResult(get(rule), cartResult);
+    revealResult(get(rule), cartResult);
   });
 
   let key, review, revision = 0;
@@ -744,19 +746,12 @@
     if (solved) count(review ? 'finish' : 'break', key);
     const predicting = !review && key === 'trip';
     if (solved && review && key === 'trip') {
-      revealCartResult(button, cart);
+      revealResult(button, cart);
       return;
     }
     const end = solved ? get(review && (key !== 'race' || innerHeight < 640) ? 'next' : 'share') :
       predicting ? get('proof') : message;
-    // Keep the explanation in view when the evidence and actions need more than one screen.
-    if (predicting && end.getBoundingClientRect().bottom - message.getBoundingClientRect().top > innerHeight - 24) {
-      message.scrollIntoView({ block: 'start', behavior: 'instant' });
-      return;
-    }
-    if (end.getBoundingClientRect().bottom > innerHeight - 16) {
-      end.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    }
+    revealResult(button, end, predicting ? message : null);
   }));
   get('next').addEventListener('click', () => {
     const next = { race: 'search', search: 'trip', trip: 'orders', orders: 'race' };

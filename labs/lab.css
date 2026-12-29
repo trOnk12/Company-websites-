@@ -11,8 +11,23 @@ html { scroll-behavior: auto; }
 .lab-card input, .lab-card select, .lab-card button { font: inherit; min-height: 44px; max-width: 100%; }
 .lab-card input, .lab-card select { background: var(--bg); color: var(--ink); border: 1px solid var(--muted); border-radius: .25rem; padding: .45rem .5rem; }
 .lab-card input { width: 9rem; }
+/* Keep long experimental conditions readable in both the field and the picker. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select.lab-choice, select.lab-choice::picker(select) { appearance: base-select; }
+  select.lab-choice { white-space: normal; overflow-wrap: anywhere; align-items: center; }
+  select.lab-choice::picker(select) {
+    inline-size: anchor-size(width);
+    max-inline-size: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--muted);
+  }
+  select.lab-choice option { min-height: 44px; padding: .45rem .5rem; white-space: normal; overflow-wrap: anywhere; }
+  select.lab-choice option:is(:focus-visible, :hover) { background: var(--ui-primary); color: white; }
+}
+.lab-choice-text { min-inline-size: 0; overflow-wrap: anywhere; font-weight: 400; }
 .lab-card button { cursor: pointer; font-weight: 700; }
-.lab-card button:disabled { opacity: .55; cursor: default; }
+.lab-card button:disabled, .lab-card button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .lab-card summary { cursor: pointer; min-height: 44px; padding-block: .5rem; font-weight: 650; }
 .lab-card #fixture { margin-top: 1rem; }
 .lab-card output, .lab-card #result:not(:empty) { display: block; background: var(--bg-band); border-inline-start: .24rem solid var(--accent-deep); padding: .85rem 1rem; margin: 1rem 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

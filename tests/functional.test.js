@@ -130,7 +130,7 @@ test.describe('Hero', () => {
 
   test('keyboard users can go from the audit link to a draft for one Android fix', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#top a[href="#android-accessibility"]').press('Enter');
+    await page.locator('#services a[href="#android-accessibility"]').press('Enter');
     const section = page.getByRole('region', { name: /Android accessibility fixes/ });
     await expect(section).toBeFocused();
     await expect(section).toContainText('pull request');

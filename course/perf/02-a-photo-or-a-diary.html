@@ -62,11 +62,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-2">
-        <p id="builds-on-2"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="1"><details><summary>Puzzle 1: What a trace is</summary><p>A trace is one continuous recording of timestamped events, detailed enough to rebuild the timeline afterwards: which thread ran on which core, when threads woke, and the spans the app marked. Perfetto records and shows Android traces. Time runs left to right; each thread gets a track; on it, each slice is a named span with a start and an end, and a slice drawn under another happened inside it.</p><p><a href="01-what-a-trace-is">Review puzzle 1</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 2 puzzles: <a href="00-threads-take-turns">0</a> → <a href="01-what-a-trace-is">1</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-2"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-2">Building blocks</span></summary><ul><li data-block="1"><details><summary>Puzzle 1: What a trace is</summary><p>A trace is one continuous recording of timestamped events, detailed enough to rebuild the timeline afterwards: which thread ran on which core, when threads woke, and the spans the app marked. Perfetto records and shows Android traces. Time runs left to right; each thread gets a track; on it, each slice is a named span with a start and an end, and a slice drawn under another happened inside it.</p><p><a href="01-what-a-trace-is">Review puzzle 1</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-threads-take-turns" aria-label="Puzzle 0">0</a> → <a href="01-what-a-trace-is" aria-label="Puzzle 1">1</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Scrolling your list feels slow. You open the profiler and it asks you to choose: take snapshots of what's running, or record every Java/Kotlin method. Both draw charts that look alike. Which one tells the truth about where the time went, and what does each cost your app while it runs?</p>
@@ -139,10 +137,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://android.googlesource.com/platform/system/extras/+/main/simpleperf/doc/executable_commands_reference.md">simpleperf: How simpleperf works</a> (&quot;The kernel enables counters while the profiled processes are running. Each time a given number of events happen, the kernel dumps a sample to the mapped buffers.&quot;)</li><li><a href="https://developer.android.com/studio/profile/record-java-kotlin-methods">Android Studio: Record Java/Kotlin methods</a> (&quot;the Android Studio Profiler uses runtime instrumentation to inject timestamps at the entry and exit points of each method call&quot;; &quot;We recommend limiting recordings to five seconds or less to avoid performance overhead from runtime instrumentation&quot;; &quot;The timing information from tracing might deviate from production due to the overhead introduced by the instrumentation itself.&quot;)</li><li><a href="https://developer.android.com/studio/profile/sample-callstack">Android Studio: Sample the callstack</a> (&quot;the callstack usually includes not just the Java/Kotlin code but also the native code required to run the program itself&quot;; &quot;Internally, Android Studio uses simpleperf&quot;)</li><li><a href="https://developer.android.com/topic/performance/tracing/custom-events">Android Developers: Define custom events</a> (&quot;Jetpack provides a tracing API that you can use to label a particular section of code&quot;; &quot;The trace function automatically ends the trace when the lambda completes.&quot;)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Sampling asks the kernel to snapshot a thread's call stack every so many CPU events; counting the snapshots shows where time goes, cheaply, but short calls can be missed. Method tracing injects a timestamp at every method's start and end: exact counts, but the instrumentation slows the app and skews the timings. Trace sections mark only the spans you choose.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="01-what-a-trace-is">← Puzzle 1</a>
-        <a class="button primary" href="03-reading-the-flames">Puzzle 3: Call chart vs flame chart →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="03-reading-the-flames">Puzzle 3: Call chart vs flame chart →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

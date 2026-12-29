@@ -50,7 +50,7 @@ test('a learner makes a prediction, gets a hint, then reveals the next event', a
   await page.goto('/course/system-design/00-promise.html');
   const figure = page.locator('.stepper');
   const caps = figure.locator('.caps > li');
-  await caps.nth(0).locator('label.next').click();
+  await caps.nth(0).locator('button.next').click();
   const prediction = caps.nth(1).locator('.diagram-prediction');
   await prediction.getByRole('button', { name: 'Two requests for B12', exact: true }).click();
   await expect(prediction.getByRole('status')).toContainText('A tap asks');

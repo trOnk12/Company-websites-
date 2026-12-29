@@ -63,11 +63,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-1">
-        <p id="builds-on-1"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="0"><details><summary>Puzzle 0: Which program did you actually run?</summary><p>The compiler writes instructions into a class file, and the launcher runs the class file it finds, not the source in your editor. An edit changes what runs only after it is compiled into the folder the launcher reads.</p><p><a href="00-class-file">Review puzzle 0</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 1 puzzle: <a href="00-class-file">0</a>. Know them already? Start here.</p>
-      </aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../kmp/00-one-kotlin-many-machines"><b>JVM</b></a> <span class="small">Kotlin Multiplatform, from the compiler up, puzzle 0: One Kotlin function, two ways to run it</span></li></ul></aside>
+      <aside class="builds-on" aria-labelledby="builds-on-1"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-1">Building blocks</span></summary><ul><li data-block="0"><details><summary>Puzzle 0: Which program did you actually run?</summary><p>The compiler writes instructions into a class file, and the launcher runs the class file it finds, not the source in your editor. An edit changes what runs only after it is compiled into the folder the launcher reads.</p><p><a href="00-class-file">Review puzzle 0</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-class-file" aria-label="Puzzle 0">0</a></p></details></aside>      <aside class="builds-on from-other" aria-label="From other courses"><p><b>New to these?</b> This puzzle uses ideas another course teaches:</p><ul><li><a href="../kmp/00-one-kotlin-many-machines"><b>JVM</b></a> <span class="small">Kotlin Multiplatform, from the compiler up, puzzle 0: One Kotlin function, two ways to run it</span></li></ul></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>Puzzle 0's javap printed four instructions for increment. Now run them. main holds 7 in its variable original and calls increment(original), which returns 8. While increment runs, where is the 7, and where does increment do its addition? When it returns, why does original still say 7?</p>
@@ -181,10 +179,11 @@ java -<span class="hljs-built_in">cp</span> out Bookmark</code></pre>
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.6">JVM specification, 2.6 Frames</a> (&quot;A new frame is created each time a method is invoked. A frame is destroyed when its method invocation completes&quot;; &quot;Each frame has its own array of local variables ( §2.6.1 ), its own operand stack ( §2.6.2 )&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.6.2">JVM specification, 2.6.2 Operand Stacks</a> (&quot;Other Java Virtual Machine instructions take operands from the operand stack, operate on them, and push the result back onto the operand stack.&quot;)</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.6.1">JVM specification, 2.6.1 Local Variables</a> (&quot;On class method invocation, any parameters are passed in consecutive local variables starting from local variable 0 .&quot;)</li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/javap.html">The javap command (JDK 21)</a> (&quot;-c Prints disassembled code, for example, the instructions that comprise the Java bytecodes, for each of the methods in the class.&quot;)</li><li>The listing of increment and the output 7 8 were produced in this session with javac, java and javap from OpenJDK 21.0.12.</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Each method call gets its own frame, with numbered local slots and an operand stack. Arguments arrive as copies in the new frame's slots, instructions work on the stack, and the frame is thrown away when the method returns, leaving only the returned value behind.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="00-class-file">← Start</a>
-        <a class="button primary" href="02-reference">Puzzle 2: Copying a reference, not an object →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="02-reference">Puzzle 2: Copying a reference, not an object →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

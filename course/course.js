@@ -103,7 +103,8 @@
     const bar = document.createElement('div');
     bar.className = 'player';
     bar.innerHTML = '<button type="button" class="play" aria-pressed="false">▶ Play</button><span class="meter" aria-hidden="true"><span></span></span>';
-    fig.querySelector('.stage').after(bar);
+    const stage = fig.querySelector('.stage');
+    stage.after(bar);
     const btn = bar.querySelector('button');
 
     const schedule = () => {
@@ -126,6 +127,67 @@
       schedule();
     };
     btn.addEventListener('click', () => { touched = true; setPlaying(!playing); if (playing) count(`play ${location.pathname}`, true, 'Played a diagram'); });
+
+    // Keep an overview on small screens. At full size the stage owns horizontal scrolling.
+    const picture = stage.querySelector('svg');
+    const hint = fig.querySelector('.diagram-scroll-hint');
+    const zoom = document.createElement('button');
+    zoom.type = 'button';
+    zoom.className = 'linklike diagram-zoom';
+    zoom.textContent = 'Enlarge diagram';
+    stage.id = radios[0].name + '-picture';
+    zoom.setAttribute('aria-controls', stage.id);
+    bar.append(zoom);
+    const setSize = large => {
+      stage.classList.toggle('enlarged', large);
+      zoom.textContent = large ? 'Fit diagram' : 'Enlarge diagram';
+      if (large) {
+        touched = true;
+        setPlaying(false);
+        stage.focus({ preventScroll: true });
+        stage.scrollIntoView({ block: 'nearest' });
+      } else {
+        stage.scrollLeft = 0;
+      }
+    };
+    const sizeControl = () => {
+      const room = stage.clientWidth;
+      const natural = picture.viewBox.baseVal.width;
+      const hasPortrait = stage.querySelector('.phone-figure') && room < 540;
+      zoom.hidden = room >= natural || (hasPortrait && room >= 260);
+      if (zoom.hidden && stage.classList.contains('enlarged')) setSize(false);
+    };
+    stage.style.setProperty('--diagram-width', picture.viewBox.baseVal.width + 'px');
+    if (hint) hint.textContent = 'Scroll sideways or use the arrow keys to inspect the diagram.';
+    zoom.addEventListener('click', () => setSize(!stage.classList.contains('enlarged')));
+    stage.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && stage.classList.contains('enlarged')) {
+        setSize(false);
+        zoom.focus();
+      }
+    });
+    stage.classList.add('can-zoom');
+    sizeControl();
+    if ('ResizeObserver' in window) new ResizeObserver(sizeControl).observe(stage);
+
+    // Keep the label/radio fallback for non-scripted pages. Keyboard activation
+    // moves focus to the new caption instead of leaving it on a hidden step.
+    for (const label of fig.querySelectorAll('.stepnav label')) {
+      const radio = label.control;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = label.className;
+      button.textContent = label.textContent;
+      button.addEventListener('click', event => {
+        radio.click();
+        if (event.detail === 0) {
+          const caption = caps[current()];
+          caption.tabIndex = -1;
+          caption.focus();
+        }
+      });
+      label.replaceWith(button);
+    }
 
     let refreshPrediction;
     if (prediction) {
@@ -172,7 +234,7 @@
       if (playing && fig.dataset.auto !== '1') { touched = true; setPlaying(false); }
     });
     fig.addEventListener('click', e => {
-      if (e.target.closest('label')) { touched = true; setPlaying(false); }
+      if (e.target.closest('label, input[type=radio]')) { touched = true; setPlaying(false); }
     });
 
     if (choice) choice.addEventListener('change', () => {
@@ -192,7 +254,7 @@
     // Arrow keys when the diagram has focus, swipes on phones.
     fig.tabIndex = -1;
     fig.addEventListener('keydown', e => {
-      if (e.target.closest('button, select')) return;
+      if (e.target.closest('button, select, input, .stage')) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault(); touched = true; setPlaying(false);
         go(current() + (e.key === 'ArrowRight' ? 1 : -1));
@@ -214,14 +276,6 @@
         else if (!entry.isIntersecting && playing) setPlaying(false);
       }, { threshold: 0.6 }).observe(fig);
     }
-  }
-
-  // "Show me step N again": the label already selects the step; bring the diagram into view.
-  for (const l of document.querySelectorAll('.show-me[data-goto]')) {
-    l.addEventListener('click', () => {
-      const fig = document.getElementById(`${l.dataset.goto}-1`)?.closest('.stepper');
-      if (fig) setTimeout(() => fig.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 0);
-    });
   }
 
   // ── Mastery: answer every question correctly to unlock the next puzzle ──────────
@@ -299,7 +353,7 @@
     return exercises.length ? `${completed}/${exercises.length} exercises self-checked · ${project}` : project;
   }
 
-  for (const entry of document.querySelectorAll('[data-activity]')) {
+  for (const entry of document.querySelectorAll('.outline-task[data-activity]')) {
     const course = entry.closest('[data-course]').dataset.course;
     if (read(practiceKey(course, entry.dataset.activity)) === true) {
       entry.querySelector('[data-self-check]').textContent = 'Self-checked';
@@ -419,8 +473,57 @@
     write(`course:${course}:collection`, null);
     if (!store.get(course).includes(n)) write(`course:${course}:last`, slugs(course)[n]);
     const quizzes = [...puzzle.querySelectorAll('fieldset.quiz')];
-    const next = puzzle.querySelector('.pager a.primary');
+    const next = puzzle.querySelector('.next-puzzle a');
+    const onwardLabel = next?.textContent;
     const msg = puzzle.querySelector('.gate-msg');
+    const action = text => {
+      const button = puzzle.querySelector('template[data-lesson-action]').content.firstElementChild.cloneNode(true);
+      button.textContent = text;
+      return button;
+    };
+    const focusQuestion = q => {
+      const input = q.querySelector('input:checked') || q.querySelector('input');
+      input.focus({ preventScroll: true });
+      q.scrollIntoView({ block: q.offsetHeight > innerHeight ? 'start' : 'center' });
+    };
+
+    // The static label selects the step without JS. Enhance it with a keyboard round trip.
+    quizzes.forEach((q, index) => {
+      for (const label of q.querySelectorAll('label.show-me')) {
+        const radio = label.control;
+        const fig = radio?.closest('.stepper');
+        if (!fig) continue;
+        const show = action(label.textContent);
+        show.classList.add('show-me');
+        show.dataset.step = radio.id;
+        show.addEventListener('click', () => {
+          puzzle.querySelector('.quiz-return')?.remove();
+          const back = action(`Back to question ${index + 1} ↓`);
+          back.classList.add('quiz-return');
+          back.addEventListener('click', () => {
+            back.remove();
+            focusQuestion(q);
+          });
+          fig.querySelector(':scope > input:last-of-type').after(back);
+          radio.click();
+          radio.focus({ preventScroll: true });
+          fig.scrollIntoView({ block: fig.offsetHeight > innerHeight ? 'start' : 'center' });
+        });
+        label.replaceWith(show);
+      }
+    });
+
+    const review = action('');
+    review.classList.add('review-question');
+    puzzle.querySelector('.pager').append(review);
+    const exercises = [...puzzle.querySelectorAll('.lesson-practice [data-activity]')];
+    const project = puzzle.querySelector('.finish a.button');
+    const projectFirst = !!puzzle.querySelector('.finish + .lesson-practice');
+    const setPrimary = (link, primary) => {
+      link.classList.toggle('primary', primary);
+      link.dataset.variant = primary ? 'primary' : 'secondary';
+    };
+    setPrimary(review, true);
     const mastered = () => store.get(course).includes(n);
     const solved = q => !!q.querySelector('input[data-ok]:checked');
 
@@ -430,14 +533,35 @@
       if (done && !mastered()) { store.add(course, n); count(`mastered ${course} ${n}`, true, `Mastered puzzle ${n}`); nudge(); }
       const open = done || mastered();
       if (open) puzzle.querySelector('.progress a[aria-current="page"]')?.classList.add('done');
-      if (next) {
-        next.classList.toggle('locked', !open);
-        next.setAttribute('aria-disabled', String(!open));
-      }
+      const pending = quizzes.filter(q => !solved(q));
+      review.hidden = open;
+      if (!open) review.textContent = `Go to question ${quizzes.indexOf(pending[0]) + 1} ↑`;
       if (msg) {
         msg.hidden = open;
-        const left = quizzes.filter(q => !solved(q)).length;
-        msg.textContent = `Answer ${left === 1 ? 'the last question' : `the ${left} questions`} above correctly to ${next ? 'unlock the next puzzle' : 'mark this puzzle as passed'}.`;
+        const left = pending.length === quizzes.length ? `all ${pending.length} questions`
+          : pending.length === 1 ? 'one more question' : `${pending.length} more questions`;
+        msg.textContent = open ? '' : `Answer ${left} correctly to ${next ? 'unlock the next puzzle' : 'mark this puzzle as passed'}.`;
+      }
+
+      // Keep practice optional. After a self-check, promote the next unfinished action.
+      let first;
+      for (const entry of exercises) {
+        const checked = read(practiceKey(course, entry.dataset.activity)) === true;
+        entry.querySelector('[data-self-check]').textContent = checked ? 'Self-checked' : '';
+        if (!checked && !projectFirst && !first) first = entry;
+        const link = entry.querySelector('a');
+        if (link.classList.contains('button') || entry === first) {
+          link.classList.remove('text-action');
+          link.classList.add('button');
+          setPrimary(link, open && entry === first);
+        }
+      }
+      if (project) setPrimary(project, open && !first);
+      if (next) {
+        next.hidden = !open;
+        next.setAttribute('aria-disabled', String(!open));
+        setPrimary(next, !first);
+        next.textContent = first ? `Skip practice for now · Puzzle ${n + 1} →` : onwardLabel;
       }
     };
     // A gentle coffee reminder: only right after a puzzle is mastered, at most once a month.
@@ -468,28 +592,23 @@
       store.miss(course, n, (q.querySelector('legend')?.textContent || '').trim());
       count(`wrong ${course} ${n} q${qi + 1}: ${label}`, true, `Wrong answer, puzzle ${n} question ${qi + 1}`);
     }));
-    if (next) next.addEventListener('click', e => {
-      if (next.classList.contains('locked')) {
-        e.preventDefault();
-        (quizzes.find(q => !solved(q)) || quizzes[0])?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+    review.addEventListener('click', () => {
+      const target = quizzes.find(q => !solved(q));
+      if (target) focusQuestion(target);
     });
     update();
+    window.addEventListener('pageshow', event => { if (event.persisted) update(); });
+    window.addEventListener('storage', event => {
+      if (event.key?.startsWith(practiceKey(course, ''))) update();
+    });
 
     const passed = new Set(store.get(course));
     const missing = [...puzzle.querySelectorAll('.builds-on li[data-block]')]
       .filter(li => !passed.has(Number(li.dataset.block)));
     if (!passed.has(n) && missing.length) {
-      const gate = document.createElement('div');
-      gate.className = 'gate';
-      gate.setAttribute('role', 'note');
-      const prerequisite = missing[0].querySelector('details a');
-      gate.innerHTML = '<p><b>Building blocks to review</b></p><p class="actions"><a class="button primary"></a><button type="button" class="button">Continue anyway</button></p>';
-      const review = gate.querySelector('a');
-      review.href = prerequisite.href;
-      review.textContent = missing[0].querySelector('summary').textContent;
-      gate.querySelector('button').addEventListener('click', () => { gate.remove(); count(`skipped to ${course} ${n}`, true, `Skipped ahead to puzzle ${n}`); });
-      puzzle.querySelector('.lesson-jumps').after(gate);
+      const panel = missing[0].closest('.builds-on');
+      panel.querySelector('summary span').textContent = `Building blocks to review (${missing.length})`;
+      missing[0].querySelector('details').open = true;
     }
 
     // Mark the building blocks you've already passed.
@@ -532,6 +651,7 @@
   const search = document.querySelector('#puzzle-search');
   if (search) {
     const panel = search.closest('section');
+    const directory = document.querySelector('.catalog-exercises details');
     const list = panel.querySelector('ul');
     const more = panel.querySelector('details');
     const status = panel.querySelector('[role="status"]');
@@ -543,22 +663,46 @@
       const title = words(row.querySelector('a').textContent);
       const keywords = words(tags);
       return {
-        row, kind, title,
+        row, kind, title, scope: words(row.dataset.scope || ''),
         primary: kind === 'Lesson' ? title : title.concat(keywords),
         all: words([row.textContent, tags, summary].join(' ')),
       };
     });
     function filterResults() {
-      const terms = words(search.value);
+      const query = words(search.value);
+      const labs = query.some(term => /^labs?$/.test(term));
+      const exercises = !labs && query.some(term => /^exercises?$/.test(term));
+      const terms = labs ? query.filter(term => !/^(?:practice|labs?)$/.test(term))
+        : exercises ? query.filter(term => !/^(?:course|exercises?)$/.test(term)) : query;
       const matches = tokens => terms.every(term =>
         tokens.some(token => token === term || (term.length > 3 && token.startsWith(term))));
+      // "Android exercises" means the exercises in that course, not every
+      // chapter mentioning Android. Project-only courses still have an outline.
+      const inCourse = tokens => terms.every(term => tokens.includes(term));
+      const targeted = exercises && terms.length && rows.some(r => r.kind === 'Course' && inCourse(r.scope));
       // Course names and aliases lead, followed by titled or tagged matches.
       // A reference buried in a lesson summary should never outrank either.
       const ranked = [[], [], [], []];
-      if (terms.length) {
-        for (const { row, kind, title, primary, all } of rows) {
+      if (query.length) {
+        for (const { row, kind, title, primary, all, scope } of rows) {
+          if (labs) {
+            if (kind !== 'Lab' || (!terms.length && !scope.length)) continue;
+            if (scope.length && matches(scope)) { ranked[0].push(row); continue; }
+          }
+          if (exercises) {
+            if (kind !== 'Exercise') continue;
+            if (targeted) {
+              if (inCourse(scope)) ranked[0].push(row);
+              continue;
+            }
+          }
           if (matches(primary)) ranked[kind === 'Course' ? 0 : matches(title) ? 1 : 2].push(row);
           else if (matches(all)) ranked[3].push(row);
+        }
+        if (targeted && !ranked[0].length) {
+          for (const entry of rows) {
+            if (entry.kind === 'Course' && inCourse(entry.scope)) ranked[0].push(entry.row);
+          }
         }
       }
       const results = ranked.flat();
@@ -572,7 +716,9 @@
         const extra = count - limit;
         more.querySelector('summary').textContent = `Show ${extra} more result${extra === 1 ? '' : 's'}`;
       }
-      status.textContent = !terms.length ? '' : count
+      status.textContent = !query.length ? '' : targeted && results[0]?.dataset.kind === 'Course'
+        ? 'Practise with the project in this course. Open the outline to get started.'
+        : count
         ? `${count} result${count === 1 ? '' : 's'}`
         : 'No results. Try a different term or browse the courses below.';
       status.dataset.variant = count ? 'success' : 'idle';
@@ -582,15 +728,30 @@
       if (history.state?.catalogQuery != null) search.value = history.state.catalogQuery;
       filterResults();
       if (history.state?.catalogMore && !more.hidden) more.open = true;
+      if (directory) directory.open = Boolean(history.state?.catalogExercises);
     }
-    function rememberSearch() {
-      history.replaceState({ ...history.state, catalogQuery: search.value, catalogMore: more.open }, '');
+    function rememberSearch(link = null) {
+      history.replaceState({ ...history.state, catalogQuery: search.value, catalogMore: more.open,
+        catalogExercises: directory?.open, catalogLink: link }, '');
     }
+    const returnLink = history.state?.catalogLink;
     restoreSearch();
     panel.hidden = false;
     search.addEventListener('input', () => { filterResults(); rememberSearch(); });
-    more.addEventListener('toggle', rememberSearch);
-    window.addEventListener('pageshow', event => { if (!event.persisted) restoreSearch(); });
+    for (const section of [panel, directory].filter(Boolean)) {
+      section.addEventListener('toggle', () => rememberSearch(), true);
+      section.addEventListener('click', event => {
+        const link = event.target.closest('a');
+        if (link) rememberSearch(link.getAttribute('href'));
+      });
+    }
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) restoreSearch();
+      const href = event.persisted ? history.state?.catalogLink : returnLink;
+      if (!href) return;
+      const link = [...document.querySelectorAll('.catalog-opening a')].find(a => a.getAttribute('href') === href);
+      link?.focus({ preventScroll: true });
+    });
   }
 
   // ── Course cards on the catalog: resume an unfinished course ──
@@ -635,26 +796,29 @@
     const resume = document.querySelector(`[data-resume="${course}"]`);
     for (const label of document.querySelectorAll('[data-chapter-status]')) {
       const exercises = practice.items.filter(item => item.id.startsWith(label.dataset.chapterStatus + ':'));
-      label.textContent = ` · ${exercises.filter(item => practice.checked.has(item.id)).length}/${exercises.length} self-checked`;
+      label.textContent = `${exercises.filter(item => practice.checked.has(item.id)).length}/${exercises.length} self-checked`;
     }
     const projectStatus = document.querySelector('[data-project-status]');
     if (projectStatus) projectStatus.textContent = practice.checked.has('final-project') ? 'Self-checked' : 'Pending self-check';
+    const activity = practice.resume && items.flatMap(li => [...li.querySelectorAll('[data-activity]')])
+      .find(entry => entry.dataset.activity === practice.resume.id);
+    const upcoming = (activity || next)?.closest?.('.module-body');
+    for (const link of document.querySelectorAll('.module-plan a')) {
+      const body = document.getElementById(link.hash.slice(1));
+      const module = body.closest('.course-module');
+      if (body === upcoming) link.setAttribute('aria-current', 'step');
+      if (upcoming) module.open = body === upcoming || location.hash === link.hash;
+      link.addEventListener('click', () => { module.open = true; });
+    }
     if (resume && practice.started) {
       if (practice.resume) {
         resume.textContent = `Continue: ${practice.resume.title}`;
         resume.href = practice.resume.href;
-        const activity = items.flatMap(li => [...li.querySelectorAll('[data-activity]')])
-          .find(entry => entry.dataset.activity === practice.resume.id);
-        if (activity) {
-          activity.querySelector('[data-self-check]').textContent = 'Up next';
-          activity.closest('.course-module').open = true;
-        }
+        if (activity) activity.querySelector('[data-self-check]').textContent = 'Up next';
       } else if (next) {
         const lesson = next.querySelector('a');
         resume.textContent = `Continue: ${lesson.textContent}`;
         resume.href = lesson.getAttribute('href');
-        const module = next.closest('.course-module');
-        if (module) module.open = true;
       } else {
         resume.textContent = 'Review from the start';
       }

@@ -169,7 +169,7 @@ test.describe('Course', () => {
         const i = P.indexOf(slug);
         await page.goto(`/course/${c.id}/${P[i]}.html`);
         await expect(page.locator('.progress a[aria-current="page"]')).toHaveText(String(i));
-        if (i < P.length - 1) await expect(page.locator('.pager a.primary')).toHaveAttribute('href', `${P[i + 1]}`);
+        if (i < P.length - 1) await expect(page.locator('.pager .next-puzzle a')).toHaveAttribute('href', `${P[i + 1]}`);
         if (i > 0) {
           await expect(page.locator('.pager a').first()).toHaveAttribute('href', `${P[i - 1]}`);
           await expect(page.locator('.builds-on:not(.from-other)')).toHaveCount(1);
@@ -243,7 +243,7 @@ test.describe('Course', () => {
 
   test('a puzzle unlocks the next one only when every answer is right', async ({ page }) => {
     await page.goto(`/course/android/${PUZZLES[0]}.html`);
-    const next = page.locator('.pager a.primary');
+    const next = page.locator('.pager .next-puzzle a');
     await expect(next).toHaveAttribute('aria-disabled', 'true');
     const quizzes = page.locator('fieldset.quiz');
     const n = await quizzes.count();
@@ -283,7 +283,7 @@ test.describe('Course', () => {
     const fb = q.locator('.fb.no:visible');
     await expect(fb).toContainText('Not quite.');
     const show = fb.locator('.show-me');
-    const target = await show.getAttribute('for');
+    const target = await show.getAttribute('data-step');
     await show.click();
     await expect(page.locator(`#${target}`)).toBeChecked();
     const step = Number(target.split('-').pop());
@@ -292,8 +292,12 @@ test.describe('Course', () => {
 
   test('opening a puzzle early points back to the one it builds on', async ({ page }) => {
     await page.goto(`/course/android/${PUZZLES[3]}.html`);
-    await expect(page.locator('.gate')).toContainText('Building blocks to review');
-    await expect(page.locator('.gate a')).toHaveAttribute('href', new RegExp(`${PUZZLES[2]}$`));
+    const review = page.locator('.builds-on > details');
+    await expect(review.locator('summary').first()).toContainText('Building blocks to review');
+    await review.locator('summary').first().click();
+    const prerequisite = review.locator('li details[open] a');
+    await expect(prerequisite).toBeVisible();
+    await expect(prerequisite).toHaveAttribute('href', new RegExp(`${PUZZLES[2]}$`));
   });
 
   test('every course offers an Obsidian vault that is a real zip with a note per puzzle', async ({ page, request }) => {

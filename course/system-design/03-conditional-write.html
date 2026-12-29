@@ -67,11 +67,9 @@
         <a href="#try-it">Try it</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-3">
-        <p id="builds-on-3"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="0"><details><summary>Puzzle 0: Two drivers tap Reserve. Who gets the last space?</summary><p>Two phones can show the same free space. At most one driver can have it booked for the same time.</p><p><a href="00-promise">Review puzzle 0</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 1 puzzle: <a href="00-promise">0</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-3"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-3">Building blocks</span></summary><ul><li data-block="0"><details><summary>Puzzle 0: Two drivers tap Reserve. Who gets the last space?</summary><p>Two phones can show the same free space. At most one driver can have it booked for the same time.</p><p><a href="00-promise">Review puzzle 0</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-promise" aria-label="Puzzle 0">0</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>In puzzle 2, two copies of the parking program shared one database. Ada’s request reaches one copy and Ben’s reaches the other. Each reads “1 free,” subtracts one and writes “0 free.” If each also saves a booking, both drivers get B12. The final count of zero hides the mistake.</p>
@@ -132,35 +130,57 @@
 <p>The two statements below do the work for one booking. Each question mark is a placeholder. The program supplies the booking’s reference and lot name to the first statement, then the same lot name to the update. Since the lot name identifies one row in this example, that update can change at most one row.</p>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">INSERT INTO</span> parking_session(id, lot) <span class="hljs-keyword">VALUES</span> (?, ?);
-<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> ? <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>;</code></pre>
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">INSERT INTO</span> parking_session
+  (id, lot)
+<span class="hljs-keyword">VALUES</span> (?, ?);
+
+<span class="hljs-keyword">UPDATE</span> lot
+<span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> ?
+  <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>;</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
       </section>
       <section aria-labelledby="run-the-same-condition-twice">
         <h2 id="run-the-same-condition-twice">Run the same condition twice</h2>
-<p>The first three lines create two tables and give west one free space. In the setup, “text” stores names and “integer” stores whole numbers. The “primary key” rule prevents two rows from sharing the same lot name or, in the second table, the same driver name. The insert adds one row.</p>
+<p>The first three statements create two tables and give west one free space. In the setup, “text” stores names and “integer” stores whole numbers. The “primary key” rule prevents two rows from sharing the same lot name or, in the second table, the same driver name. The insert adds one row.</p>
 <p>Each block starts a transaction, adds the driver’s booking, then subtracts one only if the count is still positive. <code>RETURNING</code> shows the new free count for each row the update changed. The word “as” names a result column so you can tell Ada's result from Ben's. The last question pairs each saved driver’s name with the free count for the only lot in the example.</p>
 <p>Before pressing Run SQL, write down three predictions: what Ada’s update shows, what Ben’s update shows and whose name appears at the end.</p>
 <div class="lesson-sql" data-sql-exercise>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (name TEXT <span class="hljs-keyword">PRIMARY KEY</span>, <span class="hljs-keyword">free</span> <span class="hljs-type">INTEGER</span>);
-<span class="hljs-keyword">CREATE TABLE</span> grant_log (driver TEXT <span class="hljs-keyword">PRIMARY KEY</span>);
-<span class="hljs-keyword">INSERT INTO</span> lot <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">1</span>);
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (
+  name TEXT <span class="hljs-keyword">PRIMARY KEY</span>,
+  <span class="hljs-keyword">free</span> <span class="hljs-type">INTEGER</span>
+);
+<span class="hljs-keyword">CREATE TABLE</span> grant_log (
+  driver TEXT <span class="hljs-keyword">PRIMARY KEY</span>
+);
+<span class="hljs-keyword">INSERT INTO</span> lot
+<span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">1</span>);
 
 <span class="hljs-keyword">BEGIN</span>;
-<span class="hljs-keyword">INSERT INTO</span> grant_log <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>);
-<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
+<span class="hljs-keyword">INSERT INTO</span> grant_log
+<span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ada&#x27;</span>);
+<span class="hljs-keyword">UPDATE</span> lot
+<span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span>
+  <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
 RETURNING <span class="hljs-keyword">free</span> <span class="hljs-keyword">AS</span> after_ada;
 <span class="hljs-keyword">COMMIT</span>;
 
 <span class="hljs-keyword">BEGIN</span>;
-<span class="hljs-keyword">INSERT INTO</span> grant_log <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ben&#x27;</span>);
-<span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
+<span class="hljs-keyword">INSERT INTO</span> grant_log
+<span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;Ben&#x27;</span>);
+<span class="hljs-keyword">UPDATE</span> lot
+<span class="hljs-keyword">SET</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span>
+  <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
 RETURNING <span class="hljs-keyword">free</span> <span class="hljs-keyword">AS</span> after_ben;
 <span class="hljs-keyword">ROLLBACK</span>;
 
-<span class="hljs-keyword">SELECT</span> driver, <span class="hljs-keyword">free</span> <span class="hljs-keyword">FROM</span> grant_log <span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> lot;</code></pre>
+<span class="hljs-keyword">SELECT</span> driver, <span class="hljs-keyword">free</span>
+<span class="hljs-keyword">FROM</span> grant_log
+<span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> lot;</code></pre>
 <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
 <label hidden>SQL to run<textarea rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 <div class="actions" data-sql-controls hidden>
@@ -194,8 +214,12 @@ db.commit();
 <div class="lesson-sql" data-sql-exercise>
 <div class="code-snippet" data-code-snippet>
 <div class="snippet-toolbar"><span class="snippet-language">SQL</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (name TEXT <span class="hljs-keyword">PRIMARY KEY</span>, <span class="hljs-keyword">free</span> <span class="hljs-type">INTEGER</span>);
-<span class="hljs-keyword">INSERT INTO</span> lot <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">0</span>);
+<pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (
+  name TEXT <span class="hljs-keyword">PRIMARY KEY</span>,
+  <span class="hljs-keyword">free</span> <span class="hljs-type">INTEGER</span>
+);
+<span class="hljs-keyword">INSERT INTO</span> lot
+<span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">0</span>);
 
 <span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> <span class="hljs-keyword">matches</span>
 <span class="hljs-keyword">FROM</span> lot <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> <span class="hljs-keyword">free</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>;
@@ -233,7 +257,8 @@ RETURNING <span class="hljs-keyword">free</span>;
 <pre class="code" tabindex="0" aria-label="SQL code"><code class="hljs language-sql"><span class="hljs-keyword">CREATE TABLE</span> lot (
   name TEXT <span class="hljs-keyword">PRIMARY KEY</span>, capacity <span class="hljs-type">INTEGER</span>, version <span class="hljs-type">INTEGER</span>
 );
-<span class="hljs-keyword">INSERT INTO</span> lot <span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">10</span>, <span class="hljs-number">7</span>);
+<span class="hljs-keyword">INSERT INTO</span> lot
+<span class="hljs-keyword">VALUES</span> (<span class="hljs-string">&#x27;west&#x27;</span>, <span class="hljs-number">10</span>, <span class="hljs-number">7</span>);
 
 <span class="hljs-keyword">UPDATE</span> lot <span class="hljs-keyword">SET</span> capacity <span class="hljs-operator">=</span> <span class="hljs-number">12</span>, version <span class="hljs-operator">=</span> version <span class="hljs-operator">+</span> <span class="hljs-number">1</span>
 <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;west&#x27;</span> <span class="hljs-keyword">AND</span> version <span class="hljs-operator">=</span> <span class="hljs-number">7</span>
@@ -299,11 +324,12 @@ RETURNING capacity, version;
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">PostgreSQL · Transaction Isolation</a> — “it will attempt to apply its operation to the updated version of the row”</li><li><a href="https://www.sqlite.org/lang_aggfunc.html">SQLite · Aggregate Functions</a> — <code>count(*)</code> “returns the total number of rows in the group”</li><li><a href="https://www.sqlite.org/lang_returning.html">SQLite · RETURNING</a> — “one result row for each database row that is deleted, inserted, or updated”</li><li><a href="https://www.sqlite.org/lang_corefunc.html#changes">SQLite · changes()</a> — “the most recently completed INSERT, DELETE, or UPDATE statement”</li><li><a href="https://www.postgresql.org/docs/17/sql-update.html">PostgreSQL · UPDATE</a> — “If <code>count</code> is 0, no rows were updated by the query”</li><li>Further reading for the save-or-undo boundary: <a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/glossary01.html">Designing Data-Intensive Applications, 2nd ed. · Glossary, “atomic”</a></li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>Check that a space is free at the moment you take it. Save the booking only when that change succeeds.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <p class="puzzle-bridge">One booking survives. What should the driver’s phone send if the confirmation never arrives?</p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="02-write-boundary">← Puzzle 2</a>
-        <a class="button primary" href="04-retry-identity">Puzzle 4: The booking succeeded, but the reply was lost →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="04-retry-identity">Puzzle 4: The booking succeeded, but the reply was lost →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

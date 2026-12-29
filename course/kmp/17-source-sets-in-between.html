@@ -63,11 +63,9 @@
         <a href="#the-building-block">Mechanism</a>
         <a href="#check-yourself">Check your understanding</a>
       </nav>
-      <aside class="builds-on" aria-labelledby="builds-on-17">
-        <p id="builds-on-17"><b>Builds on</b>: open one to see the idea this puzzle uses.</p>
-        <ul><li data-block="16"><details><summary>Puzzle 16: The kotlin { } block</summary><p>The kotlin { } block, read by the multiplatform plugin, declares the module's targets. To run on both a real iPhone and the simulator on a Mac you declare two, iosArm64 and iosSimulatorArm64, because each target is one exact kind of binary. Every target gets its own platform source set, named after it, and is built by compilations, one compiler run each: main for your code, test for your tests.</p><p><a href="16-the-kotlin-block">Review puzzle 16</a></p></details></li></ul>
-        <p class="small">Starting from zero? The blocks under this puzzle are 3 puzzles: <a href="00-one-kotlin-many-machines">0</a> → <a href="01-what-every-target-has">1</a> → <a href="16-the-kotlin-block">16</a>. Know them already? Start here.</p>
-      </aside>
+      <aside class="builds-on" aria-labelledby="builds-on-17"><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span id="builds-on-17">Building blocks</span></summary><ul><li data-block="16"><details><summary>Puzzle 16: The kotlin { } block</summary><p>The kotlin { } block, read by the multiplatform plugin, declares the module's targets. To run on both a real iPhone and the simulator on a Mac you declare two, iosArm64 and iosSimulatorArm64, because each target is one exact kind of binary. Every target gets its own platform source set, named after it, and is built by compilations, one compiler run each: main for your code, test for your tests.</p><p><a href="16-the-kotlin-block">Review puzzle 16</a></p></details></li></ul>
+        <p class="small">Starting from zero? Follow these puzzles in order.</p>
+        <p class="block-path"><a href="00-one-kotlin-many-machines" aria-label="Puzzle 0">0</a> → <a href="01-what-every-target-has" aria-label="Puzzle 1">1</a> → <a href="16-the-kotlin-block" aria-label="Puzzle 16">16</a></p></details></aside>
       <section aria-labelledby="the-problem">
         <h2 id="the-problem">The problem</h2>
 <p>In puzzle 16, each target got its own platform source set: androidMain, iosArm64Main, iosSimulatorArm64Main. But the Kotlin you write for iOS is the same for a real iPhone and for the simulator. Put it in both iOS folders and every fix has to be made twice, the very problem this course started from in puzzle 0. And puzzle 1's iosMain wasn't in the list at all. Where does it come from?</p>
@@ -163,10 +161,11 @@
       </section>
       <details class="puzzle-sources" id="sources"><summary>Sources</summary><ul><li><a href="https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html">Kotlin docs: The basics of Kotlin Multiplatform project structure</a> (&quot;An intermediate source set is a Kotlin source set that compiles to some, but not all of the targets in the project&quot;; &quot;there is no single ios target&quot;; &quot;Platform-specific source sets like iosArm64Main and iosSimulatorArm64Main are usually empty, as Kotlin code for iOS devices and simulators is normally the same. You can use only the iosMain intermediate source set to share code among all of them&quot;; &quot;iosArm64Main is therefore rarely used&quot;; &quot;During compilation to a specific target, Kotlin gets all of the source sets, including intermediate source sets, labeled with this target&quot;)</li><li><a href="https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html">Kotlin docs: Source set hierarchy</a> (&quot;The Kotlin Gradle plugin has a built-in default hierarchy template. It contains predefined intermediate source sets for some popular use cases. The plugin sets up those source sets automatically based on the targets specified in your project&quot;; &quot;If you add a watchOS target, like watchosArm64, the watchos source set is created, and the code from the apple, native, and common source sets is compiled to watchosArm64 as well&quot;; &quot;everything is the same for *Test sources as well&quot;)</li></ul></details>
       <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>An intermediate source set is compiled for some, but not all, of a project's targets. The multiplatform plugin's default hierarchy template creates them for the targets you declare: iosMain above both iOS targets, appleMain above every Apple target, nativeMain above every Kotlin/Native target, all under commonMain. Building a target compiles every source set on its path up the tree.</p></div></section>
-      <p class="gate-msg" hidden>Answer every question above correctly to unlock the next puzzle.</p>
+      <template data-lesson-action><button type="button" class="button" data-ui="action" data-variant="secondary"></button></template>
+      <p class="gate-msg" role="status" hidden></p>
       <nav class="pager" aria-label="Previous and next puzzle">
         <a class="button" href="16-the-kotlin-block">← Puzzle 16</a>
-        <a class="button primary" href="18-who-can-see-what">Puzzle 18: Up the tree, never down →</a>
+        <span class="next-puzzle"><a class="button primary" data-ui="action" data-variant="primary" href="18-who-can-see-what">Puzzle 18: Up the tree, never down →</a></span>
       </nav>
 
       <p class="small fix-link">Found a mistake? <a href="../../#contact">Contact me</a> with the puzzle title and the step that caused trouble.</p>

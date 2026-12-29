@@ -26,8 +26,8 @@ test('a changing list and a lost reply have separate, resumable predictions', as
     const figure = section.locator('.stepper');
     const press = name => figure.getByRole('button',{name,exact:true}).click();
     const status = figure.getByRole('status');
-    await figure.locator('label.next:visible').click();
-    await figure.locator('label.next:visible').click();
+    await figure.locator('button.next:visible').click();
+    await figure.locator('button.next:visible').click();
     await press(other);
     await expect(status).toContainText(hint);
     await expect(figure.getByText('Reveal next step')).toBeHidden();

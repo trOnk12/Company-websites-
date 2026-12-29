@@ -25,36 +25,58 @@ In PostgreSQL’s default mode, called Read Committed, Ben’s update waits whil
 The two statements below do the work for one booking. Each question mark is a placeholder. The program supplies the booking’s reference and lot name to the first statement, then the same lot name to the update. Since the lot name identifies one row in this example, that update can change at most one row.
 
 ```sql
-INSERT INTO parking_session(id, lot) VALUES (?, ?);
-UPDATE lot SET free = free - 1 WHERE name = ? AND free > 0;
+INSERT INTO parking_session
+  (id, lot)
+VALUES (?, ?);
+
+UPDATE lot
+SET free = free - 1
+WHERE name = ?
+  AND free > 0;
 ```
 
 ## Run the same condition twice
 
-The first three lines create two tables and give west one free space. In the setup, “text” stores names and “integer” stores whole numbers. The “primary key” rule prevents two rows from sharing the same lot name or, in the second table, the same driver name. The insert adds one row.
+The first three statements create two tables and give west one free space. In the setup, “text” stores names and “integer” stores whole numbers. The “primary key” rule prevents two rows from sharing the same lot name or, in the second table, the same driver name. The insert adds one row.
 
 Each block starts a transaction, adds the driver’s booking, then subtracts one only if the count is still positive. `RETURNING` shows the new free count for each row the update changed. The word “as” names a result column so you can tell Ada's result from Ben's. The last question pairs each saved driver’s name with the free count for the only lot in the example.
 
 Before pressing Run SQL, write down three predictions: what Ada’s update shows, what Ben’s update shows and whose name appears at the end.
 
 ```sql run
-CREATE TABLE lot (name TEXT PRIMARY KEY, free INTEGER);
-CREATE TABLE grant_log (driver TEXT PRIMARY KEY);
-INSERT INTO lot VALUES ('west', 1);
+CREATE TABLE lot (
+  name TEXT PRIMARY KEY,
+  free INTEGER
+);
+CREATE TABLE grant_log (
+  driver TEXT PRIMARY KEY
+);
+INSERT INTO lot
+VALUES ('west', 1);
 
 BEGIN;
-INSERT INTO grant_log VALUES ('Ada');
-UPDATE lot SET free = free - 1 WHERE name = 'west' AND free > 0
+INSERT INTO grant_log
+VALUES ('Ada');
+UPDATE lot
+SET free = free - 1
+WHERE name = 'west'
+  AND free > 0
 RETURNING free AS after_ada;
 COMMIT;
 
 BEGIN;
-INSERT INTO grant_log VALUES ('Ben');
-UPDATE lot SET free = free - 1 WHERE name = 'west' AND free > 0
+INSERT INTO grant_log
+VALUES ('Ben');
+UPDATE lot
+SET free = free - 1
+WHERE name = 'west'
+  AND free > 0
 RETURNING free AS after_ben;
 ROLLBACK;
 
-SELECT driver, free FROM grant_log CROSS JOIN lot;
+SELECT driver, free
+FROM grant_log
+CROSS JOIN lot;
 ```
 
 The first result contains a row whose value is zero. That is a successful write: Ada took the last space. The second result contains **no row**. Ben's condition failed. The last result contains Ada and zero free spaces. Ben's rollback removed his provisional grant.
@@ -89,8 +111,12 @@ Predict the four results in order before running the SQL:
 Press **Run SQL** and compare the result labels such as “Result 2 · 0 rows” with the values inside each result. Every run starts with a fresh copy of the setup.
 
 ```sql run
-CREATE TABLE lot (name TEXT PRIMARY KEY, free INTEGER);
-INSERT INTO lot VALUES ('west', 0);
+CREATE TABLE lot (
+  name TEXT PRIMARY KEY,
+  free INTEGER
+);
+INSERT INTO lot
+VALUES ('west', 0);
 
 SELECT COUNT(*) AS matches
 FROM lot WHERE name = 'west' AND free > 0;
@@ -123,7 +149,8 @@ Two operators both opened version 7. Ada saves first. Predict the result of Ben'
 CREATE TABLE lot (
   name TEXT PRIMARY KEY, capacity INTEGER, version INTEGER
 );
-INSERT INTO lot VALUES ('west', 10, 7);
+INSERT INTO lot
+VALUES ('west', 10, 7);
 
 UPDATE lot SET capacity = 12, version = version + 1
 WHERE name = 'west' AND version = 7

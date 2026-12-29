@@ -8,13 +8,14 @@ for (const [formId, outputId, retry] of [['parking','race-output',false], ['repl
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const button = form.querySelector('button');
-    button.disabled = true;
+    if (button.hasAttribute('aria-disabled')) return;
+    button.setAttribute('aria-disabled', 'true');
     try {
       const { replies, free, claims } = await runParking(new FormData(form), retry);
       byId(outputId).textContent = [...replies, `Committed state: ${free} free · Claims: ${claims.join(', ')}`].join('\n');
     }
     catch (error) { byId(outputId).textContent = 'The browser database could not run: ' + error.message; }
-    finally { button.disabled = false; }
+    finally { button.removeAttribute('aria-disabled'); }
   });
 }
 
@@ -38,9 +39,13 @@ let step = 0;
 function showStep() {
   const events = schedules[byId('schedule').value];
   byId('trace').textContent = 'Event ' + (step + 1) + ' of ' + events.length + '\n' + events[step];
-  byId('next').disabled = step === events.length - 1;
+  byId('next').setAttribute('aria-disabled', String(step === events.length - 1));
 }
-byId('next').onclick = () => { step++; showStep(); };
+byId('next').onclick = event => {
+  if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
+  step++;
+  showStep();
+};
 byId('restart').onclick = byId('schedule').onchange = () => { step = 0; showStep(); };
 showStep();
 
@@ -99,7 +104,8 @@ byId('dispatch').onsubmit = async event => {
   const form = event.currentTarget;
   const fields = new FormData(form);
   const button = form.querySelector('button');
-  button.disabled = true;
+  if (button.hasAttribute('aria-disabled')) return;
+  button.setAttribute('aria-disabled', 'true');
   const name = 'event-course-' + crypto.randomUUID();
   let db;
   try {
@@ -133,7 +139,7 @@ byId('dispatch').onsubmit = async event => {
   } finally {
     if (db) db.close();
     if (window.indexedDB) indexedDB.deleteDatabase(name);
-    button.disabled = false;
+    button.removeAttribute('aria-disabled');
   }
 };
 
