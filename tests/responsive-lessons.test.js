@@ -18,7 +18,8 @@ test('the phone shows the Binder limit beside the photo size at the prediction s
   });
   await expect.poll(() => fits('3 MB photo')).toBe(true);
   await expect.poll(() => fits('About 1 MB in total')).toBe(true);
-  await next.click();
+  await page.getByRole('button', {name: 'No, it cannot fit'}).click();
+  await page.getByRole('button', {name: 'Reveal next step'}).click();
   await expect.poll(() => fits('Call rejected')).toBe(true);
   await next.click();
   await expect.poll(() => fits('File name · a few bytes')).toBe(true);

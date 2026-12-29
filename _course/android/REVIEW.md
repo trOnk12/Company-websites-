@@ -1,5 +1,13 @@
 # Review log — Android from the foundation
 
+## 29 December 2026 · Will the same Parcel fit?
+
+Two independent reviews of [puzzle 19](19-how-big-can-a-binder-call-be.md) each rated the first pass 8.5/10. The introduction now separates the impossible 3 MB message from two smaller calls. The comparison names the two occupancies. A different app needs permission to read the private file. The quiz checks that distinction and the possibility of a failed reply. Android's documentation is linked in the puzzle. The numerical model assumes one free region and ignores overhead.
+
+A visual pass on eleven screenshots rated readability 9/10 and diagram accuracy 8/10. Moved the rejection cross clear of the Binder label, stopped the phone arrow at rejection, labelled the shared buffer and spaced the envelopes apart. Rechecked the rendered states and rebuilt the four-frame download. Both SVG titles leave the outcome to the learner.
+
+[Browser tests](../../tests/binder-learning.test.js) check the hint, saved decision, exact fit, first failing increment, practice handoff, two review intervals and script-free fallback. A code review exposed the need to wake an open tab and close the answer after retry. The fix also moves focus to the next heading. Four pages passed the selected axe rules and width checks from 320 to 1440 px, including doubled text and adjusted spacing at 320. These are engineering and reviewer checks. The learning outcome still needs observation.
+
 ## 25 December 2026 · Shared first or apart first?
 
 Base `bf5fd0d`. [Linux lesson 11](../../course/android/chapter-read-linux-resource-evidence.html#lesson-11) asks whether switching CPU placement saved 8.9 ms. The SQL exercise mixes the first pair from lesson 10 with three [apart-first pairs](../../labs/linux-scheduling/service-wait-reversed.txt). Row 4 lost 8.9 ms. The worker waited 112.6 ms less and used 121.4 ms more CPU time. The recordings alone cannot explain the change in CPU cost.

@@ -90,13 +90,13 @@
 </fieldset></section>
 <section aria-label="Puzzle 19"><p class="eyebrow">Puzzle 19: How big can a Binder call be?</p>
 <fieldset class="quiz" data-n="19">
-<legend>You put a 3 MB photo into an Intent and start an Activity. What happens?</legend>
-<input type="radio" name="q-19-how-big-can-a-binder-call-be-1" id="q-19-how-big-can-a-binder-call-be-1-1"><label for="q-19-how-big-can-a-binder-call-be-1-1"><span>It works, just more slowly</span></label>
-<input type="radio" name="q-19-how-big-can-a-binder-call-be-1" id="q-19-how-big-can-a-binder-call-be-1-2"><label for="q-19-how-big-can-a-binder-call-be-1-2"><span>It works: the Intent object is handed over as it is</span></label>
-<input type="radio" name="q-19-how-big-can-a-binder-call-be-1" id="q-19-how-big-can-a-binder-call-be-1-3" data-ok><label for="q-19-how-big-can-a-binder-call-be-1-3"><span>It fails with <code>TransactionTooLargeException</code></span></label>
-<p class="fb no opt-1"><b>Not quite.</b> The buffer has a fixed size of about 1 MB. A Parcel that doesn't fit fails; it doesn't wait. <a class="show-me" href="19-how-big-can-a-binder-call-be">Learn it in puzzle 19 →</a></p>
-<p class="fb no opt-2"><b>Not quite.</b> Objects can't leave a process: the Intent is packed into a Parcel and must fit the receiver's Binder buffer. <a class="show-me" href="19-how-big-can-a-binder-call-be">Learn it in puzzle 19 →</a></p>
-<p class="fb ok opt-3"><b>Right.</b> Every Intent crosses Binder, through a buffer of about 1 MB.</p>
+<legend>A scanner sends a 300 kB Parcel. In a simplified 1,000 kB Binder buffer, other calls already occupy 800 kB. Can the Parcel fit if we ignore overhead?</legend>
+<input type="radio" name="q-19-how-big-can-a-binder-call-be-1" id="q-19-how-big-can-a-binder-call-be-1-1"><label for="q-19-how-big-can-a-binder-call-be-1-1"><span>Yes. Each call gets its own 1,000 kB</span></label>
+<input type="radio" name="q-19-how-big-can-a-binder-call-be-1" id="q-19-how-big-can-a-binder-call-be-1-2" data-ok><label for="q-19-how-big-can-a-binder-call-be-1-2"><span>No. Only 200 kB is free</span></label>
+<input type="radio" name="q-19-how-big-can-a-binder-call-be-1" id="q-19-how-big-can-a-binder-call-be-1-3"><label for="q-19-how-big-can-a-binder-call-be-1-3"><span>Yes. Binder automatically splits the Parcel</span></label>
+<p class="fb no opt-1"><b>Not quite.</b> The receiver has one shared buffer. Subtract the 800 kB that other calls already occupy. <a class="show-me" href="19-how-big-can-a-binder-call-be">Learn it in puzzle 19 →</a></p>
+<p class="fb ok opt-2"><b>Right.</b> There is room for 200 kB. The 300 kB Parcel needs another 100 kB.</p>
+<p class="fb no opt-3"><b>Not quite.</b> One transaction must fit. Splitting data would require the app to send separate messages. <a class="show-me" href="19-how-big-can-a-binder-call-be">Learn it in puzzle 19 →</a></p>
 </fieldset></section>
       <p class="check-result" aria-live="polite"></p>
       <p class="actions"><a class="button" href="./">Back to the overview →</a></p>

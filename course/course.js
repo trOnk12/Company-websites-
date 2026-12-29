@@ -62,6 +62,110 @@
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+  // A deliberately simplified model, independent of the graded questions.
+  const trial = document.querySelector('[data-binder-trial]');
+  if (trial) {
+    const slider = trial.querySelector('input');
+    const change = trial.querySelector('[data-change] button');
+    const status = trial.querySelector('[role=status]');
+    const capacity = Number(slider.max);
+    const incoming = 400;
+    const predictions = trial.querySelectorAll('[data-fit] button');
+    function resetTrial() {
+      const used = slider.valueAsNumber;
+      const label = used + ' kB';
+      slider.setAttribute('aria-valuetext', label);
+      trial.querySelector('[data-used]').textContent = label;
+      trial.querySelector('.binder-track span').style.width = (100 * used / capacity) + '%';
+      change.textContent = used === 750 ? 'Reset to 500 kB' : 'Set other calls to 750 kB';
+      for (const button of predictions) button.setAttribute('aria-pressed', 'false');
+      status.dataset.variant = 'idle';
+      status.textContent = '';
+    }
+    for (const button of predictions) button.addEventListener('click', () => {
+      const used = slider.valueAsNumber;
+      const free = capacity - used;
+      const fits = incoming <= free;
+      const right = fits === (button.parentElement.dataset.fit === 'yes');
+      for (const choice of predictions) choice.setAttribute('aria-pressed', String(choice === button));
+      const result = fits
+        ? (free === incoming ? 'It fits exactly. No space remains.' : 'It fits with ' + (free - incoming) + ' kB to spare.')
+        : 'It needs another ' + (incoming - free) + ' kB to fit.';
+      status.dataset.variant = right ? 'success' : 'error';
+      status.textContent = (right ? 'Right. ' : 'Not quite. ') + '1,000 − ' + used + ' = ' + free + ' kB free. ' + result;
+    });
+    slider.addEventListener('input', resetTrial);
+    change.addEventListener('click', () => {
+      slider.value = slider.value === '750' ? '500' : '750';
+      resetTrial();
+      status.textContent = 'Other calls now occupy ' + slider.value + ' kB. Predict again with the same 400 kB Parcel.';
+    });
+    resetTrial();
+    trial.hidden = false;
+  }
+
+  // This optional reminder belongs to Android progress. Export and reset cover it too.
+  const review = document.querySelector('[data-binder-review]');
+  if (review) {
+    const key = 'course:android:binder-review';
+    const delay = 2 * 24 * 60 * 60 * 1000;
+    const invite = review.dataset.binderReview === 'invite';
+    const status = review.querySelector('[role=status]');
+    const toggle = review.querySelector('[data-review-toggle] button');
+    const due = () => {
+      const value = read(key);
+      return Number.isSafeInteger(value) && value > 0 && value <= 8640000000000000 ? value : null;
+    };
+    let wake;
+    function refreshReview() {
+      clearTimeout(wake);
+      const time = due();
+      const wait = time ? time - Date.now() : 0;
+      if (wait > 0) wake = setTimeout(refreshReview, Math.min(wait, 2147483647));
+      const hide = !invite && (!time || wait > 0);
+      if (hide) {
+        if (review.contains(document.activeElement)) {
+          const heading = document.getElementById('next-heading');
+          heading.tabIndex = -1;
+          heading.focus();
+        }
+        review.querySelector('details').open = false;
+      } else if (!invite) {
+        document.querySelector('[data-review-confirmation]').textContent = '';
+      }
+      review.hidden = hide;
+      if (toggle) toggle.textContent = time ? 'Cancel review' : 'Review in 2 days';
+      status.textContent = !invite || !time ? '' : time <= Date.now() ? 'Ready in My progress.' :
+        'Scheduled for ' + new Date(time).toLocaleString('en', {dateStyle:'medium',timeStyle:'short'}) + '.';
+    }
+    function saveReview(schedule) {
+      const time = schedule ? Date.now() + delay : null;
+      try {
+        if (time) localStorage.setItem(key, JSON.stringify(time));
+        else localStorage.removeItem(key);
+      } catch {
+        status.textContent = 'Browser storage is unavailable. Bookmark this lesson to revisit it.';
+        return;
+      }
+      refreshReview();
+      if (invite) {
+        if (!time) status.textContent = 'Review cancelled.';
+      } else {
+        const note = document.querySelector('[data-review-confirmation]');
+        note.textContent = time ? 'Next review in two days.' : 'Review finished.';
+      }
+    }
+    toggle?.addEventListener('click', () => saveReview(!due()));
+    review.querySelector('[data-repeat] button')?.addEventListener('click', () => saveReview(true));
+    review.querySelector('[data-reviewed] button')?.addEventListener('click', () => saveReview(false));
+    refreshReview();
+    window.addEventListener('pageshow', refreshReview);
+    window.addEventListener('storage', e => {
+      if (e.key === key || e.key === null) refreshReview();
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReview(); });
+  }
+
   for (const fig of document.querySelectorAll('.stepper')) {
     const radios = [...fig.querySelectorAll(':scope > input[type=radio]')];
     const caps = [...fig.querySelectorAll('.caps > li')];

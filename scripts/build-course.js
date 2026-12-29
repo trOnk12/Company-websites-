@@ -21,6 +21,7 @@ const DS = require('./design-system');
 const SRC = path.join(L.ROOT, '_course');
 const OUT = path.join(L.ROOT, 'course');
 const X = require('./export-course');
+const binder = require('./binder-budget');
 const REQUIRED = ['The problem', 'Check yourself', 'Sources'];
 
 function fail(file, msg) { console.error(`${path.relative(L.ROOT, file)}: ${msg}`); process.exitCode = 1; }
@@ -99,7 +100,7 @@ function loadCourse(id) {
     const { meta: fm, body } = L.parseFrontmatter(raw, f);
     const slug = f.replace(/\.md$/, '');
     if (predictions && !predictions[slug]) throw new Error(`${file}: missing diagram prediction`);
-    return { id, n: i, slug, file, raw, meta: fm, body, prediction: predictions?.[slug] };
+    return { id, n: i, slug, file, raw, meta: fm, body, prediction: predictions?.[slug] ?? meta.diagramPredictions?.[slug] };
   });
   const gf = path.join(dir, 'glossary.json');
   const glossary = fs.existsSync(gf) ? JSON.parse(fs.readFileSync(gf, 'utf8')) : { terms: {} };
@@ -358,14 +359,14 @@ ${html}
       </details>`;
     }
     if (s.title === 'Compare your result') {
-      return `      <details class="course-extras" id="${sid}"><summary>Compare your result</summary>${html}</details>`;
+      return `      <details class="course-extras" id="${sid}"><summary>${p.meta.experiment === 'binder' ? 'Compare 500 and 750 kB' : 'Compare your result'}</summary>${html}</details>`;
     }
     if (s.title === 'Sources') {
       return `      <details class="puzzle-sources" id="${sid}"><summary>Sources</summary>${html}</details>`;
     }
     return `      <section aria-labelledby="${sid}">
         <h2 id="${sid}">${L.inline(s.title, ctx)}</h2>
-${html}
+${html}${s.title === 'Try it' && p.meta.experiment === 'binder' ? binder.experiment() : ''}
       </section>`;
   }).join('\n');
 
@@ -404,7 +405,7 @@ ${codeSection ? `        <a href="#${sectionId(codeSection.title)}">${modelSecti
       </nav>
 ${buildsOn(course, p)}
 ${linked}
-      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>${L.inline(p.meta.takeaway, ctx)}</p></div></section>
+      <section aria-labelledby="takeaway"><h2 id="takeaway">What you now know</h2><div class="takeaway"><p>${L.inline(p.meta.takeaway, ctx)}</p></div>${p.meta.experiment === 'binder' ? binder.invite() : ''}</section>
 ${practice.length && (next || course.id !== 'android') ? renderPracticeStep(course, practice) : ''}${support(course, 'puzzle')}      <template data-lesson-action>${DS.render('action', 'secondary', { text: '' })}</template>
       <p class="gate-msg" role="status" hidden></p>
 ${p.prediction ? `      <p class="puzzle-bridge">${L.esc(p.prediction.bridge)}</p>\n` : ''}      <nav class="pager" aria-label="Previous and next puzzle">
@@ -647,7 +648,8 @@ function renderMe(cs) {
       <h1>My progress</h1>
       <p class="lede">Where you are in every course, what to learn next, and what to go back to. Your progress stays in this browser. You don’t need an account.</p>
       <noscript><p>Turn on JavaScript to see your progress on this device. You can still <a href="./">browse all courses</a> and read the lessons.</p></noscript>
-      <section aria-labelledby="next-heading"><h2 id="next-heading">Learn next</h2><ol class="me-next"><li class="small">Loading…</li></ol></section>
+${binder.review()}
+      <section aria-labelledby="next-heading"><h2 id="next-heading">Learn next</h2><p class="small" role="status" data-review-confirmation></p><ol class="me-next"><li class="small">Loading…</li></ol></section>
       <section aria-labelledby="where-heading"><h2 id="where-heading">Where you are</h2><ul class="me-courses"></ul></section>
       <section aria-labelledby="weak-heading"><h2 id="weak-heading">Go back to</h2><p class="small">Questions you got wrong at first. Re-read the puzzle; it's the fastest way to make it stick.</p><ul class="me-weak"></ul></section>
       <section aria-labelledby="move-heading"><h2 id="move-heading">Take your progress to another device</h2>

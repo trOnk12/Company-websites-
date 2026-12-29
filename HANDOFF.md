@@ -2,6 +2,12 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 29 December 2026 · A shared Binder buffer
+
+Android 19 pilots a pause before the outcome, a simplified buffer experiment and a separate exercise on photo identity. The optional two-day review appears on My progress in the same browser. The key `course:android:binder-review` holds just a due time. It follows existing progress export and reset. The experiment, self-check and recall leave quiz grades alone. Keep the exercise ID, puzzle slug and links stable. The optional `diagramPredictions` map in course metadata covers individual puzzles. Courses with a complete predictions file retain their coverage checks.
+
+All 54 targeted Playwright cases passed in Chromium across desktop, Pixel 5 and iPhone 13 profiles. Checked course lint, generated pages and exports, design, learning and both business checks. The site checker flagged 182 unavailable media references in this partial checkout. All matched files on the upstream tree. No physical device or learner study yet. See the [review](./_course/android/REVIEW.md) before extending this beyond one puzzle.
+
 ## 29 December 2026 · Reading a lesson on a phone
 
 The catalogue keeps the query, expanded exercise list and focused result in the current history entry. Course outlines link to the current module and show each practice chapter with its self-check count. After a quiz, the assigned task is primary until it has been checked. The lesson then promotes the next puzzle. The stored keys and published lesson paths are unchanged.

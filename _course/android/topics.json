@@ -13,12 +13,20 @@
       },
       {
         "title": "Pass an identity through an Intent",
-        "explanation": "An Intent describes the work to perform and can carry named extras. A screen opened by another component needs an explicit contract for names, types and missing values. Passing a small stable record ID also lets the destination load the current record after recreation.",
-        "example": "The list adds putExtra(\"note_id\", 17L). Detail reads a long with a reserved fallback, checks that the ID is valid and loads note 17. If it no longer exists, detail shows a missing-note state.",
-        "exercise": "Why is passing a 12 MB photo in the same extra a poor replacement for passing the ID?",
-        "answer": "Interprocess transactions have bounded buffer space and the image adds copying and lifetime problems. Pass a content reference with appropriate access and load only the required image size.",
+        "explanation": "A photo list opens a detail screen in the same app. The list stores each photo in a file and looks up that file by its record number. Both screens can read the same records.",
+        "example": "For photo 17, the list adds putExtra(\"photo_id\", 17L) to the Intent. The detail screen reads that number, looks up record 17 and opens its file. If the record has been deleted, the screen shows “Photo unavailable”.",
+        "exercise": "Photo 18 is 12 MB. The receiving screen has access to the record store. Say what the Intent carries, where the image bytes stay and what detail displays if record 18 disappears before it opens.",
+        "answer": "Send photo_id = 18 as a long. The 12 MB stays in the file. Detail loads record 18 and opens its file if available. If the lookup fails, show “Photo unavailable”. Never substitute the last viewed image.",
         "source": "https://developer.android.com/guide/components/intents-filters",
-        "sourceTitle": "Android · Intents and intent filters"
+        "sourceTitle": "Android · Intents and intent filters",
+        "hints": [
+          "Imagine inspecting just the bytes that cross Binder. What is the smallest value detail needs to look up this photo?",
+          "Follow the lookup for record 18 twice. The second time the store returns no record."
+        ],
+        "transfer": {
+          "prompt": "The Intent still carries 18. Now the record exists, but somebody replaced the original file with a cropped version before detail opened. Which version does the user see? What would you send if the preview had to show the original?",
+          "answer": "The lookup resolves to the cropped version. The number identifies the record, which can change. To show the original, keep that version and send a small identifier that points to that specific version. If that version is gone, report it as unavailable."
+        }
       },
       {
         "title": "Match a Context to its owner",

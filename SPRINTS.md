@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 29 December 2026 · Predict before the Binder call
+
+Audited 215 generated puzzles in 16 courses. The pilot takes diagrams with an embedded prediction from 29 to 30. There are 163 more with “Predict” in a caption and no embedded choice. All 1,082 wrong quiz options have an existing feedback target. Of 179 practice tasks, 48 now have hints and 48 have a changed case. See [Android review](_course/android/REVIEW.md). Next, observe whether a learner can explain a different request after two days and distinguish a current photo record from a saved version. Decide whether to extend the pattern after that check.
+
 ## 27 December 2026 · Two taps, only one mug
 
 Added a voluntary test after the Mileage review. Players try three ways to assign an ID and see each request change the cart by +1 or +0. The first review found the second scenario implicit and the touch highlight hard to read. After both changes a fresh pass rated clarity 10/10 and mobile presentation 9/10. These are reviewer scores. Checked all six outcomes against SQLite 3.54.1 and adjusted the narrowest table headings. A keyboard pass caught the focused option scrolling off short screens. A regression test covers landscape at 740 × 320 and text enlarged to 125% on a narrow phone. Next, compare round entries with first test attempts, and check whether players who try the bonus can explain why a new tap needs its own ID.

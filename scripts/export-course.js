@@ -38,7 +38,7 @@ function puzzleNote(c, p, blocks) {
     '',
     `# ${p.meta.title}`,
     '',
-    `> [!summary] The idea to keep`,
+    p.meta.experiment ? '> [!summary]- The idea to keep' : '> [!summary] The idea to keep',
     `> ${p.meta.takeaway}`,
     '',
   ];
@@ -64,6 +64,8 @@ function puzzleNote(c, p, blocks) {
         }
         lines.push('Step through it online: ' + url(c, p), '');
       } else if (diagram) lines.push('## See it', '', `![${p.meta.title}](${L.SITE}/course/${c.id}/gifs/${diagram}.gif)`, '', `Step through it: ${url(c, p)}`, '');
+    } else if (s.title === 'Compare your result' && p.meta.experiment) {
+      lines.push('> [!success]- Compare your result', ...s.text.trim().split('\n').map(line => '> ' + line), '');
     } else if (s.title === 'Check yourself') {
       lines.push('## Check yourself', '', `#flashcards/${c.id}`, '');
       for (const item of s.text.split('\n').filter(l => l.startsWith('- ')).map(l => l.slice(2))) {

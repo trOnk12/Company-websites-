@@ -1,13 +1,18 @@
 ---
 title: How big can a Binder call be?
 short: Binder's size limit
-summary: In puzzle 15, a call crossed Binder as bytes packed in a Parcel. The receiving process has only so much room for them.
-takeaway: Calls into a process wait in its Binder buffer: about 1 MB, shared by every call in progress. A call that doesn't fit fails with TransactionTooLargeException. Send where the data is, not the data.
+summary: Your photo editor opens a preview. The same small photo works on one tap and fails on another. What changed between the two taps?
+takeaway: Incoming Binder calls share space in the receiving process. Even a small message can run out of room. Keep the photo in a file and send a short reference the preview can use.
+experiment: binder
 ---
 
 ## The problem
 
-In puzzle 15, your call crossed into system_server packed into a Parcel. An Intent (puzzle 8) can carry data along with it, like a photo, and even an Intent that opens one of your own screens goes into system_server and comes back out. But the Parcel has to wait somewhere in system_server until one of its Binder threads is free. How much room is there?
+You tap a photo. Your app puts the image bytes in an Intent and calls `startActivity()` to open its own preview screen. Both screens belong to your app. Why should a system limit matter?
+
+Even here, Android asks system_server to start the Activity. The request travels through Binder. As you saw in puzzle 15, the sender packs the values into a Parcel. The photo bytes now have to fit in the receiving process.
+
+First try a 3 MB photo. Then send the same smaller request twice, changing only how much space other calls occupy.
 
 ## See it
 
@@ -16,25 +21,43 @@ In puzzle 15, your call crossed into system_server packed into a Parcel. An Inte
 
 ## The building block
 
-Calls into a process wait in its **Binder buffer**: an area of that process's memory, set up by the kernel when the process first uses Binder. Its size is fixed then, so it can't grow later: about 1 MB.
+A **transaction** carries a message through Binder. The kernel makes room for the incoming data in the receiver’s **Binder buffer**. Android documents about 1 MB for the process. Transactions in progress share that space.
 
-That 1 MB is shared by every call in progress into that process, from every app. So a call can fail even when it's well under 1 MB, if many other calls are waiting at the same moment.
+A 3 MB photo cannot fit even if the buffer is empty. A smaller request can fit on the first tap and fail later if other calls occupy more space. As those calls finish and release their space, the same request can fit again. One transaction carries the whole Parcel. To send several smaller messages, the app would have to split the data and handle missing pieces.
 
-A call that doesn't fit fails with `TransactionTooLargeException` (a transaction is one Binder call). The fix is never a bigger Parcel: save the data somewhere both sides can reach, like a file, and send its name, or a number that identifies it. Inside your own app this just works: all its screens run as the same UID, so the sandbox lets every one of them read the file. (Letting another app read your file needs system_server to grant it access: a later puzzle.)
+## Try it
 
-Sequential smaller calls may fit as earlier transactions release buffer space. They add ordering, assembly and failure handling. For a photo, passing a file reference avoids copying the image through Binder.
+Keep the incoming Parcel at **400 kB**. First, other calls occupy 500 kB. Then they occupy 750 kB. Will the same Parcel fit both times?
+
+Use a simplified buffer of 1,000 kB. Assume one continuous free space and ignore extra costs. These are invented numbers for this exercise. They do not predict the exact limit on a phone.
+
+## Compare your result
+
+On the first tap, 1,000 − 500 leaves 500 kB. The 400 kB Parcel fits with 100 kB to spare.
+
+On the second tap, 1,000 − 750 leaves 250 kB. The Parcel is 150 kB too large. Only the space used by other calls changed.
+
+## What the exception tells you
+
+Android can report `TransactionTooLargeException` when a large transaction fails. A request needs space in the receiving process. A reply needs space back at the caller. The exception alone cannot tell you which trip failed. Before repeating an action such as saving a photo, check whether it already happened.
+
+For the preview, save the photo first. Send just the file name in the Intent. The preview opens the file from your app’s own storage. Android recommends keeping Intent data to a few kilobytes.
+
+What if a different app shows the preview? The name of a private file grants no access. Share a content link and give the other app temporary permission to read it.
 
 ## The analogy
 
-The town hall's mailbox has one fixed size, shared by everyone's letters. A parcel that doesn't fit the slot comes back. So you leave the parcel at home and send a note that says where it is.
+Imagine a shared mailbox. A letter that fit yesterday can be too thick today because other letters are still inside. A note saying where to collect the photo takes much less room.
 
 ## Check yourself
 
-- You put a 3 MB photo into an Intent and start an Activity. What happens?::*It fails with `TransactionTooLargeException`||It works: the Intent object is handed over as it is >> Objects can't leave a process: the Intent is packed into a Parcel and must fit the receiver's Binder buffer. >> s3||It works, just more slowly >> The buffer has a fixed size of about 1 MB. A Parcel that doesn't fit fails; it doesn't wait. >> s3::Every Intent crosses Binder, through a buffer of about 1 MB.
-- Your app's call into system_server carries 400,000 bytes (0.4 MB). It works most of the time but fails now and then. Why?::*The 1 MB is shared by every call in progress, so when others are waiting there's less room||0.4 MB is over the limit for one call, so it fails at random >> The limit is about 1 MB, more than 0.4 MB. It's the sharing that hurts. >> s2||The kernel shrinks the buffer when the phone is busy, then grows it back >> The buffer's size is fixed when the process first uses Binder; it never changes. >> the-building-block::A shared, fixed-size buffer: other calls take room too.
-- How do you show a big photo on another screen of your own app?::*Save it to a file and send the file's name||Pack it into a bigger Parcel >> The Parcel isn't the limit; the receiver's buffer is, and it's fixed. >> s4||Send it in many small Intents, one after another >> Sequential chunks can fit, but the receiver must assemble them and handle partial transfers. Send where the photo is, not the photo. >> the-building-block::Send a small reference; let the other side read the data itself.
+- A scanner sends a 300 kB Parcel. In a simplified 1,000 kB Binder buffer, other calls already occupy 800 kB. Can the Parcel fit if we ignore overhead?::*No. Only 200 kB is free||Yes. Each call gets its own 1,000 kB >> The receiver has one shared buffer. Subtract the 800 kB that other calls already occupy. >> try-it||Yes. Binder automatically splits the Parcel >> One transaction must fit. Splitting data would require the app to send separate messages. >> s3::There is room for 200 kB. The 300 kB Parcel needs another 100 kB.
+- Your app asks another process to save a photo and return a receipt. The caller sees `TransactionTooLargeException`. What can you conclude from that exception alone?::*The save may have happened. Check before retrying||The request never arrived. Repeat the save >> A reply can fail on its way back after the receiving process has saved the photo. Repeating the save could create a second copy. >> what-the-exception-tells-you||The photo was saved. Only the reply failed >> The request could have failed on the way in, before the receiver had a chance to save anything. >> what-the-exception-tells-you::Either trip could have failed. Check for the saved photo before you try again.
+- A drawing app sends the name of its private file to a different app. The Intent arrives. Can the other app now open the file?::*No. Share a content link with temporary read permission||Yes. Delivering an Intent grants file access >> Delivery gets the name to the other app. Reading a private file requires a separate permission. >> what-the-exception-tells-you||Yes. Binder copies the file when it sees its name >> Binder carries exactly what the app sent. The name describes the file and contains none of its bytes. >> s4::The name keeps the message small. A content link with a read grant lets the other app open the file.
 
 ## Sources
 
 - [Android reference: TransactionTooLargeException](https://developer.android.com/reference/android/os/TransactionTooLargeException) ("The Binder transaction buffer has a limited fixed size, currently 1MB, which is shared by all transactions in progress for the process.")
+- [Android guide: Parcelables and bundles](https://developer.android.com/guide/components/activities/parcelables-and-bundles)
 - [Android reference: Parcel](https://developer.android.com/reference/android/os/Parcel)
+- [Android guide: Sharing files](https://developer.android.com/training/secure-file-sharing)
