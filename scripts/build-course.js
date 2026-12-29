@@ -850,7 +850,20 @@ function build() {
           </nav>
           <a class="home-course-all" href="course/">All ${count} courses</a>
           <!-- End course paths -->`;
-  out.set(home, source.replace(paths, () => panel).replace(header, () => `<!-- Design system header -->\n  ${DS.render('site-header', 'menu', { base: '', home: true })}\n  <!-- End design system header -->`));
+  // Keep the portfolio translations hand-written, with one common header and reciprocal language metadata.
+  const variants = { en: '/', pl: '/pl/', nl: '/nl/', 'x-default': '/' };
+  const alternates = Object.entries(variants).map(([code, route]) =>
+    `  <link rel="alternate" hreflang="${code}" href="${L.SITE}${route}">`).join('\n');
+  for (const lang of ['en', 'pl', 'nl']) {
+    const file = lang === 'en' ? home : path.join(L.ROOT, lang, 'index.html');
+    const page = lang === 'en' ? source.replace(paths, () => panel) : fs.readFileSync(file, 'utf8');
+    const canonical = `  <link rel="canonical" href="${L.SITE}${variants[lang]}">`;
+    if (!page.includes(canonical) || [...page.matchAll(header)].length !== 1) throw new Error('Invalid homepage markup in ' + file);
+    const menu = DS.render('site-header', 'menu', { base: lang === 'en' ? '' : '../', home: true, lang });
+    out.set(file, page.replace(/^  <link rel="alternate" hreflang="[^"]+" [^>]+>\n/gm, '')
+      .replace(canonical, () => canonical + '\n' + alternates)
+      .replace(header, () => `<!-- Design system header -->\n  ${menu}\n  <!-- End design system header -->`));
+  }
   // Static studies and lab pages share the header without rewriting their evidence or scripts.
   for (const route of [
     'measured/index.html', 'measured/findings/index.html', 'measured/001-caveman/index.html',

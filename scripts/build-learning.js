@@ -336,6 +336,8 @@ ${rows(experiments)}
 function sitemap(cards) {
   const urls = [
     { loc: `${SITE}/`, freq: 'monthly', prio: '1.0' },
+    { loc: `${SITE}/pl/`, freq: 'monthly', prio: '1.0' },
+    { loc: `${SITE}/nl/`, freq: 'monthly', prio: '1.0' },
     { loc: `${SITE}/learning/`, freq: 'weekly', prio: '0.8' },
     { loc: `${SITE}/korepetycje/`, freq: 'monthly', prio: '0.9' },
     { loc: `${SITE}/automatyzacja/`, freq: 'monthly', prio: '0.9' },

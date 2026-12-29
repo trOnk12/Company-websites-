@@ -90,7 +90,7 @@ def check_sitemap(pages, errors):
 
 def run():
     paths = [ROOT / "index.html"]
-    for directory in ("automatyzacja", "course", "measured", "design-system", "learning", "labs", "korepetycje", "visits"):
+    for directory in ("pl", "nl", "automatyzacja", "course", "measured", "design-system", "learning", "labs", "korepetycje", "visits"):
         paths.extend((ROOT / directory).rglob("*.html"))
     pages = {path.relative_to(ROOT).as_posix(): Page(path) for path in paths}
     errors = []

@@ -3,16 +3,22 @@
 const { esc } = require('./build-learning');
 
 // Render both layouts from the same destinations. Native popovers still work without JavaScript.
-function portalNavigation(base, current) {
+function portalNavigation(base, current, lang = 'en') {
+  const local = {
+    nl: ['Navigatie', 'Ervaring', 'Diensten', 'Cursussen (EN)', 'Artikelen (EN)', 'Contact'],
+    pl: ['Sekcje', 'Doświadczenie', 'Usługi', 'Kursy (EN)', 'Artykuły (EN)', 'Kontakt'],
+  }[lang];
   const links = [
     ['experience', 'Experience', '#work'], ['services', 'Services', '#services'],
     ['courses', 'Courses', 'course/'], ['articles', 'Articles', 'learning/'], ['contact', 'Contact', '#contact'],
   ];
   const active = current === true ? 'courses' : current === 'learning' ? 'articles' : current;
-  const items = links.map(([key, title, route]) =>
-    `<li class="nav-${key}"><a href="${esc(base + route)}"${active === key ? ' aria-current="page"' : ''}>${title}</a></li>`
-  ).join('');
-  return `<nav class="home-nav portal-nav" aria-label="Sections">
+  const items = links.map(([key, title, route], index) => {
+    const english = local && !route.startsWith('#');
+    const href = local && !english ? route : base + route;
+    return `<li class="nav-${key}"><a href="${esc(href)}"${english ? ' hreflang="en"' : ''}${active === key ? ' aria-current="page"' : ''}>${local ? local[index + 1] : title}</a></li>`;
+  }).join('');
+  return `<nav class="home-nav portal-nav" aria-label="${local ? local[0] : 'Sections'}">
         <button class="home-menu-trigger" type="button" popovertarget="home-menu">
           <span class="home-menu-icon" aria-hidden="true"></span>Menu
         </button>
@@ -21,15 +27,26 @@ function portalNavigation(base, current) {
       </nav>`;
 }
 
+// Offer only equivalent destinations. The booking review is available in PL and NL.
+function languageLinks(lang, services) {
+  const labels = { en: 'Language', pl: 'Język', nl: 'Taal' };
+  const names = { en: 'English', pl: 'Polski', nl: 'Nederlands' };
+  const targets = services ? { pl: '/automatyzacja/', nl: '/automatyzacja/nl/' } : { en: '/', pl: '/pl/', nl: '/nl/' };
+  const links = Object.entries(targets).map(([code, href]) => code === lang
+    ? `<span lang="${code}" aria-current="page">${names[code]}</span>`
+    : `<a href="${href}" lang="${code}" hreflang="${code}">${names[code]}</a>`);
+  return `<nav class="language-links" aria-label="${labels[lang]}">${links.join(' ')}</nav>`;
+}
+
 const components = {
   'site-header': {
     title: 'Site header',
     use: 'Use once per page. Keep Courses and Articles visible on small screens. Local service pages keep their own contact action.',
     variants: ['menu'],
     html: (_, { base, home = false, current = false, services = false, servicePage = 'automatyzacja', brandLink = false, lang = 'en' }, attrs) => `<header class="site-header home-header" ${attrs}>
-    <div class="wrap header-inner">
-      <a class="brand" href="${home ? '#top' : esc(base)}">Mateusz Pachulski</a>
-      ${!services ? portalNavigation(base, current) : `<nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : lang === 'nl' ? 'Navigatie' : 'Sections'}">
+    <div class="wrap header-inner${home || (services && servicePage === 'automatyzacja') ? ' with-languages' : ''}">
+      <a class="brand" href="${home ? '#top' : services && servicePage === 'automatyzacja' ? '/' + lang + '/' : esc(base)}">Mateusz Pachulski</a>
+      ${!services ? portalNavigation(base, current, lang) : `<nav class="home-nav" aria-label="${lang === 'pl' ? 'Sekcje' : lang === 'nl' ? 'Navigatie' : 'Sections'}">
         <a class="button primary" href="#kontakt">${lang === 'nl' ? 'Contact' : 'Kontakt'}</a>
         <button class="button home-menu-trigger" type="button" popovertarget="home-menu" aria-label="Menu">
           <span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span>
@@ -40,10 +57,10 @@ const components = {
           <li><a href="${servicePage === 'automatyzacja' ? '' : esc(base) + 'automatyzacja/'}#zakres">${lang === 'nl' ? 'Werkwijze en prijs' : 'Zakres i cena'}</a></li>
 ${brandLink ? `
           <li><a href="${esc(base)}automatyzacja/marka/"${servicePage === 'marka' ? ' aria-current="page"' : ''}>Marka i strona www</a></li>` : ''}
-          <li><a href="${esc(base)}#work">Portfolio (EN)</a></li>
+          <li>${servicePage === 'automatyzacja' ? `<a href="/${lang}/#work">Portfolio</a>` : `<a href="${esc(base)}#work">Portfolio (EN)</a>`}</li>
           <li><a href="${esc(base)}course/">${lang === 'nl' ? 'Technische cursussen (EN)' : 'Kursy techniczne (EN)'}</a></li>
         </ul>
-      </nav>`}
+      </nav>`}${home || (services && servicePage === 'automatyzacja') ? '\n      ' + languageLinks(lang, services) : ''}
     </div>
   </header>`,
   },

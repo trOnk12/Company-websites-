@@ -59,8 +59,8 @@ function automationPage(lang = 'pl') {
     title: copy.title,
     description: copy.description,
     canonical: nl ? review + 'nl/' : review, base, lang,
-    alternates: { pl: review, nl: review + 'nl/' }, feed: false, styleVersion: 'portal-8',
-    styles: [assets + 'przeglad.css?v=1'], script: ['/menu.js', assets + 'przeglad.js?v=1', assets + 'events.js?v=3'], analyticsImage: false,
+    alternates: { pl: review, nl: review + 'nl/' }, feed: false, styleVersion: 'local-1',
+    styles: [assets + 'przeglad.css?v=2'], script: ['/menu.js', assets + 'przeglad.js?v=1', assets + 'events.js?v=3'], analyticsImage: false,
     image: review + (nl ? 'nl/appcheck.png' : 'przeglad.png'),
     imageAlt: copy.imageAlt,
     portalHeader: render('site-header', 'menu', { base, lang, services: true, brandLink: BRAND_PAGE_PUBLIC }),
@@ -68,9 +68,7 @@ function automationPage(lang = 'pl') {
       <header class="review-hero">
         <div class="wrap review-grid">
           <div>
-            <div class="langs"><span class="label">${copy.service}</span>
-              ${nl ? '<a href="../" lang="pl" hreflang="pl">Polski</a>' : '<a href="nl/" lang="nl" hreflang="nl">Nederlands</a>'}
-            </div>
+            <p class="label">${copy.service}</p>
             <h1>${copy.headline}</h1>
             <p class="pitch">${copy.pitch}</p>
             <p class="fee">${copy.price}</p>
@@ -124,7 +122,7 @@ function automationPage(lang = 'pl') {
         <section class="chapter byline" aria-labelledby="author-title">
           <h2 id="author-title">Mateusz Pachulski</h2>
           <div><p>${copy.about}</p>
-          <p><a href="${base}measured/004-ai-written-tests/" hreflang="en">${copy.study}</a> · <a href="${base}#work" hreflang="en">Portfolio (EN)</a></p></div>
+          <p><a href="${base}measured/004-ai-written-tests/" hreflang="en">${copy.study}</a> · <a href="/${lang}/#work" hreflang="${lang}">Portfolio</a></p></div>
         </section>
       </div>
 
@@ -147,7 +145,7 @@ function automationPage(lang = 'pl') {
         </div>
       </section>
     </article>`,
-    footer: `<p class="small"><a href="${base}" lang="en">Mateusz Pachulski · English portfolio</a></p>`,
+    footer: `<p class="small"><a href="/${lang}/">Mateusz Pachulski · Portfolio</a></p>`,
   });
 }
 
