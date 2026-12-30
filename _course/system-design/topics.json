@@ -387,6 +387,23 @@
         },
         "source": "https://www.sqlite.org/lang_transaction.html",
         "sourceTitle": "SQLite · Transaction control and competing writers"
+      },
+      {
+        "title": "Can a producer restart charge the same event twice?",
+        "explanation": "A store has two different shipments, E7 and E8. Each adds 700 cents. The store saves both events in an outbox, a database table of messages it still needs to send. This exercise uses one Kafka partition, an ordered record list. A record's offset is its position in that list, starting at 0. The sender sends E7 before E8. A background sender reads the pending rows, sends them to Kafka, and marks each sent after Kafka acknowledges it. The acknowledgement is Kafka's reply that the producer's configured delivery condition was met. Acknowledging a record does not update the store's database.",
+        "example": "Start with E7 and E8 pending. The sender sends E7, gets an acknowledgement for offset 0, and exits before marking E7 sent. The broker process also stops. A separate producer makes a send attempt while the broker is down and times out. Restart the broker on the same storage. In this experiment a read of the partition proves E7 survived at offset 0, but the reopened outbox still says both events are pending. The new sender sends E7 and E8. Kafka appends the retry of E7 at offset 1 and E8 at offset 2. Kafka's idempotent producer guards retries of a producer's own send within its session. A new application send of E7 is a distinct Kafka record. The key E7 does not turn the partition into a unique-ID table.\n\nThe receiver must charge each event once. In one database transaction, insert the event ID into a receipts table with a unique ID, then add the charge only if that insert created a row. At offset 0 the insert creates the E7 receipt and adds 700. At offset 1 the existing receipt makes the insert affect zero rows, so the charge is skipped. E8 has a different ID, so offset 2 adds another 700. The total is 1,400 cents. If the receiver adds the charge even when the insert affected zero rows, the same log produces 2,100 cents.",
+        "exercise": "Predict the reopened log, retry offsets and bill in the [broker restart lab](https://pachulski.dev/labs/kafka-replay/broker-outbox.html). Then move the broker stop to before the first append. Both outbox rows remain pending in either case. Why would skipping E7 whenever delivery is uncertain be unsafe?",
+        "hints": [
+          "An offset identifies one record position. E7 identifies one business event, which can occupy more than one position.",
+          "Read the recovered log independently of the outbox. Count affected receipt rows before adding money."
+        ],
+        "answer": "After the acknowledged append, the reopened log has E7 at 0. Resending appends E7 at 1 and E8 at 2. The guarded receiver charges E7 and E8 once (1,400); the unguarded one charges E7 twice (2,100). If the broker stops before any append, the recovered log is empty. Retrying creates E7 at 0 and E8 at 1, so a receiver sees one record per event. Skipping uncertain E7 would lose a legitimate charge in that case.\n\nThe timeout alone does not distinguish an absent append from one whose acknowledgement the sender did not see. Preserve the event ID across retries and make the receipt insert and balance update atomic. The local lab restarts one broker process on the same disk. It neither tests a power failure nor covers multi-broker replication.",
+        "transfer": {
+          "prompt": "The two legitimate shipments both cost 700 cents. For the three-record log after resending E7, what happens if the receiver deduplicates by amount instead of event ID? What happens if it deduplicates by partition and offset?",
+          "answer": "Deduplicating by amount treats E8 as a duplicate of E7 and charges only 700. Deduplicating by position treats E7 at offsets 0 and 1 as separate charges and reaches 2,100 in the after-append case. The stable shipment event ID recognizes the same work across sends and keeps the two equal charges distinct."
+        },
+        "source": "https://downloads.apache.org/kafka/4.1.2/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html",
+        "sourceTitle": "Apache Kafka producer API · idempotent sessions and application-level re-sends"
       }
     ]
   },

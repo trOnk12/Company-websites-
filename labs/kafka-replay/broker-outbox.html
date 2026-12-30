@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reopen a Kafka outbox after a broker process outage and verify each shipment is charged once.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Can a producer restart charge the same event twice? · Kafka lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/kafka-replay/broker-outbox.html">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body class="portal-ui static-menu">
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-14">Follow a record through Apache Kafka</a></nav>
+    <header class="lab-intro">
+      <h1>Can a producer restart charge the same event twice?</h1>
+      <p class="lede">The store sees two pending messages after an outage. Predict what it sends, what Kafka stores, and whether the bill includes exactly two charges.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">Predict the log and the bill</h2>
+      <p>The store's outbox is a database table of messages it still needs to send. E7 and E8 are different shipments at 700 cents each. The sender submits E7 before E8. Kafka stores the records in one partition, an ordered list. Offsets number its records from 0. Kafka's acknowledgement confirms delivery under the producer's configured setting. Marking the outbox row sent requires a separate database update. The receiver writes one receipt per event ID and charges the bill only when the receipt is new.</p>
+      <ol>
+        <li>Stop the broker before any record is appended. A test producer attempts E7 while it is down and gets a timeout. Restart on the same disk and send the pending rows.</li>
+        <li>Send E7 and observe its acknowledgement from Kafka. Stop the sender before its outbox update. Kill the broker. A separate test producer makes the same offline attempt. Assume E7 survives on the broker disk, then verify this in the run. Restart on the same disk and send the pending rows from a new producer process.</li>
+        <li>Keep the second case, but add money for every record, even when its receipt already exists.</li>
+      </ol>
+      <p>For each case, write which IDs stay pending after the interruption and before resending, the ordered log after restarting but before resending, the log after resending, and the final total. Can the set of receipt IDs distinguish the repaired and broken bills?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the three outcomes</summary>
+        <p>Both events remain pending through the outage in all three cases. Before any append, the recovered log is empty. The new send puts E7 at 0 and E8 at 1. The bill is 1,400 cents.</p>
+        <p>After the acknowledgement, the recovered log contains E7 at 0. The new producer appends E7 at 1 and E8 at 2. A receiver that checks the receipt insert charges 1,400 cents. A receiver that skips that check charges 2,100 cents even though both versions have two receipts.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">Run the broker outage</h2>
+      <p>Use a local machine running Linux with Java 21 and Python 3.10 or later. Download and verify the checksum of <a href="https://archive.apache.org/dist/kafka/4.1.1/">Apache Kafka 4.1.1</a>, then extract the archive. Save <a href="broker_outbox.py" download>the Python fixture</a>. It starts and stops its own broker on loopback ports and removes its temporary files. Use an active Python virtual environment.</p>
+      <pre><code>python -m pip install 'confluent-kafka==2.12.2'
+python broker_outbox.py --kafka-dir ./kafka_2.13-4.1.1 before-append
+python broker_outbox.py --kafka-dir ./kafka_2.13-4.1.1 after-append
+python broker_outbox.py --kafka-dir ./kafka_2.13-4.1.1 after-append-broken</code></pre>
+      <p>In the after-append cases, one sender process exits as soon as its delivery callback reports E7 at offset 0. Then the fixture kills the broker process. A send while it is down reaches the client's message timeout. The fixture starts the same broker storage and reads its offsets before another producer process opens the SQLite outbox. It checks every appended record, every applied charge, the reopened receipt IDs and the bill. The third command deliberately fails the final bill contract.</p>
+      <p>Compare the <a href="broker-outbox-output.txt">recorded Kafka and SQLite evidence</a>. The producer uses idempotence and <code>acks=all</code>, meaning the broker waits for every replica currently in sync. The lab has one replica, so that acknowledgement cannot establish survival of a disk failure. The recovered record is checked by reading it after a process restart on intact storage.</p>
+    </section>
+    <section class="lab-card" aria-labelledby="transfer">
+      <h2 id="transfer">Choose the identity</h2>
+      <p>Use the final three-record log from the after-append case. E7 and E8 charge the same amount. What total would deduplication by amount produce? What about deduplication by Kafka position?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check both receipt keys</summary>
+        <p>Amount collapses E7 and E8 into one charge of 700. Position makes both records of E7 distinct and charges 2,100. An event ID distinguishes the legitimate charge from the retry.</p>
+      </details>
+      <p>Read the <a href="https://downloads.apache.org/kafka/4.1.2/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">producer's retry and session contract</a> and <a href="https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/ch07.html">Kafka: The Definitive Guide, 2nd edition, chapter 7</a>. The lesson tests a local process outage and an application resend. Other replica counts, host failure and a transactional external payment provider need separate evidence.</p>
+      <p><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-14">Return to the Kafka retry lesson</a></p>
+    </section>
+  </article>
+  <p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p>
+</main>
+</body>
+</html>

@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 30 December 2026 · Resend a pending Kafka event after restart
+
+The [new exercise](course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-14) follows a message across a stopped broker, a reopened outbox and a new producer session. Compare raw offsets with event IDs and both bill totals. The [system design review](_course/system-design/REVIEW.md) records the learner predictions and links to the executable evidence. Next qualify replicated leader failover and storage loss under a controlled workload.
+
 ## 29 December 2026 · Predict before the Binder call
 
 Audited 215 generated puzzles in 16 courses. The pilot takes diagrams with an embedded prediction from 29 to 30. There are 163 more with “Predict” in a caption and no embedded choice. All 1,082 wrong quiz options have an existing feedback target. Of 179 practice tasks, 48 now have hints and 48 have a changed case. See [Android review](_course/android/REVIEW.md). Next, observe whether a learner can explain a different request after two days and distinguish a current photo record from a saved version. Decide whether to extend the pattern after that check.

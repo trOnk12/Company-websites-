@@ -59,9 +59,9 @@ test('after restart two matching Kafka positions can still hide a stale price', 
   await section.getByText('Compare your answer',{exact:true}).click();
   await expect(section.getByRole('link',{name:'broker lab'})).toHaveAttribute('href','/labs/kafka-replay/durable-restart.md');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await section.getByRole('checkbox').check();
+  await section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer'}).check();
   await page.reload();
-  await expect(section.getByRole('checkbox')).toBeChecked();
+  await expect(section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer'})).toBeChecked();
 });
 
 test('Kafka assignment does not choose the correct database checkpoint for the replacement', async ({page}) => {
@@ -90,10 +90,10 @@ test('Kafka assignment does not choose the correct database checkpoint for the r
   await section.getByText('Compare your answer',{exact:true}).click();
   await expect(section.getByRole('link',{name:'actual group handoff'})).toHaveAttribute('href','/labs/kafka-replay/group-resume.md');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await section.getByRole('checkbox').check();
+  await section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer'}).check();
   await page.reload();
   await expect(previous).toBeChecked();
-  await expect(section.getByRole('checkbox')).toBeChecked();
+  await expect(section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer'})).toBeChecked();
 });
 
 test('a delayed claim cannot steal ownership after a replacement crashes', async ({page}) => {
@@ -119,8 +119,8 @@ test('a delayed claim cannot steal ownership after a replacement crashes', async
   await section.getByText('Compare your answer',{exact:true}).click();
   await expect(section.getByRole('link',{name:'real group recovery lab'})).toHaveAttribute('href','/labs/kafka-replay/handoff.html#claim-recovery');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await section.getByRole('checkbox').check();
+  await section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer'}).check();
   await page.reload();
   await expect(previous).toBeChecked();
-  await expect(section.getByRole('checkbox')).toBeChecked();
+  await expect(section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer'})).toBeChecked();
 });

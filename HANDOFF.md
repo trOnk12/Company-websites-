@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 30 December 2026 · A pending Kafka message after broker restart
+
+The [independent Kafka exercise](course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-14) and [standalone lab](labs/kafka-replay/broker-outbox.html) compare a process outage before the first append and after an acknowledgement. Keep the durable outbox, broker log and receipt IDs visible separately. The app can resend a fresh Kafka record with the same business event ID. Check the actual total as well as the receipts. [Evidence and remaining work](_course/HANDOFF.md).
+
 ## 29 December 2026 · A shared Binder buffer
 
 Android 19 pilots a pause before the outcome, a simplified buffer experiment and a separate exercise on photo identity. The optional two-day review appears on My progress in the same browser. The key `course:android:binder-review` holds just a due time. It follows existing progress export and reset. The experiment, self-check and recall leave quiz grades alone. Keep the exercise ID, puzzle slug and links stable. The optional `diagramPredictions` map in course metadata covers individual puzzles. Courses with a complete predictions file retain their coverage checks.

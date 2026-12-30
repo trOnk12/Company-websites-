@@ -119,6 +119,8 @@ const labs = [
     ['System design', 'scatter/gather', 'ranking', 'HTTP'], ['system-design/chapter-design-a-search-across-independent-shards#lesson-3']),
   lab('sql/bookmark-feed-snapshot.html', 'Can a fast second page repeat a bookmark?', 'Export bookmarks from two PostgreSQL pages during inserts, updates and deletes. Compare the exact rows.',
     ['SQL', 'PostgreSQL', 'pagination', 'snapshot isolation'], ['backend-ops/chapter-reading-production-evidence#lesson-6']),
+  lab('kafka-replay/broker-outbox.html', 'Can a producer restart charge the same event twice?', 'Restart a local Kafka broker, resend two outbox events, and verify exact bills and receipt IDs.',
+    ['Kafka', 'outbox', 'retry', 'SQLite'], [kafka + '#lesson-14']),
   lab('kafka-replay/receipt.html', 'Did we add the charge twice?', 'Repeat a shipment event and compare three ways of handling it in PostgreSQL.',
     ['Kafka', 'replay', 'SQL', 'idempotency'], [kafka + '#lesson-3']),
   lab('kafka-replay/handoff.html', 'What does a replacement Kafka consumer read?', 'Stop a consumer before or after it saves its offset, then inspect the next delivery.',
