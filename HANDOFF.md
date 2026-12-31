@@ -2,6 +2,12 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 31 December 2026 · Reviewing a coding agent’s patch
+
+The parking lab and review guide are under [the learning notes](_learning/the-901st-second.md) and [the companion article](_learning/review-a-coding-agent.md). Their optional sections are rendered by scripts/agent-review.js. The last four LLM practice chapters use the existing self-check keys and diagram controls. Article arrivals follow the whole chapter. A targeted lesson returns to the puzzle. The Obsidian notes supply the inputs before each prediction.
+
+The Kotlin lab in labs/agent-review/parking-proof.zip matched all 15 expected JVM runs after extraction, including six deliberate failures. The coverage claim concerns ParkingKt only. No claim is made about a real billing system or agent success rate. Existing puzzle and exercise identifiers were compared with the prior site. See [the review record](_course/llm/REVIEW.md) for the fresh-reader findings. A human trial of the changed case has yet to run.
+
 ## 30 December 2026 · A pending Kafka message after broker restart
 
 The [independent Kafka exercise](course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-14) and [standalone lab](labs/kafka-replay/broker-outbox.html) compare a process outage before the first append and after an acknowledgement. Keep the durable outbox, broker log and receipt IDs visible separately. The app can resend a fresh Kafka record with the same business event ID. Check the actual total as well as the receipts. [Evidence and remaining work](_course/HANDOFF.md).

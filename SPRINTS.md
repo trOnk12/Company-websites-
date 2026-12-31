@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 31 December 2026 · A coding agent and the first paid second
+
+Prepared two articles and four LLM practice chapters. Start with a proposed Kotlin change, predict its result at 901 seconds and review it against a requirement. The worked case links to the existing testing lessons, runnable ZIP, [course design](_course/llm/ROADMAP.md) and [review log](_course/llm/REVIEW.md). The field guide ends with review questions, prompts and a spoken rehearsal. The next learner check is whether a reviewer can justify leaving the $50 shipping calculation unchanged and show why $50.01 needs a different comparison.
+
 ## 30 December 2026 · Resend a pending Kafka event after restart
 
 The [new exercise](course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-14) follows a message across a stopped broker, a reopened outbox and a new producer session. Compare raw offsets with event IDs and both bill totals. The [system design review](_course/system-design/REVIEW.md) records the learner predictions and links to the executable evidence. Next qualify replicated leader failover and storage loss under a controlled workload.
