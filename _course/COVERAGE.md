@@ -1,5 +1,40 @@
 # What can a learner independently demonstrate?
 
+## 31 December 2026 · Catalog completeness audit
+
+Audited the published source tree at `f9d39cfc51747dc3d47a622db3c9b834c0a625bd`. The local index tree matched the commit. The course catalog, all 16 course entry pages, and the progress index fetched from the public host matched the local bytes. This is a structural and runtime-evidence review. The portal has **not** met the completion definition in [AGREEMENTS](../AGREEMENTS.md) and the [skills map](PROFESSIONAL-SKILLS.md).
+
+| Course | Main puzzles | Practice lessons | Explicit hints and changed-case answers | Dedicated roadmap |
+| --- | ---: | ---: | ---: | --- |
+| Android | 23 | 39 | 9 | Missing |
+| Backend operations | 18 | 32 | 18 | Missing |
+| Bluetooth LE | 5 | 7 | 0 | Missing |
+| Compose Multiplatform | 11 | 3 | 0 | Present |
+| Docker | 17 | 0 | 0 | Present |
+| iOS | 5 | 14 | 0 | Missing |
+| JVM | 27 | 11 | 1 | Present |
+| Kotlin Multiplatform | 32 | 3 | 0 | Present |
+| LLM | 10 | 24 | 16 | Present |
+| Android performance | 10 | 8 | 1 | Missing |
+| Security | 9 | 7 | 1 | Present |
+| Data structures | 9 | 7 | 7 | Present |
+| Mobile system design | 11 | 9 | 0 | Missing |
+| Distributed system design | 20 | 30 | 13 | Present |
+| Software testing | 3 | 0 | 0 | Missing |
+| Transport | 5 | 3 | 0 | Missing |
+| **Total** | **215** | **197** | **66** | **8 of 16** |
+
+Counts come from each `course.json` module list, each `topics.json` chapter and the explicit `hints` and `transfer` properties. All 215 main puzzles have a diagram, a Sources section and at least three mandatory checks (649 questions total). All 16 courses have a project, but the JVM project is explicitly a Module 1 assessment, so 15 project labels are final assessments. The progress index contains 213 practice items including those projects. Only 30 of the 215 main puzzles have a structured diagram prediction in `predictions.json` or `course.json`; other diagrams can still ask a learner to predict through their captions. The other 131 practice lessons lack the explicit two-part hint/transfer scaffold; some already have changed conditions in the exercise text. Docker practice also appears in backend operations, so zero dedicated Docker practice chapters does not establish zero practical exercises.
+
+Static checks passed: course clarity lint, generated course and learning freshness, design-system checks, and internal links on 387 pages with 197 exported topics. The 45 targeted Chromium checks across desktop, iPhone and Android viewport profiles passed: search, history navigation, progress restoration and import, responsive lessons and Kafka replica lab. A further 274 desktop Chromium checks passed: all 215 main diagrams step through without JavaScript, 43 module-chain checks cover all puzzle navigation and prerequisite targets, and all 16 project entry paths lead to their worked review. Browser tests use emulation. The live comparison checked 18 public files (catalog, progress index and 16 entry pages). The full browser suite, physical-device accessibility, every individual technical claim and every external reference were not requalified in this audit. An authored solution or checked self-assessment does not establish independent learner competence.
+
+### Open gates and next review order
+
+1. Write missing course roadmaps with explicit foundation-to-production dependencies, measurable acceptance cases and credible evidence. Start with Android (AOSP and Linux) and backend operations (SQL and Docker integration). The other missing roadmaps are BLE, iOS, Android performance, mobile system design, testing and transport.
+2. Close the practical gates in [PROFESSIONAL-SKILLS.md](PROFESSIONAL-SKILLS.md). AOSP requires a named build and a real service trace; Linux requires a measured finite CPU quota and deployment stop policy; Docker requires the pinned runner on Engine; Kafka requires host/controller/storage failure, sustained load and claim authority; SQL requires longer concurrent traffic with plan, WAL and latency evidence; distributed design requires multi-host routing, recovery and independent transfer. None of the six areas meets its full recorded field criteria. Docker, `adb`, an emulator and a readable cgroup CPU quota are unavailable in this session.
+3. Audit the 131 practice lessons without structured hints and transfer answers. Add them when they genuinely help the learner diagnose a changed case. Review each diagram that still relies on captions to determine whether the learner can predict before the answer. Preserve practice and quiz keys. Continue the production paths already planned for KMP, Compose, JVM and Docker, plus the security and data structures evidence gaps. The Docker roadmap has two of nine core modules written in its own course; KMP has 32 authored puzzles against its 65-puzzle plan; the JVM has 27 puzzles and the later memory, concurrency and diagnostics modules remain open.
+4. Review technical claims, failure/repair exercises, diagrams and sources course by course against the depth test, and record independent learner and device evidence. A public announcement can describe the published material and the scope of specific verified labs; the full expert-level program remains in development.
+
 **27 December 2026 · third iteration.** The catalog has 177 practice lessons. The [claim recovery exercise](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-13) checks whether an old claim can create a valid new token after another real group member takes over. The [12 recorded schedules](../labs/kafka-replay/claim-recovery-output.txt) compare B exiting on both sides of commit and a delayed claim encountering SQLite writer contention. Exact final rows and both histories expose the unsafe claim. Issuer validation, simultaneous currently authorized replacements, multi-partition ownership and broker loss remain open.
 
 **27 December 2026 · second iteration.** The catalog has 176 practice lessons. The [group recovery exercise](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-12) separates Kafka assignment, the group checkpoint and the SQLite checkpoint. The [group resume lab](../labs/kafka-replay/group-resume.md) tests opposite checkpoint errors across two partitions: arriving at the broker end with A=17, then recovering A=19 by choosing the SQLite position on assignment. Transfer: append D=10 while the old process is down. Concurrent old-owner writes and recovery during broker failure remain open.

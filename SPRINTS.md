@@ -13,6 +13,10 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 31 December 2026 · Audit course completeness
+
+The [inventory](_course/COVERAGE.md#31-december-2026--catalog-completeness-audit) distinguishes authored coverage from operational evidence. All 215 main puzzles and 16 project entry paths passed the selected browser checks, but only eight courses have dedicated roadmaps and 66 of 197 practice lessons have both structured hints and transfer answers. The next documentation tasks are the Android and backend operations roadmaps, followed by practical gates and course-by-course clarity and depth review.
+
 ## 31 December 2026 · Follow a Kafka write through leader failover
 
 The [replica exercise](course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-15) compares three, two and one in-sync replica, then a repaired two-replica run. The [standalone lab](labs/kafka-replay/replica-failover.html) verifies the broker reply and exact log, including a leader-only acknowledgement. See the [review](_course/system-design/REVIEW.md) for the read/write distinction and remaining independent-host and controller-quorum checks.

@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 31 December 2026 · Catalog completeness audit
+
+The [current inventory](_course/COVERAGE.md#31-december-2026--catalog-completeness-audit) records 215 main puzzles, 197 practice lessons, 16 projects, eight missing roadmaps and six open professional field gates at `f9d39cf`. Static checks passed, 319 scoped Chromium cases passed, and all public entry pages matched. Complete the missing Android and backend-ops roadmaps, then advance the field checks and practice transfer gaps. No course is certified as expert-complete by this audit. Preserve all IDs.
+
 ## 31 December 2026 · A live leader can still refuse a write
 
 The [Kafka lesson](course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-15) and [native lab](labs/kafka-replay/replica-failover.html) split leader availability, read availability and admission under a minimum in-sync replica count. Preserve the refusal code and exact readable offsets at ISR one. The leader-only variant is a separate branch at the same minimum, with no retry of C. [Evidence and remaining work](_course/HANDOFF.md).
