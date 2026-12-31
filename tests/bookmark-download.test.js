@@ -7,7 +7,7 @@ const part = (page, n) => page.locator(`section[aria-labelledby="lesson-${n}"]`)
 test('a changing list and a lost reply have separate, resumable predictions', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/course/backend-ops/chapter-reading-production-evidence.html#lesson-5');
-  await part(page, 5).getByRole('checkbox').check();
+  await part(page, 5).getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true}).check();
   await page.goto('/course/system-design/05-history.html');
   const link = page.getByRole('link', {name:'Try a download that loses two bookmarks'});
   await expect(link).toHaveAttribute('href','https://pachulski.dev' + chapter);
@@ -41,9 +41,9 @@ test('a changing list and a lost reply have separate, resumable predictions', as
     await press(other);
     await press('Reveal next step');
     await expect(figure.locator('svg .changed-outcome').filter({hasText:result})).toBeVisible();
-    await expect(section.getByRole('checkbox')).not.toBeChecked();
+    await expect(section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).not.toBeChecked();
   }
-  await part(page, 1).getByRole('checkbox').check();
+  await part(page, 1).getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true}).check();
   await page.reload();
   for (const n of [1,5]) {
     const fig = part(page,n).locator('.stepper');
@@ -51,10 +51,10 @@ test('a changing list and a lost reply have separate, resumable predictions', as
     await expect(fig.locator('.caps li').nth(3)).toBeVisible();
     expect(await fig.locator('.stage').evaluate(e => e.scrollWidth <= e.clientWidth+1)).toBe(true);
   }
-  await expect(part(page,1).getByRole('checkbox')).toBeChecked();
-  await expect(part(page,5).getByRole('checkbox')).not.toBeChecked();
+  await expect(part(page,1).getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).toBeChecked();
+  await expect(part(page,5).getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).not.toBeChecked();
   await page.goto('/course/backend-ops/chapter-reading-production-evidence.html#lesson-5');
-  await expect(part(page,5).getByRole('checkbox')).toBeChecked();
+  await expect(part(page,5).getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).toBeChecked();
 });
 
 const reports = {
@@ -110,15 +110,15 @@ for (const [n, cases] of Object.entries(reports)) {
       if (!expected.length) await expect(sql.getByText('No rows matched.')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
     }
-    await expect(section.getByRole('checkbox')).not.toBeChecked();
+    await expect(section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).not.toBeChecked();
     const last = await editor.inputValue();
     await editor.fill('SELECT 1;');
     await expect(sql.getByRole('table')).toHaveCount(0);
     await sql.getByRole('button',{name:'Restore this query'}).click();
     await expect(editor).toHaveValue(last);
-    await section.getByRole('checkbox').check();
+    await section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true}).check();
     await page.reload();
-    await expect(section.getByRole('checkbox')).toBeChecked();
+    await expect(section.getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).toBeChecked();
   });
 }
 
@@ -148,14 +148,14 @@ test('repeat the page in its original file or restart in the new file', async ({
   await page.setViewportSize({width:320,height:780});
   await page.goto(chapter + '#lesson-8');
   const expired = part(page, 8);
-  const old = part(page, 7).getByRole('checkbox');
+  const old = part(page, 7).getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true});
   await old.check();
   await expect(expired.getByRole('heading', {name:'Can you use an old position in a new file?'})).toBeVisible();
   await expect(expired.getByRole('link',{name:'recorded HTTP run'})).toHaveAttribute('href', '/labs/sql/export-expiry-output.txt');
   await expect(expired.getByText('9, 8, 7, 5, 4',{exact:true})).toBeHidden();
   await expired.getByText('Compare your answer',{exact:true}).click();
   await expect(expired.getByText('9, 8, 7, 5, 4',{exact:true})).toBeVisible();
-  await expired.getByRole('checkbox').check();
+  await expired.getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true}).check();
   await page.goto(chapter + '#lesson-9');
   const late = part(page,9);
   const sql = late.locator('[data-sql-exercise]');
@@ -173,6 +173,6 @@ test('repeat the page in its original file or restart in the new file', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.reload();
   await expect(old).toBeChecked();
-  await expect(expired.getByRole('checkbox')).toBeChecked();
-  await expect(late.getByRole('checkbox')).not.toBeChecked();
+  await expect(expired.getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).toBeChecked();
+  await expect(late.getByRole('checkbox', {name:'I attempted the exercise and compared my answer', exact:true})).not.toBeChecked();
 });

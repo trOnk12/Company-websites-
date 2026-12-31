@@ -29,7 +29,7 @@ test('a practice lesson can be found, attempted and followed to the final projec
   await page.getByRole('link', { name: 'Start the final project' }).click();
   await expect(page).toHaveURL(root + 'final-project');
   await page.goto(root);
-  await expect(page.getByRole('link', { name: first.title, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: first.title + ' 0/' + first.lessons.length + ' self-checked', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Copy my tutor prompt' }).click();
   await expect(page.locator('.tutor-prompt')).toHaveValue(new RegExp('Practice chapters with worked examples'));
 });
