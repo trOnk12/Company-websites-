@@ -135,14 +135,14 @@
         "title": "Keep the useful part of a long session",
         "explanation": "A model works with the text and tool results available to it. When a session gets long, a summary can preserve the wrong idea. Keep the revision, observations and open questions together so another session can check them.",
         "example": "A handoff says “the clock is broken”. The only observation is that two stays show 15 min. The next agent may start rewriting the timer before checking the unit conversion. Replace the diagnosis with the exact readings and their source.",
-        "exercise": "Write a four-line handoff. In this example you tested revision R8 locally. At 901 seconds the function received 15 and the app said free. The original customer record is missing.",
+        "exercise": "Write a four-line handoff for a read-only investigation. Parking is free through 900 whole seconds. A label shows completed minutes. On revision R8 your local Stop run sent 15 to pricing at 901 seconds and showed Free. The original customer record is missing. Preserve the label.",
         "hints": [
           "Keep the local reproduction separate from what happened to the driver."
         ],
-        "answer": "Goal — free through 900 seconds.\n\nObserved on R8 — local 901 s became 15 and passed the free check. That gives away time. It cannot by itself explain a complaint about being charged.\n\nUnknown — actual duration of the disputed session.\n\nNext — verify the conversion in the current revision and look for the original elapsed time.",
+        "answer": "Rule and scope — free through 900 seconds. Keep the whole-minute label. Inspect only.\n\nObserved on R8 — local Stop at 901 seconds sent 15 minutes to pricing and returned Free. This gives away time and cannot by itself explain a complaint about being charged.\n\nUnknown — actual duration and tariff of the disputed session.\n\nNext — verify the revision, replay 900 and 901 through Stop and compare the fee input with the displayed result.",
         "transfer": {
-          "prompt": "The next session opens revision R9. What should the agent do before reusing the R8 conclusion?",
-          "answer": "Inspect the changed path and rerun the 901-second case. Keep R8 as evidence for that revision only. Stable build commands belong in project instructions. Temporary findings belong in the handoff."
+          "prompt": "On R9, Stop sends 901 seconds to pricing. The fee is due, but the screen still says Free. Which part of the old note is still useful?",
+          "answer": "Keep the rule and both test inputs. The old conversion no longer explains this run. Follow the new decision into screen state. The original customer session is still unverified."
         },
         "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
         "sourceTitle": "Anthropic · Context engineering for agents"
@@ -150,7 +150,7 @@
       {
         "title": "Say where the agent must stop",
         "explanation": "You ask for a pricing diagnosis. The agent offers to change the database format and issue a refund. Those actions have very different consequences. Decide which capabilities the investigation needs.",
-        "example": "An isolated local copy can run synthetic cases. A read-only record lookup can inspect a disputed duration. Neither needs permission to refund a payment. A sentence in a prompt cannot revoke an account’s real permissions.",
+        "example": "An isolated local copy can run synthetic cases. A read-only record lookup can inspect a disputed duration. Neither needs permission to refund a payment. A sentence in a prompt cannot revoke an account’s real permissions. For an inspection in Claude Code, start in Plan mode. After approving the plan, grant only the access needed for the next step.",
         "exercise": "The agent discovers the server stores only whole minutes. It proposes a migration. Write the response you would send before letting it change anything.",
         "hints": [
           "A new field cannot recreate the missing second for past sessions."
@@ -188,7 +188,7 @@
       },
       {
         "title": "Pick a check that separates two causes",
-        "explanation": "The rule is free through 900 seconds. In the first explanation the caller sends completed minutes and the check accepts up to 15. In the second it sends exact seconds and the check mistakenly accepts up to 959. What could distinguish them?",
+        "explanation": "A driver should pay at 901 seconds. Path A compares completed minutes with 15. Path B compares elapsed seconds with 959. Both checks are inclusive. Which observation could tell you which path ran?",
         "example": "For whole nonnegative seconds both versions say free from 0 through 959. They also agree at 960. Repeating the same kind of output check cannot tell you which implementation ran.",
         "exercise": "Ask the agent for one diagnostic observation at 901 seconds. Predict what it would show for each explanation.",
         "hints": [
@@ -419,6 +419,261 @@
         },
         "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
         "sourceTitle": "Anthropic · Evaluating agent outcomes"
+      }
+    ],
+    "reviewPath": true
+  },
+  {
+    "title": "Steer a coding session",
+    "intro": "An agent has a plan to change the app. Find a useful stopping point, choose what it should read and practise recovering when it edits too much. These are simulated engineering decisions. The optional commands refer to Claude Code in a local terminal.",
+    "lessons": [
+      {
+        "title": "Explore a repository before choosing a fix",
+        "explanation": "A driver asks why a receipt says “15 min” and includes a fee. The rule is free through 900 seconds. The label shows only completed minutes. The team wants an explanation before it changes anything.",
+        "example": "Search for the Stop action and the field used to calculate the fee. Read their callers, a nearby test and the written tariff. A search for the text “15 min” may lead only to a translation file. In Claude Code, Plan mode is useful for this inspection.",
+        "exercise": "The proposed plan replaces every division by 60, changes receipt formatting and migrates stored rows. Write a smaller first task. Specify one observation that would make you expand it.",
+        "hints": [
+          "Which value would tell you whether the problem starts before pricing?"
+        ],
+        "answer": "“Inspect one synthetic Stop at 900 seconds and one at 901. Report the duration, unit, fee decision and receipt label at each boundary. Name the files and tests. Leave stored data and the display alone.” If the timestamp is already missing when Stop starts, investigate the data source before proposing a migration.",
+        "transfer": {
+          "prompt": "The product owner confirms that the only defect is a misspelt receipt heading. Do you still need the investigation?",
+          "answer": "Fix that heading in the relevant locale and check its rendering. The fee trace would answer a different question. Planning time should reflect the uncertainty and cost of a mistake."
+        },
+        "source": "https://academy.claude.com/courses/claude-code-in-action/steering-long-sessions",
+        "sourceTitle": "Claude Academy · Steering long sessions",
+        "diagram": "review-scope",
+        "prediction": {
+          "step": 2,
+          "question": "What should you compare first?",
+          "options": [
+            "Elapsed seconds",
+            "Text size"
+          ],
+          "answer": 0,
+          "hint": "Which value does the written tariff use?",
+          "why": "A displayed minute can represent several different durations. Find the original time.",
+          "bridge": "Both fees are correct. Leave pricing alone. A clearer label would be a separate product decision.",
+          "offline": "Both receipts say 15 min. Only A shows a fee. The tariff is free through 900 seconds."
+        }
+      },
+      {
+        "title": "Put each instruction where it will be used",
+        "explanation": "A repository has stable build commands, a rule specific to billing, a reusable review procedure and a one-off failing trace. Copying all four into every conversation makes yesterday’s findings easy to mistake for current facts.",
+        "example": "In Claude Code a short `CLAUDE.md` can tell contributors how to build. A rule scoped to the billing paths can specify elapsed seconds. A skill can package a repeated verification procedure. A dated task note can record what happened on R8.",
+        "exercise": "Place these four items. “Use the Gradle wrapper.” “Keep pricing in seconds.” “Replay the two boundary cases and return the evidence.” “R8 displayed Free at 901.” Which item would you enforce separately?",
+        "hints": [
+          "Ask how long the information stays true and who needs to see it."
+        ],
+        "answer": "Use project instructions for the wrapper, a billing rule for seconds, a verification skill for the replay and a handoff for the R8 result. Enforce the tariff with a required automated check. A model can miss a written instruction.",
+        "transfer": {
+          "prompt": "A second coding tool reads `AGENTS.md`. Should you duplicate the entire project manual?",
+          "answer": "Keep the shared procedure in one maintained location. Give each tool a short pointer in an instruction file it actually reads. Test a new session by asking it to locate the command. Confirm the result against the repository."
+        },
+        "source": "https://academy.claude.com/courses/claude-code-in-action/a-claude-md-that-follows",
+        "sourceTitle": "Claude Academy · Project instructions"
+      },
+      {
+        "title": "Interrupt a plan that starts to drift",
+        "explanation": "The approved scope is one pricing caller and its test. Before the run your colleague had edited the same screen. The agent now starts replacing time labels across the app.",
+        "example": "In the Claude Code terminal, Escape interrupts the current turn. Check any background work separately. Compare the starting status and diff with the current ones before restoring a file. A file can contain edits from two people.",
+        "exercise": "The agent has edited one line beside your colleague’s unfinished work. A shell command also generated a report. What should you preserve, inspect and undo?",
+        "hints": [
+          "What evidence tells you who owns each change?"
+        ],
+        "answer": "Pause further edits. Preserve the current diff and any new files. Compare the hunks with the initial snapshot. Undo only the agent’s unrelated lines, then rerun the existing screen check. Inspect the generated report separately. A rewind may miss a file written solely by a shell command.",
+        "transfer": {
+          "prompt": "Nobody captured the original diff and the edits overlap. Can you safely restore the whole file?",
+          "answer": "Keep a copy of the current state and ask the owner to identify the intended edits. Continue the pricing experiment in a clean worktree. A rewind cannot retract an external action such as sending a message."
+        },
+        "source": "https://code.claude.com/docs/en/checkpointing",
+        "sourceTitle": "Claude Code · Checkpoints and their limits"
+      },
+      {
+        "title": "Choose between continuing, compacting and starting over",
+        "explanation": "An agent has collected a long log. It has a correct failing input but keeps repeating a rejected fix. Decide what information another attempt would need.",
+        "example": "In a Claude Code terminal, `/compact` can summarise the current conversation with a stated focus. `/clear` starts fresh. A saved session can be reopened with `claude --resume`. None of these tells you whether a file changed on disk.",
+        "exercise": "The investigation is sound and only the logs are too long. Give a focused compaction request and a check for the resulting summary.",
+        "hints": [
+          "Preserve something you can rerun and one rejected explanation."
+        ],
+        "answer": "“Keep the contract, revision, test command, failing input, actual fee and why changing the label failed. Drop repeated logs.” Then compare the summary against the recorded assertion. If it dropped 901, repair the handoff before requesting code.",
+        "transfer": {
+          "prompt": "A reviewer needs to predict expected values without seeing the first agent’s conclusion. Which option fits?",
+          "answer": "Start an independent review with the tariff, units and public interface. Ask for expected values first. Then reveal the diff and compare predictions. A compressed version of the original diagnosis can still anchor the reviewer."
+        },
+        "source": "https://code.claude.com/docs/en/best-practices",
+        "sourceTitle": "Claude Code · Steering a session"
+      }
+    ],
+    "reviewPath": true
+  },
+  {
+    "title": "Hand off unfinished work",
+    "intro": "A handoff is a record someone else can check. Take over the same Stop action on three revisions. The traces come from a small Python and Git exercise. A phone is enough to reason through them.",
+    "lessons": [
+      {
+        "title": "Write a handoff that another engineer can replay",
+        "explanation": "The clock reports nonnegative whole seconds. A stay through 900 seconds is free. Stop must show Fee at 901. The time label shows completed minutes in both cases. Keep this investigation read-only.",
+        "example": "R8 has two passing helper checks. In the Stop path, 900 and 901 both reach pricing as 15 minutes. Both show Free. The test at 901 fails at the decision. There is no customer trace.",
+        "exercise": "Dictate a four-line note for the next shift. Include what must stay fixed, where to reproduce the failure, what you learned and what remains unknown.",
+        "hints": [
+          "If the terminal disappeared, what would someone need to recreate your result?"
+        ],
+        "answer": "Rule — 900 Free, 901 Fee. Preserve the 15 min label. Investigate only.\n\nReplay — run `python3 run.py` inside the extracted handoff-proof folder and inspect R8.\n\nEvidence — two helper checks pass. At 901 the Stop path sent 15 minutes and incorrectly returned Free.\n\nNext — verify the current revision and compare its fee input and output with R8. The local example cannot settle an actual customer complaint.",
+        "transfer": {
+          "prompt": "There is room for one more item. Do you add the whole conversation or the failing assertion and its file?",
+          "answer": "Keep the precise failure location and how to reproduce it. Preserve raw output separately when useful. Exclude credentials, customer details and unsupported conclusions."
+        },
+        "source": "https://pachulski.dev/labs/agent-review/handoff-proof.zip",
+        "sourceTitle": "Download the handoff experiment · Python and Git"
+      },
+      {
+        "title": "Receive a note from a different revision",
+        "explanation": "The R8 note says pricing lost a second. You open R9. Stop at 901 seconds still shows Free. The rule says Fee. The time label should still say 15 min. The preceding preview was free at 900 seconds.",
+        "example": "On R8 the first wrong result was the fee decision. On R9 the fee input is 901 seconds and the decision is Fee. The view keeps its previous price when the displayed minute is unchanged. The screen test now fails one step later.",
+        "exercise": "Give the next agent one observation to collect before changing code. State what it should do if the fee is correct and what it should do if the fee is wrong.",
+        "hints": [
+          "Find a point between the clock and the screen. Record the input, unit and result for the same action."
+        ],
+        "answer": "“I accept the reproduction steps. I will recheck the R8 diagnosis on R9. For the 901-second Stop, capture the value entering pricing and the result passed to the view. If it returns Free, follow the conversion and comparison. If it returns Fee, inspect the last state write that decides the visible price.” On R9 preserve pricing and trace the display update.",
+        "transfer": {
+          "prompt": "The preview was already at 901 seconds and showed Fee. Could this hide the stale display defect?",
+          "answer": "Yes. Keeping an old correct label can look like an update. Start at 900 with Free, then stop at 901. The minute label remains fixed while the fee must change. The starting state is part of the test."
+        },
+        "source": "https://pachulski.dev/labs/agent-review/handoff-proof.zip",
+        "sourceTitle": "Replay all three revisions · Python and Git",
+        "diagram": "review-takeover",
+        "prediction": {
+          "step": 2,
+          "question": "What can the screenshot establish?",
+          "options": [
+            "Pricing lost a second",
+            "The visible fee is wrong"
+          ],
+          "answer": 1,
+          "hint": "Can a correct decision fail to reach the view?",
+          "why": "Both a bad decision and a stale display can leave the same text on the screen.",
+          "bridge": "Keep the minute label. Refresh the price when the decision changes, even within the same minute.",
+          "offline": "The screen says Free at 900 and 901 seconds. The customer should pay at 901. A previous note blames rounding."
+        }
+      },
+      {
+        "title": "Find the test missing from a clean checkout",
+        "explanation": "R9 has two passing helper checks. A local Stop test fails. A clean checkout reports zero Stop tests. A checkout is a copy of the files recorded in a revision. Your working folder can contain additional files.",
+        "example": "The local status contains `?? test_stop.py`. In Git this means the file is untracked. A commit identifier can be identical in both folders even though only one has that test.",
+        "exercise": "Give the commands you would request first. Which claim do you reject if the clean job exits successfully?",
+        "hints": [
+          "Look at the revision, the working tree and the list of files the runner can discover."
+        ],
+        "answer": "Run `git rev-parse HEAD`, `git status --short --branch -uall` and `git diff HEAD`. Check `git ls-files -- test_stop.py`. Inspect the new file separately. Compare the selected tests in both copies. Zero Stop tests leaves the checkout unverified. Include the reviewed test in the proposed change and rerun from a clean copy.",
+        "transfer": {
+          "prompt": "The test file is tracked on both machines. The runner still finds zero cases on one machine. What changes?",
+          "answer": "Compare working directories, test selectors, discovery patterns, environment and skipped cases. A tracked file can still be excluded. Keep the two expected inputs and require evidence of both actually running."
+        },
+        "source": "https://git-scm.com/docs/git-status",
+        "sourceTitle": "Git · Status and untracked files"
+      },
+      {
+        "title": "Close the handoff with a decision",
+        "explanation": "You need evidence that Stop displays Free at 900 and Fee at 901. Both times should read 15 min. A repair can fix pricing while leaving stale screen state.",
+        "example": "Compare the first wrong observation. R8 returns the wrong fee. R9 gets the price right but leaves Free visible. R10 gives the correct fee and refreshes the screen. The helper succeeds throughout.",
+        "exercise": "Would you accept R10 for the exercise? Would the same evidence justify releasing a real Android billing app? Give one reason and a next check for each decision.",
+        "hints": [
+          "Name the environment where the observation was made."
+        ],
+        "answer": "Accept the lab result. A clean R10 run selects both Stop cases, and the decision, price text and minute label match the rule. For an Android release, verify the connected screen and persisted transaction in a controlled environment. The Python view is a model of a possible failure.",
+        "transfer": {
+          "prompt": "The next report covers Android but uses a fake that always returns Fee. Which control should fail?",
+          "answer": "The 900-second control should fail because it requires Free. If it passes, check whether the test ever reaches that fake and whether it asserts the fee. Preserve a correct neighboring case even when the bug report mentions only 901."
+        },
+        "source": "https://pachulski.dev/labs/agent-review/handoff-proof.zip",
+        "sourceTitle": "Check the captured output in the download · ZIP"
+      }
+    ],
+    "reviewPath": true
+  },
+  {
+    "title": "Automate a review safely",
+    "intro": "Build a routine that another engineer can inspect. When a driver taps Stop, the display must show 15 min and Free at 900 seconds, then 15 min and Fee in a separate stay lasting 901 seconds. Decide who can approve a change and check what happened when nobody watched the run. The job reports below are illustrative.",
+    "lessons": [
+      {
+        "title": "Package a repeatable verification procedure",
+        "explanation": "A team keeps asking agents to check the same two Stop cases. A skill is a reusable set of instructions that can include supporting scripts. A tool performs an action, such as reading a test report. A plugin can distribute a related set of capabilities to other users.",
+        "example": "The stable skill says when to verify a pricing change, how to run a trusted checker and what evidence to return. The checker reads the selected test names and results. The task note holds the current revision and failure.",
+        "exercise": "What belongs in the shared package? Design a check that a colleague can run on a clean checkout before adopting the package.",
+        "hints": [
+          "Can the package distinguish a passing run from a job that found no tests?"
+        ],
+        "answer": "Share the procedure, reviewed checker, pinned requirements and small example reports with expected verdicts. Try a passing report, a failure, a missing case and an unrelated revision. Keep private settings and secrets outside. Inspect any bundled hooks before enabling them.\n\nTry the [six example reports and optional plugin](https://pachulski.dev/labs/agent-review/report-workshop.zip). In the extracted folder run `python3 check.py B reports/stale.json`. Compare its verdict with `python3 check.py B reports/current.json`. The first report claims two passes while displaying the wrong price.",
+        "transfer": {
+          "prompt": "The procedure is used by one engineer in one repository. Must it become a plugin?",
+          "answer": "A local or project skill can be enough. Package and version it for distribution when several teams need the same behaviour. Require the same evaluation cases when upgrading."
+        },
+        "source": "https://academy.claude.com/courses/claude-code-in-action/plugins",
+        "sourceTitle": "Claude Academy · Plugins"
+      },
+      {
+        "title": "Choose a hook, a permission or a required check",
+        "explanation": "A hook runs code at a particular event. An instruction can ask the agent to test. Permission settings restrict actions. The repository can require a successful check before a pull request is merged.",
+        "example": "For a read-only review the agent needs the proposed diff and a test report. A local end-of-turn hook can point out a missing report. Someone can still commit from another client that has no hook.",
+        "exercise": "The reviewer must never issue a refund. Every candidate merge needs verified Stop cases. The developer also wants fast feedback after edits. Assign a control to each requirement.",
+        "hints": [
+          "Which control still runs when the developer uses a different editor?"
+        ],
+        "answer": "Withhold refund access at the tool and service boundary. Require the trusted test job on the revision to merge. Use a scoped local hook for quick feedback. Check the hook with a deliberately missing report and a valid one, and bound retries so a failing check cannot create an endless loop.",
+        "transfer": {
+          "prompt": "The local hook prints a warning and exits successfully. Can the team assume it blocked the action?",
+          "answer": "Check the event’s documented behaviour and inspect whether the action actually ran. A warning alone establishes only that something was printed. Keep the required repository check independent."
+        },
+        "source": "https://academy.claude.com/courses/claude-code-in-action/hooks",
+        "sourceTitle": "Claude Academy · Hooks and events"
+      },
+      {
+        "title": "Audit an unattended pull request review",
+        "explanation": "A headless job runs without a chat interface. A schedule can trigger it overnight. A pull request event can trigger it on a proposed change. Both need an explicit revision, runtime, permission boundary and stop condition.",
+        "example": "Suppose the job says “passed” for revision A. The author then adds another commit, revision B. Even a perfect review of A cannot tell you whether the new lines in B changed behaviour.",
+        "exercise": "Specify the report a review job must produce and decide whether to accept a green report that names the right revision but ran only helper checks.",
+        "hints": [
+          "Which two named cases must finish through the user’s entry point?"
+        ],
+        "answer": "Read the candidate commit from the pull request. Open the trusted test run for that commit independently of the agent’s summary. Compare repository and revision, command, environment, test identifiers, observed results, skipped cases, return code, output location and complete diff. Reject a helper-only report. Require Stop at 900 and 901 on the candidate revision. Bound runtime and attempts, then stop with an explicit incomplete result if evidence is missing.",
+        "transfer": {
+          "prompt": "A retry sees the same pull request and wants to publish a second identical comment. How should the workflow respond?",
+          "answer": "Keep the job read-only if publication is unnecessary. For an authorised reporting job, identify the review by pull request, revision and check. Update or reuse the existing report. Repeating a trigger should have a single intended effect."
+        },
+        "source": "https://academy.claude.com/courses/claude-code-in-action/trust-it-verifying-unsupervised-runs",
+        "sourceTitle": "Claude Academy · Verifying unattended runs",
+        "diagram": "review-report",
+        "prediction": {
+          "step": 2,
+          "question": "Which evidence would you request?",
+          "options": [
+            "A fresh run on B",
+            "More logs from A"
+          ],
+          "answer": 0,
+          "hint": "Which version will actually be merged?",
+          "why": "The report belongs to a different revision. Its results cannot cover the new edit.",
+          "bridge": "Inspect discovery and run both cases on B before accepting. A zero exit code alone is insufficient.",
+          "offline": "The candidate is revision B. The last green job ran both required cases on A."
+        }
+      },
+      {
+        "title": "Set a release rule and test it on a new feature",
+        "explanation": "An upload feature must show the saved profile photo on a second device. The agent can open a pull request. Only a designated reviewer may merge. The checks run against test accounts.",
+        "example": "A scheduled job can discover old reports every morning. A pull request check can block a merge before the change ships. A command-line run in CI can use the project’s pinned emulator and fixtures. Choose the trigger and environment separately.",
+        "exercise": "Which check must block a merge and which can run nightly? Write a short acceptance rule. Include one positive case, one failed upload, a time limit, an action the job may take and a rollback condition.",
+        "hints": [
+          "Use a second client with no access to the first client’s cache. What would count as an incomplete test?"
+        ],
+        "answer": "Require the upload checks on every candidate before merge. A nightly scan for old reports can wait. For this exercise, assume a 30-second sync limit. “On the candidate revision, upload image B over A. A clean second client must show B within 30 seconds. Reject an upload of C and verify B remains. If the second client is unavailable, report incomplete. Attach evidence without customer data. Leave merge and rollback to the reviewer.” Pause rollout if failures cross the team’s agreed threshold and verify the previous behaviour after rollback.\n\n[Work through the feature from the initial request to rollout](https://pachulski.dev/learning/review-a-coding-agent#from-request-to-release). The starter reproduces the missing save. Run P1 in the main folder to see a rejected choice overwrite the saved photo.",
+        "transfer": {
+          "prompt": "The product requirement changes to a local preview with no network save. What should the same reviewer remove?",
+          "answer": "Remove the cross-device requirement. Check local preview and cancellation without a network write. A test copied from the original requirement would now reject correct work. Update the acceptance rule and the report together."
+        },
+        "source": "https://academy.claude.com/courses/claude-code-in-action/github-actions-and-code-review",
+        "sourceTitle": "Claude Academy · GitHub Actions and code review"
       }
     ],
     "reviewPath": true

@@ -19,8 +19,9 @@ const kafka = 'system-design/chapter-follow-a-record-through-apache-kafka';
 // Preserve the puzzles named in Markdown. Other related lessons are optional
 // reading, not prerequisites. Resolve puzzle numbers from their stable slugs.
 const connections = {
+  'agent-handoff': ['llm/chapter-hand-off-unfinished-work#lesson-1', 'llm/chapter-hand-off-unfinished-work#lesson-2', 'llm/chapter-hand-off-unfinished-work#lesson-3', 'llm/chapter-automate-a-review-safely#lesson-3'],
   'the-901st-second': ['llm/chapter-review-the-patch-and-its-tests#lesson-2', 'testing/where-the-right-answer-comes-from', 'testing/mutation-testing'],
-  'review-a-coding-agent': ['llm/chapter-brief-a-coding-agent#lesson-1', 'llm/chapter-diagnose-a-bug-with-an-agent#lesson-2', 'llm/chapter-choose-how-much-to-delegate#lesson-4'],
+  'review-a-coding-agent': ['llm/chapter-brief-a-coding-agent#lesson-1', 'llm/chapter-diagnose-a-bug-with-an-agent#lesson-2', 'llm/chapter-choose-how-much-to-delegate#lesson-4', 'llm/chapter-steer-a-coding-session#lesson-2', 'llm/chapter-automate-a-review-safely#lesson-1'],
   'ai-agent-mcp-queue': ['backend-ops/cache', tools + '#lesson-1'],
   'android-talkback-selection': [semantics],
   'appfunctions-are-bound-services': ['android/inside-a-binder-call'],

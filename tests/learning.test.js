@@ -110,6 +110,7 @@ test.describe('Articles', () => {
       expect(lessons).toEqual(entry.lessons.map(href => '../' + href));
       const opening = slug === 'ai-agent-mcp-queue'
         ? ['The line that never ran for the shoes', 'How the jacket’s status ended up on the shoes']
+        : slug === 'agent-handoff' ? ['Would you follow the previous note?', 'Where did the two runs diverge?']
         : slug === 'the-901st-second' ? ['Would you accept this change?', 'Where did the second go?']
         : ['The gap', 'The click'];
       for (const h of [...opening, 'How I checked it', 'Check yourself', 'Sources']) {
@@ -134,6 +135,7 @@ test.describe('Articles', () => {
       const gate = '/count-views.js';
       expect(scripts.filter(s => s.src === gate)).toEqual([{ src: gate, defer: true, text: '' }]);
       const expectedScripts = hasCode ? [{src: '../snippets.js', defer: true, text: ''}] : [];
+      if (slug === 'agent-handoff') expectedScripts.unshift({src:'../labs/agent-review/handoff.js',defer:true,text:''});
       if (slug === 'the-901st-second') {
         expectedScripts.unshift({src: '../labs/agent-review/clock.js', defer: true, text: ''});
       }

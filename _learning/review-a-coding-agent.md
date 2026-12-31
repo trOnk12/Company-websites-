@@ -77,6 +77,8 @@ If the agent starts revisiting rejected fixes, check what survived the last summ
 
 Save the tariff, revision, relevant files, test results and open questions. Record why the patch failed. Have the next agent check whether the caller still divides by 60 before trusting the handoff.
 
+Try [[agent-handoff|taking over a stale handoff]]. You will get the same failed test twice. Decide which part of the old note is still safe to use.
+
 ## How to tell two explanations apart
 
 Suppose the screen says “Free” at 901 seconds. Perhaps the pricing code returned free. Perhaps it returned paid and the screen kept the previous label. Repeating the tap and seeing “Free” again reproduces the symptom. Both hypotheses predict it.
@@ -150,11 +152,76 @@ To compare models or workflows, start each trial from the same revision with the
 
 Repeat the trials. Record which changes passed the independent checks, which exceeded scope and how much review time, elapsed time and money each accepted change took. Keep failed attempts in the cost. One successful demonstration tells you very little about the next task.
 
+## Which skill do you need today?
+
+Pick the decision that is slowing you down. The practice links work on a phone. To try the tool itself, the second link in each row opens the corresponding lesson in [Claude Code in Action](https://academy.claude.com/courses/claude-code-in-action). The exercises here use independent cases and can be completed without an account.
+
+| Try a decision | Check the tool |
+| --- | --- |
+| [Stop an edit that crosses the boundary](https://pachulski.dev/course/llm/chapter-steer-a-coding-session#lesson-3) | [Session controls](https://academy.claude.com/courses/claude-code-in-action/steering-long-sessions) |
+| [Separate project rules from a task note](https://pachulski.dev/course/llm/chapter-steer-a-coding-session#lesson-2) | [CLAUDE.md](https://academy.claude.com/courses/claude-code-in-action/a-claude-md-that-follows) |
+| [Specify a reusable check](https://pachulski.dev/course/llm/chapter-automate-a-review-safely#lesson-1) | [Verification skills](https://academy.claude.com/courses/claude-code-in-action/verification-skills) |
+| [Set the limits of an investigation](https://pachulski.dev/course/llm/chapter-brief-a-coding-agent#lesson-4) | [Permissions](https://academy.claude.com/courses/claude-code-in-action/permission-modes) |
+| [Decide where to enforce a rule](https://pachulski.dev/course/llm/chapter-automate-a-review-safely#lesson-2) | [Hooks](https://academy.claude.com/courses/claude-code-in-action/hooks) |
+| [Choose when a check runs](https://pachulski.dev/course/llm/chapter-automate-a-review-safely#lesson-4) | [Schedules and scripts](https://academy.claude.com/courses/claude-code-in-action/routines-and-headless) |
+| [Match a report to the proposed revision](https://pachulski.dev/course/llm/chapter-automate-a-review-safely#lesson-3) | [Pull requests](https://academy.claude.com/courses/claude-code-in-action/github-actions-and-code-review) |
+| [Catch a test missing from a clean checkout](https://pachulski.dev/course/llm/chapter-hand-off-unfinished-work#lesson-3) | [Unattended work](https://academy.claude.com/courses/claude-code-in-action/trust-it-verifying-unsupervised-runs) |
+| [Choose what to share with another team](https://pachulski.dev/course/llm/chapter-automate-a-review-safely#lesson-1) | [Plugins](https://academy.claude.com/courses/claude-code-in-action/plugins) |
+
+### Would you accept a report that says “passed”?
+
+Your pull request is on revision B. The job reports two passes on B.
+
+| Stop case | Status | Display |
+| --- | --- | --- |
+| 900 seconds | passed | 15 min · Free |
+| 901 seconds | passed | 15 min · Free |
+
+Point to the exact value that changes your verdict. Now suppose you receive a second report with correct prices but revision A at the top. Would you accept either report for B?
+
+[Download the six reports and the checker](https://pachulski.dev/labs/agent-review/report-workshop.zip). In the extracted `report-workshop` folder run the commands separately with Python 3.9 or later.
+
+```sh
+python3 check.py B reports/stale.json
+python3 check.py B reports/current.json
+python3 -m unittest -v
+```
+
+The first command exits with code 1. It found `test_901 label 'Free', expected 'Fee'`. The next one accepts the report. Of the six files, only `current.json` passed for B. The others have an old revision, no results, a skipped case, a repeated case or the wrong price. Try `python3 check.py A reports/old.json`. The same file now passes. **The expected revision must come from the change under review.** If the report supplies its own target, yesterday’s run can approve today’s code.
+
+I wrote all six reports as examples. Even the one that passes could have been typed by hand. To approve a change, open the trusted job for the proposed commit and check its actual command, selected tests and output.
+
+Want to compare your judgement with an agent’s? Give it the rule, the candidate and a single report without the filename. Keep the answer key separate. Record its first verdict and the value it cites. The download includes a project instruction file and an optional example plugin with a manually invoked review skill. The README explains how to inspect them. I ran the Python checks. The plugin is an example for you to try.
+
+### Try a review in your own tool
+
+For a first supervised run use a disposable checkout, a synthetic example and a permission mode suitable for inspection. In Claude Code, use Plan mode to inspect the proposed work. Stop a drifting turn with Escape. Check file changes and any background work before starting again.
+
+For a scheduled review, decide what must run even when the agent overlooks a step. Keep that check in the build. A short skill can describe how to interpret it. Here is the instruction I would place beside the verification script.
+
+```text
+Run the two Stop cases on the candidate revision.
+Record their names, inputs and observed results.
+If a required case is missing, skipped or failed,
+mark the review incomplete or failed as appropriate.
+Report the first mismatch. Do not edit the tests,
+merge the change or send a customer message.
+```
+
+An optional way to practise with the Claude Code CLI is to run the following command inside the extracted handoff experiment using only the supplied synthetic test report. It sends the report to the configured model and can incur usage charges. The Python experiment itself runs offline.
+
+```sh
+claude -p "Which copy ran zero Stop tests? Why could the same commit fail locally? Quote the count and the Git evidence. Use only this report." < results.txt
+```
+
+Check the answer yourself. Clean R9 has zero Stop tests. The writer’s status includes `?? test_stop.py`. If the reply blames a broken test runner, ask what evidence rules out an untracked file. The CLI prompt is a suggested exercise. I measured the Python runs only.
+
+
 ## A 15-minute practice interview
 
 Try this on a different bug. You upload a profile photo on your phone. The new photo appears immediately. After you restart the app, the old one returns. An agent says “It’s the cache. I’ll clear it after upload.”
 
-Take the interview in three rounds. Speak your answer before reading the next round.
+Take the interview in four rounds. Speak your answer before reading the next round.
 
 ### Minutes 0–4 · Give the first instruction
 
@@ -173,9 +240,17 @@ The agent clears the cache. Its new test passes because it checks that the cache
 Give your answer in 45 seconds. Then check whether you named the requirement, a competing explanation, an observation that separates them, a test of the user’s action and a condition for accepting the change.
 
 
+## From request to release
+
+“Let me change my profile photo.” You have an app with a working picker. Choosing photo B shows it on this phone. Another phone still displays A. Is anything broken?
+
+Start with a blank note. Answer each question before opening the worked decision. Carry your own note into the next step. The feature request, team and release are fictional. You can [download the two-client exercise](https://pachulski.dev/labs/agent-review/photo-feature.zip) and run the checks with Python 3.9 or later. Each client is a small object. A simulated clock lets you try a 30-second delay without waiting.
+
+If you want to direct an agent yourself, give it only a copy of the `starter` folder and the agreed requirement. Keep the worked versions separate. Read the starter files, run `python3 check.py` there and ask for a plan. The commands in the worked decisions below run from the outer `photo-feature` folder.
+
 ## How I checked it
 
-Download the experiment from [[the-901st-second]]. After running `python3 run.py`, try these commands in the experiment directory on macOS or Linux.
+Download the Kotlin experiment from [[the-901st-second|the original parking lab]]. After running `python3 run.py`, try these commands in the experiment directory on macOS or Linux.
 
 ```sh
 cp='build/fixed:build/tests:.cache/*'
@@ -185,6 +260,8 @@ java -cp "$cp" "$runner" DirectSecondsTest
 ```
 
 The first JUnit run deliberately fails at `after` (901). The second suite passes all three cases. Replace `fixed` with `original` and rerun. The failure moves to `at` (900). **The count stays the same while the driver affected by the bug changes.**
+
+Both `viaMinutes` and `isFreeAt` live in `tests/SecondsTest.kt`. The direct check passes even on the original revision because it calls the same seconds-based helper every time. It is a control. Only a separate test through the application can show which helper the driver actually reaches.
 
 These are local JVM checks. The review scenarios are examples of how to use the evidence. No Android screen, deployed billing system or agent comparison ran as part of this exercise.
 
@@ -203,6 +280,8 @@ These are local JVM checks. The review scenarios are examples of how to use the 
 - [Research on sycophancy](https://arxiv.org/abs/2310.13548) and [language model hallucinations](https://openai.com/index/why-language-models-hallucinate/)
 - [Context engineering and compaction](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
 - [MCP architecture](https://modelcontextprotocol.io/docs/learn/architecture) and [Claude Code permissions](https://code.claude.com/docs/en/security)
+- [Claude Code session controls](https://code.claude.com/docs/en/best-practices) and [programmatic use](https://code.claude.com/docs/en/headless)
+- [Reusable instructions](https://code.claude.com/docs/en/skills), [plugin layout](https://code.claude.com/docs/en/plugins) and [local CLI options](https://code.claude.com/docs/en/cli-reference)
 - [Git status](https://git-scm.com/docs/git-status) and [Git diff](https://git-scm.com/docs/git-diff)
 - [Evaluating coding agents across repeated trials](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
 - [How position affects retrieval from a long context](https://aclanthology.org/2024.tacl-1.9/)
