@@ -555,7 +555,7 @@ function renderOverview(c) {
         <p class="lede">${L.esc(c.meta.intro)}</p>
 ${c.meta.assumes ? `        <p class="small">Builds on <a href="${L.esc(c.meta.assumes.href)}">${L.esc(c.meta.assumes.title)}</a>.</p>\n` : ''}
         <p class="actions"><a class="button primary" href="${c.puzzles[0].slug}.html" data-resume="${c.id}">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a></p>
-        <p class="course-links">${DS.render('action', 'text', { href: '#practice', text: c.chapters.length ? 'Exercises' : 'Final project' })} <a class="text-action" href="../me">My progress</a></p>
+        <p class="course-links">${DS.render('action', 'text', { href: '#practice', text: c.chapters.length ? 'Exercises' : 'Final project' })} <a class="text-action" href="../me">My progress</a>${c.id === 'llm' ? ' <a class="text-action" href="../../learning/the-901st-second">Try the AI code review</a>' : ''}</p>
       </div>
     </section>
     <section class="section curriculum" aria-labelledby="modules-heading">
@@ -774,7 +774,7 @@ function renderChapter(c, chapter, index) {
     canonical: `${L.SITE}/course/${c.id}/${chapter.slug}`, base: '../../', current: 'courses', feed: false,
     script: ['../progress-index.js', '../course.js', ...(chapter.lessons.some(l => l.sql) ? ['../../labs/sql/lesson.js'] : [])],
     footer: '<p class="small"><a href="./">Course outline</a> · <a href="../">All courses</a></p>',
-    body: `<article class="puzzle course-top wrap narrow" data-practice-course="${c.id}">
+    body: `<article class="puzzle course-top wrap narrow" data-practice-course="${c.id}"${chapter.reviewPath ? ' data-review-path' : ''}>
       <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">${L.esc(c.meta.title)}</a></p>
       <p class="eyebrow">Practice chapter ${index + 1} of ${c.chapters.length}</p><h1>${L.esc(chapter.title)}</h1>${chapter.intro ? `<p class="lede">${L.esc(chapter.intro)}</p>` : ''}
       <p class="small" role="status" data-practice-status></p>

@@ -237,13 +237,21 @@ function relatedLessons(slug) {
 function cardPage(card, ctx, backlinks) {
   const { meta, sections } = card;
   const orders = meta.example === 'orders';
+  const parking = card.slug === 'the-901st-second';
+  const guide = card.slug === 'review-a-coding-agent';
+  const agentReview = (parking || guide) && require('./agent-review');
   const body = sections.map(s => {
     const id = s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const headline = orders && s.title === 'The gap' ? 'The line that never ran for the shoes' :
+    const headline = parking && s.title === 'The gap' ? 'Would you accept this change?' :
+      parking && s.title === 'The click' ? 'Where did the second go?' :
+      orders && s.title === 'The gap' ? 'The line that never ran for the shoes' :
       orders && s.title === 'The click' ? 'How the jacket’s status ended up on the shoes' : s.title;
-    return `      <section aria-labelledby="${id}">
+    const supplement = s.title === 'Check yourself' && guide ? agentReview.tools() :
+      s.title === 'Check yourself' && parking ? agentReview.chaptersHtml() :
+      s.title === 'The click' && parking ? agentReview.replay() : '';
+    return supplement + `      <section aria-labelledby="${id}">
         <h2 id="${id}">${inline(headline, ctx)}</h2>
-${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
+${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}${guide && id === 'a-15-minute-practice-interview' ? agentReview.workedInterview() : ''}
       </section>`;
   }).join('\n');
   const back = backlinks.length
@@ -257,13 +265,14 @@ ${renderBlocks(s.blocks, ctx, { recall: s.title === 'Check yourself' })}
     canonical: `${SITE}/learning/${card.slug}`,
     image: `${SITE}/learning/og/${card.slug}.png`,
     imageAlt: esc(meta.title),
-    styles: orders ? ['../labs/trip-receipts/story.css?v=4','../labs/trip-receipts/lookup.css?v=7'] : [],
+    script: parking ? ['../labs/agent-review/clock.js','/count-views.js'] : undefined,
+    styles: agentReview ? ['../labs/agent-review/article.css'] : orders ? ['../labs/trip-receipts/story.css?v=4','../labs/trip-receipts/lookup.css?v=7'] : [],
     body: `    <article class="card wrap engineering-article ${orders ? 'example-note' : 'narrow'}">
       <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>${orders ? '\n      ' + require('./shop-example')(meta) : ''}
       <p class="eyebrow"><time datetime="${meta.date}">${meta.date}</time> · <span class="status status-${meta.status}">${meta.status}</span> · ${meta.tags.map(esc).join(', ')}</p>
 ${orders ? '' : `      <h1>${esc(meta.title)}</h1>
       <p class="lede">${inline(meta.summary, ctx)}</p>` }
-${body}
+${agentReview ? agentReview.intro(guide) + '\n' : ''}${body}
 ${relatedLessons(card.slug)}
 ${back}${meta.review ? `      <section aria-labelledby="more-notes">
         <h2 id="more-notes">Follow new articles</h2>

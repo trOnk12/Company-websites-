@@ -62,13 +62,19 @@ test('Back restores course search and the expanded results', async ({ page }) =>
   await page.goto('/course/');
   const search = page.getByRole('searchbox');
   const results = page.locator('.catalog-search li:visible');
+  const mcpResults = [
+    '../measured/006-mcp-preview/', '../learning/ai-agent-mcp-queue',
+    '../labs/trip-receipts/', 'llm/chapter-choose-how-much-to-delegate#lesson-2'
+  ];
+  const expectMcpResults = () => expect.poll(() =>
+    results.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')))).toEqual(mcpResults);
   await search.fill('MCP');
-  await expect(results).toHaveCount(3);
+  await expectMcpResults();
   await results.first().getByRole('link').click();
   await expect(page).toHaveURL(/\/measured\/006-mcp-preview\/$/);
   await page.goBack();
   await expect(search).toHaveValue('MCP');
-  await expect(results).toHaveCount(3);
+  await expectMcpResults();
   await search.fill('KMP');
   await page.locator('.catalog-search summary').click();
   const extra = page.locator('.catalog-search details a').first();
@@ -98,6 +104,8 @@ test.describe('reading with scripts disabled', () => {
     await expect(page.locator('#mobile .course-card').first()).toBeVisible();
     await expect(page.locator('#labs a')).toHaveCount(require('../scripts/content-map').labs.length);
     await page.locator('.primary-links .nav-articles a').click();
-    await expect(page.locator('#articles .log-entry')).toHaveCount(10);
+    const articles = require('../scripts/content-map').articles;
+    const listed = await page.locator('#articles .log-entry h3 a').evaluateAll(links => links.map(a => a.getAttribute('href')));
+    expect(listed.sort()).toEqual(articles.map(a => a.href.slice('learning/'.length)).sort());
   });
 });

@@ -104,11 +104,17 @@ function vault(c, blocks) {
   chapters.forEach((ch, i) => {
     const lessons = ch.lessons.flatMap((lesson, number) => [
       `## ${lesson.title}`, lesson.explanation,
+      ...(ch.reviewPath && lesson.diagram ? [
+        '### Predict before checking', lesson.prediction.offline, lesson.prediction.question,
+        lesson.prediction.options.map(option => '- ' + option).join('\n'),
+        `> [!success]- Check your prediction\n> ${lesson.prediction.why}`,
+        `[Open the interactive diagram](${url(c)}${ch.slug}.html#lesson-${number + 1})`,
+      ] : []),
       '### Worked example', lesson.example,
       ...(lesson.sql ? ['```sql\n' + lesson.sql + '\n```'] : []),
       ...(lesson.queries || []).map(v => '#### ' + v.label + '\n\n```sql\n' + v.sql + '\n```'),
       '### Try it', lesson.exercise,
-      ...(lesson.diagram ? [
+      ...(lesson.diagram && !ch.reviewPath ? [
         `[Open the interactive diagram](${url(c)}${ch.slug}.html#lesson-${number + 1})`,
         lesson.prediction.question, lesson.prediction.options.map(option => '- ' + option).join('\n'),
         `> [!success]- Check your prediction\n> ${lesson.prediction.why}` +

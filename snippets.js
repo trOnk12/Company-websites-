@@ -18,22 +18,24 @@ for (const snippet of document.querySelectorAll('[data-code-snippet]')) {
   }
   if (!navigator.clipboard?.writeText) continue;
   control.hidden = false;
+  const label = button.textContent;
+  const item = label === 'Copy prompt' ? 'Prompt' : 'Code';
   let timer;
   button.addEventListener('click', async () => {
     clearTimeout(timer);
     status.textContent = '';
-    button.textContent = 'Copy code';
+    button.textContent = label;
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.textContent = 'Copied';
       status.dataset.variant = 'success';
-      status.textContent = 'Code copied to clipboard.';
+      status.textContent = item + ' copied to clipboard.';
     } catch {
       status.dataset.variant = 'error';
-      status.textContent = 'Could not copy. Select the code and copy it manually.';
+      status.textContent = 'Could not copy. Select the ' + item.toLowerCase() + ' and copy it manually.';
     }
     timer = setTimeout(() => {
-      button.textContent = 'Copy code';
+      button.textContent = label;
       status.textContent = '';
       status.dataset.variant = 'idle';
     }, 3500);

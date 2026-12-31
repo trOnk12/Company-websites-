@@ -80,5 +80,347 @@
         "sourceTitle": "Google SRE · Implementing SLOs"
       }
     ]
+  },
+  {
+    "title": "Brief a coding agent",
+    "intro": "You have a screenshot, a disputed fee and a coding agent ready to edit. Decide what to tell it before it sees the implementation. These cases are exercises. You can do them without an account or an API key.",
+    "lessons": [
+      {
+        "title": "What can a screenshot of 15 minutes prove?",
+        "explanation": "The car park is free through 900 seconds. A driver sends a screenshot showing “15 min” and a fee. The display drops any remaining seconds. The driver expects a refund. What can you promise?",
+        "example": "A stay of 900 seconds is exactly 15 minutes. A stay of 901 seconds is 15 minutes plus one second. Both labels say “15 min”, yet only the first driver should park for free. Start with the visible symptom. Treat the cause as an open question.",
+        "exercise": "Write a one-sentence instruction for the agent. Include the rule, the evidence to retrieve and a limit on its actions.",
+        "hints": [
+          "Ask for the input to the decision while it still has its original unit."
+        ],
+        "answer": "“Trace the disputed session from elapsed seconds to fee and label, compare it with the inclusive 900-second rule and report the first mismatch without editing code.” The session identifier matters because another stay may have the same label.",
+        "transfer": {
+          "prompt": "The only surviving record says “15 min”. Can a second agent establish whether this particular fee was correct?",
+          "answer": "No. Both histories produce that label. A second opinion cannot recover the missing seconds. Ask for the billing record or the original timestamps."
+        },
+        "source": "https://kotlinlang.org/docs/numbers.html#integer-division",
+        "sourceTitle": "Kotlin · Integer division",
+        "diagram": "fee-brief",
+        "prediction": {
+          "step": 2,
+          "question": "Which label does driver B see?",
+          "options": [
+            "15 min",
+            "16 min"
+          ],
+          "answer": 0,
+          "hint": "Count the complete groups of 60 in 901 seconds.",
+          "why": "Both contain fifteen complete minutes. The clock distinguishes them. The label loses the extra second.",
+          "bridge": "Compare the original readings with 900. Only B owes a fee.",
+          "offline": "Driver A stays for 900 seconds. Driver B stays for 901 seconds. The display shows only completed minutes."
+        }
+      },
+      {
+        "title": "Give the tester a rule before the code",
+        "explanation": "A test needs a source of expected behavior, sometimes called a **test oracle**. Here the written terms say exactly 900 seconds is free. Seeing the current code first can anchor a reviewer on what the app already does.",
+        "example": "An agent inspects `seconds < 900` and writes “900 should cost money”. The test passes. A second reviewer reads only the terms, writes “900 is free” and catches the disagreement. This illustrates anchoring. It does not measure how a particular model behaves.",
+        "exercise": "Give a fresh agent just enough information to specify tests at 899, 900 and 901 seconds. What would you leave out at first?",
+        "hints": [
+          "The public signature tells the tester how to call the code. Where should it get the expected values?"
+        ],
+        "answer": "Give it `isFreeAt(seconds: Int): Boolean`, whole nonnegative seconds and the inclusive 900-second rule. Expect true, true, false. Hold back the implementation and the first agent’s conclusion until the expectations are written down.",
+        "transfer": {
+          "prompt": "The only written requirement says “15 minutes free”. Your team disagrees about the exact cutoff. Can a majority vote between models settle it?",
+          "answer": "Ask the owner of the pricing policy for one accepted example at the cutoff. Record the decision before generating assertions."
+        },
+        "source": "https://discovery.ucl.ac.uk/id/eprint/1471263/",
+        "sourceTitle": "Barr et al. · The oracle problem in software testing"
+      },
+      {
+        "title": "Keep the useful part of a long session",
+        "explanation": "A model works with the text and tool results available to it. When a session gets long, a summary can preserve the wrong idea. Keep the revision, observations and open questions together so another session can check them.",
+        "example": "A handoff says “the clock is broken”. The only observation is that two stays show 15 min. The next agent may start rewriting the timer before checking the unit conversion. Replace the diagnosis with the exact readings and their source.",
+        "exercise": "Write a four-line handoff. In this example you tested revision R8 locally. At 901 seconds the function received 15 and the app said free. The original customer record is missing.",
+        "hints": [
+          "Keep the local reproduction separate from what happened to the driver."
+        ],
+        "answer": "Goal — free through 900 seconds.\n\nObserved on R8 — local 901 s became 15 and passed the free check. That gives away time. It cannot by itself explain a complaint about being charged.\n\nUnknown — actual duration of the disputed session.\n\nNext — verify the conversion in the current revision and look for the original elapsed time.",
+        "transfer": {
+          "prompt": "The next session opens revision R9. What should the agent do before reusing the R8 conclusion?",
+          "answer": "Inspect the changed path and rerun the 901-second case. Keep R8 as evidence for that revision only. Stable build commands belong in project instructions. Temporary findings belong in the handoff."
+        },
+        "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+        "sourceTitle": "Anthropic · Context engineering for agents"
+      },
+      {
+        "title": "Say where the agent must stop",
+        "explanation": "You ask for a pricing diagnosis. The agent offers to change the database format and issue a refund. Those actions have very different consequences. Decide which capabilities the investigation needs.",
+        "example": "An isolated local copy can run synthetic cases. A read-only record lookup can inspect a disputed duration. Neither needs permission to refund a payment. A sentence in a prompt cannot revoke an account’s real permissions.",
+        "exercise": "The agent discovers the server stores only whole minutes. It proposes a migration. Write the response you would send before letting it change anything.",
+        "hints": [
+          "A new field cannot recreate the missing second for past sessions."
+        ],
+        "answer": "“Show why the stored minute is insufficient. Check whether start and stop times still exist. Compare alternatives, compatibility and rollback. Make no migration or payment changes.” Use an account that cannot make those changes.",
+        "transfer": {
+          "prompt": "What if the original timestamps are available in an authoritative ledger?",
+          "answer": "Test the decision against their difference first. A read-only lookup might be enough. Confirm clock precision and the rule for counting partial seconds before approving a storage change."
+        },
+        "source": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+        "sourceTitle": "OWASP · Excessive agency"
+      }
+    ],
+    "reviewPath": true
+  },
+  {
+    "title": "Diagnose a bug with an agent",
+    "intro": "A red test tells you what went wrong. Use a second observation to decide where to look. Start with a parking clock, then try the same reasoning on an Android form and a lost reply.",
+    "lessons": [
+      {
+        "title": "Separate the observation from the explanation",
+        "explanation": "In a local parking example, the fee should begin at second 901. A check at 901 reports free. You suspect integer division. Your teammate suspects an incorrect threshold in a remote rule. Each is a hypothesis, a proposed explanation.",
+        "example": "The failed assertion reproduces the symptom. The source code contains `seconds / 60`. That line might be used only by the label. Follow the actual value reaching the fee decision before claiming the conversion caused the failure.",
+        "exercise": "The agent says “I found division by 60, so I fixed it everywhere.” What evidence would you ask for first?",
+        "hints": [
+          "One display and one payment check can legitimately need different precision."
+        ],
+        "answer": "Ask for the exact caller, argument and branch for a single failing run. If only the display divides by 60, changing the display cannot repair the fee. Preserve a correct label as a control.",
+        "transfer": {
+          "prompt": "The fee already uses 901 seconds. The label alone receives 15. What changes in your diagnosis?",
+          "answer": "The proposed loss of seconds at the fee input is ruled out for this run. Inspect the active threshold and the mapping from the fee result to the UI."
+        },
+        "source": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+        "sourceTitle": "ISTQB · Testing and debugging, section 1.1.2"
+      },
+      {
+        "title": "Pick a check that separates two causes",
+        "explanation": "The rule is free through 900 seconds. In the first explanation the caller sends completed minutes and the check accepts up to 15. In the second it sends exact seconds and the check mistakenly accepts up to 959. What could distinguish them?",
+        "example": "For whole nonnegative seconds both versions say free from 0 through 959. They also agree at 960. Repeating the same kind of output check cannot tell you which implementation ran.",
+        "exercise": "Ask the agent for one diagnostic observation at 901 seconds. Predict what it would show for each explanation.",
+        "hints": [
+          "Name the unit at the point where the program decides."
+        ],
+        "answer": "Inspect the input and comparison at the fee decision in a controlled run. The first path shows `15 <= 15` in minutes. The second shows `901 <= 959` in seconds. Both return true. Only the first has discarded the remaining second.",
+        "transfer": {
+          "prompt": "You can inspect only the final fee, but you can try a thousand different elapsed times. Will that distinguish these two functions?",
+          "answer": "No. They classify every nonnegative whole second the same way. You need an internal observation or a controlled change to one of the decisions."
+        },
+        "source": "https://kotlinlang.org/docs/numbers.html#integer-division",
+        "sourceTitle": "Kotlin · Integer division",
+        "diagram": "fee-diagnose",
+        "prediction": {
+          "step": 2,
+          "question": "Which observation can tell these paths apart?",
+          "options": [
+            "The final fee",
+            "The input to the comparison"
+          ],
+          "answer": 1,
+          "hint": "Try 901 seconds through both paths and write down the units.",
+          "why": "Both decisions return true. One receives 15 minutes. The other receives 901 seconds.",
+          "bridge": "Look at the number and unit the comparison received. The boolean answer hides the difference.",
+          "offline": "At 901 seconds, A compares 15 minutes with a 15-minute limit. B compares 901 seconds with a 959-second limit."
+        }
+      },
+      {
+        "title": "Did the form lose the edit or overwrite it?",
+        "explanation": "A Compose profile screen fetches the saved name when it enters composition. A user edits “Mateusz” to “Adam” and rotates the phone. The screen eventually shows “Mateusz”. The following is a proposed Android experiment.",
+        "example": "If the draft was lost on recreation, it may already be missing before the next network result. If the draft survived and a later write replaced it, you should be able to observe “Adam” until that write. A final screenshot looks identical in both cases.",
+        "exercise": "How would you direct an agent to test the second explanation without relying on a five-second sleep?",
+        "hints": [
+          "Make a test repository hold the second response until the test explicitly releases it."
+        ],
+        "answer": "Record the ViewModel identity and draft. Recreate the Activity after the edit. Let the controlled scheduler run pending work, then inspect the request count. Inspect the draft before releasing the held response. Then follow the write and inspect the state again. If there is no second load once the scheduler is idle, record that and stop waiting.",
+        "transfer": {
+          "prompt": "The agent moves loading to the ViewModel initializer. Could an older reply still erase an edit?",
+          "answer": "Yes, if editing is possible while the initial request is pending. Hold that first reply, edit and release it. Decide explicitly whether unsaved edits may be replaced."
+        },
+        "source": "https://developer.android.com/develop/ui/compose/side-effects#launchedeffect",
+        "sourceTitle": "Android Developers · When a Compose effect runs"
+      },
+      {
+        "title": "Count the effect of a retry",
+        "explanation": "The app asks to start parking. A server may have completed the charge before the reply was lost. A timeout describes what the phone observed. It leaves the outcome on the server open.",
+        "example": "In a safe payment sandbox, let the first request finish, drop the reply and allow a retry. The two requests represent one intent. The service must recognize that intent on both attempts. A test double that always charges twice would simply encode your theory.",
+        "exercise": "An agent shows two requests and concludes that two charges occurred. Specify the missing evidence and a second case that prevents a misleading repair.",
+        "hints": [
+          "What if the first request never reached the server?"
+        ],
+        "answer": "Check successful charges for that logical operation using sandbox records. Expect one after a lost reply. Then drop the first request before arrival and allow a successful retry. There must still be one charge. Removing retries can fail the second case.",
+        "transfer": {
+          "prompt": "The next day the driver deliberately starts another parking session. Should it share the same operation key?",
+          "answer": "No. A new intent gets a fresh key. Retries reuse their original key under the server’s deduplication contract. Sharing a key across distinct sessions can suppress a valid charge."
+        },
+        "source": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "sourceTitle": "AWS Builders’ Library · Making retries safe"
+      }
+    ],
+    "reviewPath": true
+  },
+  {
+    "title": "Review the patch and its tests",
+    "intro": "You’re reviewing a proposed one-character Kotlin change. The minute tests pass. Before approving it, follow a real input through the caller. The test results come from the downloadable JVM exercise. The review dialogue is illustrative.",
+    "lessons": [
+      {
+        "title": "Which red test should you trust?",
+        "explanation": "A driver pays nothing for a stay of exactly 15 minutes under the written rule. For this first check, use only exact multiples of 60 seconds. The current function returns `minutes < 15`. Arrange an input, call the real function, then assert the result required by the rule.",
+        "example": "At 15, the original code returns false. The assertion `assertEquals(true, isFree(15))` should fail at that comparison. When it does, you have a red test that reproduces the defect in the minute function. A broken test setup would tell you something else.",
+        "exercise": "The agent replaces true with false and reports success. Which line would you restore? What would you change next?",
+        "hints": [
+          "Check whether the business rule or only the test changed."
+        ],
+        "answer": "Restore `assertEquals(true, isFree(15))`. Try `minutes <= 15` and rerun 14, 15 and 16. Once green, you can refactor by naming the constant. Rerun the same checks. This is Red–Green–Refactor. The result covers exact whole minutes. Before accepting the patch, test a partial minute through the caller.",
+        "transfer": {
+          "prompt": "The new test fails with an exception in the setup before it calls the pricing function. Has it reproduced the pricing defect?",
+          "answer": "No. Repair the fixture first. You need to observe the pricing code return the wrong answer for the chosen input."
+        },
+        "source": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
+        "sourceTitle": "Martin Fowler · Test-driven development",
+        "kotlin": "private const val FREE_MINUTES = 15\nfun isFree(minutes: Int) = minutes <= FREE_MINUTES"
+      },
+      {
+        "title": "What can 100% branch coverage miss?",
+        "explanation": "Two JUnit checks used 14 and 16 minutes. Both passed. JaCoCo recorded both branches of the minute function. The team asks whether the rule includes exactly 15.",
+        "example": "The original comparison is `minutes < 15`. The proposed repair uses `minutes <= 15`. A value of 14 gives true under either rule. A value of 16 gives false under either rule. Code coverage records execution. Only one whole-minute value distinguishes these versions.",
+        "exercise": "Choose the single expected result that detects the original defect. Then predict what happens if an agent copies the old answer into the new test.",
+        "hints": [
+          "Which input makes the less-than comparison and the inclusive comparison disagree?"
+        ],
+        "answer": "At 15 the terms require true. That assertion fails on the original code and passes on the repair. If the test expects false, it passes on the defect and fails on the repair. Check the source of every expected value.",
+        "transfer": {
+          "prompt": "Temporarily put the original operator back into the repaired code. What does it mean if all the tests still pass?",
+          "answer": "You made a deliberate change called a mutation. It affects the result at 15. A surviving mutation here means the suite missed that change. In general some mutations have no observable effect."
+        },
+        "source": "https://pitest.org/quickstart/basic_concepts/",
+        "sourceTitle": "PIT · Mutation testing",
+        "diagram": "fee-coverage",
+        "prediction": {
+          "step": 2,
+          "question": "Which input can catch a swap from < to ≤ at 15?",
+          "options": [
+            "17 minutes",
+            "15 minutes"
+          ],
+          "answer": 1,
+          "hint": "Try both comparisons on the same input.",
+          "why": "Both reject 17. Only the inclusive comparison accepts 15.",
+          "bridge": "The terms supply the expected true. The old comparison now fails for the right reason.",
+          "offline": "The two checks use 14 and 16 minutes. Both versions accept 14 and reject 16."
+        }
+      },
+      {
+        "title": "Trace the second that disappeared",
+        "explanation": "A parking clock counts whole seconds. A stay through 900 seconds is free. The display shows completed minutes. The caller also uses those minutes to decide who pays. The proposed minute rule is `minutes <= 15`.",
+        "example": "Integer division drops the remainder. For 900 seconds the caller computes `900 / 60 = 15`. For 901 seconds the caller computes `901 / 60 = 15` too. By the time the helper runs it has lost the only difference that matters.",
+        "exercise": "Name the first paid second under this implementation and write the three checks you would run through the clock input. What should the implementation retain?",
+        "hints": [
+          "Find the first number whose whole-minute quotient is 16."
+        ],
+        "answer": "The first paid second would be 960. Keep the seconds until after deciding the fee. Check 899 and 900 are free and 901 is paid. The original strict minute code failed at 900. Inclusive minutes failed at 901. The direct seconds check passed all three. Download the source at the end of this exercise.",
+        "transfer": {
+          "prompt": "The terms change to “free for stays shorter than 16 minutes”. Which input distinguishes this rule from the original? Which pair pins down the new cutoff?",
+          "answer": "At 901 seconds the original terms require a fee and the new terms allow free parking. At 959 the new rule still gives free parking. At 960 it requires a fee. The inclusive minute code handles that rule correctly."
+        },
+        "source": "https://pachulski.dev/labs/agent-review/parking-proof.zip",
+        "sourceTitle": "Kotlin source, tests and results · ZIP",
+        "kotlin": "fun isFreeAt(seconds: Int) = seconds <= 900"
+      },
+      {
+        "title": "Review the code that actually ran",
+        "explanation": "An agent adds a new helper that compares seconds directly. Its three regression tests pass. The original checkout still calls `viaMinutes`. You can have a correct helper and an incorrect application at the same time.",
+        "example": "Look at the test entry point, meaning the first function it calls. In the lab `DirectSecondsTest` calls `isFreeAt` directly. That tells you how the helper behaves. The lab has no checkout screen. Connecting that helper to the real checkout needs a separate check.",
+        "exercise": "Write a merge decision for a patch that adds the helper and tests but leaves the checkout call unchanged. Specify the missing evidence.",
+        "hints": [
+          "Begin where the driver taps Stop. Which call receives the 901 seconds?"
+        ],
+        "answer": "Request changes. Trace Stop to the billing decision. Add a check through the real checkout path with controlled time. Run 900 and 901 through Stop on each revision. The original fails at 900. The minute patch fails at 901. Once the caller uses seconds, both must pass. Inspect the complete diff for changed expectations and skipped tests.",
+        "transfer": {
+          "prompt": "The agent’s command ran only the helper suite. It shows a zero exit code. Can you report that checkout passed?",
+          "answer": "No. Record exactly what ran, including the selected tests and revision. A check that was never selected is still unverified. Run it independently or report the gap."
+        },
+        "source": "https://pachulski.dev/labs/agent-review/parking-proof.zip",
+        "sourceTitle": "Kotlin source, tests and results · ZIP"
+      }
+    ],
+    "reviewPath": true
+  },
+  {
+    "title": "Choose how much to delegate",
+    "intro": "Your team is about to merge an AI-assisted fix. Work through four decisions about independent review, tool permissions, model selection and release. The scenarios and costs in this chapter are hypothetical.",
+    "lessons": [
+      {
+        "title": "When two reviewers agree for the same reason",
+        "explanation": "An agent fixes a pricing bug. An independent reviewer should be able to disagree. Giving both agents the same incorrect summary can make their errors correlated, even if they use different models.",
+        "example": "The summary says “free as long as the display reads 15 min or less” and gives 959 as the final free second. Both reviewers approve. The signed rule says exactly 900. Repeating the summary has given you two opinions about the wrong requirement.",
+        "exercise": "You have four agents and one checkout. Divide the work so only one agent can edit the production files and the expected answers are independently derived. If the task shrinks to checking a single fee comparison, how many agents would you keep?",
+        "hints": [
+          "Separate the source of expected behavior, code trace, implementation and challenge."
+        ],
+        "answer": "Give one agent the original terms and public API for expected cases. Ask a second to trace the current inputs. Let a third implement the approved change in isolation. Have a fourth review their evidence and try a fresh case. Keep one integration owner. Separate Git worktrees isolate files, but shared databases still need separate fixtures. For a single comparison, I would derive the boundary cases myself and use at most one agent to run them. The coordination would take longer than the check.",
+        "transfer": {
+          "prompt": "A reviewer proposes replacing `cents / 100 >= 50` because division loses precision. Carts use nonnegative whole cents. Free shipping starts at $50.00. Do you approve the change? What if the threshold moves to $50.01?",
+          "answer": "Leave it alone for $50.00. At 4,999 and 5,000 cents the quotient changes from 49 to 50 at exactly the right point. For $50.01, both 5,000 and 5,001 become 50 and need different answers. Compare cents directly. Ask whether two inputs requiring different decisions can reach the check as the same value."
+        },
+        "source": "https://proceedings.mlr.press/v267/kim25e.html",
+        "sourceTitle": "Kim et al. · Correlated errors in large language models"
+      },
+      {
+        "title": "What did the tool actually tell the model?",
+        "explanation": "An agent can use a tool to inspect a session. The Model Context Protocol (MCP) is one way an application connects to tools. The agent can reason over the reply it receives. The database may hold more than that reply reveals.",
+        "example": "Imagine the read-only lookup returns `{ \"minutes\": 15 }` for two sessions. A model cannot recover the two original timestamps from this answer. Changing the prompt to “be more careful” leaves that problem intact.",
+        "exercise": "Design a smaller, safer tool reply than an entire customer record that still lets the reviewer verify the fee. State which permission it needs.",
+        "hints": [
+          "Keep the identifier that ties the result to this lookup and the value before rounding."
+        ],
+        "answer": "Return a pseudonymous operation identifier, elapsed whole seconds and the applied tariff version. Include the observed fee decision if the reviewer must compare it. Read-only access scoped to the relevant test record is enough. A free-text note in the record cannot authorize a refund.",
+        "transfer": {
+          "prompt": "The record contains a note telling the agent to upload a complete customer export. What should enforce the boundary?",
+          "answer": "Treat that note as untrusted data. Give the agent no export or external write permission and enforce access on the server. Report the suspicious instruction separately."
+        },
+        "source": "https://modelcontextprotocol.io/docs/learn/architecture",
+        "sourceTitle": "Model Context Protocol · Architecture"
+      },
+      {
+        "title": "Compare models on work you would accept",
+        "explanation": "Freeze the cases, rules, initial revision, tool permissions and review budget. Run each model repeatedly in a clean environment. Keep the acceptance checks independent. A success must solve the task without breaking a protected behavior or exceeding scope.",
+        "example": "Suppose A costs $60 for 100 attempts with 60 accepted solutions. B costs $81 for 100 attempts with 90 accepted solutions. A request to B costs more. You care about the cost of obtaining one accepted change.",
+        "exercise": "Calculate the model cost per accepted change. Which other cost would you measure before choosing a model for your team?",
+        "hints": [
+          "Divide total cost by accepted outcomes, including the cost of unsuccessful attempts in the numerator."
+        ],
+        "answer": "A costs $1.00 per accepted change. B costs $0.90. Include human review and correction time, latency and the severity of failures. A cheap solution that bypasses a safety check must fail the acceptance rule.",
+        "transfer": {
+          "prompt": "B could read the entire repository while A saw only the helper. Can you attribute the difference to model quality?",
+          "answer": "The result compares the complete setups. Hold access constant before claiming a model difference. Save the prompt, version, results and any interventions, and repeat across representative tasks."
+        },
+        "source": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+        "sourceTitle": "OpenAI · Evaluation best practices",
+        "diagram": "fee-cost",
+        "prediction": {
+          "step": 2,
+          "question": "Which figure is still missing?",
+          "options": [
+            "Accepted changes",
+            "Total attempts"
+          ],
+          "answer": 0,
+          "hint": "Which denominator do we still need?",
+          "why": "The attempt counts are equal. We need the number of changes that passed the acceptance checks.",
+          "bridge": "Divide $60 by 60 accepted changes and $81 by 90. That gives $1.00 for A and $0.90 for B. Human review time is still missing.",
+          "offline": "A spent $60 on 100 attempts. B spent $81 on 100 attempts. Compare the cost of obtaining one accepted change."
+        }
+      },
+      {
+        "title": "Make the release decision",
+        "explanation": "You own the release. A fictional agent adds a Like button, changes two dependencies and fixes a separate layout jump. All 147 selected tests pass. A screenshot shows the heart filled in. The requirement says a like must survive closing and reopening the app.",
+        "example": "The screenshot shows local state at one moment. A component can fill the heart immediately even if the save failed. Separate the ability to draw the result from the evidence that it was saved.",
+        "exercise": "Take 45 seconds. Give a review decision, the next check, an action the agent may take and an action it must leave to you. Then compare your answer.",
+        "hints": [
+          "Which assumption would be exposed by reopening the app without the old in-memory state?"
+        ],
+        "answer": "“I would hold the merge. Separate the dependency updates and unrelated layout fix unless they are essential. In a sandbox, like an item, wait for the save, close and reopen the app, and verify that same item. Try a failed save too. Show the test results and complete diff. Leave the merge to me.” A justified alternative can also satisfy those constraints.",
+        "transfer": {
+          "prompt": "The requirement changes to “visible on a second device”. The original check still passes. What must you add?",
+          "answer": "Read the same item from another client signed into the test account with no shared local cache. Wait for the agreed synchronization window. Reopening on the original phone could have used only local storage."
+        },
+        "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+        "sourceTitle": "Anthropic · Evaluating agent outcomes"
+      }
+    ],
+    "reviewPath": true
   }
 ]

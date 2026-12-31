@@ -189,11 +189,15 @@
     let touched = Boolean(prediction); // Prediction diagrams begin under the learner's control.
 
     const current = () => Math.max(0, radios.findIndex(r => r.checked));
+    // Keep the first prediction visible for touch, keyboard and dot navigation.
+    const pauseAt = prediction && fig.closest('[data-review-path]') ? caps.indexOf(prediction.closest('li')) : -1;
+    const reachable = n => !answered && pauseAt >= 0 ? Math.min(n, pauseAt) : n;
+    if (pauseAt >= 0) radios[reachable(current())].checked = true;
     const remember = () => {
       if (key && !playing) write(key, { question, step: current(), answered, choice: choice?.value });
     };
     const go = i => {
-      const n = (i + radios.length) % radios.length;
+      const n = reachable((i + radios.length) % radios.length);
       radios[n].checked = true;
       remember();
       actors(fig, n + 1, true);
@@ -330,6 +334,7 @@
 
     actors(fig, current() + 1, false);
     for (const r of radios) r.addEventListener('change', () => {
+      if (current() !== reachable(current())) radios[reachable(current())].checked = true;
       actors(fig, current() + 1, true);
       remember();
     });
@@ -489,7 +494,10 @@
     };
     for (const actions of practicePage.querySelectorAll('.practice-return')) {
       const onward = actions.querySelector('a.primary');
-      if (inCollection) {
+      if (inCollection && practicePage.hasAttribute('data-review-path')) {
+        // A reader arriving from the article has three more exercises in this chapter.
+        actions.hidden = true;
+      } else if (inCollection) {
         onward.classList.remove('primary');
         onward.dataset.variant = 'secondary';
       }
