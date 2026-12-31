@@ -1,0 +1,35 @@
+31 December 2026 · Apache Kafka 4.1.1 (release SHA-512 verified) · Python 3.12.16 · one local controller, three brokers
+
+Round 1 · minimum two, acknowledgements from the in-sync set
+confluent-kafka 2.12.2
+{"stage": "healthy", "leader": 2, "isr": [1, 2, 3], "delivery": {"send": "A", "acks": "all", "offset": 0}}
+{"stage": "after-leader-exit", "leader": 3, "isr": [1, 3], "stopped": 2, "recovered_log": [[0, "A"]], "delivery": {"send": "B", "acks": "all", "offset": 1}}
+{"stage": "below-minimum", "leader": 3, "isr": [3], "stopped": 1, "delivery": {"send": "C", "acks": "all", "error": "NOT_ENOUGH_REPLICAS"}, "readable_log": [[0, "A"], [1, "B"]]}
+{"stage": "caught-up", "leader": 3, "isr": [1, 3], "delivery": {"send": "C", "acks": "all", "offset": 2}, "final_log": [[0, "A"], [1, "B"], [2, "C"]]}
+PASS: failover preserved A, and C was admitted only after the ISR recovered
+
+Round 1 · transfer: change only D to leader-only acknowledgement
+confluent-kafka 2.12.2
+{"stage": "healthy", "leader": 2, "isr": [1, 2, 3], "delivery": {"send": "A", "acks": "all", "offset": 0}}
+{"stage": "after-leader-exit", "leader": 3, "isr": [1, 3], "stopped": 2, "recovered_log": [[0, "A"]], "delivery": {"send": "B", "acks": "all", "offset": 1}}
+{"stage": "below-minimum", "leader": 3, "isr": [3], "stopped": 1, "delivery": {"send": "C", "acks": "all", "error": "NOT_ENOUGH_REPLICAS"}, "readable_log": [[0, "A"], [1, "B"]]}
+{"stage": "weakened-policy", "leader": 3, "isr": [3], "delivery": {"send": "D", "acks": "1", "offset": 2}}
+{"stage": "caught-up", "leader": 3, "isr": [1, 3], "final_log": [[0, "A"], [1, "B"], [2, "D"]]}
+FAIL: leader-only acknowledgement violated the two-replica rule
+
+Round 2 · minimum two, acknowledgements from the in-sync set
+confluent-kafka 2.12.2
+{"stage": "healthy", "leader": 2, "isr": [1, 2, 3], "delivery": {"send": "A", "acks": "all", "offset": 0}}
+{"stage": "after-leader-exit", "leader": 3, "isr": [1, 3], "stopped": 2, "recovered_log": [[0, "A"]], "delivery": {"send": "B", "acks": "all", "offset": 1}}
+{"stage": "below-minimum", "leader": 3, "isr": [3], "stopped": 1, "delivery": {"send": "C", "acks": "all", "error": "NOT_ENOUGH_REPLICAS"}, "readable_log": [[0, "A"], [1, "B"]]}
+{"stage": "caught-up", "leader": 3, "isr": [1, 3], "delivery": {"send": "C", "acks": "all", "offset": 2}, "final_log": [[0, "A"], [1, "B"], [2, "C"]]}
+PASS: failover preserved A, and C was admitted only after the ISR recovered
+
+Round 2 · transfer: change only D to leader-only acknowledgement
+confluent-kafka 2.12.2
+{"stage": "healthy", "leader": 3, "isr": [1, 2, 3], "delivery": {"send": "A", "acks": "all", "offset": 0}}
+{"stage": "after-leader-exit", "leader": 1, "isr": [1, 2], "stopped": 3, "recovered_log": [[0, "A"]], "delivery": {"send": "B", "acks": "all", "offset": 1}}
+{"stage": "below-minimum", "leader": 1, "isr": [1], "stopped": 2, "delivery": {"send": "C", "acks": "all", "error": "NOT_ENOUGH_REPLICAS"}, "readable_log": [[0, "A"], [1, "B"]]}
+{"stage": "weakened-policy", "leader": 1, "isr": [1], "delivery": {"send": "D", "acks": "1", "offset": 2}}
+{"stage": "caught-up", "leader": 1, "isr": [1, 2], "final_log": [[0, "A"], [1, "B"], [2, "D"]]}
+FAIL: leader-only acknowledgement violated the two-replica rule

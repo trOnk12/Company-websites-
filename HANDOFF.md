@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 31 December 2026 · A live leader can still refuse a write
+
+The [Kafka lesson](course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-15) and [native lab](labs/kafka-replay/replica-failover.html) split leader availability, read availability and admission under a minimum in-sync replica count. Preserve the refusal code and exact readable offsets at ISR one. The leader-only variant is a separate branch at the same minimum, with no retry of C. [Evidence and remaining work](_course/HANDOFF.md).
+
 ## 31 December 2026 · Reviewing a coding agent’s patch
 
 The parking lab and review guide are under [the learning notes](_learning/the-901st-second.md) and [the companion article](_learning/review-a-coding-agent.md). Their optional sections are rendered by scripts/agent-review.js. The last four LLM practice chapters use the existing self-check keys and diagram controls. Article arrivals follow the whole chapter. A targeted lesson returns to the puzzle. The Obsidian notes supply the inputs before each prediction.

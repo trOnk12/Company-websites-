@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stop a Kafka leader, check the recovered log, and compare write admission with one or two replicas in sync.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Will Kafka accept a write with one in-sync replica? · Kafka lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/kafka-replay/replica-failover.html">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body class="portal-ui static-menu">
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-15">Follow a record through Apache Kafka</a></nav>
+    <header class="lab-intro">
+      <h1>Will Kafka accept a write with one in-sync replica?</h1>
+      <p class="lede">Stop the leader, then stop a second broker. Predict what a shopper can still read and whether the store can confirm another shipment.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">Predict each reply</h2>
+      <p>Three brokers keep copies of one partition. The leader accepts writes. In-sync replicas (ISR) are the copies Kafka considers in sync with the leader. The set includes the leader. The controller that manages leadership runs separately and stays up. Start with an empty log. An offset is a record position, beginning at 0. Use <code>acks=all</code> for steps 1–4. The leader replies once all replicas currently in sync have copied the new record. The leader applies <code>min.insync.replicas=2</code> to <code>acks=all</code> writes. If the set is already too small it refuses the request with NotEnoughReplicas before appending. The minimum does not block reads of existing committed records. In this fixed case an acknowledged record remains visible on the next leader because the other in-sync copies had it.</p>
+      <ol>
+        <li>Write A with three copies in sync. Which copies must have A before the leader replies?</li>
+        <li>Stop the leader after the acknowledgement. Wait for a new leader and two in-sync copies. Can you read A? Can <code>acks=all</code> append B?</li>
+        <li>Stop the remaining follower and wait for an ISR of one. What does the leader report for an attempt to append C? Can it still serve A and B?</li>
+        <li>Restore the follower and wait until Kafka puts it back into the ISR. Predict the result when you resend C.</li>
+      </ol>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the four outcomes</summary>
+        <p>The leader acknowledges A at offset 0 once all three in-sync copies have it. After the new leader takes over, A is still readable. Two in-sync replicas accept B at offset 1. At one in-sync replica, the leader can still serve A and B but returns NotEnoughReplicas for C. After recovery C succeeds at offset 2.</p>
+        <p>The minimum controls admission under <code>acks=all</code>. If three replicas are in sync, it still takes all three to acknowledge. Having a leader and having enough in-sync replicas are separate conditions.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">Make the stops repeatable</h2>
+      <p>Use Linux with Java 21 and Python 3.10 or later. Download and verify the checksum of <a href="https://archive.apache.org/dist/kafka/4.1.1/">Apache Kafka 4.1.1</a>. Extract it, and save <a href="replica_failover.py" download>the Python fixture</a>. It launches one controller and three brokers on loopback and cleans up its own ports and temporary storage. Use a Python virtual environment.</p>
+      <pre><code>python -m pip install 'confluent-kafka==2.12.2'
+python replica_failover.py --kafka-dir ./kafka_2.13-4.1.1
+python replica_failover.py --kafka-dir ./kafka_2.13-4.1.1 --allow-leader-only</code></pre>
+      <p>Check the leader ID, in-sync IDs, delivery results and exact log in the <a href="replica-failover-output.txt">recorded Kafka runs</a>. The fixture sends one request at each stage. It waits for the required metadata and disables producer retry and idempotence so it can observe the first refusal. This setting serves the experiment. Choose producer retry behavior separately for a real service.</p>
+    </section>
+    <section class="lab-card" aria-labelledby="transfer">
+      <h2 id="transfer">Compare a leader-only acknowledgement</h2>
+      <p>The second command branches from step 3 in a separate run, so there is no C retry. The topic minimum stays at two. With the other processes stopped, it sends D using <code>acks=1</code>, which asks for the leader's own append. Predict whether this can succeed and which copy has the record when the acknowledgement arrives.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check what acks=1 proves</summary>
+        <p>The leader accepts D at offset 2 while it is the only running broker. The other processes are stopped. The lab marks that acknowledgement as a failure of the two-copy rule, then verifies A, B and D once one follower catches up. The run does not destroy storage or demonstrate the loss of D.</p>
+      </details>
+      <p>Sources: <a href="https://kafka.apache.org/41/configuration/broker-configs/#brokerconfigs_min.insync.replicas">Apache Kafka 4.1 broker configuration</a> and <a href="https://kafka.apache.org/41/configuration/producer-configs/#producerconfigs_acks">producer acknowledgements</a>. See also <a href="https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/ch07.html">Kafka: The Definitive Guide, 2nd edition, chapter 7</a>. The experiment uses one partition, fixed messages and four local processes. Controller-quorum failure, actual host loss and sustained traffic are separate tests.</p>
+      <p><a href="../../course/system-design/chapter-follow-a-record-through-apache-kafka#lesson-15">Return to the replica failover lesson</a></p>
+    </section>
+  </article>
+  <p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p>
+</main>
+</body>
+</html>

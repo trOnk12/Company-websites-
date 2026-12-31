@@ -404,6 +404,23 @@
         },
         "source": "https://downloads.apache.org/kafka/4.1.2/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html",
         "sourceTitle": "Apache Kafka producer API · idempotent sessions and application-level re-sends"
+      },
+      {
+        "title": "Will Kafka accept a write with one in-sync replica?",
+        "explanation": "A store confirms a shipment only after Kafka acknowledges its event. One partition holds the ordered events, and three brokers keep copies of that partition. One broker is the leader and accepts writes. Followers copy its log. The in-sync replica set, or ISR, is Kafka's current list of copies in sync with the leader, including the leader itself. Start with an empty log. Offsets count its record positions from 0. Send one record at a time after the previous attempt finishes.",
+        "example": "Start with brokers 1, 2 and 3 in the ISR. The topic sets min.insync.replicas=2. With acks=all the leader replies to the producer once all replicas in the current in-sync set have copied the record. With all three in sync, it waits for all three. The minimum decides whether a write can succeed at all. It does not reduce the number of copies to wait for when the set is larger. Send A and observe its acknowledgement.\n\nStop A's leader. Kafka elects a new leader from the remaining in-sync replicas. Read A back and send B with acks=all. Two in-sync copies still meet the minimum. Now stop the remaining follower and wait until Kafka reports only the new leader in the ISR. The same producer setting cannot get C accepted because 1 is below 2. In the fixture, Kafka checks the set before append, then returns NotEnoughReplicas. The producer's retries are disabled so the caller sees that refusal. The test verifies that C was not appended. Restore the follower, wait for the ISR to reach two again and retry C. The final log is A, B, C.",
+        "exercise": "Before opening the answers in the [replica failover lab](https://pachulski.dev/labs/kafka-replay/replica-failover.html), predict the broker responses and record offsets before and after each stop. At an ISR of one, do you expect a read of A and B to succeed? How would you see the difference between a leader being unavailable and a leader refusing a write?",
+        "hints": [
+          "Kafka reports the elected leader and the in-sync set separately. After one stop, the leader changes but two copies can still be in sync.",
+          "At an ISR of one, compare an attempt to append C with an attempt to read an existing record."
+        ],
+        "answer": "The original leader appends A at offset 0. Its replacement still reads A and appends B at offset 1. With one in-sync copy, the elected leader still serves A and B. It refuses C with NotEnoughReplicas because the requested acknowledgement requires at least two in-sync copies. After a follower catches up, C can be appended at offset 2. The lab records metadata and checks the ordered log. A timeout by itself would not show the same evidence.",
+        "transfer": {
+          "prompt": "In a separate run, branch from the point with one broker left. Keep the topic minimum at two and send D with acks=1, which asks for the leader's own append. Will the write succeed? What can the caller conclude about the number of copies when it receives the acknowledgement?",
+          "answer": "D can be acknowledged by the leader at offset 2. The minimum in-sync requirement is checked for acks=all. In this experiment the other two processes are stopped, so the acknowledgement of D establishes only the leader's append. The lab flags that successful send as a violation of the store's two-copy rule. It then verifies D after a follower catches up. It does not demonstrate data loss."
+        },
+        "source": "https://kafka.apache.org/41/configuration/broker-configs/#brokerconfigs_min.insync.replicas",
+        "sourceTitle": "Apache Kafka 4.1 · min.insync.replicas and acks=all"
       }
     ]
   },

@@ -370,6 +370,7 @@ function sitemap(cards) {
       'jvm-workbench/',
       'kafka-replay/handoff.html',
       'kafka-replay/broker-outbox.html',
+      'kafka-replay/replica-failover.html',
       'kafka-replay/rebuild.html',
       'sql/bookmark-feed-snapshot.html',
       'read-path/top-three.html',
