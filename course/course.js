@@ -320,6 +320,10 @@
         const caption = caps[current()];
         caption.tabIndex = -1;
         caption.focus({ preventScroll: true });
+        // The tall prediction form collapses when the next caption appears.
+        if (stage.getBoundingClientRect().top < 0 || caption.getBoundingClientRect().bottom > innerHeight) {
+          fig.scrollIntoView({ block: fig.offsetHeight > innerHeight ? 'start' : 'center' });
+        }
       });
       controls.addEventListener('click', event => {
         const button = event.target.closest('button');

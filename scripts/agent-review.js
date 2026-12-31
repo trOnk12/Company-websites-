@@ -7,12 +7,15 @@ const chapters = [
   ['Diagnose a bug with an agent', 'Find one observation that separates two causes.'],
   ['Review the patch and its tests', 'Reject a green test that protects the bug.'],
   ['Choose how much to delegate', 'Compare agents and defend a release decision.'],
+  ['Steer a coding session', 'Set limits and recover from an unwanted edit.'],
+  ['Hand off unfinished work', 'Check the next revision and find a missing test.'],
+  ['Automate a review safely', 'Specify a trusted check and audit its result.'],
 ];
 
 const chaptersHtml = () => {
   const available = require('../_course/llm/topics.json');
   return `<section id="practice-path" aria-labelledby="path-title">
-    <h2 id="path-title">Practise the four decisions</h2>
+    <h2 id="path-title">Practise the workflow</h2>
     <p>Start anywhere. Each exercise gives you a case, a hint and a worked answer. Change one condition and try again. Your course progress stays in this browser.</p>
     <ol class="review-path">` + chapters.map(([title,summary]) => {
       if (!available.some(c => c.title === title)) throw new Error('Missing practice chapter ' + title);
@@ -122,7 +125,65 @@ function replay() {
   </section>`;
 }
 function intro(guide){
-  const links = guide ? [['The case','the-gap'],['Review questions','reference'],['Checklist','decision'],['Prompts','prompts'],['15-minute interview','a-15-minute-practice-interview'],['Practice','practice-path']] : [['The patch','the-gap'],['Run it locally','how-i-checked-it'],['Practice','practice-path']];
+  const links = guide ? [['From request to release','from-request-to-release'],['Choose a skill','which-skill-do-you-need-today'],['Review questions','reference'],['Checklist','decision'],['Prompts','prompts'],['15-minute interview','a-15-minute-practice-interview'],['Practice','practice-path']] : [['The patch','the-gap'],['Run it locally','how-i-checked-it'],['Practice','practice-path']];
   return render('section-nav','links',{label:'In this article',links:links.map(([text,id])=>({text,href:'#'+id}))});
 }
-module.exports={intro,tools,replay,chaptersHtml,workedInterview};
+function receiveHandoff() {
+  const cases = [
+    ['R8 · Your first run','Stop at 901 seconds says Free. The previous note blames a conversion. Which check could also show the writer was wrong?',
+      ['Replay the same screen','Trace the fee input and result'],1,
+      'Replaying the screen confirms the symptom. Two causes still fit.',
+      'The fee trace received 15 min and returned Free. R8 loses the second before the decision.'],
+    ['R9 · Same visible symptom','The fee trace now shows 901 s → Fee. The screen still says 15 min and Free. What should the next agent inspect?',
+      ['The last screen update','The tariff comparison'],0,
+      'The current fee is already correct. Which value never reached the driver?',
+      'The UI kept the preview because the displayed minute did not change. Check the price update.'],
+    ['R9 · Same commit, clean checkout','Two helper tests passed. Zero Stop tests ran. The writer’s status includes “?? test_stop.py”. Which action closes the gap?',
+      ['Repeat the helper checks','Inspect and include the missing test'],1,
+      'The helpers cannot exercise Stop. Repeating them leaves the missing path untouched.',
+      'The file was untracked. Review it, include it in the change and require both named Stop tests on a clean copy.'],
+    ['R10 · Decide what passed','A clean checkout runs both Stop cases. It shows 15 min and Free at 900 seconds, then 15 min and Fee at 901. What can you conclude?',
+      ['The lab meets this rule','The Android release is ready'],0,
+      'This run used Python screen objects. It never opened the Android app.',
+      'Accept the lab result. A real release still needs evidence from the connected app.']
+  ];
+  return `<section class="clock-lab takeover" data-takeover hidden aria-labelledby="receive">
+    <p class="eyebrow">Replay the recorded runs</p>
+    <h2 id="receive">Take the next shift</h2>
+    <p>Pick one action at a time. Your first choice counts. A hint lets you try again.</p>
+    ${cases.map(([heading,prompt,labels,answer,hint,why],i)=>`<div data-round data-correct="${answer}"${i?' hidden':''}>
+      <h3 tabindex="-1">${i+1} of 4 · ${heading}</h3>
+      <p>${prompt}</p>
+      <div class="clock-buttons" role="group" aria-label="Decision ${i+1}">${labels.map(text=>render('action','secondary',{text})).join('')}</div>
+      <p hidden data-hint>${hint}</p><p hidden data-why>${why}</p>
+      ${render('status','idle',{})}
+    </div>`).join('')}
+    <div hidden data-final><h3 tabindex="-1"></h3><p>Now explain why R8 and R9 need different fixes. Name the evidence that changed your mind.</p><p data-revisit></p></div>
+    <div hidden data-advance>${render('action','primary',{text:'Next decision'})}</div>
+  </section>`;
+}
+
+function featureJourney() {
+  const steps = [
+    ['What must survive closing the picker?', 'Agree on the outcome',
+      'Ask whether the user wants a preview, a saved photo on this phone or a change on every signed-in device. For this exercise the owner chooses the third. Start on A. After an accepted upload of B, another client with no local preview must read B within 30 seconds. Rejecting C must leave B saved. The owner supplies the deadline. The agent can find the existing code paths.'],
+    ['Which work would you authorise first?', 'Approve a small plan',
+      'Ask the agent to trace the picker, upload and profile read. Have it list what is already available, what remains unknown and the files it would touch. Keep inspection read-only. Compare reusing the existing save path with adding another endpoint. If the current path can do the job, give one writer an isolated copy. Stop for review if a schema change, new dependency or access to real photos is needed.'],
+    ['What would convince you the current app falls short?', 'Check the first failure',
+      'In the extracted photo-feature folder run <code>python3 run.py P0</code>. The first phone shows B. At 30 seconds a separate client still reads A. That mismatch reproduces the gap. Both starter checks stop before the rejected choice, so you still need to exercise that path. A test of the picker alone would pass. Keep the assertions fixed. Ask the writer to connect the save path and return the diff and test output.'],
+    ['The writer sees B on both clients. Can you hand off?', 'Write the next instruction',
+      'Yes. Hand over the unfinished work. “P1 in photo.py. Start on A, accept B and read it on the second client at 30 seconds. That part works. Check what happens when the client rejects C. Run <code>python3 run.py P1</code> and inspect saved state. Do not edit the checks or publish.” In a real checkout include the commit, any local patch or untracked test and the command output.'],
+    ['If C was rejected, what should the receiver read?', 'Verify the transfer and finish the change',
+      'Verify the revision and the transferred tests before trusting the note. Run P1. The rejection is reported, yet the next read returns C. Hold the change. Inspect the order of validation and saving. Compare P1 with P2, which checks the proposed photo before writing. Run <code>python3 run.py P2</code>. The second client reads B after the save and still reads B after the rejection.'],
+    ['What would a strict reviewer try to break?', 'Check the boundary and the patch',
+      'Read the full diff, including the tests and configuration. When you have inspected the returned starter code, run <code>python3 review.py</code> from the outer folder in isolation. Change B back to A. A new client must see A within 30 seconds. I tried a writer that always saves B after validation. Both starter tests passed, but the independent check caught the wrong photo.</p><p>Now run <code>python3 run.py</code> for the worked examples. With a 30-second delay B arrives on time. With 31 seconds the second client still sees A at the deadline. Eventual success misses the contract. Confirm that the checker catches it. The simulation establishes a mechanism. A release needs a run on the proposed build with two clean test clients, a controlled service and the actual failure response.'],
+    ['A small rollout starts. When would you stop it?', 'Decide who acts and what to measure',
+      'Agree on a stop rule before enabling the feature. For this exercise, pause on one confirmed overwrite after rejection. Track overdue reads separately from missing observations. Record counts and delays without storing photos in logs. The release owner can disable new writes and verify that reads still work. Turning off writes cannot restore an overwritten photo. Check recovery separately and keep the failing case in the suite.']
+  ];
+  return steps.map(([question,labelHtml,body],i)=>
+    '<h3>'+(i+1)+'. '+question+'</h3>'+render('disclosure','plain',{labelHtml,bodyHtml:'<p>'+body+'</p>'})).join('') +
+    '<p><strong>Try a different contract.</strong> The team now promises a local preview only. Which tests would reject correct behaviour? Which check would you add to catch an unwanted upload?</p>' +
+    render('disclosure','plain',{labelHtml:'Check your revised decision',bodyHtml:'<p>Drop the second-device deadline and the server rejection scenario. Check that the preview appears, cancelling restores the previous photo and no upload is attempted. If you kept the old acceptance test, you would ask an agent to add a network write the user never requested.</p>'});
+}
+
+module.exports={featureJourney,intro,tools,replay,chaptersHtml,workedInterview,receiveHandoff};

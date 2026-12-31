@@ -555,7 +555,7 @@ function renderOverview(c) {
         <p class="lede">${L.esc(c.meta.intro)}</p>
 ${c.meta.assumes ? `        <p class="small">Builds on <a href="${L.esc(c.meta.assumes.href)}">${L.esc(c.meta.assumes.title)}</a>.</p>\n` : ''}
         <p class="actions"><a class="button primary" href="${c.puzzles[0].slug}.html" data-resume="${c.id}">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a></p>
-        <p class="course-links">${DS.render('action', 'text', { href: '#practice', text: c.chapters.length ? 'Exercises' : 'Final project' })} <a class="text-action" href="../me">My progress</a>${c.id === 'llm' ? ' <a class="text-action" href="../../learning/the-901st-second">Try the AI code review</a>' : ''}</p>
+        <p class="course-links">${DS.render('action', 'text', { href: '#practice', text: c.chapters.length ? 'Exercises' : 'Final project' })} <a class="text-action" href="../me">My progress</a>${c.id === 'llm' ? ' <a class="text-action" href="../../learning/the-901st-second">Try the AI code review</a> <a class="text-action" href="../../learning/review-a-coding-agent#from-request-to-release">Ship a feature with an agent</a> <a class="text-action" href="../../learning/agent-handoff">Take over an agent’s work</a>' : ''}</p>
       </div>
     </section>
     <section class="section curriculum" aria-labelledby="modules-heading">

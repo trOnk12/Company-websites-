@@ -80,7 +80,7 @@ where the two readings become identical.
 Do not change the pricing rule.
 ```
 
-This is a way to review one patch. For a comparison using actual agent outputs, see [the separate experiment on AI-written Kotlin tests](https://pachulski.dev/measured/004-ai-written-tests/). For the rest of the workflow, open [[review-a-coding-agent|the guide to reviewing a coding agent’s work]].
+This is a way to review one patch. For a comparison using actual agent outputs, see [the separate experiment on AI-written Kotlin tests](https://pachulski.dev/measured/004-ai-written-tests/). For a new failure after the repair, try [[agent-handoff|the handoff exercise]]. For the rest of the workflow, open [[review-a-coding-agent|the guide to reviewing a coding agent’s work]].
 
 ## How I checked it
 
