@@ -373,6 +373,7 @@ function sitemap(cards) {
       'kafka-replay/replica-failover.html',
       'kafka-replay/rebuild.html',
       'sql/bookmark-feed-snapshot.html',
+      'sql/bookmark-vacuum.html',
       'read-path/top-three.html',
       'kafka-replay/receipt.html',
       'offline-sync/',

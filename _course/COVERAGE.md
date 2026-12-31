@@ -1,5 +1,19 @@
 # What can a learner independently demonstrate?
 
+## 31 December 2026 · Follow-up to the inventory
+
+The [Android roadmap](android/ROADMAP.md) and [backend operations roadmap](backend-ops/ROADMAP.md) now link published material to independent assessment and named field evidence. The [row-version lesson](../course/backend-ops/chapter-reading-production-evidence.html#lesson-7) adds one practice target, including a prediction, repair and changed isolation case. The [eight native runs](../labs/sql/bookmark-vacuum-output.txt) observed both row visibility and maintenance on PostgreSQL 17.12. This is not a production workload qualification.
+
+| Inventory measure | Updated |
+| --- | ---: |
+| Main puzzles | 215 |
+| Practice lessons | 198 |
+| Final projects | 16 |
+| Practice lessons with an explicit hint and changed-case answer | 67 |
+| Dedicated roadmaps | 10 of 16 |
+
+All earlier 213 practice/project progress entries are unchanged; one new entry is inserted in its chapter. Six roadmaps remain missing: Bluetooth LE, iOS, Android performance, mobile system design, software testing and transport. All six professional field gates remain open. The inventory below is the historical audit baseline, not the current counts. The [skills map](PROFESSIONAL-SKILLS.md) distinguishes new evidence from unresolved gates.
+
 ## 31 December 2026 · Catalog completeness audit
 
 Audited the published source tree at `f9d39cfc51747dc3d47a622db3c9b834c0a625bd`. The local index tree matched the commit. The course catalog, all 16 course entry pages, and the progress index fetched from the public host matched the local bytes. This is a structural and runtime-evidence review. The portal has **not** met the completion definition in [AGREEMENTS](../AGREEMENTS.md) and the [skills map](PROFESSIONAL-SKILLS.md).

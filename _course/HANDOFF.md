@@ -1,5 +1,13 @@
 # Course engineering handoff
 
+## 31 December 2026 · Hold a database snapshot through maintenance
+
+Started from `6fb67a2`. Added two dedicated roadmaps and [backend lesson 7](../course/backend-ops/chapter-reading-production-evidence.html#lesson-7), plus the [standalone lab](../labs/sql/bookmark-vacuum.html), [fixture](../labs/sql/bookmark-vacuum.py) and [recording](../labs/sql/bookmark-vacuum-output.txt). Both isolation levels, both sizes (200 and 2,000 rows) and two repeats give eight passing native runs. The reader under Repeatable Read retains one obsolete row version per updated ID. Committing it clears that retention; Read Committed changes the second read and allows reclamation while idle in this controlled case. No claim is made about sustained traffic or real deployment.
+
+The first assertion incorrectly required the Read Committed VACUUM pass itself to remove all expired versions. It actually reported zero removals and no retained dead versions. The corrected test checks the remaining count and retained versions, then repeats the complete experiment. Table length did not shrink under explicitly disabled end-page truncation. Source and gate details are in [backend review](backend-ops/REVIEW.md).
+
+Next: complete the six missing roadmaps, then extend the SQL workload to sustained traffic with measured cache/checkpoint settings and contention. Linux CPU quota, AOSP device and Docker Engine checks are still blocked by runtime availability. Kafka and distributed system design require the independent-host and recovery evidence in the skills map. Preserve stable progress IDs.
+
 ## 31 December 2026 · Track the in-sync replicas through Kafka leader failover
 
 Started from `67a8290`. Appended [Kafka lesson 15](../course/system-design/chapter-follow-a-record-through-apache-kafka.html#lesson-15) and its [standalone replica lab](../labs/kafka-replay/replica-failover.html). Kafka confirms A with three in-sync replicas and retains it after the leader is killed. At ISR two, B is accepted. With the last follower stopped, A and B remain readable while acks=all rejects C with NOT_ENOUGH_REPLICAS. After that follower rejoins, C is admitted at offset 2. A separate branch accepts D with acks=1 at ISR one and violates the two-copy rule. Predicted outcomes were reviewed blind (6/10 before clarifications, 8/10 after). The final text spells out the scope of the minimum, the clean failover assumption, and the difference between the leader's response and follower replication.

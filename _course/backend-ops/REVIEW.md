@@ -1,5 +1,13 @@
 # Backend operations review
 
+## 31 December 2026 · Why an old read prevents row-version cleanup
+
+[Lesson 7](../../course/backend-ops/chapter-reading-production-evidence.html#lesson-7) and [lab](../../labs/sql/bookmark-vacuum.html) use a two-ID worked example, transfer to 200 IDs and change the isolation level. First independent reader scored 8/10 and predicted the outcomes; revised to separate a logical row from its physical versions, define the visibility horizon and explain why an obsolete version may still be needed. Moved the disabled-truncation qualification next to the file-size observation and separated the maintenance counter from the underlying retention. Added a possible bounded file-export design explicitly outside the tested scope. Second independent reader: 9/10 on the second blind read; all predictions correct. Clarified eligibility versus actual removal in the next maintenance pass and excluded other cleanup blockers from the controlled experiment.. No new diagram.
+
+Native evidence: [fixture](../../labs/sql/bookmark-vacuum.py), [output](../../labs/sql/bookmark-vacuum-output.txt). PostgreSQL 17.12 (Debian 17.12-0+deb13u1, package SHA-256 computed locally but not verified against signed metadata), psycopg 3.2.10, local TCP, shared_buffers 64MB, fsync on. Two sizes, two isolation levels, two repeats; 8/8 pass. Initial Read Committed assertion expected `removed=rows`; actual pass reported `removed=0`, `remain=rows` and zero dead-but-not-removable. Changed the test to check what remains. The exact ordered ID/revision assertions passed; no production duration, latency or disk-shrink claim.
+
+Sources: [PostgreSQL 17 isolation](https://www.postgresql.org/docs/17/transaction-iso.html), [routine vacuuming](https://www.postgresql.org/docs/17/routine-vacuuming.html), [VACUUM](https://www.postgresql.org/docs/17/sql-vacuum.html), [monitoring](https://www.postgresql.org/docs/17/monitoring-stats.html). Browser evidence: 39/39 selected Chromium checks passed across desktop, iOS-sized and Android-sized profiles (vacuum, previous snapshot, catalogue and progress); the full portal suite was not run.. Existing saved progress identifiers and all prior entries match the base; one practice entry added.
+
 ## 26 December 2026 · Five different IDs can still be wrong
 
 Based on `4024d2f`. [Lessons 8–9](../../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html#lesson-8) use the same positions and files in the explanation, SQL and local run. Read the timeline before revealing the answer. The first test changes the file at the expiry boundary. The second keeps the position but changes which file is allowed to supply a queued page.

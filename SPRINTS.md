@@ -13,6 +13,12 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 31 December 2026 · Keep an export snapshot until it is no longer needed
+
+Added two missing assessment roadmaps ([Android](_course/android/ROADMAP.md), [backend operations](_course/backend-ops/ROADMAP.md)). The [row-version lab](labs/sql/bookmark-vacuum.html) reproduces and repairs a maintenance blockage with PostgreSQL 17.12. The changed case switches isolation and tests both 200 and 2,000 IDs, twice per level; all eight correct assertions passed. The first draft assumed the wrong meaning of the maintenance pass's removed counter; revised it against the actual recorded outcome. No new diagram. Course clarity lint, generated course/design/learning checks and internal links (388 pages, 198 practice topics) passed. Browser evidence: 39/39 selected Chromium checks passed across desktop, iOS-sized and Android-sized profiles (vacuum, previous snapshot, catalogue and progress); the full portal suite was not run.. Fresh-reader review: 9/10 on the second blind read; all predictions correct. Clarified eligibility versus actual removal in the next maintenance pass and excluded other cleanup blockers from the controlled experiment..
+
+Next: six roadmaps still missing. Extend the SQL workload to longer mixed traffic and retain exact row checks. Do not equate this local evidence with passing the remaining six field gates.
+
 ## 31 December 2026 · Audit course completeness
 
 The [inventory](_course/COVERAGE.md#31-december-2026--catalog-completeness-audit) distinguishes authored coverage from operational evidence. All 215 main puzzles and 16 project entry paths passed the selected browser checks, but only eight courses have dedicated roadmaps and 66 of 197 practice lessons have both structured hints and transfer answers. The next documentation tasks are the Android and backend operations roadmaps, followed by practical gates and course-by-course clarity and depth review.

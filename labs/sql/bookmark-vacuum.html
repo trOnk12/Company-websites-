@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Observe which old bookmark row versions a read-only PostgreSQL transaction retains.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Why can a read-only export keep old rows on disk? · PostgreSQL lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/sql/bookmark-vacuum.html">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body class="portal-ui static-menu">
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/backend-ops/chapter-reading-production-evidence#lesson-7">Reading production evidence</a></nav>
+    <header class="lab-intro">
+      <h1>Why can a read-only export keep old rows on disk?</h1>
+      <p class="lede">Two connections see different revisions of one bookmark. Find the old reader that prevents cleanup, then release it and check the same table.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">Predict the two reads and the cleanup</h2>
+      <p>Start with 200 bookmarks, all at revision 0. A snapshot is the set of row versions a query can see. Reader A starts a read-only Repeatable Read transaction, reads the 200 rows and waits. The same snapshot applies to its next read. During the wait writer B commits four batches, updating each ID exactly once to revision 1. PostgreSQL creates a physical new row version for the same logical bookmark ID. The old version is obsolete for fresh reads, but A still needs it. There are temporarily two physical versions per bookmark.</p>
+      <p><code>VACUUM</code> reclaims space for reuse when obsolete versions are no longer needed by active snapshots. The disposable experiment has no other old snapshots or cleanup blockers, such as a prepared transaction or replication slot.</p>
+      <ol>
+        <li>What revision does B see after the four commits? What revision does A see on its second read?</li>
+        <li>Can a maintenance pass reclaim all 200 old row versions while A waits?</li>
+        <li>A finishes and commits. Predict how many old versions are still ineligible for removal, what the next maintenance pass can reclaim, and the revision a fresh read sees.</li>
+      </ol>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the observed outcomes</summary>
+        <p>B sees revision 1 for every ID. A still sees revision 0. The first VACUUM reports 0 removed, 400 remaining and 200 dead but not yet removable. End A's read-only transaction. The second maintenance pass reports 200 removed, 200 remaining and 0 dead but not yet removable. The next read sees revision 1.</p>
+        <p>The table file was still 16,384 bytes after the second pass. This run explicitly disabled truncation of empty pages at the end of the file. Reclaimed space can be reused inside the table. The result is a maintenance and visibility check, not a latency or disk-reduction guarantee.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">Run the experiment</h2>
+      <p>Use a disposable PostgreSQL 17 database and Python 3.10 or later. Set <code>LAB_DSN</code> to the database. The lab role needs permission to create and remove its own schema. Save <a href="bookmark-vacuum.py" download>the Python fixture</a>. Install its driver in an isolated Python environment. The fixture creates a unique schema with a normal logged table and disables automatic vacuum only for that table to isolate the manual observations. It removes its schema on exit.</p>
+      <pre><code>python -m pip install 'psycopg[binary]==3.2.10'
+export LAB_DSN='host=127.0.0.1 dbname=export_lab user=lab'
+python bookmark-vacuum.py
+python bookmark-vacuum.py --read-committed
+python bookmark-vacuum.py --rows 2000</code></pre>
+      <p>Use the address and database role for your own local lab. The script compares every ordered ID and revision. The writer commits before the maintenance pass. A separate connection observes the waiting reader:</p>
+      <pre><code>SELECT state, backend_xmin
+FROM pg_stat_activity
+WHERE pid = &lt;reader_process_id&gt;;</code></pre>
+      <p>The database server process identifier for A is reported by the driver. <code>backend_xmin</code> is the session's visibility horizon, reported as a transaction ID (a number PostgreSQL assigns to identify database transactions). A non-null value helps identify the reader holding an earlier snapshot. A non-null value is not a number of bookmarks. Compare it with the table's specific report from <code>VACUUM VERBOSE</code>. The fixture uses explicit options to avoid file truncation and isolate the table.</p>
+      <p>See the <a href="bookmark-vacuum-output.txt">eight recorded PostgreSQL runs</a>. The two row counts were 200 and 2,000, each with two repeats at each isolation level. The actual version and memory setting are recorded. The proof concerns this controlled maintenance schedule on a local server; it does not qualify performance under sustained production input.</p>
+    </section>
+    <section class="lab-card" aria-labelledby="transfer">
+      <h2 id="transfer">Keep the transaction open, change the reader</h2>
+      <p>Keep the same rows, writer and first read. Use Read Committed, which takes a new snapshot for each statement. A is idle between statements in both runs. Predict what it reads next and whether the obsolete revisions must remain until A commits.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check what changed</summary>
+        <p>A sees revision 1 on its second read. Its idle session has no backend_xmin in this fixture. The first maintenance pass reports 0 dead but not yet removable. In the recorded Read Committed runs the same pass reports 0 removed even though every row was updated. The removed count concerns this pass. It does not establish when or how these versions ceased to be retained. Use the retained-version count and exact reads to establish the result.</p>
+        <p>Changing isolation would allow the pages of a fixed two-page export to see different committed states, violating its promise to be one consistent copy. One possible design is a bounded export: finish reading its snapshot into a verified file, commit and serve that file to the client. A busy client need not hold a database snapshot open. That file-based design needs its own correctness test. Other Read Committed workloads can retain snapshots during statements or hold locks, so inspect their actual state.</p>
+      </details>
+      <p>Sources: <a href="https://www.postgresql.org/docs/17/transaction-iso.html#XACT-REPEATABLE-READ">PostgreSQL 17 isolation</a>, <a href="https://www.postgresql.org/docs/17/routine-vacuuming.html">routine vacuuming</a>, <a href="https://www.postgresql.org/docs/17/sql-vacuum.html">VACUUM</a> and <a href="https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW">session monitoring</a>.</p>
+      <p><a href="../../course/backend-ops/chapter-reading-production-evidence#lesson-7">Return to the row-version lesson</a></p>
+    </section>
+  </article>
+  <p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p>
+</main>
+</body>
+</html>

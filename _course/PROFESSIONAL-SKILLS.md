@@ -20,6 +20,10 @@ Status meanings:
 
 For SQL and system design, the [download extension](../course/backend-ops/chapter-why-did-my-phone-download-only-three-of-five-bookmarks.html#lesson-8) checks whether a client can prove it has the complete copy of one file after a short response, expiry and a late page. Use the [loopback run](../labs/sql/export-expiry.md) to compare both broken outputs against the ordered replacement. Change one assumption by making two pages share IDs and use the file number to distinguish them. Coverage now includes HTTP/1.1 short bodies and a modeled switch to a new file. An atomic durable switch, concurrent downloads on multiple devices and cleanup under load remain open.
 
+## 31 December 2026 · Row-version evidence and assessment paths
+
+[Android](android/ROADMAP.md) and [backend operations](backend-ops/ROADMAP.md) now have ordered competency paths covering AOSP, Linux, SQL and Docker alongside existing Kafka and system design assessments. The [PostgreSQL row-version lab](../labs/sql/bookmark-vacuum.html) and [eight native recorded runs](../labs/sql/bookmark-vacuum-output.txt) demonstrate how to recognize and release an old snapshot, then change isolation and predict the two reads. This adds real SQL maintenance evidence; the sustained traffic, plan/write cost and contention gate remains open. All other field gates below remain open as well.
+
 ## Remaining field gates — 27 December 2026
 
 The existing acceptance statements above are the completion target, not a count of pages. Each row below names the next blocking evidence; passing a local example cannot silently close a production or device gate.

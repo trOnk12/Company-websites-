@@ -1,0 +1,49 @@
+31 December 2026 · PostgreSQL 17.12 · Python 3.12 · psycopg 3.2.10 · disposable local TCP server
+
+Rows 200 · round 1 · Repeatable Read
+{"stage": "reader-start", "mode": "REPEATABLE READ", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 200, "revision": 0, "first": [1, 0], "last": [200, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "760"}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}, "reader_rows": {"count": 200, "revision": 0, "first": [1, 0], "last": [200, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "760"}, "vacuum": {"tuple_report": "tuples: 0 removed, 400 remain, 200 are dead but not yet removable", "removed": 0, "remain": 400, "dead_not_removable": 200, "heap_bytes": 16384}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 200 removed, 200 remain, 0 are dead but not yet removable", "removed": 200, "remain": 200, "dead_not_removable": 0, "heap_bytes": 16384}, "final_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}}
+PASS: exact revisions and observed vacuum retention
+
+Rows 200 · round 1 · Read Committed
+{"stage": "reader-start", "mode": "READ COMMITTED", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 200, "revision": 0, "first": [1, 0], "last": [200, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": null}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}, "reader_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}, "activity": {"state": "idle in transaction", "backend_xmin": null}, "vacuum": {"tuple_report": "tuples: 0 removed, 200 remain, 0 are dead but not yet removable", "removed": 0, "remain": 200, "dead_not_removable": 0, "heap_bytes": 16384}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 0 removed, 200 remain, 0 are dead but not yet removable", "removed": 0, "remain": 200, "dead_not_removable": 0, "heap_bytes": 16384}, "final_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}}
+PASS: exact revisions and observed vacuum retention
+
+Rows 200 · round 2 · Repeatable Read
+{"stage": "reader-start", "mode": "REPEATABLE READ", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 200, "revision": 0, "first": [1, 0], "last": [200, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "778"}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}, "reader_rows": {"count": 200, "revision": 0, "first": [1, 0], "last": [200, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "778"}, "vacuum": {"tuple_report": "tuples: 0 removed, 400 remain, 200 are dead but not yet removable", "removed": 0, "remain": 400, "dead_not_removable": 200, "heap_bytes": 16384}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 200 removed, 200 remain, 0 are dead but not yet removable", "removed": 200, "remain": 200, "dead_not_removable": 0, "heap_bytes": 16384}, "final_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}}
+PASS: exact revisions and observed vacuum retention
+
+Rows 200 · round 2 · Read Committed
+{"stage": "reader-start", "mode": "READ COMMITTED", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 200, "revision": 0, "first": [1, 0], "last": [200, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": null}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}, "reader_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}, "activity": {"state": "idle in transaction", "backend_xmin": null}, "vacuum": {"tuple_report": "tuples: 0 removed, 200 remain, 0 are dead but not yet removable", "removed": 0, "remain": 200, "dead_not_removable": 0, "heap_bytes": 16384}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 0 removed, 200 remain, 0 are dead but not yet removable", "removed": 0, "remain": 200, "dead_not_removable": 0, "heap_bytes": 16384}, "final_rows": {"count": 200, "revision": 1, "first": [1, 1], "last": [200, 1]}}
+PASS: exact revisions and observed vacuum retention
+
+Rows 2000 · round 1 · Repeatable Read
+{"stage": "reader-start", "mode": "REPEATABLE READ", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 2000, "revision": 0, "first": [1, 0], "last": [2000, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "796"}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}, "reader_rows": {"count": 2000, "revision": 0, "first": [1, 0], "last": [2000, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "796"}, "vacuum": {"tuple_report": "tuples: 0 removed, 4000 remain, 2000 are dead but not yet removable", "removed": 0, "remain": 4000, "dead_not_removable": 2000, "heap_bytes": 147456}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 2000 removed, 2000 remain, 0 are dead but not yet removable", "removed": 2000, "remain": 2000, "dead_not_removable": 0, "heap_bytes": 147456}, "final_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}}
+PASS: exact revisions and observed vacuum retention
+
+Rows 2000 · round 1 · Read Committed
+{"stage": "reader-start", "mode": "READ COMMITTED", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 2000, "revision": 0, "first": [1, 0], "last": [2000, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": null}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}, "reader_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}, "activity": {"state": "idle in transaction", "backend_xmin": null}, "vacuum": {"tuple_report": "tuples: 0 removed, 2000 remain, 0 are dead but not yet removable", "removed": 0, "remain": 2000, "dead_not_removable": 0, "heap_bytes": 139264}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 0 removed, 2000 remain, 0 are dead but not yet removable", "removed": 0, "remain": 2000, "dead_not_removable": 0, "heap_bytes": 139264}, "final_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}}
+PASS: exact revisions and observed vacuum retention
+
+Rows 2000 · round 2 · Repeatable Read
+{"stage": "reader-start", "mode": "REPEATABLE READ", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 2000, "revision": 0, "first": [1, 0], "last": [2000, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "814"}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}, "reader_rows": {"count": 2000, "revision": 0, "first": [1, 0], "last": [2000, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": "814"}, "vacuum": {"tuple_report": "tuples: 0 removed, 4000 remain, 2000 are dead but not yet removable", "removed": 0, "remain": 4000, "dead_not_removable": 2000, "heap_bytes": 147456}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 2000 removed, 2000 remain, 0 are dead but not yet removable", "removed": 2000, "remain": 2000, "dead_not_removable": 0, "heap_bytes": 147456}, "final_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}}
+PASS: exact revisions and observed vacuum retention
+
+Rows 2000 · round 2 · Read Committed
+{"stage": "reader-start", "mode": "READ COMMITTED", "server": ["17.12 (Debian 17.12-0+deb13u1)", "64MB", "on"], "rows": {"count": 2000, "revision": 0, "first": [1, 0], "last": [2000, 0]}, "activity": {"state": "idle in transaction", "backend_xmin": null}}
+{"stage": "vacuum-while-reader-open", "batches": 4, "live_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}, "reader_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}, "activity": {"state": "idle in transaction", "backend_xmin": null}, "vacuum": {"tuple_report": "tuples: 0 removed, 2000 remain, 0 are dead but not yet removable", "removed": 0, "remain": 2000, "dead_not_removable": 0, "heap_bytes": 139264}}
+{"stage": "vacuum-after-reader-commit", "backend_xmin": null, "vacuum": {"tuple_report": "tuples: 0 removed, 2000 remain, 0 are dead but not yet removable", "removed": 0, "remain": 2000, "dead_not_removable": 0, "heap_bytes": 139264}, "final_rows": {"count": 2000, "revision": 1, "first": [1, 1], "last": [2000, 1]}}
+PASS: exact revisions and observed vacuum retention

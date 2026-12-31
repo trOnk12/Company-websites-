@@ -121,6 +121,8 @@ const labs = [
     ['System design', 'scatter/gather', 'ranking', 'HTTP'], ['system-design/chapter-design-a-search-across-independent-shards#lesson-3']),
   lab('sql/bookmark-feed-snapshot.html', 'Can a fast second page repeat a bookmark?', 'Export bookmarks from two PostgreSQL pages during inserts, updates and deletes. Compare the exact rows.',
     ['SQL', 'PostgreSQL', 'pagination', 'snapshot isolation'], ['backend-ops/chapter-reading-production-evidence#lesson-6']),
+  lab('sql/bookmark-vacuum.html', 'Why can a read-only export keep old rows on disk?', 'Keep a snapshot open during committed updates, observe PostgreSQL vacuum retention, then compare the cleanup after commit.',
+    ['SQL', 'PostgreSQL', 'VACUUM', 'row versions', 'MVCC'], ['backend-ops/chapter-reading-production-evidence#lesson-7']),
   lab('kafka-replay/replica-failover.html', 'Will Kafka accept a write with one in-sync replica?', 'Stop a leader and then a follower. Compare read availability with protected and leader-only writes.',
     ['Kafka', 'replication', 'leader failover', 'ISR'], [kafka + '#lesson-15']),
   lab('kafka-replay/broker-outbox.html', 'Can a producer restart charge the same event twice?', 'Restart a local Kafka broker, resend two outbox events, and verify exact bills and receipt IDs.',

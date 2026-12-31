@@ -71,6 +71,23 @@
         },
         "source": "https://www.postgresql.org/docs/17/transaction-iso.html#XACT-REPEATABLE-READ",
         "sourceTitle": "PostgreSQL 17 · Repeatable Read and snapshot visibility"
+      },
+      {
+        "title": "Why can a read-only export keep old rows on disk?",
+        "explanation": "The earlier export uses one Repeatable Read transaction to see the same rows on both pages. A snapshot is the set of row versions visible to a query. When another connection updates a row, PostgreSQL makes a physical new row version. The logical bookmark still has the same ID. An obsolete version is dead for current reads but may be needed by an earlier snapshot. VACUUM is PostgreSQL maintenance that makes space from obsolete versions available for reuse when no active snapshot needs them. In this experiment a read-only transaction has already read the feed and is idle: it is waiting for its next command. The backend_xmin column in pg_stat_activity reports the session’s visibility horizon using a transaction ID, a number PostgreSQL assigns to identify database transactions. A non-null horizon helps identify the reader whose old snapshot matters. It is not a count of retained rows. Compare it with the exact reads and maintenance report for the table.",
+        "example": "Reader A starts a Repeatable Read export of two bookmarks, both at revision 0. Writer B commits a change to both IDs, setting revision to 1. B sees revision 1 while A still sees revision 0. A has stopped issuing commands but its transaction remains open, so PostgreSQL must keep both old versions. That makes four physical row versions while any one read sees only two logical bookmarks. A must finish reading the snapshot before that constraint can disappear.",
+        "exercise": "Scale the same example to 200 IDs, updated once each in four committed batches. Predict A’s second read, the number of obsolete versions that VACUUM cannot remove before A commits, and the number after it commits. Run the [PostgreSQL vacuum lab](https://pachulski.dev/labs/sql/bookmark-vacuum.html). Find A’s backend_xmin, compare its exact read with B’s, then check both maintenance reports. Why is simply running VACUUM again while A waits insufficient?",
+        "hints": [
+          "The two readers can see different revisions of the same ID. Removing revision 0 before A finishes would break its snapshot.",
+          "An open transaction can retain versions even if its own statements never change a row. Check the visibility horizon and the observed maintenance report separately."
+        ],
+        "answer": "A sees revision 0 for each of the 200 IDs while B sees revision 1. The first maintenance pass reports 200 dead but not yet removable. Once A ends the transaction, the next pass reports zero such versions and A reads current revision 1. The table still has 200 logical bookmarks. These counts qualify this particular run. A possible repair for a long-running download is to finish reading its fixed snapshot into a verified durable file, end the transaction and serve that file to a slow client without keeping the database snapshot open. Check that the file contains the exact promised rows in a separate experiment.",
+        "transfer": {
+          "prompt": "Keep the writer and the open idle transaction but change A to Read Committed. In PostgreSQL this mode takes a new snapshot per statement. Predict A’s second read and whether the same 200 versions are still protected while A waits between statements. What would this change cost the two-page export from the previous lesson?",
+          "answer": "In this read-only idle session backend_xmin is null between statements. A’s second statement reads revision 1, and the first maintenance pass reports zero dead versions that cannot yet be removed. The report’s removed count can be zero even though all 200 old revisions have ceased to be visible. It reports this maintenance pass. It does not tell us when or how those earlier versions ceased to be retained. Read Committed would allow the pages of the earlier export to use different committed states. Keep Repeatable Read for a bounded fixed export and end the transaction when its data is ready. A file-based implementation still needs its own correctness test. This comparison does not imply that every open Read Committed transaction is harmless."
+        },
+        "source": "https://www.postgresql.org/docs/17/routine-vacuuming.html",
+        "sourceTitle": "PostgreSQL 17 · Routine vacuuming and row versions"
       }
     ]
   },

@@ -1,5 +1,9 @@
 # Review log — Android from the foundation
 
+## 31 December 2026 · Roadmap from foundations to field evidence
+
+The [roadmap](ROADMAP.md) connects all 23 main puzzles and 39 practice lessons to ordered assessment, changed conditions and named evidence. It is not a new puzzle or diagram. Verified linked paths and kept the distinction between local fixtures, guided phone exercises and field checks. AOSP service registration/operation traces on a named build and CPU-quota evidence under a constrained runtime remain open; the roadmap does not claim either has been executed.
+
 ## 29 December 2026 · Will the same Parcel fit?
 
 Two independent reviews of [puzzle 19](19-how-big-can-a-binder-call-be.md) each rated the first pass 8.5/10. The introduction now separates the impossible 3 MB message from two smaller calls. The comparison names the two occupancies. A different app needs permission to read the private file. The quiz checks that distinction and the possibility of a failed reply. Android's documentation is linked in the puzzle. The numerical model assumes one free region and ignores overhead.

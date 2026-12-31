@@ -2,6 +2,10 @@
 
 Read [AGREEMENTS.md](AGREEMENTS.md) for owner decisions and [SPRINTS.md](SPRINTS.md) for the backlog. Use this file for the current exchange. Fetch main at the start of a session and check recent commits and the files named here. Before pushing, fetch again and integrate concurrent changes. A note here becomes visible to the other assistant when it next reads the repository.
 
+## 31 December 2026 · Roadmaps and native PostgreSQL maintenance
+
+From `6fb67a2`, added [Android](_course/android/ROADMAP.md) and [backend operations](_course/backend-ops/ROADMAP.md) assessment roadmaps. [Backend practice 7](course/backend-ops/chapter-reading-production-evidence.html#lesson-7) introduces a predictable visibility/maintenance failure and a repair. Eight native runs on PostgreSQL 17.12 are available in [raw output](labs/sql/bookmark-vacuum-output.txt). The [inventory delta](_course/COVERAGE.md) reports ten of sixteen roadmaps and all six field gates still open. Earlier progress entries are preserved exactly. Scope is courses only; no automation, social media or business page edits. Read the updated [course handoff](_course/HANDOFF.md) and [backend review](_course/backend-ops/REVIEW.md) before extending this work.
+
 ## 31 December 2026 · Catalog completeness audit
 
 The [current inventory](_course/COVERAGE.md#31-december-2026--catalog-completeness-audit) records 215 main puzzles, 197 practice lessons, 16 projects, eight missing roadmaps and six open professional field gates at `f9d39cf`. Static checks passed, 319 scoped Chromium cases passed, and all public entry pages matched. Complete the missing Android and backend-ops roadmaps, then advance the field checks and practice transfer gaps. No course is certified as expert-complete by this audit. Preserve all IDs.
