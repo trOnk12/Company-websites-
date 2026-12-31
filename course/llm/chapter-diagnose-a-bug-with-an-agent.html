@@ -25,6 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../../labs/agent-review/article.css">
+  <link rel="stylesheet" href="../../labs/agent-review/chapters.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="/menu.js" defer></script>
@@ -47,19 +49,25 @@
 
   <main id="main">
 <article class="puzzle course-top wrap narrow" data-practice-course="llm" data-review-path>
-      <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">LLMs for mobile engineers, from tokens to your app</a></p>
-      <p class="eyebrow">Practice chapter 4 of 9</p><h1>Diagnose a bug with an agent</h1><p class="lede">A red test tells you what went wrong. Use a second observation to decide where to look. Start with a parking clock, then try the same reasoning on an Android form and a lost reply.</p>
-      <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Separate the observation from the explanation</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:separate-the-observation-from-the-explanation"></span></li><li><a href="#lesson-2">Pick a check that separates two causes</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:pick-a-check-that-separates-two-causes"></span></li><li><a href="#lesson-3">Did the form lose the edit or overwrite it?</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:did-the-form-lose-the-edit-or-overwrite-it"></span></li><li><a href="#lesson-4">Count the effect of a retry</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:count-the-effect-of-a-retry"></span></li></ol></nav>
+      <header class="exercise-header">
+        <h1>Diagnose a bug with an agent</h1>
+        <a href="./">LLM course</a>
+        <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span data-exercise-position>All 4 exercises</span></summary><nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Separate the observation from the explanation</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:separate-the-observation-from-the-explanation"></span></li><li><a href="#lesson-2">Pick a check that separates two causes</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:pick-a-check-that-separates-two-causes"></span></li><li><a href="#lesson-3">Did the form lose the edit or overwrite it?</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:did-the-form-lose-the-edit-or-overwrite-it"></span></li><li><a href="#lesson-4">Count the effect of a retry</a> <span class="small" data-practice-nav="chapter-diagnose-a-bug-with-an-agent:count-the-effect-of-a-retry"></span></li></ol></nav>
+          <p>A red test tells you what went wrong. Use a second observation to decide where to look. Start with a parking clock, then try the same reasoning on an Android form and a lost reply.</p>
+          <p class="small">Practice chapter 4 of 9 · <a href="./#practice-chapters">Course outline</a></p></details>
+        <p class="small" role="status" data-practice-status></p>
+      </header>
       <section aria-labelledby="lesson-1" data-coached>
       <h2 id="lesson-1" data-practice-heading="chapter-diagnose-a-bug-with-an-agent:separate-the-observation-from-the-explanation">Separate the observation from the explanation</h2>
       <p>In a local parking example, the fee should begin at second 901. A check at 901 reports free. You suspect integer division. Your teammate suspects an incorrect threshold in a remote rule. Each is a hypothesis, a proposed explanation.</p>
-      <h3>Worked example</h3><p>The failed assertion reproduces the symptom. The source code contains <code>seconds / 60</code>. That line might be used only by the label. Follow the actual value reaching the fee decision before claiming the conversion caused the failure.</p>
-      <h3>Try it</h3><p>The agent says “I found division by 60, so I fixed it everywhere.” What evidence would you ask for first?</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>One display and one payment check can legitimately need different precision.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>Ask for the exact caller, argument and branch for a single failing run. If only the display divides by 60, changing the display cannot repair the fee. Preserve a correct label as a control.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>The agent says “I found division by 60, so I fixed it everywhere.” What evidence would you ask for first?</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>One display and one payment check can legitimately need different precision.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>The failed assertion reproduces the symptom. The source code contains <code>seconds / 60</code>. That line might be used only by the label. Follow the actual value reaching the fee decision before claiming the conversion caused the failure.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Ask for the exact caller, argument and branch for a single failing run. If only the display divides by 60, changing the display cannot repair the fee. Preserve a correct label as a control.</p><p class="retry"><strong>Check your answer.</strong> If the division belongs only to the label, would your evidence reveal that? Name the specific value you need at the fee comparison.</p></details>
       <h3>Change one thing</h3><p>The fee already uses 901 seconds. The label alone receives 15. What changes in your diagnosis?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The proposed loss of seconds at the fee input is ruled out for this run. Inspect the active threshold and the mapping from the fee result to the UI.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:separate-the-observation-from-the-explanation"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:separate-the-observation-from-the-explanation"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 1 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="./#practice-chapters">Course outline</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-2">Next exercise →</a>
+      </nav>
       <p class="small">Source · <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">ISTQB · Testing and debugging, section 1.1.2</a></p><div class="practice-return actions" data-after="8"><a class="button primary" data-ui="action" data-variant="primary" href="09-measure-retrieval-and-answer-separately">Continue to puzzle 9 · Which step failed the answer? →</a>
         <a class="text-action" data-ui="action" data-variant="text" href="08-find-evidence-before-writing#practice-heading">Back to puzzle 8</a></div>
     </section>
@@ -84,39 +92,43 @@
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-fee-diagnose-1" title="Step 1"></label><label for="st-fee-diagnose-2" title="Step 2"></label><label for="st-fee-diagnose-3" title="Step 3"></label><label for="st-fee-diagnose-4" title="Step 4"></label></div>
 </figure>
-      <h3>Worked example</h3><p>For whole nonnegative seconds both versions say free from 0 through 959. They also agree at 960. Repeating the same kind of output check cannot tell you which implementation ran.</p>
-      <h3>Try it</h3><p>Ask the agent for one diagnostic observation at 901 seconds. Predict what it would show for each explanation.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Name the unit at the point where the program decides.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>Inspect the input and comparison at the fee decision in a controlled run. The first path shows <code>15 &lt;= 15</code> in minutes. The second shows <code>901 &lt;= 959</code> in seconds. Both return true. Only the first has discarded the remaining second.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>Ask the agent for one diagnostic observation at 901 seconds. Predict what it would show for each explanation.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>Name the unit at the point where the program decides.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>For whole nonnegative seconds both versions say free from 0 through 959. They also agree at 960. Repeating the same kind of output check cannot tell you which implementation ran.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Inspect the input and comparison at the fee decision in a controlled run. The first path shows <code>15 &lt;= 15</code> in minutes. The second shows <code>901 &lt;= 959</code> in seconds. Both return true. Only the first has discarded the remaining second.</p><p class="retry"><strong>Check your answer.</strong> Say the two predicted comparisons aloud, including units. If both predictions end at “Free”, you still need an earlier observation.</p></details>
       <h3>Change one thing</h3><p>You can inspect only the final fee, but you can try a thousand different elapsed times. Will that distinguish these two functions?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>No. They classify every nonnegative whole second the same way. You need an internal observation or a controlled change to one of the decisions.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:pick-a-check-that-separates-two-causes"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:pick-a-check-that-separates-two-causes"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 2 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-1">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-3">Next exercise →</a>
+      </nav>
       <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/review-a-coding-agent">What to ask a coding agent before you merge</a></li></ul></aside>
       <p class="small">Source · <a href="https://kotlinlang.org/docs/numbers.html#integer-division">Kotlin · Integer division</a></p>
     </section>
 <section aria-labelledby="lesson-3" data-coached>
       <h2 id="lesson-3" data-practice-heading="chapter-diagnose-a-bug-with-an-agent:did-the-form-lose-the-edit-or-overwrite-it">Did the form lose the edit or overwrite it?</h2>
       <p>A Compose profile screen fetches the saved name when it enters composition. A user edits “Mateusz” to “Adam” and rotates the phone. The screen eventually shows “Mateusz”. The following is a proposed Android experiment.</p>
-      <h3>Worked example</h3><p>If the draft was lost on recreation, it may already be missing before the next network result. If the draft survived and a later write replaced it, you should be able to observe “Adam” until that write. A final screenshot looks identical in both cases.</p>
-      <h3>Try it</h3><p>How would you direct an agent to test the second explanation without relying on a five-second sleep?</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Make a test repository hold the second response until the test explicitly releases it.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>Record the ViewModel identity and draft. Recreate the Activity after the edit. Let the controlled scheduler run pending work, then inspect the request count. Inspect the draft before releasing the held response. Then follow the write and inspect the state again. If there is no second load once the scheduler is idle, record that and stop waiting.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>Two explanations fit. The draft disappeared during recreation, or a later server reply replaced it. How would you direct an agent to test the second explanation without relying on a five-second sleep?</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>Make a test repository hold the second response until the test explicitly releases it.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>If the draft was lost on recreation, it may already be missing before the next network result. If the draft survived and a later write replaced it, you should be able to observe “Adam” until that write. A final screenshot looks identical in both cases.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Record the ViewModel identity and draft. Recreate the Activity after the edit. Let the controlled scheduler run pending work, then inspect the request count. Inspect the draft before releasing the held response. Then follow the write and inspect the state again. If there is no second load once the scheduler is idle, record that and stop waiting.</p><p class="retry"><strong>Check your answer.</strong> Point to the instant when Adam is still visible and the reply is held. If you cannot observe that state, what would count against the overwrite theory?</p></details>
       <h3>Change one thing</h3><p>The agent moves loading to the ViewModel initializer. Could an older reply still erase an edit?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Yes, if editing is possible while the initial request is pending. Hold that first reply, edit and release it. Decide explicitly whether unsaved edits may be replaced.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:did-the-form-lose-the-edit-or-overwrite-it"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:did-the-form-lose-the-edit-or-overwrite-it"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 3 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-2">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-4">Next exercise →</a>
+      </nav>
       <p class="small">Source · <a href="https://developer.android.com/develop/ui/compose/side-effects#launchedeffect">Android Developers · When a Compose effect runs</a></p>
     </section>
 <section aria-labelledby="lesson-4" data-coached>
       <h2 id="lesson-4" data-practice-heading="chapter-diagnose-a-bug-with-an-agent:count-the-effect-of-a-retry">Count the effect of a retry</h2>
       <p>The app asks to start parking. A server may have completed the charge before the reply was lost. A timeout describes what the phone observed. It leaves the outcome on the server open.</p>
-      <h3>Worked example</h3><p>In a safe payment sandbox, let the first request finish, drop the reply and allow a retry. The two requests represent one intent. The service must recognize that intent on both attempts. A test double that always charges twice would simply encode your theory.</p>
-      <h3>Try it</h3><p>An agent shows two requests and concludes that two charges occurred. Specify the missing evidence and a second case that prevents a misleading repair.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>What if the first request never reached the server?</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>Check successful charges for that logical operation using sandbox records. Expect one after a lost reply. Then drop the first request before arrival and allow a successful retry. There must still be one charge. Removing retries can fail the second case.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>An agent shows two requests and concludes that two charges occurred. Specify the missing evidence and a second case that prevents a misleading repair.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>What if the first request never reached the server?</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>In a safe payment sandbox, let the first request finish, drop the reply and allow a retry. The two requests represent one intent. The service must recognize that intent on both attempts. A test double that always charges twice would simply encode your theory.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Check successful charges for that logical operation using sandbox records. Expect one after a lost reply. Then drop the first request before arrival and allow a successful retry. There must still be one charge. Removing retries can fail the second case.</p><p class="retry"><strong>Check your answer.</strong> Try your two cases with retries disabled. The lost reply should still leave one charge, while the lost request now leaves none. Your checks must catch the difference.</p></details>
       <h3>Change one thing</h3><p>The next day the driver deliberately starts another parking session. Should it share the same operation key?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>No. A new intent gets a fresh key. Retries reuse their original key under the server’s deduplication contract. Sharing a key across distinct sessions can suppress a valid charge.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:count-the-effect-of-a-retry"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-diagnose-a-bug-with-an-agent:count-the-effect-of-a-retry"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 4 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-3">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="chapter-review-the-patch-and-its-tests">Next chapter →</a>
+      </nav>
       <p class="small">Source · <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders’ Library · Making retries safe</a></p>
     </section>
-      <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
-        <a class="button primary" href="chapter-review-the-patch-and-its-tests">Review the patch and its tests →</a></nav>
     </article>
   </main>
   <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fcourse%2Fllm%2Fchapter-diagnose-a-bug-with-an-agent" alt="" width="1" height="1"></noscript>

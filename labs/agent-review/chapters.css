@@ -1,0 +1,101 @@
+/* Each chapter still reads in order when opened without scripts or printed. */
+html:has([data-review-path]) { scroll-behavior: auto; }
+.puzzle.course-top[data-review-path] {
+  max-width: 44rem;
+  padding-top: .55rem;
+  padding-bottom: 1.5rem;
+  line-height: 1.52;
+}
+.exercise-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: .75rem;
+  align-items: center;
+  border-bottom: 1px solid var(--ui-border);
+}
+.puzzle.course-top .exercise-header h1 { font: 700 1.0625rem/1.26 var(--sans); }
+.exercise-header > a, .exercise-header li a, [data-review-path] [data-practice-control]:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-target);
+}
+.exercise-header > a, .exercise-header summary, .exercise-header [data-practice-status] {
+  font-size: .9375rem;
+}
+.exercise-header > a, .exercise-header [data-practice-status] { justify-self: end; }
+.exercise-header [data-practice-status] { margin: 0; color: var(--ui-muted); }
+.exercise-header details { padding: 0; }
+.exercise-header details[open] { grid-column: 1 / -1; }
+.exercise-header details[open] + p { grid-column: 1 / -1; padding-bottom: .75rem; }
+.exercise-header summary { color: var(--ui-primary); }
+.exercise-header ol { margin: 0 0 .75rem; }
+.exercise-header li { margin: 0; line-height: 1.4; }
+.exercise-header li a[aria-current] { color: var(--ui-ink); font-weight: 700; }
+[data-review-path] > [data-coached] { margin-top: 1.1rem; }
+[data-review-path] [data-practice-heading] {
+  font-size: clamp(1.48rem, 1.12rem + 1.6vw, 2rem);
+  scroll-margin-block-start: 8rem;
+  margin-bottom: .8rem;
+  line-height: 1.22;
+}
+[data-review-path] [data-coached] > h3 {
+  font: 700 1.125rem/1.3 var(--sans);
+  color: var(--ui-primary);
+  margin: 1.3rem 0 .3rem;
+}
+[data-review-path] [data-coached] > p { margin-bottom: .75rem; }
+[data-review-path] [data-coached] > details { margin: .55rem 0; padding: 0; }
+[data-review-path] [data-coached] > .course-extras { border-block: 1px solid var(--ui-border); }
+[data-review-path] [data-coached] > .course-extras summary { padding: .6rem .5rem; line-height: 1.45; }
+[data-review-path] [data-coached] > .course-extras p { margin: .25rem .5rem .85rem; }
+[data-review-path] .recall { border-color: var(--ui-border); border-radius: var(--ui-radius-control); }
+[data-review-path] .recall summary { color: var(--ui-primary); }
+[data-review-path] .retry { background: var(--ui-tint); }
+[data-review-path] [data-practice-control] { cursor: pointer; gap: .75rem; font-size: 1rem; }
+[data-review-path] [data-practice-control] input { margin: 0; width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.exercise-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .75rem 0 1.25rem; }
+.exercise-nav a { max-width: 100%; }
+.exercise-nav .button { padding-inline: .85rem; }
+@media (max-width: 21rem) {
+  .exercise-header { column-gap: .35rem; }
+  .exercise-header [data-practice-status] { font-size: .875rem; }
+  .exercise-nav { font-size: .95rem; }
+}
+@media (max-width: 18rem) {
+  .exercise-header { grid-template-columns: 1fr; }
+  .exercise-header > a, .exercise-header [data-practice-status] { justify-self: start; }
+  .exercise-header [data-practice-status] { padding-bottom: .5rem; }
+  .exercise-nav .button { width: 100%; }
+}
+@media print {
+  [data-review-path] [data-coached][hidden] { display: block; }
+  .exercise-nav { display: none; }
+}
+/* Each four-row illustration occupies only the rows revealed so far.
+   The enlarged, horizontally scrollable view always keeps the complete canvas. */
+[data-review-path] .stepper > input:checked ~ .stage.can-zoom:not(.enlarged) { overflow: clip; min-height: 0; }
+[data-review-path] .stepper > input:nth-of-type(1):checked ~ .stage.can-zoom:not(.enlarged) { aspect-ratio: 640/100; }
+[data-review-path] .stepper > input:nth-of-type(2):checked ~ .stage.can-zoom:not(.enlarged) { aspect-ratio: 640/194; }
+[data-review-path] .stepper > input:nth-of-type(3):checked ~ .stage.can-zoom:not(.enlarged) { aspect-ratio: 640/288; }
+[data-review-path] .stepper .dots label { width: var(--ui-target); height: var(--ui-target); }
+[data-review-path] .stepper .diagram-zoom { min-height: var(--ui-target); }
+[data-review-path] .stepper .stepnav .next { background: var(--ui-primary); border-color: var(--ui-primary); border-radius: var(--ui-radius-control); }
+[data-review-path] .stepper .stepnav .spacer { display: none; }
+[data-review-path] .stepper .stepnav:has(.spacer) .count { flex-basis: auto; }
+[data-review-path] .exercise-task {
+  padding: .95rem 1rem;
+  margin-block: 1.1rem .75rem;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-tint);
+}
+[data-review-path] .exercise-task h3 { margin-bottom: .35rem; font: 700 1.125rem/1.3 var(--sans); color: var(--ui-primary); }
+[data-review-path] .exercise-task p:last-child { margin: 0; }
+[data-review-path] [data-coached] > .course-extras + .course-extras { border-top: 0; margin-top: -.55rem; }
+
+/* Account for people who increase the default type size after the page loads. */
+[data-review-path] {container-name: chapter; container-type: inline-size;}
+@container chapter (width < 16rem) {
+  .exercise-header {grid-template-columns: minmax(0,1fr);}
+  .exercise-header > a, .exercise-header [data-practice-status] {justify-self:start}
+  .exercise-header summary,.exercise-header a {overflow-wrap:anywhere}
+}

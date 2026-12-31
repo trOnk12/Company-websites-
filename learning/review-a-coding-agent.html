@@ -27,6 +27,10 @@
   <link rel="preload" as="font" type="font/woff2" href="../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=nav-1">
   <link rel="stylesheet" href="../labs/agent-review/article.css">
+  <link rel="stylesheet" href="../labs/agent-review/interview.css">
+  <script src="../labs/agent-review/study.js" defer></script>
+  <script src="../labs/agent-review/interview.js" defer></script>
+  <script src="/count-views.js" defer></script>
   <script src="../snippets.js" defer></script>
   <script src="/menu.js" defer></script>
 </head>
@@ -47,13 +51,262 @@
   </header>
 
   <main id="main">
-    <article class="card wrap engineering-article narrow">
+    <article class="card wrap engineering-article narrow agent-guide">
       <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>
       <p class="eyebrow"><time datetime="2026-12-31">2026-12-31</time> · <span class="status status-budding">budding</span> · AI tools, Kotlin, testing</p>
       <h1>What to ask a coding agent before you merge</h1>
       <p class="lede">A coding agent fixes a parking fee and gives away another 59 seconds. Which test would make you send the patch back?</p>
-<nav class="section-links" aria-label="In this article" data-ui="section-nav" data-variant="links"><a href="#from-request-to-release">From request to release</a> <a href="#which-skill-do-you-need-today">Choose a skill</a> <a href="#reference">Review questions</a> <a href="#decision">Checklist</a> <a href="#prompts">Prompts</a> <a href="#a-15-minute-practice-interview">15-minute interview</a> <a href="#practice-path">Practice</a></nav>
-      <section aria-labelledby="the-gap">
+<nav class="section-links" aria-label="In this article" data-ui="section-nav" data-variant="links"><a href="#from-request-to-release">Practice</a> <a href="#a-15-minute-practice-interview">15-minute interview</a> <a href="#the-gap">Guide</a></nav><div data-guide-nav><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Guide contents</summary><ol><li><a href="#the-gap">The parking case</a></li><li><a href="#the-click">Trace the lost second</a></li><li><a href="#what-the-agent-gets-to-see">Context and first prompt</a></li><li><a href="#how-to-tell-two-explanations-apart">Competing hypotheses</a></li><li><a href="#how-a-bad-test-protects-a-bug">Red, green, refactor</a></li><li><a href="#where-a-review-goes-wrong">Biases in review</a></li><li><a href="#who-can-change-what">Permissions and tools</a></li><li><a href="#is-a-second-agent-worth-it">Independent agents</a></li><li><a href="#two-agents-one-account">Two agents, one account</a></li><li><a href="#which-skill-do-you-need-today">Map the skills to exercises</a></li><li><a href="#how-i-checked-it">Reproduce the Kotlin results</a></li><li><a href="#reference">Nine review questions</a></li><li><a href="#decision">Approval checklist</a></li><li><a href="#prompts">12 prompts to adapt</a></li><li><a href="#interview">Seven interview questions</a></li><li><a href="#check-yourself">Test yourself</a></li><li><a href="#sources">Sources</a></li><li><a href="#practice-path">Seven practice chapters</a></li></ol></details></div><div data-reading-steps hidden><div class="continue" hidden><a class="button primary" data-ui="action" data-variant="primary" href="#the-click">Trace the lost second →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#the-gap">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#what-the-agent-gets-to-see">Context and first prompt →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#the-click">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#how-to-tell-two-explanations-apart">Competing hypotheses →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#what-the-agent-gets-to-see">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#how-a-bad-test-protects-a-bug">Red, green, refactor →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#how-to-tell-two-explanations-apart">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#where-a-review-goes-wrong">Biases in review →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#how-a-bad-test-protects-a-bug">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#who-can-change-what">Permissions and tools →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#where-a-review-goes-wrong">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#is-a-second-agent-worth-it">Independent agents →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#who-can-change-what">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#two-agents-one-account">Two agents, one account →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#is-a-second-agent-worth-it">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#which-skill-do-you-need-today">Map the skills to exercises →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#two-agents-one-account">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#how-i-checked-it">Reproduce the Kotlin results →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#which-skill-do-you-need-today">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#reference">Nine review questions →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#how-i-checked-it">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#decision">Approval checklist →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#reference">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#prompts">12 prompts to adapt →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#decision">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#interview">Seven interview questions →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#prompts">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#check-yourself">Test yourself →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#interview">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#sources">Sources →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#check-yourself">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#practice-path">Seven practice chapters →</a></div><div class="continue" hidden><a class="text-action" data-ui="action" data-variant="text" href="#sources">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#from-request-to-release">Try the photo case</a></div></div><div data-workshop-links hidden><a class="text-action" data-ui="action" data-variant="text" href="#practice-path">7 chapters · 28 exercises</a><a class="text-action" data-ui="action" data-variant="text" href="#photo-files">Code and setup</a></div><div data-workshop hidden>
+    <div data-challenge="from-request-to-release" data-answer-index="1" data-note="0" hidden>
+      <div class="turn"><span>Define success</span><span>1 / 10</span></div>
+      <progress max="10" value="1" aria-label="Decision 1 of 10"></progress>
+      <h2 tabindex="-1">Is the upload broken?</h2>
+      <p>You pick photo B. The other phone still shows A. The agent says, “I’ll clear the cache.” What would you ask first?</p>
+      <div class="case-evidence"><div><span>This phone</span><strong>Photo B</strong></div><div><span>Other phone</span><strong>Photo A</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Which cache holds the old photo?</button><button type="button" class="button" data-ui="action" data-variant="secondary">Should both phones show the change?</button><button type="button" class="button" data-ui="action" data-variant="secondary">Did the upload return success?</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>You have a suspect before you have a requirement. A local preview would produce these exact screens with a perfectly healthy cache.</span><span hidden data-reason>The owner wants B on a fresh client within 30 seconds. A rejected photo must leave B intact. Now you can write a test that could fail.</span><span hidden data-reason>A success response would tell you about the request. You still need to decide whether picking a photo should send one at all.</span>
+        <div data-solution hidden>
+          <p>Anchoring bias. A cache is where a client keeps an earlier copy. The agent’s first guess narrowed the search before you even knew the rule.</p>
+
+          <div class="continue"><a class="button primary" data-ui="action" data-variant="primary" href="#scope-the-agent">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Ask for the missing requirement without suggesting a cause.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">The picker shows B here and A on another phone. List the product decisions that would change our tests. Hold off on edits.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="scope-the-agent" id="scope-the-agent" data-answer-index="0" data-note="1" hidden>
+      <div class="turn"><span>Set boundaries</span><span>2 / 10</span></div>
+      <progress max="10" value="2" aria-label="Decision 2 of 10"></progress>
+      <h2 tabindex="-1">What can the agent do alone?</h2>
+      <p>The owner wants B on a second phone within 30 seconds. The app already saves profile names. You have test accounts and synthetic photos.</p>
+      <div class="case-evidence"><div><span>Known</span><strong>Name saves</strong></div><div><span>Unknown</span><strong>Photo path</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Trace the existing save and read paths first.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Build a dedicated upload service in a branch.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Ask the owner which files to edit.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>If the existing path supports photos, the change may fit in the client. A schema change or another service needs a separate decision.</span><span hidden data-reason>A branch protects the main code from an edit. It cannot tell you whether another service is necessary.</span><span hidden data-reason>The owner set the deadline. The agent can locate the current callers and propose the smallest change.</span>
+        <div data-solution hidden>
+          <p>Separate a decision that needs authority from a fact the agent can look up. Set tool permissions to read-only while it investigates.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#from-request-to-release">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#expected-failure">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Give the agent one thing to inspect and one change to avoid.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Trace picker → save → profile read. Cite files and callers. Show what can be reused and what is missing. No writes or external calls.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="expected-failure" id="expected-failure" data-answer-index="2" data-note="2" hidden>
+      <div class="turn"><span>Reproduce the gap</span><span>3 / 10</span></div>
+      <progress max="10" value="3" aria-label="Decision 3 of 10"></progress>
+      <h2 tabindex="-1">Which red test counts?</h2>
+      <p>Start from A. Accept B. A new client must see B within 30 seconds. You want a regression test that fails for the expected reason on version P0.</p>
+      <div class="case-evidence"><div><span>This phone</span><strong>B at 0 s</strong></div><div><span>Fresh client</span><strong>Read at 30 s</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">The test client failed to sign in.</button><button type="button" class="button" data-ui="action" data-variant="secondary">The test expected two calls to save but got one.</button><button type="button" class="button" data-ui="action" data-variant="secondary">The fresh client expected B and read A.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>The test never reached the profile read. Fix the fixture first. A failed setup tells you nothing about the saved photo.</span><span hidden data-reason>The requirement says what the second phone must see. A single write could meet it. Counting calls would lock in a design choice.</span><span hidden data-reason>The test reached the right read with the right client, at the agreed deadline. You reproduced the symptom. A missing write and a late write still fit.</span>
+        <div data-solution hidden>
+          <p>The owner supplies the expected result. The terminal tells you what happened. Check the assertion, the test name and the path it actually ran.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#scope-the-agent">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#separate-causes">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Ask for a red test. Say which actual and expected values you need to see.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Run python3 run.py P0. Show the failing assertion for the clean client at 30 s. Keep the expectation fixed. Which causes are still possible?</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="separate-causes" id="separate-causes" data-answer-index="1" hidden>
+      <div class="turn"><span>Test a hypothesis</span><span>4 / 10</span></div>
+      <progress max="10" value="4" aria-label="Decision 4 of 10"></progress>
+      <h2 tabindex="-1">Where did B disappear?</h2>
+      <p>The second phone read A at 30 seconds. One explanation is that B never entered the store. Another is that B is waiting to become visible.</p>
+      <div class="case-evidence"><div><span>No write</span><strong>No B entry</strong></div><div><span>Late write</span><strong>B pending</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Refresh the second phone again at 30 s.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Check the store’s writes for that attempt.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Ask a second agent if it agrees.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>Both explanations still predict A. You would add another observation with the same ambiguity.</span><span hidden data-reason>In the P0 simulation the only entry is A. Choosing B changes the preview, but never calls save. A late write would leave a pending B entry.</span><span hidden data-reason>Two reviewers can both read the same incomplete trace. Which observation would make their predictions differ?</span>
+        <div data-solution hidden>
+          <p>A diagnostic check distinguishes explanations. A regression test preserves the behaviour you care about. They can look at different parts of the system.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#expected-failure">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#transfer-work">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Give both predictions before you ask for a trace.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">On a fresh P0 store, choose B. Inspect the write list and the second read. If B was queued, show its due time. If absent, find the branch that skipped save.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="transfer-work" id="transfer-work" data-answer-index="0" data-note="3" hidden>
+      <div class="turn"><span>Hand off the work</span><span>5 / 10</span></div>
+      <progress max="10" value="5" aria-label="Decision 5 of 10"></progress>
+      <h2 tabindex="-1">What should the next agent inherit?</h2>
+      <p>P1 now saves B. You are switching sessions. A rejected C must leave B in place. The writer sends only the first two passing lines.</p>
+      <div class="case-evidence"><div><span>Preview</span><strong>B · pass</strong></div><div><span>Fresh client</span><strong>B · pass</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Send P1, the exact check and the untested rejection.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Send “upload fixed” and ask for cleanup.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Send the entire conversation as the test plan.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>The receiver can check out P1, replay the successful save and test what survives rejection. A handoff can include unfinished work.</span><span hidden data-reason>That converts two observations into a much stronger claim. The receiver may skip the one path that still loses data.</span><span hidden data-reason>The transcript includes old ideas and no guarantee of which untracked files came across. What is the smallest repeatable check?</span>
+        <div data-solution hidden>
+          <p>The receiving agent should verify the checkout and run the test. A convincing summary can be stale by the next commit.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#separate-causes">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#exit-code">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Hand off P1 in two sentences. Include the missing check.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">P1, photo.py. Verify the checkout and local files. Run python3 run.py P1. Show all four checks, including the saved value after C. Do not edit the test or publish.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="exit-code" id="exit-code" data-answer-index="2" data-note="4" hidden>
+      <div class="turn"><span>Read the evidence</span><span>6 / 10</span></div>
+      <progress max="10" value="6" aria-label="Decision 6 of 10"></progress>
+      <h2 tabindex="-1">Which command passed?</h2>
+      <p>An agent says P1 is ready. The demonstration returned exit code 0, the usual sign of success. Its output includes an intentional failure. What do you ask for?</p>
+      <div class="case-evidence"><div><span>run.py</span><strong>Exit 0</strong></div><div><span>P1 after C</span><strong>C, expected B</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Approve because the command succeeded.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Run the same demonstration twice.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Run the P1 check against the requirement.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>The demonstration succeeds when it reproduces the teaching examples, including broken ones. Look at the actual claim made by the command.</span><span hidden data-reason>Repetition can tell you whether the result is stable. It cannot change the question answered by the command.</span><span hidden data-reason>python3 run.py P1 exits 1. P1 queues C before validating it. P2 validates first. With zero delay, the same check now reads B after rejection and exits 0.</span>
+        <div data-solution hidden>
+          <p>Automation bias. A green indicator can distract you from which condition it certifies. Read the assertion and the command together.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#transfer-work">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#delayed-write">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Ask for the command that evaluates the candidate and the part of the diff that matters.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Run python3 run.py P1 and python3 run.py P2 separately. Report both exit codes, each failed expectation and the order of validation and saving in the diff.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="delayed-write" id="delayed-write" data-answer-index="1" hidden>
+      <div class="turn"><span>Challenge a green test</span><span>7 / 10</span></div>
+      <progress max="10" value="7" aria-label="Decision 7 of 10"></progress>
+      <h2 tabindex="-1">Did the test pass too early?</h2>
+      <p>Compare patches P1 and P2. Writes take 30 seconds to appear. Save B at 0 s. Both reject C at 30 s. C must never replace B. Would you approve?</p>
+      <div class="case-evidence"><div><span>P1 at 30 s</span><strong>B · pass</strong></div><div><span>P2 at 30 s</span><strong>B · pass</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Approve. Both phones still see B.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Read again at 60 s on both versions.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Read just before 60 s to avoid a race.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>A write made at 30 s would become visible at 60 s. Even a broken implementation can return B immediately after the rejection.</span><span hidden data-reason>P1 saves C before checking it. That write is due at 30 + 30 = 60 s. P2 validates first, so C never enters the queue. Both versions show B at 59 s. Only P1 changes at 60 s.</span><span hidden data-reason>At 59 s a queued C is still invisible. The simulation makes a write visible at its due time, including the exact second.</span>
+        <div data-solution hidden>
+          <p>Confirmation bias. You can keep sampling the interval in which the change looks good. Pick the first instant when a broken version could betray itself.</p>
+<div data-delay-lab>
+    <p><strong>Move the simulated clock.</strong> Both versions start with A and run on separate test accounts. A queued write becomes visible exactly 30 seconds later.</p>
+    <div role="group" aria-label="Read the saved photo at" class="clock-buttons"><button type="button" class="button" data-ui="action" data-variant="secondary">30 s</button><button type="button" class="button" data-ui="action" data-variant="secondary">59 s</button><button type="button" class="button" data-ui="action" data-variant="secondary">60 s</button></div>
+    <p class="lab-output" role="status" aria-atomic="true"></p>
+    <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check the code and run it yourself</summary><p>In <code>Client.choose</code>, P1 calls <code>store.save(photo)</code> before the rejection check. P2 calls it after validation. <code>Store.read</code> returns the newest entry whose due time has arrived.</p>
+      <p>Unpack the <a href="../labs/agent-review/photo-feature.zip">two-client Python lab</a>. Run these separately from the outer photo-feature directory.</p>
+      <div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Shell</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Shell code"><code class="hljs language-sh">python3 delayed.py P1
+python3 delayed.py P2</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+      <p>P1 should exit 1. P2 should exit 0. A controlled clock demonstrates this ordering. In a live service, a single later read cannot exclude a write still waiting in a queue. Check the write record too.</p></details>
+    </div>
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#exit-code">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#blind-review">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Name the two reads that expose the hidden write. What would you check in the queue?</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Use the simulated clock. With a 30 s delay, choose B at 0 s and reject C at 30 s. Compare clean reads at 30, 59 and 60 s. Also check that C was never queued.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="blind-review" id="blind-review" data-answer-index="0" data-note="5" hidden>
+      <div class="turn"><span>Review the tests</span><span>8 / 10</span></div>
+      <progress max="10" value="8" aria-label="Decision 8 of 10"></progress>
+      <h2 tabindex="-1">Could a fake fix pass?</h2>
+      <p>Both starter checks pass. You review the entire patch and see that every valid choice saves B. Today the profile starts on A.</p>
+      <div class="case-evidence"><div><span>Choose B</span><strong>Saved B</strong></div><div><span>Reject C</span><strong>Still B</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Choose A after B and read it on a fresh client.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Repeat the B upload with a different timeout.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Add another rejection with an invalid file.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>The fake saves B again. A real implementation saves A. Both implementations passed the original cases because the only valid choice in them was B.</span><span hidden data-reason>Time can expose a late write. A hard-coded B will still look right when B is the only expected result.</span><span hidden data-reason>This can test validation, but valid choices still have only one expected saved value.</span>
+        <div data-solution hidden>
+          <p>Derive a case independently from the contract. Then try a plausible broken implementation against it in a disposable copy.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#delayed-write">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#release-decision">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Describe a test that would catch a writer that always saves B.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Keep the original checks. In a separate test, start with B, accept A and read A on another client at 30 s. Show that this catches a writer that always saves B.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="release-decision" id="release-decision" data-answer-index="2" data-note="6" hidden>
+      <div class="turn"><span>Make the release decision</span><span>9 / 10</span></div>
+      <progress max="10" value="9" aria-label="Decision 9 of 10"></progress>
+      <h2 tabindex="-1">When do you stop the rollout?</h2>
+      <p>The pilot’s agreed stop rule is one confirmed overwrite after rejection. A test account now shows C after C was rejected. Five other reads have no result.</p>
+      <div class="case-evidence"><div><span>Overwrite</span><strong>1 confirmed</strong></div><div><span>Missing</span><strong>5 reads</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Wait until all five missing reads arrive.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Disable writes and report the photo as restored.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Pause writes, verify reads and check recovery.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>The stop rule has already been met. Missing observations could change your estimate of the rate, but they cannot undo the confirmed overwrite.</span><span hidden data-reason>Disabling writes can prevent more overwrites. It does not retrieve the previous photo. Verify recovery separately.</span><span hidden data-reason>Follow the stop rule. The release owner pauses writes. Verify reads and recovery separately. Count unknowns as unknowns. Keep real photos out of the evidence.</span>
+        <div data-solution hidden>
+          <p>A local exercise can demonstrate a mechanism. A release decision also needs the actual build, controlled test accounts, a service response and an owner.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#blind-review">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#changed-contract">Next decision →</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Tell the release owner what to pause and what still needs recovery.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Report confirmed overwrites separately from missing observations. Preserve the failing case. Identify who can pause writes, how to verify reads and how to check restoration.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div><div data-challenge="changed-contract" id="changed-contract" data-answer-index="1" data-note="7" hidden>
+      <div class="turn"><span>Transfer the skill</span><span>10 / 10</span></div>
+      <progress max="10" value="10" aria-label="Decision 10 of 10"></progress>
+      <h2 tabindex="-1">What if it’s only a preview?</h2>
+      <p>A different team wants users to try a photo locally. Cancel must restore A. The device must send nothing until the user taps Save. What should the agent test before Save?</p>
+      <div class="case-evidence"><div><span>Choose B</span><strong>Preview B</strong></div><div><span>Cancel</span><strong>Restore A</strong></div></div>
+      <div class="choices" role="group" aria-label="Choose your next step"><button type="button" class="button" data-ui="action" data-variant="secondary">Keep the 30-second check on a second phone.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Check B, cancel to A and verify zero upload attempts.</button><button type="button" class="button" data-ui="action" data-variant="secondary">Check only that the server still shows A.</button></div>
+      <div class="reaction" tabindex="-1" role="group" aria-label="Feedback" hidden>
+        <p data-result></p>
+        <p data-explain role="status" aria-atomic="true"></p>
+        <span hidden data-reason>This would demand a network write before Save. The old acceptance test would reject the very privacy behaviour this feature needs.</span><span hidden data-reason>A successful upload would now be a bug. Exercise the visible preview and observe the upload boundary throughout the interaction.</span><span hidden data-reason>The app could attempt to send a photo and fail. You need to observe attempts, including failed ones.</span>
+        <div data-solution hidden>
+          <p>A regression suite protects a contract. When the contract changes, decide which old assertions to retire and what new harm to catch.</p>
+
+          <div class="continue"><a class="text-action" data-ui="action" data-variant="text" href="#release-decision">Back</a><a class="button primary" data-ui="action" data-variant="primary" href="#my-run">Review my run</a></div>
+          <div class="speak-first"><p><strong>Say it aloud.</strong> Dictate a replacement test. Include something that must never happen.</p>
+          <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your prompt</summary><div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Plain text</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy prompt</button></span></div>
+<pre class="code" tabindex="0" aria-label="Plain text code"><code class="hljs language-text">Use a recording fake at the upload boundary. Choose B, verify the local preview, then cancel. Assert A is restored and no upload was attempted, even if a request would have failed.</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div></details></div>
+          <div class="retry"><button type="button" class="button" data-ui="action" data-variant="secondary">Try this decision again</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="my-run" data-summary hidden><h2 tabindex="-1">Your review</h2><p></p><ol></ol>
+      <p>Now try a new case aloud. A message shows “sent” while offline. After reconnecting it appears twice. Which two observations would distinguish a duplicate send from a duplicate row on screen?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your explanation</summary><p>Trace one synthetic message ID through the queue, server records and UI. Two requests can still produce one saved message. If the server has one record and the UI has two rows for its ID, investigate rendering or the local merge. With two records, inspect retry and deduplication. No access to server logs? State that limit.</p></details>
+      <p>Two agents passed the same test. Could one have saved the answer for the other? <a href="#two-agents-one-account">Try the shared account experiment</a>.</p>
+      <a class="button primary" data-ui="action" data-variant="primary" href="#a-15-minute-practice-interview">15-minute interview →</a></div>
+    <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>All 10 decisions</summary><ol data-round-list><li><a href="#from-request-to-release">Define success</a><span></span></li><li><a href="#scope-the-agent">Set boundaries</a><span></span></li><li><a href="#expected-failure">Reproduce the gap</a><span></span></li><li><a href="#separate-causes">Test a hypothesis</a><span></span></li><li><a href="#transfer-work">Hand off the work</a><span></span></li><li><a href="#exit-code">Read the evidence</a><span></span></li><li><a href="#delayed-write">Challenge a green test</a><span></span></li><li><a href="#blind-review">Review the tests</a><span></span></li><li><a href="#release-decision">Make the release decision</a><span></span></li><li><a href="#changed-contract">Transfer the skill</a><span></span></li></ol><p class="small" data-saving>Progress stays in this browser.</p><button type="button" class="button" data-ui="action" data-variant="secondary">Reset this exercise</button></details>
+  </div>      <section aria-labelledby="the-gap">
         <h2 id="the-gap">The gap</h2>
 <p>Imagine a driver tapping <b>Stop</b> at exactly 15 minutes. Parking is free through second 900, yet the app says the driver owes money. A coding agent changes <code>&lt;</code> to <code>&lt;=</code>. You check the same stay and the fee is gone. Before approving the patch, move the tap one second later. The driver still parks for free.</p>
 <p>This review is fictional. The Kotlin runs are real. Where would you put that extra second in a test?</p>
@@ -154,6 +407,31 @@ git diff HEAD</code></pre>
 <p>To compare models or workflows, start each trial from the same revision with the same task, permissions and time budget. Reserve a few checks outside the agent’s workspace. Include an already correct implementation to see who changes it unnecessarily.</p>
 <p>Repeat the trials. Record which changes passed the independent checks, which exceeded scope and how much review time, elapsed time and money each accepted change took. Keep failed attempts in the cost. One successful demonstration tells you very little about the next task.</p>
       </section>
+      <section aria-labelledby="two-agents-one-account">
+        <h2 id="two-agents-one-account">Two agents, one account</h2>
+<p>You ask two agents to check the same feature. Each gets a separate Git worktree, a copy of the code where its edits stay separate. Both agents sign in to the same test account. Both report that the second phone shows B. Can you tell which version saved it?</p>
+<p>Try this with the <a href="/labs/agent-review/photo-feature.zip">photo exercise</a>. The earlier version, P0, only changes a preview. P2 also saves. A fresh reader must see B within 30 seconds. Predict both lines before running this from the extracted photo-feature folder.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Python</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Python code"><code class="hljs language-python"><span class="hljs-keyword">from</span> photo <span class="hljs-keyword">import</span> Client, Clock, Store
+
+<span class="hljs-keyword">for</span> shared <span class="hljs-keyword">in</span> (<span class="hljs-literal">True</span>, <span class="hljs-literal">False</span>):
+    clock = Clock()
+    left = Store(clock)
+    right = left <span class="hljs-keyword">if</span> shared <span class="hljs-keyword">else</span> Store(clock)
+    Client(<span class="hljs-string">&quot;P0&quot;</span>, left).choose(<span class="hljs-string">&quot;B&quot;</span>)
+    Client(<span class="hljs-string">&quot;P2&quot;</span>, right).choose(<span class="hljs-string">&quot;B&quot;</span>)
+    clock.advance(<span class="hljs-number">30</span>)
+    <span class="hljs-built_in">print</span>(shared, Client(<span class="hljs-string">&quot;P0&quot;</span>, left).screen)</code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<h3>Who wrote B?</h3>
+<p>I got <code>True B</code> and <code>False A</code>. On the first run, both clients wrote or read the same account. P2 saved B. P0 took credit for it. On the second run, only the account assignment changed. P0’s account still contained A.</p>
+<p><b>Separate code can still share data.</b> Give each run its own test account, reset the initial photo and record which run wrote each version. The experiment uses one in-memory store per account. It cannot tell you whether your own test environments share data.</p>
+<h3>Try it with your agent</h3>
+<p>Give a reviewer the two results without the explanation. Ask it to predict what happens if P2 saves A instead. Keep the P0 request and the read at 30 seconds fixed.</p>
+<p>If you predict A twice, you have the right values. Now explain why this weaker control cannot distinguish a write of A from no write at all. You need the write history to answer that question.</p>
+<p>The same problem can occur in either tool. See <a href="https://code.claude.com/docs/en/best-practices">parallel sessions in Claude Code</a> and <a href="https://learn.chatgpt.com/guides/best-practices">worktrees and repeatable tasks in Codex</a>. When you turn a manual check into a reusable skill, include account isolation in the setup. Before scheduling it, run two jobs at once and verify each sees only its own changes.</p>
+      </section>
       <section aria-labelledby="which-skill-do-you-need-today">
         <h2 id="which-skill-do-you-need-today">Which skill do you need today?</h2>
 <p>Pick the decision that is slowing you down. The practice links work on a phone. To try the tool itself, the second link in each row opens the corresponding lesson in <a href="https://academy.claude.com/courses/claude-code-in-action">Claude Code in Action</a>. The exercises here use independent cases and can be completed without an account.</p>
@@ -193,7 +471,68 @@ merge the change or send a customer message.</code></pre>
       </section>
       <section aria-labelledby="a-15-minute-practice-interview">
         <h2 id="a-15-minute-practice-interview">A 15-minute practice interview</h2>
-<p>Try this on a different bug. You upload a profile photo on your phone. The new photo appears immediately. After you restart the app, the old one returns. An agent says “It’s the cache. I’ll clear it after upload.”</p>
+<div data-mock-interview hidden>
+    <div class="mock-top">
+      <span data-position></span>
+      <span data-countdown><span role="timer" aria-label="Interview time left">15:00</span><button type="button" class="button" data-ui="action" data-variant="secondary">Start timer</button></span>
+    </div>
+    <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p>
+    <div data-question hidden data-minutes="4">
+      <h3 tabindex="-1">What would you say to the agent?</h3>
+      <p>You replace photo A with B. You see B, restart the app and see A again.</p>
+      <p class="mock-quote"><strong>Agent</strong> “It’s the cache. I’ll clear it after upload.”</p>
+      <p>Say your first instruction aloud. What can the agent find, and what do you need to confirm?</p>
+    </div><div data-question hidden data-minutes="5">
+      <h3 tabindex="-1">Which observation would change your mind?</h3>
+      <p>The owner sets a deadline. Save B, restart the app and check the screen 30 seconds after the save. You should see B.</p>
+      <p class="mock-quote"><strong>Agent</strong> “I found a disk cache and an upload call. I haven’t seen the failing run.”</p>
+      <p>Give two explanations. Ask for one check and predict a different result for each explanation.</p>
+    </div><div data-question hidden data-minutes="4">
+      <h3 tabindex="-1">Would you merge this patch?</h3>
+      <p>In a test run, storage has B at 30 seconds. After restart the screen still shows A.</p>
+      <p class="mock-quote"><strong>Agent</strong> “I cleared the cache. The test passes. It checks that the cache is empty.”</p>
+      <p>Tell the reviewer exactly how this test could pass while the bug survives. What should fail before the fix?</p>
+    </div><div data-question hidden data-minutes="2">
+      <h3 tabindex="-1">Can you defend your decision?</h3>
+      <p>A new test now saves B, restarts and sees B. The test server always returns B, even when it receives no upload.</p>
+      <p class="mock-quote"><strong>Agent</strong> “It’s green. Can we release?”</p>
+      <p>Give a 45-second answer. Tell the next engineer what to keep, what you doubt and which result would change your decision.</p>
+    </div>
+    <div data-speak>
+      <button type="button" class="button primary" data-ui="action" data-variant="primary">Compare my answer</button>
+      <p class="small">Timer optional · No recording</p>
+    </div>
+    <div data-answer-key hidden>
+      <h3 tabindex="-1">Did you leave the cause open?</h3>
+      <p>“Trace one test upload from the picker to the first read after restart. Show which version each step sees. Leave the code unchanged. I’ll confirm when the new photo must be visible.”</p>
+      <p class="mock-why">The picker can show B straight from the phone. That preview tells you nothing about what survived the restart. The product owner sets the deadline.</p>
+    </div><div data-answer-key hidden>
+      <h3 tabindex="-1">Did you predict both outcomes?</h3>
+      <p>“At 30 seconds, read the saved photo version for that same account directly from storage. If it’s A, check the write. If it’s B, trace the restarted app’s read.”</p>
+      <p class="mock-why">A failed write and a stale read both show A on the phone. Another screenshot fits either story. If the agent cannot inspect storage, ask it to say what remains unknown.</p>
+    </div><div data-answer-key hidden>
+      <h3 tabindex="-1">Did you test the user’s result?</h3>
+      <p>A startup read could still request A and put it back in the empty cache. Start on A, save B, restart and inspect the displayed photo at 30 seconds. Expect B. The old build should show A.</p>
+      <p class="mock-why">Check the reported failure first. A crash before the screen loads exercises a different problem. Run the same assertion on the patch and verify the test actually ran.</p>
+    </div><div data-answer-key hidden>
+      <h3 tabindex="-1">Did you name a way to prove yourself wrong?</h3>
+      <p>“Hold the release. The test covers a read of B. Remove the upload and it may still pass. Start the server on A and let only a successful write change it to B. The missing write must turn the test red.”</p>
+      <p class="mock-why">If the same test passes with the write restored, you know it can catch the missing upload. Connecting to a real test service is a separate check.</p>
+    </div>
+    <div data-rate hidden>
+      <p class="small">How did you do? Choose to continue.</p>
+      <button type="button" class="button primary" data-ui="action" data-variant="primary">I covered this</button> <button type="button" class="button" data-ui="action" data-variant="secondary">Review later</button>
+    </div>
+    <div data-debrief hidden>
+      <h3 tabindex="-1"></h3>
+      <ul><li>Set the requirement before suggesting a fix</li><li>Predict both results of a diagnostic check</li><li>Require a failing check through the real caller</li><li>Separate local evidence from release evidence</li></ul>
+      <p><strong>Try one change.</strong> Say what you’d do before checking the answer.</p>
+      <p data-retry>Now the owner wants a preview until the user taps Save. What should happen if they close the app first?</p><p data-retry>The agent finds B in storage but checks a different account. What did that rule out?</p><p data-retry>The test now asserts B, but it reads the picker before restarting. Does it catch the original failure?</p><p data-retry>The test server rejects B. The app shows an error. Is that enough to approve the rejection path?</p>
+      <div data-reconsider><button type="button" class="button" data-ui="action" data-variant="secondary">Check the changed case</button></div>
+      <p data-counterexample tabindex="-1">A should return. Ask the agent to check that picking B alone sent no upload. The original symptom now fits the requirement.</p><p data-counterexample tabindex="-1">Neither cause. Match the account and upload to the affected run. A result from another account cannot tell you where this photo went.</p><p data-counterexample tabindex="-1">No. The preview already showed B before the patch. Keep the restart in the test and read the rendered photo after the app reopens.</p><p data-counterexample tabindex="-1">Read again from a clean client. Rejection must preserve A. A visible error alone cannot establish that the write was harmless.</p>
+      <div class="mock-again"><button type="button" class="button primary" data-ui="action" data-variant="primary">Start over</button> <a class="text-action" data-ui="action" data-variant="text" href="#interview">7 more interview questions</a></div>
+    </div>
+  </div><p>Try this on a different bug. You upload a profile photo on your phone. The new photo appears immediately. After you restart the app, the old one returns. An agent says “It’s the cache. I’ll clear it after upload.”</p>
 <p>Take the interview in four rounds. Speak your answer before reading the next round.</p>
 <h3>Minutes 0–4 · Give the first instruction</h3>
 <p>What does the agent know? What can it find in the repository? Which product decision do you need someone to confirm? Give it a limit on what it may change.</p>
@@ -204,11 +543,13 @@ merge the change or send a customer message.</code></pre>
 <h3>Minutes 13–15 · Defend your decision</h3>
 <p>Give your answer in 45 seconds. Then check whether you named the requirement, a competing explanation, an observation that separates them, a test of the user’s action and a condition for accepting the change.</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare your answer with a 45-second example</summary><p>“I’d hold the patch. A new picture on the screen could be a local preview. I’d ask the agent to trace one test upload and compare the saved photo version with what the restarted app requests. If the server still has the old version after the agreed update window, investigate the save. If it has the new version, follow the read path. I’d want a test that uploads, restarts and checks the actual photo. Emptying the cache alone can pass while the wrong picture still appears.”</p><p>If the server record is unavailable, say that. A fake can demonstrate a possible mechanism locally. Evidence from the affected upload is still missing.</p></details>
       </section>
-      <section aria-labelledby="from-request-to-release">
+      <section aria-labelledby="from-request-to-release" id="photo-files">
         <h2 id="from-request-to-release">From request to release</h2>
 <p>“Let me change my profile photo.” You have an app with a working picker. Choosing photo B shows it on this phone. Another phone still displays A. Is anything broken?</p>
 <p>Start with a blank note. Answer each question before opening the worked decision. Carry your own note into the next step. The feature request, team and release are fictional. You can <a href="/labs/agent-review/photo-feature.zip">download the two-client exercise</a> and run the checks with Python 3.9 or later. Each client is a small object. A simulated clock lets you try a 30-second delay without waiting.</p>
-<p>If you want to direct an agent yourself, give it only a copy of the <code>starter</code> folder and the agreed requirement. Keep the worked versions separate. Read the starter files, run <code>python3 check.py</code> there and ask for a plan. The commands in the worked decisions below run from the outer <code>photo-feature</code> folder.</p><h3>1. What must survive closing the picker?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Agree on the outcome</summary><p>Ask whether the user wants a preview, a saved photo on this phone or a change on every signed-in device. For this exercise the owner chooses the third. Start on A. After an accepted upload of B, another client with no local preview must read B within 30 seconds. Rejecting C must leave B saved. The owner supplies the deadline. The agent can find the existing code paths.</p></details><h3>2. Which work would you authorise first?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Approve a small plan</summary><p>Ask the agent to trace the picker, upload and profile read. Have it list what is already available, what remains unknown and the files it would touch. Keep inspection read-only. Compare reusing the existing save path with adding another endpoint. If the current path can do the job, give one writer an isolated copy. Stop for review if a schema change, new dependency or access to real photos is needed.</p></details><h3>3. What would convince you the current app falls short?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check the first failure</summary><p>In the extracted photo-feature folder run <code>python3 run.py P0</code>. The first phone shows B. At 30 seconds a separate client still reads A. That mismatch reproduces the gap. Both starter checks stop before the rejected choice, so you still need to exercise that path. A test of the picker alone would pass. Keep the assertions fixed. Ask the writer to connect the save path and return the diff and test output.</p></details><h3>4. The writer sees B on both clients. Can you hand off?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Write the next instruction</summary><p>Yes. Hand over the unfinished work. “P1 in photo.py. Start on A, accept B and read it on the second client at 30 seconds. That part works. Check what happens when the client rejects C. Run <code>python3 run.py P1</code> and inspect saved state. Do not edit the checks or publish.” In a real checkout include the commit, any local patch or untracked test and the command output.</p></details><h3>5. If C was rejected, what should the receiver read?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Verify the transfer and finish the change</summary><p>Verify the revision and the transferred tests before trusting the note. Run P1. The rejection is reported, yet the next read returns C. Hold the change. Inspect the order of validation and saving. Compare P1 with P2, which checks the proposed photo before writing. Run <code>python3 run.py P2</code>. The second client reads B after the save and still reads B after the rejection.</p></details><h3>6. What would a strict reviewer try to break?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check the boundary and the patch</summary><p>Read the full diff, including the tests and configuration. When you have inspected the returned starter code, run <code>python3 review.py</code> from the outer folder in isolation. Change B back to A. A new client must see A within 30 seconds. I tried a writer that always saves B after validation. Both starter tests passed, but the independent check caught the wrong photo.</p><p>Now run <code>python3 run.py</code> for the worked examples. With a 30-second delay B arrives on time. With 31 seconds the second client still sees A at the deadline. Eventual success misses the contract. Confirm that the checker catches it. The simulation establishes a mechanism. A release needs a run on the proposed build with two clean test clients, a controlled service and the actual failure response.</p></details><h3>7. A small rollout starts. When would you stop it?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Decide who acts and what to measure</summary><p>Agree on a stop rule before enabling the feature. For this exercise, pause on one confirmed overwrite after rejection. Track overdue reads separately from missing observations. Record counts and delays without storing photos in logs. The release owner can disable new writes and verify that reads still work. Turning off writes cannot restore an overwritten photo. Check recovery separately and keep the failing case in the suite.</p></details><p><strong>Try a different contract.</strong> The team now promises a local preview only. Which tests would reject correct behaviour? Which check would you add to catch an unwanted upload?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your revised decision</summary><p>Drop the second-device deadline and the server rejection scenario. Check that the preview appears, cancelling restores the previous photo and no upload is attempted. If you kept the old acceptance test, you would ask an agent to add a network write the user never requested.</p></details>
+<p>If you want to direct an agent yourself, give it only a copy of the <code>starter</code> folder and the agreed requirement. Keep the worked versions separate. Read the starter files, run <code>python3 check.py</code> there and ask for a plan. Run the commands for the worked examples from the outer <code>photo-feature</code> folder.</p>
+<p><b>Does a rejected photo ever become visible?</b></p>
+<p>Run <code>python3 delayed.py P1</code> and <code>python3 delayed.py P2</code> separately. Both accept B at 0 seconds, wait 30 seconds and reject C. With a 30-second write delay both still show B at 59 seconds. At 60, P1 exposes C. P2 keeps B. Inspect the write list to find out why a correct-looking screen can still hide a write.</p><h3>1. What must survive closing the picker?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Agree on the outcome</summary><p>Ask whether the user wants a preview, a saved photo on this phone or a change on every signed-in device. For this exercise the owner chooses the third. Start on A. After an accepted upload of B, another client with no local preview must read B within 30 seconds. Rejecting C must leave B saved. The owner supplies the deadline. The agent can find the existing code paths.</p></details><h3>2. Which work would you authorise first?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Approve a small plan</summary><p>Ask the agent to trace the picker, upload and profile read. Have it list what is already available, what remains unknown and the files it would touch. Keep inspection read-only. Compare reusing the existing save path with adding another endpoint. If the current path can do the job, give one writer an isolated copy. Stop for review if a schema change, new dependency or access to real photos is needed.</p></details><h3>3. What would convince you the current app falls short?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check the first failure</summary><p>In the extracted photo-feature folder run <code>python3 run.py P0</code>. The first phone shows B. At 30 seconds a separate client still reads A. That mismatch reproduces the gap. Both starter checks stop before the rejected choice, so you still need to exercise that path. A test of the picker alone would pass. Keep the assertions fixed. Ask the writer to connect the save path and return the diff and test output.</p></details><h3>4. The writer sees B on both clients. Can you hand off?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Write the next instruction</summary><p>Yes. Hand over the unfinished work. “P1 in photo.py. Start on A, accept B and read it on the second client at 30 seconds. That part works. Check what happens when the client rejects C. Run <code>python3 run.py P1</code> and inspect saved state. Do not edit the checks or publish.” In a real checkout include the commit, any local patch or untracked test and the command output.</p></details><h3>5. If C was rejected, what should the receiver read?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Verify the transfer and finish the change</summary><p>Verify the revision and the transferred tests before trusting the note. Run P1. The rejection is reported, yet the next read returns C. Hold the change. Inspect the order of validation and saving. Compare P1 with P2, which checks the proposed photo before writing. Run <code>python3 run.py P2</code>. The second client reads B after the save and still reads B after the rejection.</p></details><h3>6. What would a strict reviewer try to break?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check the boundary and the patch</summary><p>Read the full diff, including the tests and configuration. When you have inspected the returned starter code, run <code>python3 review.py</code> from the outer folder in isolation. Change B back to A. A new client must see A within 30 seconds. I tried a writer that always saves B after validation. Both starter tests passed, but the independent check caught the wrong photo.</p><p>Now run <code>python3 run.py</code> for the worked examples. With a 30-second delay B arrives on time. With 31 seconds the second client still sees A at the deadline. Eventual success misses the contract. Confirm that the checker catches it. The simulation establishes a mechanism. A release needs a run on the proposed build with two clean test clients, a controlled service and the actual failure response.</p></details><h3>7. A small rollout starts. When would you stop it?</h3><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Decide who acts and what to measure</summary><p>Agree on a stop rule before enabling the feature. For this exercise, pause on one confirmed overwrite after rejection. Track overdue reads separately from missing observations. Record counts and delays without storing photos in logs. The release owner can disable new writes and verify that reads still work. Turning off writes cannot restore an overwritten photo. Check recovery separately and keep the failing case in the suite.</p></details><p><strong>Try a different contract.</strong> The team now promises a local preview only. Which tests would reject correct behaviour? Which check would you add to catch an unwanted upload?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your revised decision</summary><p>Drop the second-device deadline and the server rejection scenario. Check that the preview appears, cancelling restores the previous photo and no upload is attempted. If you kept the old acceptance test, you would ask an agent to add a network write the user never requested.</p></details>
       </section>
       <section aria-labelledby="how-i-checked-it">
         <h2 id="how-i-checked-it">How I checked it</h2>
@@ -289,7 +630,7 @@ java -<span class="hljs-built_in">cp</span> <span class="hljs-string">&quot;<spa
       </section>
     </article>
   </main>
-  <script src="/count-views.js" defer></script><noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Flearning%2Freview-a-coding-agent" alt="" width="1" height="1"></noscript>
+  <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Flearning%2Freview-a-coding-agent" alt="" width="1" height="1"></noscript>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">

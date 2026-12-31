@@ -548,14 +548,26 @@ function renderOverview(c) {
     const target = loadCourse(id);
     return `          <li><a href="../${target.id}/">${L.esc(target.meta.title)}</a></li>`;
   }).join('\n');
-  const body = `    <section class="hero course-intro" aria-labelledby="course-heading">
+  const ai = c.id === 'llm';
+  const workshop = ai ? `<div class="agent-entry">
+          <h2>Work with a coding agent</h2>
+          <p>Two phones show different photos. An agent blames the cache. Decide what to check before it changes the code.</p>
+          ${DS.render('action','primary',{href:'../../learning/review-a-coding-agent#from-request-to-release',text:'Ship a feature with an agent'})}
+          <p class="small">10 decisions · Try it on your phone</p>
+          ${DS.render('disclosure','plain',{labelHtml:'More ways to practise',bodyHtml:[
+            ['Try the AI code review','the-901st-second'],['Take over an agent’s work','agent-handoff'],
+            ['15-minute interview','review-a-coding-agent#a-15-minute-practice-interview'],
+            ['Practise all seven skills','review-a-coding-agent#practice-path']
+          ].map(([text,url])=>DS.render('action','text',{text,href:'../../learning/'+url})).join('')})}
+        </div>` : '';
+  const body = `    <section class="hero course-intro${ai ? ' agent-course' : ''}" aria-labelledby="course-heading">
       <div class="wrap narrow">
         <p class="eyebrow"><a href="../">Free courses</a> · ${courseContents(c)}</p>
         <h1 id="course-heading">${L.esc(c.meta.title)}</h1>
-        <p class="lede">${L.esc(c.meta.intro)}</p>
-${c.meta.assumes ? `        <p class="small">Builds on <a href="${L.esc(c.meta.assumes.href)}">${L.esc(c.meta.assumes.title)}</a>.</p>\n` : ''}
+${ai ? '        <p class="lede">Follow a prompt from its first token to an answer in a mobile app.</p>' : `        <p class="lede">${L.esc(c.meta.intro)}</p>
+${c.meta.assumes ? `        <p class="small">Builds on <a href="${L.esc(c.meta.assumes.href)}">${L.esc(c.meta.assumes.title)}</a>.</p>\n` : ''}`}
         <p class="actions"><a class="button primary" href="${c.puzzles[0].slug}.html" data-resume="${c.id}">Start learning</a> <a class="button" href="#modules-heading">Browse modules</a></p>
-        <p class="course-links">${DS.render('action', 'text', { href: '#practice', text: c.chapters.length ? 'Exercises' : 'Final project' })} <a class="text-action" href="../me">My progress</a>${c.id === 'llm' ? ' <a class="text-action" href="../../learning/the-901st-second">Try the AI code review</a> <a class="text-action" href="../../learning/review-a-coding-agent#from-request-to-release">Ship a feature with an agent</a> <a class="text-action" href="../../learning/agent-handoff">Take over an agent’s work</a>' : ''}</p>
+        <p class="course-links">${DS.render('action', 'text', { href: '#practice', text: c.chapters.length ? 'Exercises' : 'Final project' })} <a class="text-action" href="../me">My progress</a></p>${workshop}${ai && c.meta.assumes ? `<p class="small">Builds on <a href="${L.esc(c.meta.assumes.href)}">${L.esc(c.meta.assumes.title)}</a>.</p>` : ''}
       </div>
     </section>
     <section class="section curriculum" aria-labelledby="modules-heading">
@@ -608,6 +620,7 @@ ${support(c, 'overview')}        </details>
     title: `${c.meta.title}: a free course – Mateusz Pachulski`,
     description: c.meta.intro,
     canonical: `${L.SITE}/course/${c.id}/`,
+    styles: ai ? ['../../labs/agent-review/article.css'] : [],
     base: '../../', current: 'courses', feed: false, styleVersion: 'portal-11', script: ['../progress-index.js', '../course.js?v=portal-4'],
     footer: `      <p class="small">Written with AI from my own learning sessions, and checked against the sources on each page. Your progress is saved only in this browser.</p>
       <p class="small"><a href="../">All courses</a> · <a href="../me">My progress</a> · <a href="../../learning/">Articles</a> · <a href="../../">pachulski.dev</a></p>`,
@@ -760,28 +773,50 @@ function renderChapter(c, chapter, index) {
   const reveal = (labelHtml, value) => DS.render('disclosure', 'plain', { labelHtml, bodyHtml: paragraphs(value) });
   const next = c.chapters[index + 1];
   const nav = chapter.lessons.map((lesson, i) => `<li><a href="#lesson-${i + 1}">${L.esc(lesson.title)}</a> <span class="small" data-practice-nav="${lesson.key}"></span></li>`).join('');
+  const chooser = chapter.reviewPath && DS.render('disclosure', 'plain', {
+    labelHtml: `<span data-exercise-position>All ${chapter.lessons.length} exercises</span>`,
+    bodyHtml: `<nav aria-label="In this chapter"><ol>${nav}</ol></nav>
+          <p>${L.esc(chapter.intro)}</p>
+          <p class="small">Practice chapter ${index + 1} of ${c.chapters.length} · <a href="./#practice-chapters">Course outline</a></p>`
+  });
+  const move = i => {
+    const last = i === chapter.lessons.length - 1;
+    const back = i ? { text: '← Previous', href: '#lesson-' + i } : { text: 'Course outline', href: './#practice-chapters' };
+    const forward = !last ? { text: 'Next exercise →', href: '#lesson-' + (i + 2) }
+      : next ? { text: 'Next chapter →', href: next.slug + '.html' } : { text: 'Final project →', href: 'final-project.html' };
+    return `<nav class="exercise-nav" aria-label="Exercise ${i + 1} navigation">
+        ${DS.render('action', 'text', back)}
+        ${DS.render('action', 'primary', forward)}
+      </nav>`;
+  };
   const lessons = chapter.lessons.map((lesson, i) => `<section aria-labelledby="lesson-${i + 1}"${lesson.hints ? ' data-coached' : ''}>
       <h2 id="lesson-${i + 1}" data-practice-heading="${lesson.key}">${L.esc(lesson.title)}</h2>
       ${paragraphs(lesson.explanation)}${lesson.diagram ? diagram(c, lesson.diagram, ctx.file, lesson.prediction) : ''}
-      <h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx, lesson.queries) : ''}
-      <h3>Try it</h3>${paragraphs(lesson.exercise)}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(`Hint ${n + 1}`, hint)}`).join('')}
-      <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}${lesson.kotlin ? require('./code-snippet').renderSnippet(lesson.kotlin, 'kotlin') : ''}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>${relatedReading(`course/${c.id}/${chapter.slug}#lesson-${i + 1}`)}
+      ${chapter.reviewPath ? `<div class="exercise-task"><h3>Your turn</h3>${paragraphs(lesson.exercise)}</div>` : `<h3>Worked example</h3>${paragraphs(lesson.example)}${lesson.sql ? sqlExercise({ type: 'code', text: lesson.sql }, ctx, lesson.queries) : ''}
+      <h3>Try it</h3>${paragraphs(lesson.exercise)}`}${(lesson.hints || []).map((hint, n) => `\n      ${reveal(lesson.hints.length === 1 && chapter.reviewPath ? 'Get a hint' : `Hint ${n + 1}`, hint)}`).join('')}${chapter.reviewPath ? reveal('See a worked example', lesson.example) : ''}
+      <details class="recall"><summary>Compare your answer</summary>${paragraphs(lesson.answer)}${lesson.kotlin ? require('./code-snippet').renderSnippet(lesson.kotlin, 'kotlin') : ''}${lesson.selfCheck ? `<p class="retry"><strong>Check your answer.</strong> ${L.esc(lesson.selfCheck)}</p>` : ''}</details>${lesson.transfer ? `\n      <h3>Change one thing</h3>${paragraphs(lesson.transfer.prompt)}${reveal('Check your reasoning', lesson.transfer.answer)}` : ''}
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="${lesson.key}"> I attempted the exercise and compared my answer</label>${chapter.reviewPath ? move(i) : ''}${relatedReading(`course/${c.id}/${chapter.slug}#lesson-${i + 1}`)}
       <p class="small">Source · <a href="${L.esc(lesson.source)}">${L.esc(lesson.sourceTitle)}</a></p>${returnToLesson(c, lesson.key)}
     </section>`).join('\n');
   return L.page({
     title: `${chapter.title} · ${c.meta.title}`, description: chapter.intro || chapter.lessons[0].explanation.split('\n')[0],
     canonical: `${L.SITE}/course/${c.id}/${chapter.slug}`, base: '../../', current: 'courses', feed: false,
+    styles: chapter.reviewPath ? ['../../labs/agent-review/article.css', '../../labs/agent-review/chapters.css'] : [],
     script: ['../progress-index.js', '../course.js', ...(chapter.lessons.some(l => l.sql) ? ['../../labs/sql/lesson.js'] : [])],
     footer: '<p class="small"><a href="./">Course outline</a> · <a href="../">All courses</a></p>',
     body: `<article class="puzzle course-top wrap narrow" data-practice-course="${c.id}"${chapter.reviewPath ? ' data-review-path' : ''}>
-      <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">${L.esc(c.meta.title)}</a></p>
+      ${chapter.reviewPath ? `<header class="exercise-header">
+        <h1>${L.esc(chapter.title)}</h1>
+        <a href="./">LLM course</a>
+        ${chooser}
+        <p class="small" role="status" data-practice-status></p>
+      </header>` : `<p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">${L.esc(c.meta.title)}</a></p>
       <p class="eyebrow">Practice chapter ${index + 1} of ${c.chapters.length}</p><h1>${L.esc(chapter.title)}</h1>${chapter.intro ? `<p class="lede">${L.esc(chapter.intro)}</p>` : ''}
       <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol>${nav}</ol></nav>
-      ${lessons}
+      <nav aria-label="In this chapter"><ol>${nav}</ol></nav>`}
+      ${lessons}${chapter.reviewPath ? '' : `
       <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
-        <a class="button primary" href="${next ? next.slug + '.html' : 'final-project.html'}">${next ? L.esc(next.title) : c.project.module ? 'Review the ' + c.projectLabel : 'Start the final project'} →</a></nav>
+        <a class="button primary" href="${next ? next.slug + '.html' : 'final-project.html'}">${next ? L.esc(next.title) : c.project.module ? 'Review the ' + c.projectLabel : 'Start the final project'} →</a></nav>`}
     </article>`
   });
 }

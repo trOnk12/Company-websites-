@@ -49,27 +49,15 @@
   </header>
 
   <main id="main">
-    <article class="card wrap engineering-article narrow">
+    <article class="card wrap engineering-article narrow agent-example">
       <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>
       <p class="eyebrow"><time datetime="2026-12-31">2026-12-31</time> · <span class="status status-budding">budding</span> · AI tools, Kotlin, testing</p>
       <h1>100% coverage missed the 901st second</h1>
       <p class="lede">A driver stops at exactly 15 minutes and gets a fee. A one-character fix makes all three tests pass. Try parking for one more second before you approve it.</p>
-<nav class="section-links" aria-label="In this article" data-ui="section-nav" data-variant="links"><a href="#the-gap">The patch</a> <a href="#how-i-checked-it">Run it locally</a> <a href="#practice-path">Practice</a></nav>
-      <section aria-labelledby="the-gap">
-        <h2 id="the-gap">Would you accept this change?</h2>
-<p>The car park gives you <b>900 seconds free, including second 900</b>. From 901 seconds on, you pay. The clock reports whole seconds. A screen shows only completed minutes so the label stays short.</p>
-<p>Imagine you’ve asked a coding agent to investigate. Its proposed fix is the change below. The review is fictional. The Kotlin test results are from a local run.</p>
-<div class="code-snippet" data-code-snippet>
-<div class="snippet-toolbar"><span class="snippet-language">Diff</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
-<pre class="code" tabindex="0" aria-label="Diff code"><code class="hljs language-diff"><span class="hljs-deletion">- fun isFree(minutes: Int) = minutes &lt; 15</span>
-<span class="hljs-addition">+ fun isFree(minutes: Int) = minutes &lt;= 15</span></code></pre>
-<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
-<p>At 15 minutes, <code>15 &lt; 15</code> is false. Changing it to <code>15 &lt;= 15</code> makes the screen say “Free”. Before you merge, predict what the new code will say at 15 minutes and 1 second.</p>
-      </section>
 <section id="try-it" class="clock-lab" data-clock-lab hidden aria-labelledby="lab-heading">
-    <p class="eyebrow">Try the patch · browser simulation</p>
+    <p class="eyebrow">Parking · Code review</p>
     <h2 id="lab-heading">What will the patch say at 901 seconds?</h2>
-    <p>The clock gives the code whole seconds. The caller passes only completed minutes to the new check, <code>minutes &lt;= 15</code>.</p>
+    <p>Parking is free through 900 seconds. The app turns elapsed seconds into whole minutes, dropping the remainder. The patch checks <code>minutes &lt;= 15</code>. Predict what the code shows.</p>
     <div class="clock-buttons" data-guess role="group" aria-label="Predict the result of the patch"><button type="button" class="button" data-ui="action" data-variant="secondary">Free</button><button type="button" class="button" data-ui="action" data-variant="secondary">Fee</button></div>
     <p class="operation-status" data-ui="status" data-variant="idle" id="clock-feedback" role="status" aria-atomic="true"></p>
     <div data-runs hidden>
@@ -80,7 +68,18 @@
       <p class="small" role="status" aria-atomic="true" data-observation></p>
       <p class="small">Try 900, then 901. Watch the value in minutes while the amount owed changes.</p>
     </div>
-  </section>      <section aria-labelledby="the-click">
+  </section><nav class="section-links" aria-label="In this article" data-ui="section-nav" data-variant="links"><a href="#the-gap">The patch</a> <a href="#how-i-checked-it">Run it locally</a> <a href="#practice-path">Practice</a></nav>      <section aria-labelledby="the-gap">
+        <h2 id="the-gap">Would you accept this change?</h2>
+<p>The car park gives you <b>900 seconds free, including second 900</b>. From 901 seconds on, you pay. The clock reports whole seconds. A screen shows only completed minutes so the label stays short.</p>
+<p>Imagine you’ve asked a coding agent to investigate. Its proposed fix is the change below. The review is fictional. The Kotlin test results are from a local run.</p>
+<div class="code-snippet" data-code-snippet>
+<div class="snippet-toolbar"><span class="snippet-language">Diff</span><span class="snippet-copy" hidden><button type="button" class="button" data-ui="action" data-variant="secondary">Copy code</button></span></div>
+<pre class="code" tabindex="0" aria-label="Diff code"><code class="hljs language-diff"><span class="hljs-deletion">- fun isFree(minutes: Int) = minutes &lt; 15</span>
+<span class="hljs-addition">+ fun isFree(minutes: Int) = minutes &lt;= 15</span></code></pre>
+<p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p></div>
+<p>At 15 minutes, <code>15 &lt; 15</code> is false. Changing it to <code>15 &lt;= 15</code> makes the screen say “Free”. Before you merge, predict what the new code will say at 15 minutes and 1 second.</p>
+      </section>
+      <section aria-labelledby="the-click">
         <h2 id="the-click">Where did the second go?</h2>
 <p>The clock knows the difference. Does the function?</p>
 <div class="code-snippet" data-code-snippet>

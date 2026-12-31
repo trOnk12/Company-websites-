@@ -25,6 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../../labs/agent-review/article.css">
+  <link rel="stylesheet" href="../../labs/agent-review/chapters.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="/menu.js" defer></script>
@@ -47,22 +49,28 @@
 
   <main id="main">
 <article class="puzzle course-top wrap narrow" data-practice-course="llm" data-review-path>
-      <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">LLMs for mobile engineers, from tokens to your app</a></p>
-      <p class="eyebrow">Practice chapter 8 of 9</p><h1>Hand off unfinished work</h1><p class="lede">A handoff is a record someone else can check. Take over the same Stop action on three revisions. The traces come from a small Python and Git exercise. A phone is enough to reason through them.</p>
-      <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Write a handoff that another engineer can replay</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:write-a-handoff-that-another-engineer-can-replay"></span></li><li><a href="#lesson-2">Receive a note from a different revision</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:receive-a-note-from-a-different-revision"></span></li><li><a href="#lesson-3">Find the test missing from a clean checkout</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:find-the-test-missing-from-a-clean-checkout"></span></li><li><a href="#lesson-4">Close the handoff with a decision</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:close-the-handoff-with-a-decision"></span></li></ol></nav>
+      <header class="exercise-header">
+        <h1>Hand off unfinished work</h1>
+        <a href="./">LLM course</a>
+        <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span data-exercise-position>All 4 exercises</span></summary><nav aria-label="In this chapter"><ol><li><a href="#lesson-1">Write a handoff that another engineer can replay</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:write-a-handoff-that-another-engineer-can-replay"></span></li><li><a href="#lesson-2">Receive a note from a different revision</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:receive-a-note-from-a-different-revision"></span></li><li><a href="#lesson-3">Find the test missing from a clean checkout</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:find-the-test-missing-from-a-clean-checkout"></span></li><li><a href="#lesson-4">Close the handoff with a decision</a> <span class="small" data-practice-nav="chapter-hand-off-unfinished-work:close-the-handoff-with-a-decision"></span></li></ol></nav>
+          <p>A handoff is a record someone else can check. Take over the same Stop action on three revisions. The traces come from a small Python and Git exercise. A phone is enough to reason through them.</p>
+          <p class="small">Practice chapter 8 of 9 · <a href="./#practice-chapters">Course outline</a></p></details>
+        <p class="small" role="status" data-practice-status></p>
+      </header>
       <section aria-labelledby="lesson-1" data-coached>
       <h2 id="lesson-1" data-practice-heading="chapter-hand-off-unfinished-work:write-a-handoff-that-another-engineer-can-replay">Write a handoff that another engineer can replay</h2>
       <p>The clock reports nonnegative whole seconds. A stay through 900 seconds is free. Stop must show Fee at 901. The time label shows completed minutes in both cases. Keep this investigation read-only.</p>
-      <h3>Worked example</h3><p>R8 has two passing helper checks. In the Stop path, 900 and 901 both reach pricing as 15 minutes. Both show Free. The test at 901 fails at the decision. There is no customer trace.</p>
-      <h3>Try it</h3><p>Dictate a four-line note for the next shift. Include what must stay fixed, where to reproduce the failure, what you learned and what remains unknown.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>If the terminal disappeared, what would someone need to recreate your result?</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>Running <code>python3 run.py</code> in the handoff-proof lab shows R8 passes two helper checks. Stop sends 15 minutes to pricing at both 900 and 901. Both return Free. No customer trace is available. Dictate a four-line note with the rule, replay steps, evidence and remaining uncertainty.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>If the terminal disappeared, what would someone need to recreate your result?</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>R8 has two passing helper checks. In the Stop path, 900 and 901 both reach pricing as 15 minutes. Both show Free. The test at 901 fails at the decision. There is no customer trace.</p></details>
       <details class="recall"><summary>Compare your answer</summary><p>Rule — 900 Free, 901 Fee. Preserve the 15 min label. Investigate only.</p>
 <p>Replay — run <code>python3 run.py</code> inside the extracted handoff-proof folder and inspect R8.</p>
 <p>Evidence — two helper checks pass. At 901 the Stop path sent 15 minutes and incorrectly returned Free.</p>
-<p>Next — verify the current revision and compare its fee input and output with R8. The local example cannot settle an actual customer complaint.</p></details>
+<p>Next — verify the current revision and compare its fee input and output with R8. The local example cannot settle an actual customer complaint.</p><p class="retry"><strong>Check your answer.</strong> Give the note to someone with only the download. Can they identify R8, run the exact case and say which fact about the driver is still unavailable?</p></details>
       <h3>Change one thing</h3><p>There is room for one more item. Do you add the whole conversation or the failing assertion and its file?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Keep the precise failure location and how to reproduce it. Preserve raw output separately when useful. Exclude credentials, customer details and unsupported conclusions.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:write-a-handoff-that-another-engineer-can-replay"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:write-a-handoff-that-another-engineer-can-replay"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 1 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="./#practice-chapters">Course outline</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-2">Next exercise →</a>
+      </nav>
       <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/agent-handoff">A coding agent handed me a failing test. The cause had changed.</a></li></ul></aside>
       <p class="small">Source · <a href="https://pachulski.dev/labs/agent-review/handoff-proof.zip">Download the handoff experiment · Python and Git</a></p>
     </section>
@@ -87,40 +95,44 @@
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-review-takeover-1" title="Step 1"></label><label for="st-review-takeover-2" title="Step 2"></label><label for="st-review-takeover-3" title="Step 3"></label><label for="st-review-takeover-4" title="Step 4"></label></div>
 </figure>
-      <h3>Worked example</h3><p>On R8 the first wrong result was the fee decision. On R9 the fee input is 901 seconds and the decision is Fee. The view keeps its previous price when the displayed minute is unchanged. The screen test now fails one step later.</p>
-      <h3>Try it</h3><p>Give the next agent one observation to collect before changing code. State what it should do if the fee is correct and what it should do if the fee is wrong.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Find a point between the clock and the screen. Record the input, unit and result for the same action.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>“I accept the reproduction steps. I will recheck the R8 diagnosis on R9. For the 901-second Stop, capture the value entering pricing and the result passed to the view. If it returns Free, follow the conversion and comparison. If it returns Fee, inspect the last state write that decides the visible price.” On R9 preserve pricing and trace the display update.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>Give the next agent one observation to collect before changing code. State what it should do if the fee is correct and what it should do if the fee is wrong.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>Find a point between the clock and the screen. Record the input, unit and result for the same action.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>On R8 the first wrong result was the fee decision. On R9 the fee input is 901 seconds and the decision is Fee. The view keeps its previous price when the displayed minute is unchanged. The screen test now fails one step later.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>“I accept the reproduction steps. I will recheck the R8 diagnosis on R9. For the 901-second Stop, capture the value entering pricing and the result passed to the view. If it returns Free, follow the conversion and comparison. If it returns Fee, inspect the last state write that decides the visible price.” On R9 preserve pricing and trace the display update.</p><p class="retry"><strong>Check your answer.</strong> If your next action is identical for Fee and Free, choose a sharper observation. State the two different code paths you would follow.</p></details>
       <h3>Change one thing</h3><p>The preview was already at 901 seconds and showed Fee. Could this hide the stale display defect?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Yes. Keeping an old correct label can look like an update. Start at 900 with Free, then stop at 901. The minute label remains fixed while the fee must change. The starting state is part of the test.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:receive-a-note-from-a-different-revision"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:receive-a-note-from-a-different-revision"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 2 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-1">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-3">Next exercise →</a>
+      </nav>
       <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/agent-handoff">A coding agent handed me a failing test. The cause had changed.</a></li></ul></aside>
       <p class="small">Source · <a href="https://pachulski.dev/labs/agent-review/handoff-proof.zip">Replay all three revisions · Python and Git</a></p>
     </section>
 <section aria-labelledby="lesson-3" data-coached>
       <h2 id="lesson-3" data-practice-heading="chapter-hand-off-unfinished-work:find-the-test-missing-from-a-clean-checkout">Find the test missing from a clean checkout</h2>
       <p>R9 has two passing helper checks. A local Stop test fails. A clean checkout reports zero Stop tests. A checkout is a copy of the files recorded in a revision. Your working folder can contain additional files.</p>
-      <h3>Worked example</h3><p>The local status contains <code>?? test_stop.py</code>. In Git this means the file is untracked. A commit identifier can be identical in both folders even though only one has that test.</p>
-      <h3>Try it</h3><p>Give the commands you would request first. Which claim do you reject if the clean job exits successfully?</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Look at the revision, the working tree and the list of files the runner can discover.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>Run <code>git rev-parse HEAD</code>, <code>git status --short --branch -uall</code> and <code>git diff HEAD</code>. Check <code>git ls-files -- test_stop.py</code>. Inspect the new file separately. Compare the selected tests in both copies. Zero Stop tests leaves the checkout unverified. Include the reviewed test in the proposed change and rerun from a clean copy.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>Local status includes <code>?? test_stop.py</code>. Give the commands you would request first. Which claim do you reject if the clean job exits successfully?</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>Look at the revision, the working tree and the list of files the runner can discover.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>The local status contains <code>?? test_stop.py</code>. In Git this means the file is untracked. A commit identifier can be identical in both folders even though only one has that test.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Run <code>git rev-parse HEAD</code>, <code>git status --short --branch -uall</code> and <code>git diff HEAD</code>. Check <code>git ls-files -- test_stop.py</code>. Inspect the new file separately. Compare the selected tests in both copies. Zero Stop tests leaves the checkout unverified. Include the reviewed test in the proposed change and rerun from a clean copy.</p><p class="retry"><strong>Check your answer.</strong> Would matching commit identifiers alone close your investigation? Require evidence that the file is tracked and both Stop cases actually ran.</p></details>
       <h3>Change one thing</h3><p>The test file is tracked on both machines. The runner still finds zero cases on one machine. What changes?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Compare working directories, test selectors, discovery patterns, environment and skipped cases. A tracked file can still be excluded. Keep the two expected inputs and require evidence of both actually running.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:find-the-test-missing-from-a-clean-checkout"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:find-the-test-missing-from-a-clean-checkout"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 3 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-2">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-4">Next exercise →</a>
+      </nav>
       <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/agent-handoff">A coding agent handed me a failing test. The cause had changed.</a></li></ul></aside>
       <p class="small">Source · <a href="https://git-scm.com/docs/git-status">Git · Status and untracked files</a></p>
     </section>
 <section aria-labelledby="lesson-4" data-coached>
       <h2 id="lesson-4" data-practice-heading="chapter-hand-off-unfinished-work:close-the-handoff-with-a-decision">Close the handoff with a decision</h2>
       <p>You need evidence that Stop displays Free at 900 and Fee at 901. Both times should read 15 min. A repair can fix pricing while leaving stale screen state.</p>
-      <h3>Worked example</h3><p>Compare the first wrong observation. R8 returns the wrong fee. R9 gets the price right but leaves Free visible. R10 gives the correct fee and refreshes the screen. The helper succeeds throughout.</p>
-      <h3>Try it</h3><p>Would you accept R10 for the exercise? Would the same evidence justify releasing a real Android billing app? Give one reason and a next check for each decision.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Name the environment where the observation was made.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>Accept the lab result. A clean R10 run selects both Stop cases, and the decision, price text and minute label match the rule. For an Android release, verify the connected screen and persisted transaction in a controlled environment. The Python view is a model of a possible failure.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>A clean R10 run in the Python lab selects both Stop cases. Both decisions, fee labels and time labels match the rule. Would you accept R10 for the exercise? Would you release the Android billing app? Give one reason and a next check for each decision.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>Name the environment where the observation was made.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>Compare the first wrong observation. R8 returns the wrong fee. R9 gets the price right but leaves Free visible. R10 gives the correct fee and refreshes the screen. The helper succeeds throughout.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Accept the lab result. A clean R10 run selects both Stop cases, and the decision, price text and minute label match the rule. For an Android release, verify the connected screen and persisted transaction in a controlled environment. The Python view is a model of a possible failure.</p><p class="retry"><strong>Check your answer.</strong> Name the environment behind each decision. A Python trace can support a lab verdict. Which Android screen and stored result still need checking?</p></details>
       <h3>Change one thing</h3><p>The next report covers Android but uses a fake that always returns Fee. Which control should fail?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The 900-second control should fail because it requires Free. If it passes, check whether the test ever reaches that fake and whether it asserts the fee. Preserve a correct neighboring case even when the bug report mentions only 901.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:close-the-handoff-with-a-decision"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-hand-off-unfinished-work:close-the-handoff-with-a-decision"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 4 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-3">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="chapter-automate-a-review-safely">Next chapter →</a>
+      </nav>
       <p class="small">Source · <a href="https://pachulski.dev/labs/agent-review/handoff-proof.zip">Check the captured output in the download · ZIP</a></p>
     </section>
-      <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
-        <a class="button primary" href="chapter-automate-a-review-safely">Automate a review safely →</a></nav>
     </article>
   </main>
   <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fcourse%2Fllm%2Fchapter-hand-off-unfinished-work" alt="" width="1" height="1"></noscript>

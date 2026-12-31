@@ -117,6 +117,7 @@ test.describe('Articles', () => {
         await expect(page.locator('h2', { hasText: h })).toHaveCount(1);
       }
       // Recall questions are hidden answers without JavaScript.
+      if (slug === 'review-a-coding-agent') await page.goto('/learning/review-a-coding-agent#check-yourself');
       const recall = page.locator('details.recall');
       expect(await recall.count()).toBeGreaterThan(0);
       await expect(recall.first().locator('p')).toBeHidden();
@@ -135,6 +136,10 @@ test.describe('Articles', () => {
       const gate = '/count-views.js';
       expect(scripts.filter(s => s.src === gate)).toEqual([{ src: gate, defer: true, text: '' }]);
       const expectedScripts = hasCode ? [{src: '../snippets.js', defer: true, text: ''}] : [];
+      if (slug === 'review-a-coding-agent') expectedScripts.unshift(
+        {src:'../labs/agent-review/study.js',defer:true,text:''},
+        {src:'../labs/agent-review/interview.js',defer:true,text:''}
+      );
       if (slug === 'agent-handoff') expectedScripts.unshift({src:'../labs/agent-review/handoff.js',defer:true,text:''});
       if (slug === 'the-901st-second') {
         expectedScripts.unshift({src: '../labs/agent-review/clock.js', defer: true, text: ''});

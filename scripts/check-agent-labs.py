@@ -46,6 +46,60 @@ def check_photo(folder):
     run(folder, "run.py", "P1", code=1, contains=("expected B, got C",))
     run(folder, "run.py", "P2", contains=("PASS  saved photo after C | B",))
 
+    start = [
+        "0 s | initial photo | A",
+        "0 s | choose B | accepted",
+        "30 s | before rejection | B",
+        "30 s | choose C | rejected",
+        "30 s | second phone | B",
+        "59 s | second phone | B",
+    ]
+    for rev, code, last, verdict in [
+        ("P1", 1, "C", "FAIL | 60 s | second phone | expected B, got C"),
+        ("P2", 0, "B", "PASS | B survived and rejecting C added no write"),
+    ]:
+        trace = run(folder, "delayed.py", rev, code=code, contains=(verdict,))
+        expected = start + [f"60 s | second phone | {last}", f"writes unchanged after C | {code == 0}"]
+        if trace.splitlines()[1:1 + len(expected)] != expected:
+            raise RuntimeError(f"Different delayed observations for {rev}\n{trace}")
+
+    # Execute the exact example printed in the article. The account is the only
+    # input distinguishing two worktrees with shared data from two isolated runs.
+    article = (LABS.parents[1] / "_learning/review-a-coding-agent.md").read_text(encoding="utf-8")
+    demo = '''from photo import Client, Clock, Store
+
+for shared in (True, False):
+    clock = Clock()
+    left = Store(clock)
+    right = left if shared else Store(clock)
+    Client("P0", left).choose("B")
+    Client("P2", right).choose("B")
+    clock.advance(30)
+    print(shared, Client("P0", left).screen)'''
+    if demo not in article:
+        raise RuntimeError("Check the shared-account example in the guide")
+    if run(folder, "-c", demo).splitlines() != ["True B", "False A"]:
+        raise RuntimeError("The accounts no longer distinguish the two writes")
+    control = demo.replace('Client("P2", right).choose("B")', 'Client("P2", right).choose("A")')
+    if run(folder, "-c", control).splitlines() != ["True A", "False A"]:
+        raise RuntimeError("Recheck the shared-account control")
+
+    # A rejected C could write B again without visibly changing either phone.
+    # This mutation of the disposable reference must fail only the write check.
+    reference = folder / "photo.py"
+    original_reference = reference.read_text(encoding="utf-8")
+    rejection = '            return "rejected"'
+    if original_reference.count(rejection) != 1:
+        raise RuntimeError("Check the rejection point in the reference")
+    try:
+        extra_save = '            self.store.save("B")\n' + rejection
+        reference.write_text(original_reference.replace(rejection, extra_save), encoding="utf-8")
+        trace = run(folder, "delayed.py", "P2", code=1, contains=("60 s | second phone | B", "FAIL | writes unchanged after C"))
+        if trace.count("FAIL |") != 1:
+            raise RuntimeError(f"Unexpected result from the hidden write\n{trace}")
+    finally:
+        reference.write_text(original_reference, encoding="utf-8")
+
     # Change only the disposable extracted copy. Preserve the delivered checks.
     starter = folder / "starter"
     source = starter / "photo.py"

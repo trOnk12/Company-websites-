@@ -113,11 +113,12 @@
           "why": "Both contain fifteen complete minutes. The clock distinguishes them. The label loses the extra second.",
           "bridge": "Compare the original readings with 900. Only B owes a fee.",
           "offline": "Driver A stays for 900 seconds. Driver B stays for 901 seconds. The display shows only completed minutes."
-        }
+        },
+        "selfCheck": "Could an agent follow your instruction using the wrong parking session? Tie the raw seconds and fee to the same stay and keep the investigation read-only."
       },
       {
         "title": "Give the tester a rule before the code",
-        "explanation": "A test needs a source of expected behavior, sometimes called a **test oracle**. Here the written terms say exactly 900 seconds is free. Seeing the current code first can anchor a reviewer on what the app already does.",
+        "explanation": "The terms promise free parking through 900 whole seconds. A test needs a source of expected behaviour, sometimes called a **test oracle**. If the tester sees the code first, its first guess may anchor on the current implementation.",
         "example": "An agent inspects `seconds < 900` and writes “900 should cost money”. The test passes. A second reviewer reads only the terms, writes “900 is free” and catches the disagreement. This illustrates anchoring. It does not measure how a particular model behaves.",
         "exercise": "Give a fresh agent just enough information to specify tests at 899, 900 and 901 seconds. What would you leave out at first?",
         "hints": [
@@ -129,7 +130,8 @@
           "answer": "Ask the owner of the pricing policy for one accepted example at the cutoff. Record the decision before generating assertions."
         },
         "source": "https://discovery.ucl.ac.uk/id/eprint/1471263/",
-        "sourceTitle": "Barr et al. · The oracle problem in software testing"
+        "sourceTitle": "Barr et al. · The oracle problem in software testing",
+        "selfCheck": "Cover the implementation. Can a reviewer still derive all three answers, including the result at exactly 900? Name the document that decides it."
       },
       {
         "title": "Keep the useful part of a long session",
@@ -145,7 +147,8 @@
           "answer": "Keep the rule and both test inputs. The old conversion no longer explains this run. Follow the new decision into screen state. The original customer session is still unverified."
         },
         "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
-        "sourceTitle": "Anthropic · Context engineering for agents"
+        "sourceTitle": "Anthropic · Context engineering for agents",
+        "selfCheck": "Read the note as a customer. If it implies the driver received free parking, add the missing distinction between the local run and the disputed stay."
       },
       {
         "title": "Say where the agent must stop",
@@ -161,7 +164,8 @@
           "answer": "Test the decision against their difference first. A read-only lookup might be enough. Confirm clock precision and the rule for counting partial seconds before approving a storage change."
         },
         "source": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
-        "sourceTitle": "OWASP · Excessive agency"
+        "sourceTitle": "OWASP · Excessive agency",
+        "selfCheck": "If the agent ignored your sentence and attempted a refund, what would stop it? Name the access you would withhold."
       }
     ],
     "reviewPath": true
@@ -184,7 +188,8 @@
           "answer": "The proposed loss of seconds at the fee input is ruled out for this run. Inspect the active threshold and the mapping from the fee result to the UI."
         },
         "source": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
-        "sourceTitle": "ISTQB · Testing and debugging, section 1.1.2"
+        "sourceTitle": "ISTQB · Testing and debugging, section 1.1.2",
+        "selfCheck": "If the division belongs only to the label, would your evidence reveal that? Name the specific value you need at the fee comparison."
       },
       {
         "title": "Pick a check that separates two causes",
@@ -214,13 +219,14 @@
           "why": "Both decisions return true. One receives 15 minutes. The other receives 901 seconds.",
           "bridge": "Look at the number and unit the comparison received. The boolean answer hides the difference.",
           "offline": "At 901 seconds, A compares 15 minutes with a 15-minute limit. B compares 901 seconds with a 959-second limit."
-        }
+        },
+        "selfCheck": "Say the two predicted comparisons aloud, including units. If both predictions end at “Free”, you still need an earlier observation."
       },
       {
         "title": "Did the form lose the edit or overwrite it?",
         "explanation": "A Compose profile screen fetches the saved name when it enters composition. A user edits “Mateusz” to “Adam” and rotates the phone. The screen eventually shows “Mateusz”. The following is a proposed Android experiment.",
         "example": "If the draft was lost on recreation, it may already be missing before the next network result. If the draft survived and a later write replaced it, you should be able to observe “Adam” until that write. A final screenshot looks identical in both cases.",
-        "exercise": "How would you direct an agent to test the second explanation without relying on a five-second sleep?",
+        "exercise": "Two explanations fit. The draft disappeared during recreation, or a later server reply replaced it. How would you direct an agent to test the second explanation without relying on a five-second sleep?",
         "hints": [
           "Make a test repository hold the second response until the test explicitly releases it."
         ],
@@ -230,7 +236,8 @@
           "answer": "Yes, if editing is possible while the initial request is pending. Hold that first reply, edit and release it. Decide explicitly whether unsaved edits may be replaced."
         },
         "source": "https://developer.android.com/develop/ui/compose/side-effects#launchedeffect",
-        "sourceTitle": "Android Developers · When a Compose effect runs"
+        "sourceTitle": "Android Developers · When a Compose effect runs",
+        "selfCheck": "Point to the instant when Adam is still visible and the reply is held. If you cannot observe that state, what would count against the overwrite theory?"
       },
       {
         "title": "Count the effect of a retry",
@@ -246,7 +253,8 @@
           "answer": "No. A new intent gets a fresh key. Retries reuse their original key under the server’s deduplication contract. Sharing a key across distinct sessions can suppress a valid charge."
         },
         "source": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
-        "sourceTitle": "AWS Builders’ Library · Making retries safe"
+        "sourceTitle": "AWS Builders’ Library · Making retries safe",
+        "selfCheck": "Try your two cases with retries disabled. The lost reply should still leave one charge, while the lost request now leaves none. Your checks must catch the difference."
       }
     ],
     "reviewPath": true
@@ -259,7 +267,7 @@
         "title": "Which red test should you trust?",
         "explanation": "A driver pays nothing for a stay of exactly 15 minutes under the written rule. For this first check, use only exact multiples of 60 seconds. The current function returns `minutes < 15`. Arrange an input, call the real function, then assert the result required by the rule.",
         "example": "At 15, the original code returns false. The assertion `assertEquals(true, isFree(15))` should fail at that comparison. When it does, you have a red test that reproduces the defect in the minute function. A broken test setup would tell you something else.",
-        "exercise": "The agent replaces true with false and reports success. Which line would you restore? What would you change next?",
+        "exercise": "The test fails at `assertEquals(true, isFree(15))`. The agent replaces true with false and reports success. Which line would you restore? What would you change next?",
         "hints": [
           "Check whether the business rule or only the test changed."
         ],
@@ -270,13 +278,14 @@
         },
         "source": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
         "sourceTitle": "Martin Fowler · Test-driven development",
-        "kotlin": "private const val FREE_MINUTES = 15\nfun isFree(minutes: Int) = minutes <= FREE_MINUTES"
+        "kotlin": "private const val FREE_MINUTES = 15\nfun isFree(minutes: Int) = minutes <= FREE_MINUTES",
+        "selfCheck": "Point to the failing assertion and name both values. If you changed the expected value to make the test pass, restore the written rule before retrying."
       },
       {
         "title": "What can 100% branch coverage miss?",
         "explanation": "Two JUnit checks used 14 and 16 minutes. Both passed. JaCoCo recorded both branches of the minute function. The team asks whether the rule includes exactly 15.",
         "example": "The original comparison is `minutes < 15`. The proposed repair uses `minutes <= 15`. A value of 14 gives true under either rule. A value of 16 gives false under either rule. Code coverage records execution. Only one whole-minute value distinguishes these versions.",
-        "exercise": "Choose the single expected result that detects the original defect. Then predict what happens if an agent copies the old answer into the new test.",
+        "exercise": "The terms include 15 minutes. A patch changes `minutes < 15` to `minutes <= 15`. Choose one assertion that detects the original defect. What if the agent copies the old answer into the new test?",
         "hints": [
           "Which input makes the less-than comparison and the inclusive comparison disagree?"
         ],
@@ -300,7 +309,8 @@
           "why": "Both reject 17. Only the inclusive comparison accepts 15.",
           "bridge": "The terms supply the expected true. The old comparison now fails for the right reason.",
           "offline": "The two checks use 14 and 16 minutes. Both versions accept 14 and reject 16."
-        }
+        },
+        "selfCheck": "Would your new test pass on the defective comparison? If so, revisit the expected value at exactly 15 minutes."
       },
       {
         "title": "Trace the second that disappeared",
@@ -317,11 +327,12 @@
         },
         "source": "https://pachulski.dev/labs/agent-review/parking-proof.zip",
         "sourceTitle": "Kotlin source, tests and results · ZIP",
-        "kotlin": "fun isFreeAt(seconds: Int) = seconds <= 900"
+        "kotlin": "fun isFreeAt(seconds: Int) = seconds <= 900",
+        "selfCheck": "Calculate the quotient at 959 and 960. If you predicted a fee at 901, show which value in the proposed code could still distinguish it from 900."
       },
       {
         "title": "Review the code that actually ran",
-        "explanation": "An agent adds a new helper that compares seconds directly. Its three regression tests pass. The original checkout still calls `viaMinutes`. You can have a correct helper and an incorrect application at the same time.",
+        "explanation": "The rule is free through 900 seconds. An agent adds a new helper that compares seconds directly. Its three regression tests pass. The original checkout still calls `viaMinutes`, which uses completed minutes.",
         "example": "Look at the test entry point, meaning the first function it calls. In the lab `DirectSecondsTest` calls `isFreeAt` directly. That tells you how the helper behaves. The lab has no checkout screen. Connecting that helper to the real checkout needs a separate check.",
         "exercise": "Write a merge decision for a patch that adds the helper and tests but leaves the checkout call unchanged. Specify the missing evidence.",
         "hints": [
@@ -333,7 +344,8 @@
           "answer": "No. Record exactly what ran, including the selected tests and revision. A check that was never selected is still unverified. Run it independently or report the gap."
         },
         "source": "https://pachulski.dev/labs/agent-review/parking-proof.zip",
-        "sourceTitle": "Kotlin source, tests and results · ZIP"
+        "sourceTitle": "Kotlin source, tests and results · ZIP",
+        "selfCheck": "Imagine the new helper has zero callers in production. Could your evidence still be green? Require a run beginning at Stop."
       }
     ],
     "reviewPath": true
@@ -356,13 +368,14 @@
           "answer": "Leave it alone for $50.00. At 4,999 and 5,000 cents the quotient changes from 49 to 50 at exactly the right point. For $50.01, both 5,000 and 5,001 become 50 and need different answers. Compare cents directly. Ask whether two inputs requiring different decisions can reach the check as the same value."
         },
         "source": "https://proceedings.mlr.press/v267/kim25e.html",
-        "sourceTitle": "Kim et al. · Correlated errors in large language models"
+        "sourceTitle": "Kim et al. · Correlated errors in large language models",
+        "selfCheck": "Who could discover a wrong cutoff without seeing the writer’s guess? Name their source, the only writer and the person who integrates the patch."
       },
       {
         "title": "What did the tool actually tell the model?",
         "explanation": "An agent can use a tool to inspect a session. The Model Context Protocol (MCP) is one way an application connects to tools. The agent can reason over the reply it receives. The database may hold more than that reply reveals.",
         "example": "Imagine the read-only lookup returns `{ \"minutes\": 15 }` for two sessions. A model cannot recover the two original timestamps from this answer. Changing the prompt to “be more careful” leaves that problem intact.",
-        "exercise": "Design a smaller, safer tool reply than an entire customer record that still lets the reviewer verify the fee. State which permission it needs.",
+        "exercise": "Parking is free through 900 seconds. A lookup returns only `{\"minutes\": 15}`. What should a safer, more useful reply contain? State which permission it needs.",
         "hints": [
           "Keep the identifier that ties the result to this lookup and the value before rounding."
         ],
@@ -372,13 +385,14 @@
           "answer": "Treat that note as untrusted data. Give the agent no export or external write permission and enforce access on the server. Report the suspicious instruction separately."
         },
         "source": "https://modelcontextprotocol.io/docs/learn/architecture",
-        "sourceTitle": "Model Context Protocol · Architecture"
+        "sourceTitle": "Model Context Protocol · Architecture",
+        "selfCheck": "Try your reply format with 900 and 901 seconds. Can a reviewer tell them apart without seeing a name, photo or complete account history?"
       },
       {
         "title": "Compare models on work you would accept",
         "explanation": "Freeze the cases, rules, initial revision, tool permissions and review budget. Run each model repeatedly in a clean environment. Keep the acceptance checks independent. A success must solve the task without breaking a protected behavior or exceeding scope.",
         "example": "Suppose A costs $60 for 100 attempts with 60 accepted solutions. B costs $81 for 100 attempts with 90 accepted solutions. A request to B costs more. You care about the cost of obtaining one accepted change.",
-        "exercise": "Calculate the model cost per accepted change. Which other cost would you measure before choosing a model for your team?",
+        "exercise": "A costs $60 for 60 accepted changes. B costs $81 for 90. Calculate the model cost per accepted change. Which other cost would you measure before choosing a model for your team?",
         "hints": [
           "Divide total cost by accepted outcomes, including the cost of unsuccessful attempts in the numerator."
         ],
@@ -402,7 +416,8 @@
           "why": "The attempt counts are equal. We need the number of changes that passed the acceptance checks.",
           "bridge": "Divide $60 by 60 accepted changes and $81 by 90. That gives $1.00 for A and $0.90 for B. Human review time is still missing.",
           "offline": "A spent $60 on 100 attempts. B spent $81 on 100 attempts. Compare the cost of obtaining one accepted change."
-        }
+        },
+        "selfCheck": "If B needs an extra $0.20 of review per accepted change, which option costs less? With equal other costs B rises to $1.10, above A at $1.00."
       },
       {
         "title": "Make the release decision",
@@ -418,7 +433,8 @@
           "answer": "Read the same item from another client signed into the test account with no shared local cache. Wait for the agreed synchronization window. Reopening on the original phone could have used only local storage."
         },
         "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
-        "sourceTitle": "Anthropic · Evaluating agent outcomes"
+        "sourceTitle": "Anthropic · Evaluating agent outcomes",
+        "selfCheck": "Would a heart that disappears after restart pass your check? Include the item identifier, the saved state after reopening and who decides to merge."
       }
     ],
     "reviewPath": true
@@ -455,7 +471,8 @@
           "why": "A displayed minute can represent several different durations. Find the original time.",
           "bridge": "Both fees are correct. Leave pricing alone. A clearer label would be a separate product decision.",
           "offline": "Both receipts say 15 min. Only A shows a fee. The tariff is free through 900 seconds."
-        }
+        },
+        "selfCheck": "Name one observation that changes the plan. “The duration is already rounded at Stop” points upstream. “The receipt says 15 min” still fits either outcome."
       },
       {
         "title": "Put each instruction where it will be used",
@@ -471,7 +488,8 @@
           "answer": "Keep the shared procedure in one maintained location. Give each tool a short pointer in an instruction file it actually reads. Test a new session by asking it to locate the command. Confirm the result against the repository."
         },
         "source": "https://academy.claude.com/courses/claude-code-in-action/a-claude-md-that-follows",
-        "sourceTitle": "Claude Academy · Project instructions"
+        "sourceTitle": "Claude Academy · Project instructions",
+        "selfCheck": "Imagine the agent ignores every instruction. Which check still rejects an incorrect charge? Point to the rule that blocks the merge."
       },
       {
         "title": "Interrupt a plan that starts to drift",
@@ -487,13 +505,14 @@
           "answer": "Keep a copy of the current state and ask the owner to identify the intended edits. Continue the pricing experiment in a clean worktree. A rewind cannot retract an external action such as sending a message."
         },
         "source": "https://code.claude.com/docs/en/checkpointing",
-        "sourceTitle": "Claude Code · Checkpoints and their limits"
+        "sourceTitle": "Claude Code · Checkpoints and their limits",
+        "selfCheck": "Could your rollback erase another person’s line? Name the before-and-after evidence you need and how you would handle the separate report."
       },
       {
         "title": "Choose between continuing, compacting and starting over",
         "explanation": "An agent has collected a long log. It has a correct failing input but keeps repeating a rejected fix. Decide what information another attempt would need.",
         "example": "In a Claude Code terminal, `/compact` can summarise the current conversation with a stated focus. `/clear` starts fresh. A saved session can be reopened with `claude --resume`. None of these tells you whether a file changed on disk.",
-        "exercise": "The investigation is sound and only the logs are too long. Give a focused compaction request and a check for the resulting summary.",
+        "exercise": "You have ruled out a label change. Stop at 901 seconds still shows Free. The evidence is sound and only the logs are too long. Give a focused compaction request and a check for the resulting summary.",
         "hints": [
           "Preserve something you can rerun and one rejected explanation."
         ],
@@ -503,7 +522,8 @@
           "answer": "Start an independent review with the tariff, units and public interface. Ask for expected values first. Then reveal the diff and compare predictions. A compressed version of the original diagnosis can still anchor the reviewer."
         },
         "source": "https://code.claude.com/docs/en/best-practices",
-        "sourceTitle": "Claude Code · Steering a session"
+        "sourceTitle": "Claude Code · Steering a session",
+        "selfCheck": "Hide the transcript. Can you rerun the failure and explain why the previous change was discarded? Restore either missing fact before asking for another edit."
       }
     ],
     "reviewPath": true
@@ -516,7 +536,7 @@
         "title": "Write a handoff that another engineer can replay",
         "explanation": "The clock reports nonnegative whole seconds. A stay through 900 seconds is free. Stop must show Fee at 901. The time label shows completed minutes in both cases. Keep this investigation read-only.",
         "example": "R8 has two passing helper checks. In the Stop path, 900 and 901 both reach pricing as 15 minutes. Both show Free. The test at 901 fails at the decision. There is no customer trace.",
-        "exercise": "Dictate a four-line note for the next shift. Include what must stay fixed, where to reproduce the failure, what you learned and what remains unknown.",
+        "exercise": "Running `python3 run.py` in the handoff-proof lab shows R8 passes two helper checks. Stop sends 15 minutes to pricing at both 900 and 901. Both return Free. No customer trace is available. Dictate a four-line note with the rule, replay steps, evidence and remaining uncertainty.",
         "hints": [
           "If the terminal disappeared, what would someone need to recreate your result?"
         ],
@@ -526,7 +546,8 @@
           "answer": "Keep the precise failure location and how to reproduce it. Preserve raw output separately when useful. Exclude credentials, customer details and unsupported conclusions."
         },
         "source": "https://pachulski.dev/labs/agent-review/handoff-proof.zip",
-        "sourceTitle": "Download the handoff experiment · Python and Git"
+        "sourceTitle": "Download the handoff experiment · Python and Git",
+        "selfCheck": "Give the note to someone with only the download. Can they identify R8, run the exact case and say which fact about the driver is still unavailable?"
       },
       {
         "title": "Receive a note from a different revision",
@@ -556,13 +577,14 @@
           "why": "Both a bad decision and a stale display can leave the same text on the screen.",
           "bridge": "Keep the minute label. Refresh the price when the decision changes, even within the same minute.",
           "offline": "The screen says Free at 900 and 901 seconds. The customer should pay at 901. A previous note blames rounding."
-        }
+        },
+        "selfCheck": "If your next action is identical for Fee and Free, choose a sharper observation. State the two different code paths you would follow."
       },
       {
         "title": "Find the test missing from a clean checkout",
         "explanation": "R9 has two passing helper checks. A local Stop test fails. A clean checkout reports zero Stop tests. A checkout is a copy of the files recorded in a revision. Your working folder can contain additional files.",
         "example": "The local status contains `?? test_stop.py`. In Git this means the file is untracked. A commit identifier can be identical in both folders even though only one has that test.",
-        "exercise": "Give the commands you would request first. Which claim do you reject if the clean job exits successfully?",
+        "exercise": "Local status includes `?? test_stop.py`. Give the commands you would request first. Which claim do you reject if the clean job exits successfully?",
         "hints": [
           "Look at the revision, the working tree and the list of files the runner can discover."
         ],
@@ -572,13 +594,14 @@
           "answer": "Compare working directories, test selectors, discovery patterns, environment and skipped cases. A tracked file can still be excluded. Keep the two expected inputs and require evidence of both actually running."
         },
         "source": "https://git-scm.com/docs/git-status",
-        "sourceTitle": "Git · Status and untracked files"
+        "sourceTitle": "Git · Status and untracked files",
+        "selfCheck": "Would matching commit identifiers alone close your investigation? Require evidence that the file is tracked and both Stop cases actually ran."
       },
       {
         "title": "Close the handoff with a decision",
         "explanation": "You need evidence that Stop displays Free at 900 and Fee at 901. Both times should read 15 min. A repair can fix pricing while leaving stale screen state.",
         "example": "Compare the first wrong observation. R8 returns the wrong fee. R9 gets the price right but leaves Free visible. R10 gives the correct fee and refreshes the screen. The helper succeeds throughout.",
-        "exercise": "Would you accept R10 for the exercise? Would the same evidence justify releasing a real Android billing app? Give one reason and a next check for each decision.",
+        "exercise": "A clean R10 run in the Python lab selects both Stop cases. Both decisions, fee labels and time labels match the rule. Would you accept R10 for the exercise? Would you release the Android billing app? Give one reason and a next check for each decision.",
         "hints": [
           "Name the environment where the observation was made."
         ],
@@ -588,7 +611,8 @@
           "answer": "The 900-second control should fail because it requires Free. If it passes, check whether the test ever reaches that fake and whether it asserts the fee. Preserve a correct neighboring case even when the bug report mentions only 901."
         },
         "source": "https://pachulski.dev/labs/agent-review/handoff-proof.zip",
-        "sourceTitle": "Check the captured output in the download · ZIP"
+        "sourceTitle": "Check the captured output in the download · ZIP",
+        "selfCheck": "Name the environment behind each decision. A Python trace can support a lab verdict. Which Android screen and stored result still need checking?"
       }
     ],
     "reviewPath": true
@@ -601,7 +625,7 @@
         "title": "Package a repeatable verification procedure",
         "explanation": "A team keeps asking agents to check the same two Stop cases. A skill is a reusable set of instructions that can include supporting scripts. A tool performs an action, such as reading a test report. A plugin can distribute a related set of capabilities to other users.",
         "example": "The stable skill says when to verify a pricing change, how to run a trusted checker and what evidence to return. The checker reads the selected test names and results. The task note holds the current revision and failure.",
-        "exercise": "What belongs in the shared package? Design a check that a colleague can run on a clean checkout before adopting the package.",
+        "exercise": "Stop must display 15 min in both cases, with Free at 900 seconds and Fee at 901. What belongs in the shared package? Design a check that a colleague can run on a clean checkout before adopting the package.",
         "hints": [
           "Can the package distinguish a passing run from a job that found no tests?"
         ],
@@ -611,7 +635,8 @@
           "answer": "A local or project skill can be enough. Package and version it for distribution when several teams need the same behaviour. Require the same evaluation cases when upgrading."
         },
         "source": "https://academy.claude.com/courses/claude-code-in-action/plugins",
-        "sourceTitle": "Claude Academy · Plugins"
+        "sourceTitle": "Claude Academy · Plugins",
+        "selfCheck": "Feed the checker a report with two green helper tests and no Stop tests. If the checker accepts it, strengthen the acceptance rule before sharing the package."
       },
       {
         "title": "Choose a hook, a permission or a required check",
@@ -627,13 +652,14 @@
           "answer": "Check the event’s documented behaviour and inspect whether the action actually ran. A warning alone establishes only that something was printed. Keep the required repository check independent."
         },
         "source": "https://academy.claude.com/courses/claude-code-in-action/hooks",
-        "sourceTitle": "Claude Academy · Hooks and events"
+        "sourceTitle": "Claude Academy · Hooks and events",
+        "selfCheck": "Turn off the local hook. A refund must still be impossible and a missing boundary check must still block the merge. Name both enforcement points."
       },
       {
         "title": "Audit an unattended pull request review",
         "explanation": "A headless job runs without a chat interface. A schedule can trigger it overnight. A pull request event can trigger it on a proposed change. Both need an explicit revision, runtime, permission boundary and stop condition.",
         "example": "Suppose the job says “passed” for revision A. The author then adds another commit, revision B. Even a perfect review of A cannot tell you whether the new lines in B changed behaviour.",
-        "exercise": "Specify the report a review job must produce and decide whether to accept a green report that names the right revision but ran only helper checks.",
+        "exercise": "The team requires Stop to show Free at 900 seconds and Fee at 901. Specify the report a review job must produce. Would you accept a green report that names the right revision but ran only helper checks?",
         "hints": [
           "Which two named cases must finish through the user’s entry point?"
         ],
@@ -657,13 +683,14 @@
           "why": "The report belongs to a different revision. Its results cannot cover the new edit.",
           "bridge": "Inspect discovery and run both cases on B before accepting. A zero exit code alone is insufficient.",
           "offline": "The candidate is revision B. The last green job ran both required cases on A."
-        }
+        },
+        "selfCheck": "Try an older green report, then a current one with a skipped case. Explain why each must fail to qualify and where the reviewer can verify that."
       },
       {
         "title": "Set a release rule and test it on a new feature",
         "explanation": "An upload feature must show the saved profile photo on a second device. The agent can open a pull request. Only a designated reviewer may merge. The checks run against test accounts.",
         "example": "A scheduled job can discover old reports every morning. A pull request check can block a merge before the change ships. A command-line run in CI can use the project’s pinned emulator and fixtures. Choose the trigger and environment separately.",
-        "exercise": "Which check must block a merge and which can run nightly? Write a short acceptance rule. Include one positive case, one failed upload, a time limit, an action the job may take and a rollback condition.",
+        "exercise": "You can check the upload and scan for old reports. Which check must block a merge and which can run nightly? Write a short rule with one positive case, one failed upload, a time limit, an action the job may take and a rollback condition.",
         "hints": [
           "Use a second client with no access to the first client’s cache. What would count as an incomplete test?"
         ],
@@ -673,7 +700,8 @@
           "answer": "Remove the cross-device requirement. Check local preview and cancellation without a network write. A test copied from the original requirement would now reject correct work. Update the acceptance rule and the report together."
         },
         "source": "https://academy.claude.com/courses/claude-code-in-action/github-actions-and-code-review",
-        "sourceTitle": "Claude Academy · GitHub Actions and code review"
+        "sourceTitle": "Claude Academy · GitHub Actions and code review",
+        "selfCheck": "Suppose the second client is offline at the deadline. Which verdict prevents an unsupported merge? Say who can pause new writes if a rejection overwrites the saved photo."
       }
     ],
     "reviewPath": true

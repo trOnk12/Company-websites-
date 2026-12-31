@@ -109,9 +109,9 @@ function tools() {
 function replay() {
   const buttons = (items) => items.map(v=>render('action','secondary',{text:v})).join('');
   return `<section id="try-it" class="clock-lab" data-clock-lab hidden aria-labelledby="lab-heading">
-    <p class="eyebrow">Try the patch · browser simulation</p>
+    <p class="eyebrow">Parking · Code review</p>
     <h2 id="lab-heading">What will the patch say at 901 seconds?</h2>
-    <p>The clock gives the code whole seconds. The caller passes only completed minutes to the new check, <code>minutes &lt;= 15</code>.</p>
+    <p>Parking is free through 900 seconds. The app turns elapsed seconds into whole minutes, dropping the remainder. The patch checks <code>minutes &lt;= 15</code>. Predict what the code shows.</p>
     <div class="clock-buttons" data-guess role="group" aria-label="Predict the result of the patch">${buttons(['Free','Fee'])}</div>
     ${render('status','idle',{id:'clock-feedback'})}
     <div data-runs hidden>
@@ -125,12 +125,29 @@ function replay() {
   </section>`;
 }
 function intro(guide){
-  const links = guide ? [['From request to release','from-request-to-release'],['Choose a skill','which-skill-do-you-need-today'],['Review questions','reference'],['Checklist','decision'],['Prompts','prompts'],['15-minute interview','a-15-minute-practice-interview'],['Practice','practice-path']] : [['The patch','the-gap'],['Run it locally','how-i-checked-it'],['Practice','practice-path']];
-  return render('section-nav','links',{label:'In this article',links:links.map(([text,id])=>({text,href:'#'+id}))});
+  const links = guide ? [['Practice','from-request-to-release'],['15-minute interview','a-15-minute-practice-interview'],['Guide','the-gap']] : [['The patch','the-gap'],['Run it locally','how-i-checked-it'],['Practice','practice-path']];
+  const nav = render('section-nav','links',{label:'In this article',links:links.map(([text,id])=>({text,href:'#'+id}))});
+  if (!guide) return nav;
+  const contents = [
+    ['the-gap','The parking case'],['the-click','Trace the lost second'],['what-the-agent-gets-to-see','Context and first prompt'],
+    ['how-to-tell-two-explanations-apart','Competing hypotheses'],['how-a-bad-test-protects-a-bug','Red, green, refactor'],
+    ['where-a-review-goes-wrong','Biases in review'],['who-can-change-what','Permissions and tools'],['is-a-second-agent-worth-it','Independent agents'],
+    ['two-agents-one-account','Two agents, one account'],['which-skill-do-you-need-today','Map the skills to exercises'],['how-i-checked-it','Reproduce the Kotlin results'],
+    ['reference','Nine review questions'],['decision','Approval checklist'],['prompts','12 prompts to adapt'],
+    ['interview','Seven interview questions'],['check-yourself','Test yourself'],['sources','Sources'],['practice-path','Seven practice chapters']
+  ];
+  return nav + '<div data-guide-nav>' + render('disclosure','plain',{labelHtml:'Guide contents',bodyHtml:'<ol>'+
+    contents.map(([id,text])=>`<li><a href="#${id}">${text}</a></li>`).join('')+'</ol>'}) + '</div>' +
+    '<div data-reading-steps hidden>' + contents.map((_,i)=>{
+      const action = (at,variant,text)=>render('action',variant,{text,href:'#'+contents[at][0]});
+      return `<div class="continue" hidden>${i ? action(i-1,'text','Back') : ''}${i+1<contents.length ? action(i+1,'primary',contents[i+1][1]+' →') : render('action','primary',{text:'Try the photo case',href:'#from-request-to-release'})}</div>`;
+    }).join('') + '</div>' +
+    '<div data-workshop-links hidden>' + render('action','text',{text:'7 chapters · 28 exercises',href:'#practice-path'}) +
+    render('action','text',{text:'Code and setup',href:'#photo-files'}) + '</div>';
 }
 function receiveHandoff() {
   const cases = [
-    ['R8 · Your first run','Stop at 901 seconds says Free. The previous note blames a conversion. Which check could also show the writer was wrong?',
+    ['R8 · Your first run','The previous agent blames a conversion. Which check could show the agent was wrong?',
       ['Replay the same screen','Trace the fee input and result'],1,
       'Replaying the screen confirms the symptom. Two causes still fit.',
       'The fee trace received 15 min and returned Free. R8 loses the second before the decision.'],
@@ -148,9 +165,9 @@ function receiveHandoff() {
       'Accept the lab result. A real release still needs evidence from the connected app.']
   ];
   return `<section class="clock-lab takeover" data-takeover hidden aria-labelledby="receive">
-    <p class="eyebrow">Replay the recorded runs</p>
+    <p class="eyebrow">Agent handoff · Parking</p>
     <h2 id="receive">Take the next shift</h2>
-    <p>Pick one action at a time. Your first choice counts. A hint lets you try again.</p>
+    <p>The first 900 seconds are free. The timer shows whole minutes. You need to find out why a driver pays nothing at 901 seconds.</p>
     ${cases.map(([heading,prompt,labels,answer,hint,why],i)=>`<div data-round data-correct="${answer}"${i?' hidden':''}>
       <h3 tabindex="-1">${i+1} of 4 · ${heading}</h3>
       <p>${prompt}</p>

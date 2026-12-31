@@ -49,26 +49,18 @@
   </header>
 
   <main id="main">
-    <article class="card wrap engineering-article narrow">
+    <article class="card wrap engineering-article narrow agent-example">
       <nav class="lesson-context" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="./">Articles</a></nav>
       <p class="eyebrow"><time datetime="2026-12-31">2026-12-31</time> · <span class="status status-budding">budding</span> · AI tools, testing, Git</p>
       <h1>A coding agent handed me a failing test. The cause had changed.</h1>
       <p class="lede">A parking screen says Free at 901 seconds. Take over the investigation, compare two revisions and find out why a clean checkout loses the test.</p>
-      <section aria-labelledby="the-gap">
-        <h2 id="the-gap">Would you follow the previous note?</h2>
-<p>Imagine opening this note from the previous shift.</p>
-<p>“I tapped Stop after 901 seconds. The screen still says Free. Pricing dropped the last second. Fix the conversion.”</p>
-<p>Parking is free through 900 whole seconds. A stay of 901 seconds costs money. The clock on screen shows completed minutes, so both times read <b>15 min</b>.</p>
-<p>The note describes revision R8. Your working copy is already on R9. You tap Stop at 901 seconds and see <b>Free</b>. That is exactly what the previous engineer saw. Would you make the proposed edit?</p>
-<p>The note is fictional. I ran the three revisions in a small Python and Git experiment. Each test starts with the same preview at 900 seconds, showing <b>15 min</b> and <b>Free</b>. Decide what to ask the agent to check before you read the explanation.</p>
-      </section>
 <section class="clock-lab takeover" data-takeover hidden aria-labelledby="receive">
-    <p class="eyebrow">Replay the recorded runs</p>
+    <p class="eyebrow">Agent handoff · Parking</p>
     <h2 id="receive">Take the next shift</h2>
-    <p>Pick one action at a time. Your first choice counts. A hint lets you try again.</p>
+    <p>The first 900 seconds are free. The timer shows whole minutes. You need to find out why a driver pays nothing at 901 seconds.</p>
     <div data-round data-correct="1">
       <h3 tabindex="-1">1 of 4 · R8 · Your first run</h3>
-      <p>Stop at 901 seconds says Free. The previous note blames a conversion. Which check could also show the writer was wrong?</p>
+      <p>The previous agent blames a conversion. Which check could show the agent was wrong?</p>
       <div class="clock-buttons" role="group" aria-label="Decision 1"><button type="button" class="button" data-ui="action" data-variant="secondary">Replay the same screen</button><button type="button" class="button" data-ui="action" data-variant="secondary">Trace the fee input and result</button></div>
       <p hidden data-hint>Replaying the screen confirms the symptom. Two causes still fit.</p><p hidden data-why>The fee trace received 15 min and returned Free. R8 loses the second before the decision.</p>
       <p class="operation-status" data-ui="status" data-variant="idle" role="status" aria-atomic="true"></p>
@@ -93,7 +85,15 @@
     </div>
     <div hidden data-final><h3 tabindex="-1"></h3><p>Now explain why R8 and R9 need different fixes. Name the evidence that changed your mind.</p><p data-revisit></p></div>
     <div hidden data-advance><button type="button" class="button primary" data-ui="action" data-variant="primary">Next decision</button></div>
-  </section>      <section aria-labelledby="the-click">
+  </section>      <section aria-labelledby="the-gap">
+        <h2 id="the-gap">Would you follow the previous note?</h2>
+<p>Imagine opening this note from the previous shift.</p>
+<p>“I tapped Stop after 901 seconds. The screen still says Free. Pricing dropped the last second. Fix the conversion.”</p>
+<p>Parking is free through 900 whole seconds. A stay of 901 seconds costs money. The clock on screen shows completed minutes, so both times read <b>15 min</b>.</p>
+<p>The note describes revision R8. Your working copy is already on R9. You tap Stop at 901 seconds and see <b>Free</b>. That is exactly what the previous engineer saw. Would you make the proposed edit?</p>
+<p>The note is fictional. I ran the three revisions in a small Python and Git experiment. Each test starts with the same preview at 900 seconds, showing <b>15 min</b> and <b>Free</b>. Decide what to ask the agent to check before you read the explanation.</p>
+      </section>
+      <section aria-labelledby="the-click">
         <h2 id="the-click">Where did the two runs diverge?</h2>
 <p>The two versions fail the same test. Find the first place the results disagree.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">At 901 seconds</th><th scope="col">R8</th><th scope="col">R9</th></tr></thead><tbody><tr><th scope="row">Input to pricing</th><td>15 min</td><td>901 s</td></tr><tr><th scope="row">Decision</th><td>Free</td><td>Fee</td></tr><tr><th scope="row">Price on screen</th><td>Free</td><td>Free</td></tr></tbody></table></div>

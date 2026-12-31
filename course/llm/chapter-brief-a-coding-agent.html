@@ -25,6 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/atkinson-hyperlegible-next-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../fonts/literata-600.woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../../labs/agent-review/article.css">
+  <link rel="stylesheet" href="../../labs/agent-review/chapters.css">
   <script src="../progress-index.js" defer></script>
   <script src="../course.js" defer></script>
   <script src="/menu.js" defer></script>
@@ -47,10 +49,14 @@
 
   <main id="main">
 <article class="puzzle course-top wrap narrow" data-practice-course="llm" data-review-path>
-      <p class="lesson-context"><a href="../">Courses</a><span aria-hidden="true">/</span><a href="./">LLMs for mobile engineers, from tokens to your app</a></p>
-      <p class="eyebrow">Practice chapter 3 of 9</p><h1>Brief a coding agent</h1><p class="lede">You have a screenshot, a disputed fee and a coding agent ready to edit. Decide what to tell it before it sees the implementation. These cases are exercises. You can do them without an account or an API key.</p>
-      <p class="small" role="status" data-practice-status></p>
-      <nav aria-label="In this chapter"><ol><li><a href="#lesson-1">What can a screenshot of 15 minutes prove?</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:what-can-a-screenshot-of-15-minutes-prove"></span></li><li><a href="#lesson-2">Give the tester a rule before the code</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:give-the-tester-a-rule-before-the-code"></span></li><li><a href="#lesson-3">Keep the useful part of a long session</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:keep-the-useful-part-of-a-long-session"></span></li><li><a href="#lesson-4">Say where the agent must stop</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:say-where-the-agent-must-stop"></span></li></ol></nav>
+      <header class="exercise-header">
+        <h1>Brief a coding agent</h1>
+        <a href="./">LLM course</a>
+        <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary><span data-exercise-position>All 4 exercises</span></summary><nav aria-label="In this chapter"><ol><li><a href="#lesson-1">What can a screenshot of 15 minutes prove?</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:what-can-a-screenshot-of-15-minutes-prove"></span></li><li><a href="#lesson-2">Give the tester a rule before the code</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:give-the-tester-a-rule-before-the-code"></span></li><li><a href="#lesson-3">Keep the useful part of a long session</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:keep-the-useful-part-of-a-long-session"></span></li><li><a href="#lesson-4">Say where the agent must stop</a> <span class="small" data-practice-nav="chapter-brief-a-coding-agent:say-where-the-agent-must-stop"></span></li></ol></nav>
+          <p>You have a screenshot, a disputed fee and a coding agent ready to edit. Decide what to tell it before it sees the implementation. These cases are exercises. You can do them without an account or an API key.</p>
+          <p class="small">Practice chapter 3 of 9 · <a href="./#practice-chapters">Course outline</a></p></details>
+        <p class="small" role="status" data-practice-status></p>
+      </header>
       <section aria-labelledby="lesson-1" data-coached>
       <h2 id="lesson-1" data-practice-heading="chapter-brief-a-coding-agent:what-can-a-screenshot-of-15-minutes-prove">What can a screenshot of 15 minutes prove?</h2>
       <p>The car park is free through 900 seconds. A driver sends a screenshot showing “15 min” and a fee. The display drops any remaining seconds. The driver expects a refund. What can you promise?</p><figure class="stepper" aria-label="Two parking times produce the same label"><input type="radio" name="st-fee-brief" id="st-fee-brief-1" checked aria-label="Step 1 of 4"><input type="radio" name="st-fee-brief" id="st-fee-brief-2" aria-label="Step 2 of 4"><input type="radio" name="st-fee-brief" id="st-fee-brief-3" aria-label="Step 3 of 4"><input type="radio" name="st-fee-brief" id="st-fee-brief-4" aria-label="Step 4 of 4">
@@ -72,54 +78,60 @@
 </ol>
 <div class="dots" aria-hidden="true"><label for="st-fee-brief-1" title="Step 1"></label><label for="st-fee-brief-2" title="Step 2"></label><label for="st-fee-brief-3" title="Step 3"></label><label for="st-fee-brief-4" title="Step 4"></label></div>
 </figure>
-      <h3>Worked example</h3><p>A stay of 900 seconds is exactly 15 minutes. A stay of 901 seconds is 15 minutes plus one second. Both labels say “15 min”, yet only the first driver should park for free. Start with the visible symptom. Treat the cause as an open question.</p>
-      <h3>Try it</h3><p>Write a one-sentence instruction for the agent. Include the rule, the evidence to retrieve and a limit on its actions.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Ask for the input to the decision while it still has its original unit.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>“Trace the disputed session from elapsed seconds to fee and label, compare it with the inclusive 900-second rule and report the first mismatch without editing code.” The session identifier matters because another stay may have the same label.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>Write a one-sentence instruction for the agent. Include the rule, the evidence to retrieve and a limit on its actions.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>Ask for the input to the decision while it still has its original unit.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>A stay of 900 seconds is exactly 15 minutes. A stay of 901 seconds is 15 minutes plus one second. Both labels say “15 min”, yet only the first driver should park for free. Start with the visible symptom. Treat the cause as an open question.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>“Trace the disputed session from elapsed seconds to fee and label, compare it with the inclusive 900-second rule and report the first mismatch without editing code.” The session identifier matters because another stay may have the same label.</p><p class="retry"><strong>Check your answer.</strong> Could an agent follow your instruction using the wrong parking session? Tie the raw seconds and fee to the same stay and keep the investigation read-only.</p></details>
       <h3>Change one thing</h3><p>The only surviving record says “15 min”. Can a second agent establish whether this particular fee was correct?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>No. Both histories produce that label. A second opinion cannot recover the missing seconds. Ask for the billing record or the original timestamps.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:what-can-a-screenshot-of-15-minutes-prove"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:what-can-a-screenshot-of-15-minutes-prove"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 1 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="./#practice-chapters">Course outline</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-2">Next exercise →</a>
+      </nav>
       <aside class="related-reading" aria-label="Related reading"><strong>See it in practice</strong><ul><li><span class="small">Article</span><a href="../../learning/review-a-coding-agent">What to ask a coding agent before you merge</a></li></ul></aside>
       <p class="small">Source · <a href="https://kotlinlang.org/docs/numbers.html#integer-division">Kotlin · Integer division</a></p>
     </section>
 <section aria-labelledby="lesson-2" data-coached>
       <h2 id="lesson-2" data-practice-heading="chapter-brief-a-coding-agent:give-the-tester-a-rule-before-the-code">Give the tester a rule before the code</h2>
-      <p>A test needs a source of expected behavior, sometimes called a <b>test oracle</b>. Here the written terms say exactly 900 seconds is free. Seeing the current code first can anchor a reviewer on what the app already does.</p>
-      <h3>Worked example</h3><p>An agent inspects <code>seconds &lt; 900</code> and writes “900 should cost money”. The test passes. A second reviewer reads only the terms, writes “900 is free” and catches the disagreement. This illustrates anchoring. It does not measure how a particular model behaves.</p>
-      <h3>Try it</h3><p>Give a fresh agent just enough information to specify tests at 899, 900 and 901 seconds. What would you leave out at first?</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>The public signature tells the tester how to call the code. Where should it get the expected values?</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>Give it <code>isFreeAt(seconds: Int): Boolean</code>, whole nonnegative seconds and the inclusive 900-second rule. Expect true, true, false. Hold back the implementation and the first agent’s conclusion until the expectations are written down.</p></details>
+      <p>The terms promise free parking through 900 whole seconds. A test needs a source of expected behaviour, sometimes called a <b>test oracle</b>. If the tester sees the code first, its first guess may anchor on the current implementation.</p>
+      <div class="exercise-task"><h3>Your turn</h3><p>Give a fresh agent just enough information to specify tests at 899, 900 and 901 seconds. What would you leave out at first?</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>The public signature tells the tester how to call the code. Where should it get the expected values?</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>An agent inspects <code>seconds &lt; 900</code> and writes “900 should cost money”. The test passes. A second reviewer reads only the terms, writes “900 is free” and catches the disagreement. This illustrates anchoring. It does not measure how a particular model behaves.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>Give it <code>isFreeAt(seconds: Int): Boolean</code>, whole nonnegative seconds and the inclusive 900-second rule. Expect true, true, false. Hold back the implementation and the first agent’s conclusion until the expectations are written down.</p><p class="retry"><strong>Check your answer.</strong> Cover the implementation. Can a reviewer still derive all three answers, including the result at exactly 900? Name the document that decides it.</p></details>
       <h3>Change one thing</h3><p>The only written requirement says “15 minutes free”. Your team disagrees about the exact cutoff. Can a majority vote between models settle it?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Ask the owner of the pricing policy for one accepted example at the cutoff. Record the decision before generating assertions.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:give-the-tester-a-rule-before-the-code"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:give-the-tester-a-rule-before-the-code"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 2 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-1">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-3">Next exercise →</a>
+      </nav>
       <p class="small">Source · <a href="https://discovery.ucl.ac.uk/id/eprint/1471263/">Barr et al. · The oracle problem in software testing</a></p>
     </section>
 <section aria-labelledby="lesson-3" data-coached>
       <h2 id="lesson-3" data-practice-heading="chapter-brief-a-coding-agent:keep-the-useful-part-of-a-long-session">Keep the useful part of a long session</h2>
       <p>A model works with the text and tool results available to it. When a session gets long, a summary can preserve the wrong idea. Keep the revision, observations and open questions together so another session can check them.</p>
-      <h3>Worked example</h3><p>A handoff says “the clock is broken”. The only observation is that two stays show 15 min. The next agent may start rewriting the timer before checking the unit conversion. Replace the diagnosis with the exact readings and their source.</p>
-      <h3>Try it</h3><p>Write a four-line handoff for a read-only investigation. Parking is free through 900 whole seconds. A label shows completed minutes. On revision R8 your local Stop run sent 15 to pricing at 901 seconds and showed Free. The original customer record is missing. Preserve the label.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>Keep the local reproduction separate from what happened to the driver.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>Write a four-line handoff for a read-only investigation. Parking is free through 900 whole seconds. A label shows completed minutes. On revision R8 your local Stop run sent 15 to pricing at 901 seconds and showed Free. The original customer record is missing. Preserve the label.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>Keep the local reproduction separate from what happened to the driver.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>A handoff says “the clock is broken”. The only observation is that two stays show 15 min. The next agent may start rewriting the timer before checking the unit conversion. Replace the diagnosis with the exact readings and their source.</p></details>
       <details class="recall"><summary>Compare your answer</summary><p>Rule and scope — free through 900 seconds. Keep the whole-minute label. Inspect only.</p>
 <p>Observed on R8 — local Stop at 901 seconds sent 15 minutes to pricing and returned Free. This gives away time and cannot by itself explain a complaint about being charged.</p>
 <p>Unknown — actual duration and tariff of the disputed session.</p>
-<p>Next — verify the revision, replay 900 and 901 through Stop and compare the fee input with the displayed result.</p></details>
+<p>Next — verify the revision, replay 900 and 901 through Stop and compare the fee input with the displayed result.</p><p class="retry"><strong>Check your answer.</strong> Read the note as a customer. If it implies the driver received free parking, add the missing distinction between the local run and the disputed stay.</p></details>
       <h3>Change one thing</h3><p>On R9, Stop sends 901 seconds to pricing. The fee is due, but the screen still says Free. Which part of the old note is still useful?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Keep the rule and both test inputs. The old conversion no longer explains this run. Follow the new decision into screen state. The original customer session is still unverified.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:keep-the-useful-part-of-a-long-session"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:keep-the-useful-part-of-a-long-session"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 3 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-2">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="#lesson-4">Next exercise →</a>
+      </nav>
       <p class="small">Source · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Context engineering for agents</a></p><div class="practice-return actions" data-after="4"><a class="button primary" data-ui="action" data-variant="primary" href="05-same-question-different-answers">Continue to puzzle 5 · Same question, different answers →</a>
         <a class="text-action" data-ui="action" data-variant="text" href="04-it-remembers-nothing#practice-heading">Back to puzzle 4</a></div>
     </section>
 <section aria-labelledby="lesson-4" data-coached>
       <h2 id="lesson-4" data-practice-heading="chapter-brief-a-coding-agent:say-where-the-agent-must-stop">Say where the agent must stop</h2>
       <p>You ask for a pricing diagnosis. The agent offers to change the database format and issue a refund. Those actions have very different consequences. Decide which capabilities the investigation needs.</p>
-      <h3>Worked example</h3><p>An isolated local copy can run synthetic cases. A read-only record lookup can inspect a disputed duration. Neither needs permission to refund a payment. A sentence in a prompt cannot revoke an account’s real permissions. For an inspection in Claude Code, start in Plan mode. After approving the plan, grant only the access needed for the next step.</p>
-      <h3>Try it</h3><p>The agent discovers the server stores only whole minutes. It proposes a migration. Write the response you would send before letting it change anything.</p>
-      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Hint 1</summary><p>A new field cannot recreate the missing second for past sessions.</p></details>
-      <details class="recall"><summary>Compare your answer</summary><p>“Show why the stored minute is insufficient. Check whether start and stop times still exist. Compare alternatives, compatibility and rollback. Make no migration or payment changes.” Use an account that cannot make those changes.</p></details>
+      <div class="exercise-task"><h3>Your turn</h3><p>The agent discovers the server stores only whole minutes. It proposes a migration. Write the response you would send before letting it change anything.</p></div>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Get a hint</summary><p>A new field cannot recreate the missing second for past sessions.</p></details><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>See a worked example</summary><p>An isolated local copy can run synthetic cases. A read-only record lookup can inspect a disputed duration. Neither needs permission to refund a payment. A sentence in a prompt cannot revoke an account’s real permissions. For an inspection in Claude Code, start in Plan mode. After approving the plan, grant only the access needed for the next step.</p></details>
+      <details class="recall"><summary>Compare your answer</summary><p>“Show why the stored minute is insufficient. Check whether start and stop times still exist. Compare alternatives, compatibility and rollback. Make no migration or payment changes.” Use an account that cannot make those changes.</p><p class="retry"><strong>Check your answer.</strong> If the agent ignored your sentence and attempted a refund, what would stop it? Name the access you would withhold.</p></details>
       <h3>Change one thing</h3><p>What if the original timestamps are available in an authoritative ledger?</p><details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>Test the decision against their difference first. A read-only lookup might be enough. Confirm clock precision and the rule for counting partial seconds before approving a storage change.</p></details>
-      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:say-where-the-agent-must-stop"> I attempted the exercise and compared my answer</label>
+      <label class="small" hidden data-practice-control><input type="checkbox" data-practice-item="chapter-brief-a-coding-agent:say-where-the-agent-must-stop"> I attempted the exercise and compared my answer</label><nav class="exercise-nav" aria-label="Exercise 4 navigation">
+        <a class="text-action" data-ui="action" data-variant="text" href="#lesson-3">← Previous</a>
+        <a class="button primary" data-ui="action" data-variant="primary" href="chapter-diagnose-a-bug-with-an-agent">Next chapter →</a>
+      </nav>
       <p class="small">Source · <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">OWASP · Excessive agency</a></p>
     </section>
-      <nav class="pager" aria-label="Chapter navigation"><a class="button" href="./#practice-chapters">Course outline</a>
-        <a class="button primary" href="chapter-diagnose-a-bug-with-an-agent">Diagnose a bug with an agent →</a></nav>
     </article>
   </main>
   <noscript><img class="gc" src="https://tronk12.goatcounter.com/count?p=%2Fcourse%2Fllm%2Fchapter-brief-a-coding-agent" alt="" width="1" height="1"></noscript>

@@ -152,6 +152,39 @@ To compare models or workflows, start each trial from the same revision with the
 
 Repeat the trials. Record which changes passed the independent checks, which exceeded scope and how much review time, elapsed time and money each accepted change took. Keep failed attempts in the cost. One successful demonstration tells you very little about the next task.
 
+## Two agents, one account
+
+You ask two agents to check the same feature. Each gets a separate Git worktree, a copy of the code where its edits stay separate. Both agents sign in to the same test account. Both report that the second phone shows B. Can you tell which version saved it?
+
+Try this with the [photo exercise](https://pachulski.dev/labs/agent-review/photo-feature.zip). The earlier version, P0, only changes a preview. P2 also saves. A fresh reader must see B within 30 seconds. Predict both lines before running this from the extracted photo-feature folder.
+
+```python
+from photo import Client, Clock, Store
+
+for shared in (True, False):
+    clock = Clock()
+    left = Store(clock)
+    right = left if shared else Store(clock)
+    Client("P0", left).choose("B")
+    Client("P2", right).choose("B")
+    clock.advance(30)
+    print(shared, Client("P0", left).screen)
+```
+
+### Who wrote B?
+
+I got `True B` and `False A`. On the first run, both clients wrote or read the same account. P2 saved B. P0 took credit for it. On the second run, only the account assignment changed. P0’s account still contained A.
+
+**Separate code can still share data.** Give each run its own test account, reset the initial photo and record which run wrote each version. The experiment uses one in-memory store per account. It cannot tell you whether your own test environments share data.
+
+### Try it with your agent
+
+Give a reviewer the two results without the explanation. Ask it to predict what happens if P2 saves A instead. Keep the P0 request and the read at 30 seconds fixed.
+
+If you predict A twice, you have the right values. Now explain why this weaker control cannot distinguish a write of A from no write at all. You need the write history to answer that question.
+
+The same problem can occur in either tool. See [parallel sessions in Claude Code](https://code.claude.com/docs/en/best-practices) and [worktrees and repeatable tasks in Codex](https://learn.chatgpt.com/guides/best-practices). When you turn a manual check into a reusable skill, include account isolation in the setup. Before scheduling it, run two jobs at once and verify each sees only its own changes.
+
 ## Which skill do you need today?
 
 Pick the decision that is slowing you down. The practice links work on a phone. To try the tool itself, the second link in each row opens the corresponding lesson in [Claude Code in Action](https://academy.claude.com/courses/claude-code-in-action). The exercises here use independent cases and can be completed without an account.
@@ -246,7 +279,11 @@ Give your answer in 45 seconds. Then check whether you named the requirement, a 
 
 Start with a blank note. Answer each question before opening the worked decision. Carry your own note into the next step. The feature request, team and release are fictional. You can [download the two-client exercise](https://pachulski.dev/labs/agent-review/photo-feature.zip) and run the checks with Python 3.9 or later. Each client is a small object. A simulated clock lets you try a 30-second delay without waiting.
 
-If you want to direct an agent yourself, give it only a copy of the `starter` folder and the agreed requirement. Keep the worked versions separate. Read the starter files, run `python3 check.py` there and ask for a plan. The commands in the worked decisions below run from the outer `photo-feature` folder.
+If you want to direct an agent yourself, give it only a copy of the `starter` folder and the agreed requirement. Keep the worked versions separate. Read the starter files, run `python3 check.py` there and ask for a plan. Run the commands for the worked examples from the outer `photo-feature` folder.
+
+**Does a rejected photo ever become visible?**
+
+Run `python3 delayed.py P1` and `python3 delayed.py P2` separately. Both accept B at 0 seconds, wait 30 seconds and reject C. With a 30-second write delay both still show B at 59 seconds. At 60, P1 exposes C. P2 keeps B. Inspect the write list to find out why a correct-looking screen can still hide a write.
 
 ## How I checked it
 

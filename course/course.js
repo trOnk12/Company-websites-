@@ -483,6 +483,7 @@
     const course = practicePage.dataset.practiceCourse;
     const controls = [...practicePage.querySelectorAll('[data-practice-item]')];
     const headings = [...practicePage.querySelectorAll('[data-practice-heading]')];
+    const picker = practicePage.querySelector('.exercise-header details');
     const lastKey = `course:${course}:last`;
     const collectionKey = `course:${course}:collection`;
     const target = headings.find(h => '#' + h.id === location.hash);
@@ -511,6 +512,11 @@
         onward.textContent = `Finish puzzle ${actions.dataset.after} →`;
         back.hidden = true;
       }
+      if (picker && !inCollection) {
+        const next = actions.closest('[data-coached]').querySelector('.exercise-nav .primary');
+        next.classList.remove('primary');
+        next.dataset.variant = 'secondary';
+      }
     }
     function refresh() {
       controls.forEach(input => { input.checked = read(practiceKey(course, input.dataset.practiceItem)) === true; });
@@ -518,7 +524,8 @@
         label.textContent = read(practiceKey(course, label.dataset.practiceNav)) === true ? ' · Self-checked' : '';
       }
       const reviewed = controls.filter(input => input.checked).length;
-      practicePage.querySelector('[data-practice-status]').textContent = headings.length
+      practicePage.querySelector('[data-practice-status]').textContent = picker
+        ? `${reviewed} of ${controls.length} self-checked` : headings.length
         ? `${reviewed} of ${controls.length} exercises self-checked`
         : reviewed ? 'Project self-checked' : 'Project pending self-check';
     }
@@ -549,6 +556,41 @@
     const currentHeading = () => headings.find(h => '#' + h.id === location.hash);
     const saved = headings.find(h => h.dataset.practiceHeading === read(lastKey));
     if (!headings.length) visit('final-project');
+    else if (picker) {
+      // Capture the initial selection once so Back to the chapter root recovers it.
+      // Only a deliberate change of exercise advances the reading bookmark.
+      const first = currentHeading() || saved || headings[0];
+      const position = picker.querySelector('[data-exercise-position]');
+      const links = [...picker.querySelectorAll('ol a')];
+      const show = (heading, focus) => {
+        for (const [i, h] of headings.entries()) {
+          h.closest('[data-coached]').hidden = h !== heading;
+          if (h === heading) links[i].setAttribute('aria-current', 'step');
+          else links[i].removeAttribute('aria-current');
+        }
+        position.textContent = `Exercise ${headings.indexOf(heading) + 1} of ${headings.length}`;
+        picker.open = false;
+        visit(heading.dataset.practiceHeading);
+        if (focus) {
+          heading.tabIndex = -1;
+          heading.focus({preventScroll: true});
+          practicePage.scrollIntoView({block: 'start', behavior: 'instant'});
+        }
+      };
+      show(first, false);
+      window.addEventListener('hashchange', () => {
+        const heading = location.hash ? currentHeading() : first;
+        if (heading) show(heading, true);
+      });
+      picker.addEventListener('click', event => {
+        const link = event.target.closest('a');
+        if (link?.hash && link.hash === location.hash && currentHeading() &&
+            !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+          event.preventDefault();
+          show(currentHeading(), true);
+        }
+      });
+    }
     else {
       const first = currentHeading() || saved || headings[0];
       visit(first.dataset.practiceHeading);

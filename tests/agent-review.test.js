@@ -47,6 +47,7 @@ test('review material is usable on a narrow phone and copies just the selected p
   await example.locator('summary').click();
   await expect(example.locator('p').first()).toContainText('local preview');
   for (const [id,count] of [['reference',9],['prompts',12],['interview',7]]) {
+    await page.goto(guide+'#'+id);
     const cards = page.locator('section[aria-labelledby="'+id+'"] details');
     await expect(cards).toHaveCount(count);
     await cards.first().locator('summary').click();
@@ -64,11 +65,21 @@ test('review material is usable on a narrow phone and copies just the selected p
 
 for (const [index,answer] of ['15 min','The input to the comparison','15 minutes','Accepted changes','Elapsed seconds','The visible fee is wrong','A fresh run on B'].entries()) {
   test('chapter '+(index+1)+' keeps the prediction, hint and self-check separate',async ({page}) => {
-    await page.goto(guide);
+    await page.goto(guide+'#practice-path');
     await page.locator('#practice-path a').nth(index).click();
     const chapter = page.locator('[data-review-path]');
     await expect(chapter.locator('[data-coached]')).toHaveCount(4);
+    await expect(chapter.locator('[data-coached]:visible')).toHaveCount(1);
+    await expect(chapter.locator('.recall .retry')).toHaveCount(4);
     await expect(chapter.locator('.practice-return')).toBeHidden();
+    const selectExercise = async n => {
+      await chapter.locator('.exercise-header summary').click();
+      await chapter.locator('.exercise-header a[href="#lesson-'+n+'"]').click();
+      await expect(chapter.locator('#lesson-'+n)).toBeFocused();
+      await expect(chapter.locator('[data-coached]:visible')).toHaveCount(1);
+    };
+    const diagramNumber = [1,2,2,3,1,2,3][index];
+    if (diagramNumber !== 1) await selectExercise(diagramNumber);
     const fig = chapter.locator('figure.stepper');
     await fig.locator('.dots label').last().click();
     const gate = fig.locator('.diagram-prediction');
@@ -83,6 +94,7 @@ for (const [index,answer] of ['15 min','The input to the comparison','15 minutes
     await expect(gate.getByRole('status')).toHaveText(await gate.getAttribute('data-reason'));
     await reveal.click();
     await expect(fig.locator('.caps li').nth(2)).toBeVisible();
+    if (diagramNumber !== 1) await selectExercise(1);
     const checks = chapter.locator('[data-practice-item]');
     await expect(checks).toHaveCount(4);
     await expect(checks.first()).not.toBeChecked();
@@ -90,13 +102,48 @@ for (const [index,answer] of ['15 min','The input to the comparison','15 minutes
     await page.reload();
     await expect(checks.first()).toBeChecked();
     await expect(checks.nth(1)).not.toBeChecked();
+    if (diagramNumber !== 1) await selectExercise(diagramNumber);
     await expect(fig.locator('.caps li').nth(2)).toBeVisible();
     await fits(page);
   });
 }
 
+test('one exercise at a time retains the active task through Back, reload and a direct visit', async ({page}) => {
+  await page.setViewportSize({width:320,height:568});
+  const path = '/course/llm/chapter-hand-off-unfinished-work';
+  await page.goto(path);
+  const chapter = page.locator('[data-review-path]');
+  const current = chapter.locator('[data-coached]:visible');
+  await expect(current.locator('h2')).toHaveId('lesson-1');
+  await current.getByText('Get a hint',{exact:true}).click();
+  await expect(current.locator('.recall p').first()).toBeHidden();
+  await current.getByText('Compare your answer',{exact:true}).click();
+  await expect(current.locator('.retry')).toContainText('R8');
+  await current.locator('[data-practice-item]').check();
+  await current.getByRole('link',{name:'Next exercise'}).press('Enter');
+  await expect(current.locator('h2')).toHaveId('lesson-2');
+  await expect(current.locator('h2')).toBeFocused();
+  await page.goBack();
+  await expect(current.locator('h2')).toHaveId('lesson-1');
+  await expect(current.locator('[data-practice-item]')).toBeChecked();
+  await page.goto(path+'#lesson-3');
+  await expect(current.locator('h2')).toHaveId('lesson-3');
+  await page.keyboard.press('End');
+  await expect(current.locator('.exercise-nav')).toBeInViewport();
+  await page.reload();
+  await expect(current.locator('h2')).toHaveId('lesson-3');
+  await page.goto('/course/llm/');
+  await expect(page.locator('[data-resume="llm"]')).toHaveAttribute('href',/hand-off-unfinished-work#lesson-3$/);
+  await page.goto(path);
+  await expect(current.locator('h2')).toHaveId('lesson-3');
+  await current.getByRole('link',{name:'Previous'}).click();
+  await expect(current.locator('h2')).toHaveId('lesson-2');
+  await fits(page);
+});
+
 test('a puzzle detour offers the return path to the originating lesson', async ({page})=>{
   await page.goto('/course/llm/');
+  await page.getByText('More ways to practise').click();
   await page.getByRole('link',{name:'Try the AI code review'}).click();
   await expect(page.locator('[data-clock-lab]')).toBeVisible();
   await page.goto('/course/llm/04-it-remembers-nothing');
@@ -115,6 +162,7 @@ test.describe('reading without a script',()=>{
     await card.locator('summary').click();
     await expect(card.locator('pre')).toBeVisible();
     await page.locator('#practice-path a').first().click();
+    await expect(page.locator('[data-review-path] > [data-coached]:visible')).toHaveCount(4);
     const recall = page.locator('details.recall').first();
     await recall.locator('summary').click();
     await expect(recall.locator('p').first()).toBeVisible();
@@ -195,7 +243,7 @@ test.describe('handoff evidence without a script',()=>{
 
 test('revealing a step on a short phone keeps the diagram and new explanation in view',async ({page})=>{
   await page.setViewportSize({width:320,height:568});
-  for (const chapter of ['hand-off-unfinished-work','steer-a-coding-session','automate-a-review-safely']) {
+  for (const chapter of ['hand-off-unfinished-work#lesson-2','steer-a-coding-session#lesson-1','automate-a-review-safely#lesson-3']) {
     await page.goto('/course/llm/chapter-'+chapter);
     const fig = page.locator('[data-review-path] figure.stepper');
     await fig.locator('.stepnav .next').first().click();
