@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Predict which QUIC flow-control limit blocks a sender, then run a deterministic fixture.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Which QUIC limit stopped the stream? · Transport lab</title>
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body class="portal-ui static-menu">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header home-header" data-ui="site-header" data-variant="menu"><div class="wrap header-inner"><a class="brand" href="../../">Mateusz Pachulski</a><nav class="home-nav portal-nav" aria-label="Sections"><button class="home-menu-trigger" type="button" popovertarget="home-menu"><span class="home-menu-icon" aria-hidden="true"></span>Menu</button><ul class="home-menu" id="home-menu" popover><li><a href="../../course/">Courses</a></li><li><a href="../../learning/">Articles</a></li></ul></nav></div></header>
+<main id="main"><article class="lab wrap narrow">
+  <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/transport/">Transport</a></nav>
+  <header class="lab-intro"><h1>Which QUIC limit stopped the stream?</h1><p class="lede">Separate a per-stream credit from the connection-wide credit. Predict the accepted bytes before changing the right limit.</p></header>
+  <section class="lab-card" aria-labelledby="predict"><h2 id="predict">Predict before running</h2>
+    <p>A peer grants a 12 KiB connection limit and 8 KiB to each of two streams. Stream A sends 8 KiB first. Stream B then asks for 8 KiB. QUIC flow control applies both the stream limit and the connection limit; the sender may use only the smaller remaining credit.</p>
+    <ol><li>How many bytes from B are accepted?</li><li>Why does increasing only B's stream limit to 16 KiB fail to change that answer?</li><li>If the connection limit becomes 20 KiB, what does the same B send achieve?</li></ol>
+    <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Compare the observed outcomes</summary>
+      <p>B accepts 4 KiB in the first case: A consumed 8 KiB of the 12 KiB connection credit. The stream-only change leaves the connection credit at 4 KiB. With a 20 KiB connection limit, B accepts its full 8 KiB. The changed-order case keeps the same total credit but demonstrates that the first sender can consume the shared budget.</p>
+    </details>
+  </section>
+  <section class="lab-card" aria-labelledby="run"><h2 id="run">Run the deterministic fixture</h2>
+    <p>Save <a href="quic-flow-control.py" download>the Python fixture</a> and run it with Python 3.10 or later:</p>
+    <pre><code>python quic-flow-control.py</code></pre>
+    <p>The program models byte accounting only; it does not open a socket or claim a congestion-control measurement. Its three assertions cover the wrong repair, the correct repair and a changed send order. See the <a href="quic-flow-control-output.txt">recorded output</a>.</p>
+  </section>
+  <section class="lab-card" aria-labelledby="transfer"><h2 id="transfer">Transfer the diagnosis</h2>
+    <p>A trace shows a stream credit increase but no connection-credit increase. Before changing code, name the exact counter that must rise for another stream to send. Then repeat the fixture with A sending 4 KiB first and record both accepted amounts.</p>
+    <details class="course-extras" data-ui="disclosure" data-variant="plain"><summary>Check your reasoning</summary><p>The connection-wide remaining credit is the binding counter. With A sending 4 KiB first, B can accept 8 KiB under the 12 KiB connection limit. A stream-only increase cannot create connection credit. In real QUIC, also inspect which endpoint advertised each limit and whether a later MAX_DATA or MAX_STREAM_DATA frame arrived; this fixture intentionally omits packet loss and congestion control.</p></details>
+    <p>Source: <a href="https://www.rfc-editor.org/rfc/rfc9000.html#section-4">RFC 9000, section 4, Flow Control</a>.</p>
+  </section>
+</article><p class="wrap narrow"><a class="text-action" href="../../course/#labs">All practice labs</a></p></main>
+</body></html>
