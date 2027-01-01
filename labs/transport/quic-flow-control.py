@@ -29,25 +29,38 @@ class Flow:
         }
 
 
-def run(name: str, connection: int, stream_a: int, stream_b: int) -> dict:
+def run(name: str, connection: int, stream_a: int, stream_b: int,
+        order: tuple[str, str] = ("A", "B"), first_amount: int = 8 * 1024) -> dict:
     flow = Flow(connection, {"A": stream_a, "B": stream_b})
-    first = flow.send("A", 8 * 1024)
-    second = flow.send("B", 8 * 1024)
+    first = flow.send(order[0], first_amount)
+    second = flow.send(order[1], 8 * 1024)
     return {"case": name, "first": first, "second": second,
             "connection_used": flow.connection_used}
 
 
 def main() -> None:
     cases = [
+        run("baseline", 12 * 1024, 8 * 1024, 8 * 1024),
         run("stream-only-limit-fix", 12 * 1024, 8 * 1024, 16 * 1024),
         run("connection-limit-fix", 20 * 1024, 8 * 1024, 16 * 1024),
-        run("changed-send-order", 12 * 1024, 8 * 1024, 8 * 1024),
+        run("changed-send-order", 12 * 1024, 8 * 1024, 8 * 1024, ("B", "A")),
+        run("changed-first-amount", 12 * 1024, 8 * 1024, 8 * 1024,
+            first_amount=4 * 1024),
     ]
-    assert cases[0]["second"]["accepted"] == 4 * 1024
-    assert cases[0]["second"]["connection_left"] == 0
-    assert cases[1]["second"]["accepted"] == 8 * 1024
-    assert cases[2]["first"]["accepted"] == 8 * 1024
-    print("QUIC flow-control fixture: 3/3 assertions passed")
+    expected = [
+        ("A", 8192, "B", 4096, 0),
+        ("A", 8192, "B", 4096, 0),
+        ("A", 8192, "B", 8192, 4096),
+        ("B", 8192, "A", 4096, 0),
+        ("A", 4096, "B", 8192, 0),
+    ]
+    for case, want in zip(cases, expected, strict=True):
+        first, second = case["first"], case["second"]
+        got = (first["stream"], first["accepted"], second["stream"],
+               second["accepted"], second["connection_left"])
+        assert got == want, (case["case"], got, want)
+        assert case["connection_used"] == first["accepted"] + second["accepted"]
+    print("QUIC flow-control fixture: 5/5 cases passed")
     for case in cases:
         print(json.dumps(case, sort_keys=True))
 

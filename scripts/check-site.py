@@ -94,6 +94,23 @@ def run():
         paths.extend((ROOT / directory).rglob("*.html"))
     pages = {path.relative_to(ROOT).as_posix(): Page(path) for path in paths}
     errors = []
+    # These are coordination documents, not binary assets. A valid Pages build
+    # cannot prove their contents survived an upload with the correct encoding.
+    documents = {
+        "AGREEMENTS.md": "# Agreements with Mateusz",
+        "HANDOFF.md": "# Claude",
+        "SPRINTS.md": "# Sprints:",
+        "_course/COVERAGE.md": "# What can a learner",
+        "_course/HANDOFF.md": "# Course engineering handoff",
+        "_course/PROFESSIONAL-SKILLS.md": "# Verifiable engineering skills map",
+    }
+    for path, heading in documents.items():
+        try:
+            text = (ROOT / path).read_text(encoding="utf-8")
+            if not text.startswith(heading) or "\x00" in text or "\ufffd" in text:
+                errors.append(f"{path}: invalid coordination document")
+        except (OSError, UnicodeError) as exc:
+            errors.append(f"{path}: not readable as UTF-8: {exc}")
     check_sitemap(pages, errors)
     topics = 0
     for folder in sorted((ROOT / "_course").iterdir()):
@@ -101,6 +118,19 @@ def run():
         if not source.exists():
             continue
         config = json.loads(source.read_text())
+        roadmap = folder / "ROADMAP.md"
+        try:
+            text = roadmap.read_text(encoding="utf-8")
+            if not text.startswith("# ") or "\x00" in text or "\ufffd" in text:
+                errors.append(f"{folder.name}: invalid roadmap")
+            for link in re.findall(r"\]\(([^)]+)\)", text):
+                url = urlsplit(link)
+                if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
+                    continue
+                if not (folder / unquote(url.path)).exists():
+                    errors.append(f"{folder.name}: missing roadmap target {link}")
+        except (OSError, UnicodeError) as exc:
+            errors.append(f"{folder.name}: missing or unreadable roadmap: {exc}")
         target = ROOT / "course" / folder.name
         with ZipFile(target / (folder.name + "-obsidian.zip")) as archive:
             if archive.testzip():

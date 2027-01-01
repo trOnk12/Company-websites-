@@ -124,6 +124,8 @@ const labs = [
     ['SQL', 'PostgreSQL', 'pagination', 'snapshot isolation'], ['backend-ops/chapter-reading-production-evidence#lesson-6']),
   lab('sql/bookmark-vacuum.html', 'Why can a read-only export keep old rows on disk?', 'Keep a snapshot open during committed updates, observe PostgreSQL vacuum retention, then compare the cleanup after commit.',
     ['SQL', 'PostgreSQL', 'VACUUM', 'row versions', 'MVCC'], ['backend-ops/chapter-reading-production-evidence#lesson-7']),
+  lab('transport/quic-flow-control.html', 'Which QUIC limit stopped the stream?', 'Predict two stream sends, repair the binding credit limit and reverse their order in a deterministic byte-accounting model.',
+    ['QUIC', 'HTTP/3', 'flow control', 'networking'], ['transport/chapter-debug-a-connection-from-observable-evidence#lesson-1']),
   lab('kafka-replay/replica-failover.html', 'Will Kafka accept a write with one in-sync replica?', 'Stop a leader and then a follower. Compare read availability with protected and leader-only writes.',
     ['Kafka', 'replication', 'leader failover', 'ISR'], [kafka + '#lesson-15']),
   lab('kafka-replay/broker-outbox.html', 'Can a producer restart charge the same event twice?', 'Restart a local Kafka broker, resend two outbox events, and verify exact bills and receipt IDs.',

@@ -1,27 +1,20 @@
-# Transport: from bytes on a wire to a defensible diagnosis
+# Transport: from a missing byte to a defensible connection diagnosis
 
-The learner starts with a request that does not make progress and ends with a repeatable diagnosis tied to a trace, a protocol boundary and a changed case. This is a transport roadmap, not a glossary: every stage names what to predict, what to observe and what would falsify the explanation. The [module list](course.json) is the published main path; the standalone [QUIC flow-control lab](../../labs/transport/quic-flow-control.html) supplies the first native-style experiment.
+Follow two requests, one image and one JSON response, from opening a connection to delivery. The [published path](course.json) covers five main puzzles and three practice lessons. The [mobile system design roadmap](../sysdesign/ROADMAP.md) connects these transport mechanisms to the app's contract.
 
-## Published path and assessment checkpoints
-
-| Stage | Foundation | Demonstrate | Evidence |
+| Stage | Published foundation | Independent assessment | Evidence and remaining work |
 | --- | --- | --- | --- |
-| 1. Bytes and framing | Explain a byte stream, message boundaries, length-prefix framing and partial reads. | Predict how one fragmented read is reassembled and identify the boundary that rejects a malformed length. | Transport puzzles 1–2 and a saved trace with input bytes, offsets and decoded frames. |
-| 2. Flow control and congestion | Separate receiver credit from congestion-window pressure and application back-pressure. | Predict which sender stalls when stream and connection credit differ; change one limit and defend the new result. | [QUIC flow-control lab](../../labs/transport/quic-flow-control.html), its [fixture](../../labs/transport/quic-flow-control.py) and [recording](../../labs/transport/quic-flow-control-output.txt). |
-| 3. Loss, retry and ordering | Distinguish retransmission, duplicate delivery, stream ordering and request idempotency. | Inject one lost packet and show why the application must not perform a non-idempotent effect twice. | Transport retry exercise plus a trace containing packet number, stream offset, operation ID and final effect count. |
-| 4. Security boundary | Explain authenticated encryption, key phases, certificate validation and endpoint identity without treating encryption as authorization. | Cause a certificate/name failure and a valid-but-unauthorized request; identify the different evidence and repair each at its correct boundary. | Transport security exercise, TLS/PKI path and a redacted handshake trace. |
-| 5. Production diagnosis | Correlate DNS, connect, handshake, queue, retransmission, peer-credit and application timings. | Change one network or peer condition, predict the changed timing/counter and prove the user-visible contract. | A clean run, one injected failure, one repair and a comparison table with environment and limits. |
+| 1. Open a byte stream | Puzzles 00–01: TCP handshake, sequence numbers and missing bytes. | Reconstruct the contiguous delivered bytes from a small trace; change which byte range is absent and explain which bytes wait. | Guided diagrams. Retain a packet capture on a disposable connection; framing and partial reads are next depth, not yet complete puzzles. |
+| 2. Establish trust and measure first response | Puzzles 02–03: server name proof and first HTTPS byte. | Separate service identity, key possession and application authorization. Calculate the cold and warm timing cases, then change RTT or connection reuse. | [TLS lab](../../labs/tls-pinning/) and [slow first response project](practicum.json); qualify timings with network trace and real server rather than formula alone. |
+| 3. Distinguish shared stream loss from credit | Puzzle 04 and [connection evidence chapter](../../course/transport/chapter-debug-a-connection-from-observable-evidence.html), lessons 1–2. | Predict delivery under HTTP/2 ordered TCP bytes and HTTP/3 independent streams. Change only receiver credit, then account for the two QUIC sends without treating receiver credit as congestion. | [QUIC lab](../../labs/transport/quic-flow-control.html), [fixture](../../labs/transport/quic-flow-control.py), [trace](../../labs/transport/quic-flow-control-output.txt) check five deterministic cases; real stacks and network loss remain open. |
+| 4. Repeat an application operation safely | Connection evidence chapter, lesson 3. | An early-data request is rejected: identify the application contract before repeating it. Contrast a read with a durable charge; show why an ordinary lost response also needs reconciliation. | Guided case; [mobile safe retry path](../sysdesign/ROADMAP.md) and [distributed system design roadmap](../system-design/ROADMAP.md). Real early-data and receipt-replay test remains open. |
+| 5. Production diagnosis | Reuse all earlier stages. | Compare DNS, connection setup, authenticated handshake, peer credit, loss, server queue and response intervals. Inject one failure, repair the correct boundary, repeat with changed traffic. | Retain packet/implementation logs, application request IDs and measured timings on pinned clients/servers. Not yet qualified. |
 
-## Dependency ladder
+## Extend to production
 
-1. Learn framing and offsets before interpreting packet captures.
-2. Learn receiver credit before diagnosing a stalled stream; a bigger per-stream limit cannot create connection-wide credit.
-3. Learn duplicate-safe operations before adding retries.
-4. Learn identity and authorization separately before calling an encrypted request secure.
-5. Only then diagnose an end-to-end request with independent timing evidence.
+1. Frame data and handle partial reads with explicit length bounds; reproduce incomplete and malformed messages without confusing a peer's flow-control limit with a framing error.
+2. Observe real TCP and QUIC traces, including stream identities, absolute offsets, advertised limits, blocked frames, loss and congestion evidence. Control the receiver separately from the network and show what changed; the Python model accounts only for contiguous new bytes sent once.
+3. Qualify identity/name verification, connection resumption, timeout/cancellation and a proxy boundary. Separate protocol success from application completion; keep trace data synthetic or redacted.
+4. Repeat the final timing project under changed round-trip delay and two concurrent requests. Keep exact response identities, byte counts and the workload with the observations.
 
-## Completion
-
-The course is complete for this roadmap when the learner can reproduce the lab from a clean environment, change the send order and one flow-control limit, explain the result from counters, and transfer the method to an unfamiliar trace. A simulated fixture does not establish performance on a real network, a QUIC implementation or a production proxy. Those remain explicit field gates.
-
-Sources: [RFC 9000 §4, Flow Control](https://www.rfc-editor.org/rfc/rfc9000.html#section-4), [RFC 9000 §12, Packet Protection](https://www.rfc-editor.org/rfc/rfc9000.html#section-12), and the existing course's linked primary sources.
+Completion requires the final project plus a previously unfamiliar real trace and independent failure/repair run. The deterministic model alone does not qualify a QUIC stack. Sources: [RFC 9000 §4](https://www.rfc-editor.org/rfc/rfc9000.html#section-4), [RFC 9113 §5.2](https://www.rfc-editor.org/rfc/rfc9113.html#section-5.2), [RFC 8446 §8](https://www.rfc-editor.org/rfc/rfc8446.html#section-8).
