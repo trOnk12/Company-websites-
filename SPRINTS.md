@@ -13,6 +13,12 @@ How we work: short sprints, each with one goal. Every sprint runs the same loop:
 - Scores and findings logged in the course's `REVIEW.md`; this file updated (done / next).
 - Deployed, and the live URL checked.
 
+## 2 January 2027 · A correct feed with an expensive lookup
+
+Added [backend lesson 8](course/backend-ops/chapter-reading-production-evidence.html#lesson-8) and its [PostgreSQL contention lab](labs/sql/bookmark-feed-contention.html). Two competing database writers update one real row; a third connection proves which writer blocks the other. The three recorded runs each verify 360 exact ordered pages, 240 committed updates and 200,000 final rows. The time-first-only layout exits 2 because its rare-owner page exceeds 64 shared page visits (2,025); the repaired layout and a changed checkpoint run both use 4. Each run lasts about one minute; the first/repeated plans retain shared reads and the raw record keeps WAL, index bytes and client timings. Added three existing-lesson transfer checks (tie boundary, loop counts and a process-local failure versus shared dependency failure). No new diagram. See [review](_course/backend-ops/REVIEW.md) and [skills map](_course/PROFESSIONAL-SKILLS.md). Next: a longer independent-arrival workload, varied cache sizes and distributions, mixed update/delete traffic, and repeated comparisons; do not mark the field gate complete.
+
+Independent reviews: new lab 9/10 learner and technical, existing transfers 9, 8.5, 8/10. 48/48 adjacent Chromium tests before final wording refinements; 9/9 focused checks afterwards. Static checks pass for 394 pages and 211 practices. Full suite not run.
+
 ## 1 January 2027 · Repair QUIC evidence and finish the roadmap inventory
 
 Restored five malformed coordination documents from the verified parent of the transport commit and regenerated the XML sitemap. The [transport lab](labs/transport/quic-flow-control.html) now has five real deterministic fixture cases instead of a mislabeled unchanged order; it is discoverable in the course directory. Added five missing assessment roadmaps and revised transport: [coverage](_course/COVERAGE.md) is now 16 of 16 roadmaps. Independent reader predicted every byte outcome; clarified the transfer premise, BLE platform qualifier and Perfetto evidence scope. New checks in `scripts/check-site.py` require valid Markdown coordination docs, roadmap existence and internal roadmap links. Evidence is not a real QUIC implementation or a device/production qualification. The six professional field gates still need actual runs.

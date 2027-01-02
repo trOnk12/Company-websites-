@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Measure a correct but expensive PostgreSQL feed while two writers contend on the same row.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Can a correct feed still exceed its read budget? · PostgreSQL lab</title>
+  <link rel="canonical" href="https://pachulski.dev/labs/sql/bookmark-feed-contention.html">
+  <link rel="stylesheet" href="../../style.css?v=nav-1">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body class="portal-ui static-menu">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header home-header" data-ui="site-header" data-variant="menu">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">Mateusz Pachulski</a>
+      <nav class="home-nav portal-nav" aria-label="Sections">
+        <button class="home-menu-trigger" type="button" popovertarget="home-menu">
+          <span class="home-menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <ul class="home-menu" id="home-menu" popover><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+        <ul class="primary-links"><li class="nav-experience"><a href="../../#work">Experience</a></li><li class="nav-services"><a href="../../#services">Services</a></li><li class="nav-courses"><a href="../../course/" aria-current="page">Courses</a></li><li class="nav-articles"><a href="../../learning/">Articles</a></li><li class="nav-contact"><a href="../../#contact">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+  <article class="lab wrap narrow">
+    <nav class="lesson-context" aria-label="Breadcrumb"><a href="../../course/">Courses</a> / <a href="../../course/backend-ops/chapter-reading-production-evidence#lesson-8">Reading production evidence</a></nav>
+    <header class="lab-intro">
+      <h1>Can a correct feed still exceed its read budget?</h1>
+      <p class="lede">A bookmark service returns exactly the right 20 rows but may do thousands of page accesses to find them. Repair the lookup without losing updates from two competing writers.</p>
+    </header>
+    <section class="lab-card" aria-labelledby="predict">
+      <h2 id="predict">Predict the rows before measuring speed</h2>
+      <p>There are 200,000 bookmarks. Owner 99 owns IDs 1–2,000, the oldest rows. Owner 1 owns the rest. The sort key initially equals the ID; greater keys appear first.</p>
+      <pre><code>SELECT id, sort_key, revision
+FROM feed
+WHERE owner_id = 99
+ORDER BY sort_key DESC, id DESC
+LIMIT 20;
+
+CREATE INDEX feed_time
+  ON feed (sort_key DESC, id DESC);
+CREATE INDEX feed_owner
+  ON feed (owner_id, sort_key DESC, id DESC);</code></pre>
+      <p>The primary key, which lets PostgreSQL locate one bookmark by ID, is always present. Compare two layouts: the time-first index alone and both secondary indexes. A <strong>page visit</strong> is a hit or read of a database page in the shared buffer cache. Repeated visits count again. The test allows at most 64 shared page visits for each of the rare-owner and global feeds; that is an experimental budget, not a universal target.</p>
+      <ol>
+        <li>Which 20 IDs should owner 99 receive in each layout? Can a correct result fail the budget?</li>
+        <li>Which index lets PostgreSQL seek directly to owner 99's entries? Which one serves the global feed, where no owner filter exists?</li>
+      </ol>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check the lookup prediction</summary>
+        <p>Both layouts must return IDs 2,000 down to 1,981. The time-first index can encounter nearly all newer bookmarks before reaching owner 99. The owner-first index groups that owner's entries together, so PostgreSQL can seek to the group and stop after 20. For this read budget the global list benefits from time-first access; a full scan and sort could still return the right rows.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="lock">
+      <h2 id="lock">Prove the two writers did not lose an update</h2>
+      <p>Writer A and writer B both run this statement against bookmark 200,000, which is already the first row for owner 1 and for the global feed. The increasing sort key keeps it first.</p>
+      <pre><code>UPDATE feed
+SET revision = revision + 1,
+    sort_key = sort_key + 1
+WHERE id = 200000
+RETURNING revision, sort_key;</code></pre>
+      <p>Start at revision 0. A updates the row inside an open transaction but has not committed; then B issues its own update. PostgreSQL holds a row lock until A's transaction ends. A third connection observes B's blocking process using <code>pg_blocking_pids</code> (the returned process IDs name sessions blocking B). A normal read sees the last committed version. Predict the visible revision before A commits and the final revision after both updates.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check the write prediction</summary>
+        <p>The third connection sees revision 0, not A's uncommitted revision 1. B waits for A, then adds one to revision 1 under Read Committed. The final row is revision 2, sort key 200,002. A blocking process ID is direct evidence of waiting; a slow request alone is not.</p>
+      </details>
+      <p>Now repeat 120 rounds, with a target start every 500 ms. Each round starts five concurrent statements over five existing database sessions: two writers, one rare-owner reader, one common-owner reader and one global reader. The next round waits for all five. At the start of the first round, bookmark 200,000 is at revision 2. The common and global reads can see revision 2, 3 or 4 for that bookmark, depending on which commits are visible when their statements start. Owner 99's rows remain at revision 0. Check the exact ordered rows and matching sort keys. After the last round, predict the final revision of bookmark 200,000.</p>
+    </section>
+    <section class="lab-card" aria-labelledby="run">
+      <h2 id="run">Run the failure, repair and changed case</h2>
+      <p>Use a dedicated disposable PostgreSQL 17 server, not a shared or production server. The script creates and removes only its own uniquely named schema. The third run explicitly requests a server-wide CHECKPOINT, so use an isolated server where you have permission to issue it. A checkpoint writes dirty data pages to storage and records a recovery boundary. After it, the first modification of a page may log a full-page image if <code>full_page_writes</code> is on.</p>
+      <p>Download <a href="bookmark-feed-contention.py">bookmark-feed-contention.py</a>. Install the driver in an isolated Python environment. Replace the database and user placeholders with your disposable server's settings. Keep passwords outside the command and shared output.</p>
+      <pre><code>python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'psycopg[binary]==3.2.10'
+export LAB_DSN='host=127.0.0.1 port=5432 dbname=YOUR_LAB_DATABASE user=YOUR_LAB_USER'
+export LAB_DISPOSABLE_SERVER=yes
+python bookmark-feed-contention.py --layout time-only
+python bookmark-feed-contention.py
+python bookmark-feed-contention.py --checkpoint-midway</code></pre>
+      <p>The first command is intended to exit with code 2: the rare-owner page exceeds the page-visit budget or misses the intended index. The remaining two must exit 0. A row or revision assertion failure is a different failure and must never be treated as the expected budget failure.</p>
+      <p>Read the selected index and shared page visits in <code>after_plans</code>. The budget is checked with these separate post-workload EXPLAIN runs, not on every concurrent read. Compare the first and repeated plans, but do not assume the first query starts with a cold disk cache. Read <code>index_bytes_at_seed</code> for storage, and <code>cluster_wal_bytes_during_rounds</code> for the change in the server's write-ahead log position during the rounds. The write-ahead log stores changes needed for crash recovery. Its byte delta covers the entire isolated cluster during that interval, not just a single index. The extra UPDATE probe is outside the rounds; it really executes one extra update and reports the statement's WAL records, bytes and full-page images.</p>
+      <p>Each client's median and p95 are calculated from its 120 elapsed observations (p95 is the value at position 114 in ascending order). Writer timing includes the commit. The rounds are paced bursts, not an independent open-loop arrival workload. A late-round counter exposes when the target spacing was missed by more than one interval.</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Compare the observed outcomes</summary>
+        <p>All three layouts must retain the exact 200,000 rows. The preliminary locking check writes twice; two updates per round add 240, so the final revision before the extra probe is 242. The extra probe makes it 243. The repair changes how the reads find their rows, not their meaning or the write rule.</p>
+        <p><a href="bookmark-feed-contention-evidence.json">Recorded PostgreSQL runs</a>, 2 January 2027, PostgreSQL 17.12, local TCP, 64 MB shared buffers, fsync and full-page writes on:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Layout</th><th scope="col">Rare visits</th><th scope="col">Global visits</th><th scope="col">Rare p95 (ms)</th><th scope="col">Budget</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Time only</th><td>2,025</td><td>5</td><td>111.233</td><td>Fail</td></tr>
+              <tr><th scope="row">Both</th><td>4</td><td>5</td><td>10.838</td><td>Pass</td></tr>
+              <tr><th scope="row">Both + checkpoint</th><td>4</td><td>5</td><td>14.430</td><td>Pass</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Every run checked 360 ordered pages, 240 committed increments and every final row. All three explicitly observed writer B blocked by A in the preliminary check. The owner-first index added 8,134,656 bytes at the seed size. The separate extra UPDATE generated 215 WAL bytes with time-first only and 295 with both; these are whole-statement measurements, not universal index costs. The cluster WAL deltas during the rounds were 163,800, 191,456 and 246,192 bytes respectively. The explicit checkpoint took 29.406 ms. All three runs lasted about 60 seconds with no round more than an interval late. The first rare read in the time-only layout reported 761 shared reads; the repeated plan reported zero, even though its page visits stayed high. Neither implies a cold physical-disk read.</p>
+        <p>The extra-update probes all recorded zero full-page images; the larger cluster WAL delta in the checkpoint run is consistent with the checkpoint mechanism, but this recording does not isolate its individual WAL records. Repeat and inspect checkpoint and WAL records before claiming a causal amount. Do not rank index layouts from these noisy single-run timings alone.</p>
+      </details>
+    </section>
+    <section class="lab-card" aria-labelledby="transfer">
+      <h2 id="transfer">Change the checkpoint condition</h2>
+      <p>Keep both indexes, the same statement, seed and 120 rounds. Issue the checkpoint between rounds 60 and 61. Predict the final revision and whether the rare-owner IDs change. Can a difference in WAL bytes alone establish that an index became inefficient?</p>
+      <details class="course-extras" data-ui="disclosure" data-variant="plain">
+        <summary>Check your reasoning</summary>
+        <p>The exact IDs and revision 242 must still hold. The checkpoint does not change rows or the chronological key. A greater WAL byte count may include page images after the checkpoint, background work or other differences; it cannot isolate an index's marginal write cost. Compare matched runs, page accesses, storage, WAL and timing separately.</p>
+      </details>
+      <p>This experiment observes local PostgreSQL on synthetic data, checks real locks and writes, and includes a one-minute workload per layout. It does not qualify production capacity, cold physical storage, networked clients, sustained independent arrivals or varying update/delete mixes.</p>
+      <p><a href="../../course/backend-ops/chapter-reading-production-evidence#lesson-8">Return to the feed contention lesson</a></p>
+    </section>
+    <section class="lab-card" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ul>
+        <li><a href="https://www.postgresql.org/docs/17/indexes-multicolumn.html">PostgreSQL 17 · Multicolumn indexes</a> — leading keys constrain the scan.</li>
+        <li><a href="https://www.postgresql.org/docs/17/explicit-locking.html#LOCKING-ROWS">PostgreSQL 17 · Row-level locks</a> and <a href="https://www.postgresql.org/docs/17/functions-info.html">blocking process inspection</a> — distinguish waiting from a guess based on latency.</li>
+        <li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">PostgreSQL 17 · Transaction isolation</a> — Read Committed and concurrent updates.</li>
+        <li><a href="https://www.postgresql.org/docs/17/sql-explain.html">PostgreSQL 17 · EXPLAIN</a> and <a href="https://www.postgresql.org/docs/17/wal-configuration.html">WAL configuration</a> — pages, WAL and checkpoints.</li>
+      </ul>
+    </section>
+  </article>
+  </main>
+</body>
+</html>

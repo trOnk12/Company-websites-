@@ -4,28 +4,51 @@
     "lessons": [
       {
         "title": "Which index matches the question?",
-        "explanation": "A B-tree orders keys lexicographically. In an index on (owner_id, created_at, id), entries for each owner are contiguous. The next two columns order that owner's bookmarks and break timestamp ties. A query can seek to the owner and a cursor boundary, then stop when it has enough rows.",
+        "explanation": "A B-tree index keeps searchable entries ordered by key. For a key with several columns, it compares the first column, then the second when the first is equal, then the third when both are equal. In an index on (owner_id, created_at, id), entries for each owner are next to one another. The next two columns order that owner's bookmarks and break timestamp ties. A query can seek to the owner and a cursor boundary, then stop when it has enough rows.",
         "example": "For owner 7, two bookmarks have the same timestamp and IDs 31 and 32. Order by created_at DESC, id DESC. A page ending at (T,32) must admit (T,31) on the next page. The predicate (created_at,id) < (T,32), combined with owner_id = 7, preserves that boundary. A strict timestamp-only predicate skips ID 31.",
         "exercise": "Would this index also be your first choice for listing the latest ten bookmarks across every owner?",
+        "hints": [
+          "Place two owners' bookmarks with different timestamps in owner-first order. Are the newest timestamps for both owners next to one another?"
+        ],
         "answer": "The leading owner key groups entries by owner. A global time-ordered feed has a different access pattern. Compare plans and representative loads for an index beginning with created_at and id. Include the storage and write cost of maintaining another index.",
+        "transfer": {
+          "prompt": "The last result on a descending page for owner 7 is (T, 32). Four candidate rows are owner 7: (T, 31), (T, 33), (T-1, 50); owner 8: (T-1, 20). Predict which two rows can appear next and in what order. What does the broken filter created_at < T lose?",
+          "answer": "The next rows are (T, 31) and then (T-1, 50) for owner 7. (T, 33) lies before the cursor in descending order; owner 8 is excluded. The strict timestamp filter loses (T, 31). Restore the paired comparison (created_at, id) < (T, 32) together with owner_id = 7."
+        },
         "source": "https://www.postgresql.org/docs/17/indexes-multicolumn.html",
         "sourceTitle": "PostgreSQL · Multicolumn indexes"
       },
       {
         "title": "What is a query plan counting?",
-        "explanation": "A plan is a tree of operations chosen by the database. Estimates guide that choice. EXPLAIN ANALYZE runs the statement and reports measurements. Inspect the first large divergence in row estimates, and remember that actual rows at a node with multiple loops are reported as a per-loop average.",
-        "example": "A nested loop finds 200 owners and probes bookmarks once per owner. The inner node says actual rows=5 loops=200. It returned about 1,000 rows across its invocations. If the estimate was one row per probe, the work diverged by roughly five times there. A ten-row development table cannot reproduce the distribution of a few very large owners.",
+        "explanation": "A plan is a tree of operations chosen by the database. Estimates guide that choice. EXPLAIN ANALYZE runs the statement and reports measurements. Inspect the first large divergence in row estimates. The loops count says how many times a plan operation ran; actual rows at a node with multiple loops are reported as an average per execution. Shared buffers hold database pages in PostgreSQL's own cache. A shared buffer hit or read is a page access, not necessarily a physical disk operation.",
+        "example": "A nested loop finds 200 owners and performs one inner bookmark lookup per owner. The inner node says actual rows=5 loops=200. It returned about 1,000 rows across its invocations. If the estimate was one row per lookup, the work diverged by roughly five times there. A ten-row development table cannot reproduce the distribution of a few very large owners.",
         "exercise": "Your colleague adds the times of every parent and child node to explain total latency. What would you measure instead?",
+        "hints": [
+          "A parent's elapsed time includes work done by its children. The same work would be counted twice if you added both.",
+          "EXPLAIN ANALYZE runs the query. Compare the total execution time and actual rows; multiply the per-loop average by the number of loops for an approximate total."
+        ],
         "answer": "Parent time includes child work, so that sum double-counts it. Record the top-level execution time, inspect the costly subtree, and compare equivalent runs with the same inputs and cache conditions. Use buffers and representative distributions to test the proposed explanation.",
+        "transfer": {
+          "prompt": "The inner lookup now reports estimated rows=2, actual rows=8, loops=50. A teammate says this is only 8 returned rows and six extra rows. Estimate the total returned rows and estimated total using 50 loops. How would you check whether an index change repairs the actual cost?",
+          "answer": "About 400 rows were returned by the inner node across all loops, versus 100 using the estimate of 2 for each of the same 50 loops. These are inner operation rows, not necessarily the final query result. The per-lookup estimate was low by a factor of four. Re-run the exact same query and data distribution and inspect the chosen plan, total execution time, shared buffer visits and actual row results. A lower estimate error alone does not establish a faster or correct reply."
+        },
         "source": "https://www.postgresql.org/docs/17/using-explain.html",
         "sourceTitle": "PostgreSQL · Using EXPLAIN"
       },
       {
         "title": "Should the platform restart this process?",
-        "explanation": "A startup probe grants a slow-starting container time to initialize before the other probes take over. Readiness controls eligibility to receive service traffic. Persistent liveness failure tells the kubelet to restart the container according to its restart policy. A probe therefore encodes a recovery decision, not just a health label.",
-        "example": "Six pods share a database. For thirty seconds the database refuses connections. Restarting all six application processes cannot restore that dependency and adds startup load. Choose whether these pods can still serve meaningful requests. Test a readiness policy against that contract, and reserve a liveness failure for a condition a restart can plausibly fix.",
+        "explanation": "A Kubernetes pod is the unit running one or more containers; here each pod runs one application container. A probe is a configured health check run repeatedly by the kubelet, the Kubernetes agent on a node. A startup probe grants a slow-starting container time to initialize before the other probes take over. Readiness controls eligibility to receive regular service traffic. Persistent liveness failure tells the kubelet to restart the container according to its restart policy. A probe therefore encodes a recovery decision, not just a health label.",
+        "example": "Six pods, each with its own application process, share a database. For thirty seconds the database refuses connections. Restarting all six application processes cannot restore that dependency and adds startup load. Choose whether these pods can still serve meaningful requests. Test a readiness policy against that contract, and reserve a liveness failure for a condition a restart can plausibly fix.",
         "exercise": "A pod passes its HTTP readiness probe after a rollback. What evidence would let you declare bookmark writes recovered?",
+        "hints": [
+          "A readiness probe checks its configured endpoint, not necessarily every user action. A write must actually commit before another instance can read it.",
+          "Keep the synthetic write's owner, ID and content fixed so the later read can be checked against a specific promise."
+        ],
         "answer": "Send a representative synthetic write, read it through another eligible instance, and verify its owner and contents. Observe user error rates during the same window. A successful probe establishes only that its specific check passed.",
+        "transfer": {
+          "prompt": "Change only the failure: the database is healthy, but one app process cannot perform any requests because its request-handling threads are stuck. Its restart repairs the defect. Which probe should stop normal traffic, and which should trigger recovery after repeated failures?",
+          "answer": "Readiness should become false so regular service traffic stops reaching the unhealthy pod. An appropriately designed liveness check should detect the unrecoverable process failure and trigger a restart after its configured threshold. The other five healthy pods remain eligible. Unlike a shared database outage, restarting this particular process can help. Verify with a committed synthetic write and subsequent read, not just a successful probe."
+        },
         "source": "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
         "sourceTitle": "Kubernetes · Container probes"
       },
@@ -88,6 +111,23 @@
         },
         "source": "https://www.postgresql.org/docs/17/routine-vacuuming.html",
         "sourceTitle": "PostgreSQL 17 · Routine vacuuming and row versions"
+      },
+      {
+        "title": "Can the right feed still exceed its read budget?",
+        "explanation": "A correct reply and a cheap reply are separate promises. A shared page visit counts a visit to a database page already in PostgreSQL's shared buffer cache or read into it. Visits are not unique pages or physical disk reads. The query's ordered result, selected plan and page-visit budget each need their own check. An update that increments an existing value in one SQL statement can also contend with another writer on the same row. In Read Committed, the second writer waits for the first to finish and, after its commit, increments the resulting value. A normal reader sees a committed version. Inspect pg_blocking_pids to see which database process blocks a waiting writer instead of inferring the lock from elapsed time.",
+        "example": "Owner 99 has the oldest 2,000 of 200,000 bookmarks. Both an index ordered by (sort_key, id) and one ordered by (owner_id, sort_key, id) can yield the same 20 IDs, 2000 down to 1981. The time-first index encounters many newer rows from another owner; the owner-first index can seek directly to owner 99. Meanwhile two writers update bookmark 200000, increasing its revision and sort key by one each. In a separate controlled check, A holds its transaction open at revision 1, B waits, and a third reader sees committed revision 0. A commits, B adds one, and revision 2 is now visible.",
+        "exercise": "Run the [PostgreSQL contention lab](https://pachulski.dev/labs/sql/bookmark-feed-contention.html). Predict the IDs returned for owner 99 with either index, whether the 64 shared-page-visit budget will pass, and the final revision after another 120 rounds of two committed increments. Inspect the blocking process, exact rows, measured page visits and index size. The broken layout should fail only the plan/budget check, not row correctness. Repair by adding owner-first while keeping time-first for the global list.",
+        "hints": [
+          "The filter is the same in both runs. An index changes the work needed to find the required rows, not the result promised by SQL.",
+          "Start at revision 2 after the explicit blocking check. Each round changes one row twice; a common-owner or global reader can see that bookmark before either commit, after one or after both. The rare owner's rows do not change."
+        ],
+        "answer": "The rare-owner result remains IDs 2000 to 1981. With time-first alone, the rare query must examine many entries before finding them, exceeding the fixture's budget. Adding owner-first lets the query seek directly to that owner; time-first remains useful for global order. After the blocking check and 120 rounds, revision is 2 + 240 = 242 and the final sort key of ID 200000 is 200242. Reopen a connection and compare all 200,000 rows; count alone cannot detect a lost update. Inspect index sizes, the observed lock, read latencies and the write-ahead log bytes separately. The latter are changes logged for recovery across the dedicated cluster, not a per-index cost.",
+        "transfer": {
+          "prompt": "Keep the repaired layout, all inputs and the same rounds. Force a checkpoint between rounds 60 and 61. A checkpoint establishes a recovery boundary by writing dirty pages to storage. Predict the rare-owner results and final revision. Can a changed WAL byte count alone prove the additional index is too expensive?",
+          "answer": "The 20 IDs and revision 242 remain unchanged. After a checkpoint PostgreSQL may log a full page on its first subsequent modification when full_page_writes is enabled; this can change WAL volume even when the schema and logical writes are identical. A WAL difference is not proof of an index-specific cost. Compare plans, bytes, measured writes and repeated workloads with comparable checkpoint conditions."
+        },
+        "source": "https://www.postgresql.org/docs/17/wal-configuration.html",
+        "sourceTitle": "PostgreSQL 17 · Checkpoints and WAL configuration"
       }
     ]
   },

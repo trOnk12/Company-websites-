@@ -377,6 +377,7 @@ function sitemap(cards) {
       'kafka-replay/rebuild.html',
       'sql/bookmark-feed-snapshot.html',
       'sql/bookmark-vacuum.html',
+      'sql/bookmark-feed-contention.html',
       'transport/quic-flow-control.html',
       'read-path/top-three.html',
       'kafka-replay/receipt.html',

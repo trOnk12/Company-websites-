@@ -1,5 +1,9 @@
 # What can a learner independently demonstrate?
 
+## 2 January 2027 · SQL contention and transfer depth
+
+Inventory on `2c5ec26` plus this change: **215 main puzzles, 211 practice lessons, 16 projects, 83 practice lessons with explicit hints and changed-case answers, 16/16 roadmaps**. There are 128 practice entries without that explicit scaffold; some already contain transfer reasoning. Appended one practice ID and left the 226 existing activity entries unchanged. The first three existing production-evidence lessons now add a changed input: timestamp tie, loop counts and probe responsibility. The new [lesson 8](../course/backend-ops/chapter-reading-production-evidence.html#lesson-8) and [contention run](../labs/sql/bookmark-feed-contention.html) give native PostgreSQL evidence for same-row blocking, correct concurrent reads, index costs and a midpoint checkpoint. All six professional field gates remain open, particularly longer varied workloads and true deployment/device tests. QUIC and LastSlot not changed.
+
 ## 1 January 2027 · Complete the roadmap inventory; repair the transport lab
 
 The 16 course definitions at `32b37c4` and the corrected source tree contain **215 main puzzles, 210 practice lessons, 16 projects and 79 practice lessons with both an explicit hint and changed-case answer**. The increase of 12 practice lessons since the preceding inventory came from the intervening LLM work, not this repair. The roadmap inventory is now **16 of 16**: [BLE](ble/ROADMAP.md), [iOS](ios/ROADMAP.md), [performance](perf/ROADMAP.md), [mobile system design](sysdesign/ROADMAP.md), [testing](testing/ROADMAP.md), and the revised [transport](transport/ROADMAP.md) join the existing ten. Every roadmap links the published path to specific independent assessments and distinguishes what is planned or awaiting runtime evidence. BLE content development remains paused per the owner agreement.

@@ -1,5 +1,15 @@
 # Course engineering handoff
 
+## 2 January 2027 · Separate result correctness, index cost and writer contention
+
+Base `2c5ec26`. [Backend practice 8](../course/backend-ops/chapter-reading-production-evidence.html#lesson-8), [guide](../labs/sql/bookmark-feed-contention.html), [script](../labs/sql/bookmark-feed-contention.py), [raw JSON](../labs/sql/bookmark-feed-contention-evidence.json). On PostgreSQL 17.12 (local TCP, 64MB shared buffers), compare 120 rounds at 500 ms target spacing for time-only, both and both plus explicit midpoint checkpoint. In each run the preliminary lock check observes B blocked by A, the third reader sees revision 0, and the two commits advance to 2. Then 360 page checks, 240 committed increments, 200,000 final rows and revision 242 all pass. Time-only exits 2 only on the measured page budget (2,025 visits); both repaired cases exit 0 with 4. Global post-run visits are 5 for each. The 60-second runs are paced closed rounds, not independently arriving production requests. Raw cluster WAL is not per-index WAL; extra UPDATE is a separate executed statement; no disk-cold claim.
+
+Three existing lessons (1–3) gain explicit prediction hints and transfer checks; the new lesson is appended as 8. Inventory: 215 main puzzles, 211 practices, 16 projects, 83 hint/transfer pairs, 16 roadmaps. Existing progress index entries remain exactly the same (226 preserved and one appended within its chapter). Fresh learner review of new lab 9/10; technical 9/10; fixed ambiguity about which readers see hot-row revision, persistent sessions, efficient global plan versus correctness and post-run budget sampling. See [review](backend-ops/REVIEW.md).
+
+48/48 selected Chromium checks passed before final clarity wording, and 9/9 focused checks on the final version. Final course/design/learning checks, lint and internal links (394 pages and 211 exported topics) passed. The full browser suite was not run.
+
+Next: for SQL add independent arrival timing, another owner distribution, cache-size variation and a longer mixed update/delete workload; repeat matched runs rather than rank one set of client timings. The six core field gates remain open. No changes to the previously verified QUIC experiment or owner's LastSlot work.
+
 ## 1 January 2027 · Defend the integrity of the course inventory
 
 Base `32b37c4`, exact archived tree verified. Restored readable coordination documents from parent `d71fbf2`, regenerated the sitemap, corrected the QUIC lab and plugged it into the canonical content map. The original fixture falsely named a case "changed-send-order" while sending A first again. The corrected [Python run](../labs/transport/quic-flow-control-output.txt) checks both stream identities and byte counts in five cases. Added a narrow-screen/no-JavaScript and catalogue regression test, and static checks for roadmap existence, relative links and valid UTF-8 coordination text. No generated progress index changes.
